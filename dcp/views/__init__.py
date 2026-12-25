@@ -1,6 +1,6 @@
 """dcp.views package: the names that used to live in dcp/views.py.
 
-Everything is re-exported explicitly, including the underscore names, so
+Every name is re-exported explicitly, including the underscore ones, so
 ``dcp.views.<name>`` keeps working for the rest of the project.
 """
 
@@ -400,15 +400,19 @@ from .spec_views import (
     reasons,
     cnumber_settings,
 )
-from ._legacy import (
-    trimnum,
-    LOADING_TYPES,
-    LOADING_SECTIONS,
-    Batch,
-    SALES_KIND_LABELS,
-)
+
+# Five names the original module imported but never used.  They were part of
+# dcp.views' surface, so they are re-exported here from their real homes rather
+# than being dropped.  Nothing else imports them.
+from dcp.models import Batch, LOADING_SECTIONS, LOADING_TYPES, SALES_KIND_LABELS  # noqa: F401
+from dcp.templatetags.dcp_numbers import trimnum  # noqa: F401
 
 __all__ = [
+    "Batch",
+    "LOADING_SECTIONS",
+    "LOADING_TYPES",
+    "SALES_KIND_LABELS",
+    "trimnum",
     "random",
     "OrderedDict",
     "defaultdict",
@@ -771,9 +775,4 @@ __all__ = [
     "limits",
     "reasons",
     "cnumber_settings",
-    "trimnum",
-    "LOADING_TYPES",
-    "LOADING_SECTIONS",
-    "Batch",
-    "SALES_KIND_LABELS",
 ]
