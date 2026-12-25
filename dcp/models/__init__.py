@@ -31,16 +31,18 @@ from .choices import (
     SALES_UNIT_LABELS,
     SALES_KIND_LABELS,
 )
-from ._legacy import (
+from .reference import (
     Decimal,
     settings,
     models,
-    timezone,
     Cycle,
     CNumberSettings,
     SpecLimit,
     SpecSheet,
     Reason,
+)
+from ._legacy import (
+    timezone,
     DcpReport,
     Batch,
     _stamp,
@@ -118,12 +120,12 @@ __all__ = [
     "Decimal",
     "settings",
     "models",
-    "timezone",
     "Cycle",
     "CNumberSettings",
     "SpecLimit",
     "SpecSheet",
     "Reason",
+    "timezone",
     "DcpReport",
     "Batch",
     "_stamp",
