@@ -70,9 +70,11 @@ from .reference import (
     SpecLimit,
     SpecSheet,
 )
-from ._legacy import (
+from .returns import (
     CustomerReturn,
     CustomerReturnDisposal,
+)
+from ._legacy import (
     ChatRoom,
     ChatMessage,
     ChatRead,
