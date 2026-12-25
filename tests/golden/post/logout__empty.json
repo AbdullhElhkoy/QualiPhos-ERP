@@ -1,0 +1,58 @@
+{
+ "body": "\n<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>دخول · QualiPhos ERP</title>\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/static/branding/evergrow/favicon-32.png\">\n<link rel=\"stylesheet\" href=\"/static/design/chemflow.css\">\n<link rel=\"stylesheet\" href=\"/static/dcp/dcp.css\">\n<link rel=\"manifest\" href=\"/manifest.json\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/static/branding/evergrow/apple-touch-icon-180.png\">\n<meta name=\"mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"QualiPhos ERP\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">\n</head>\n<body>\n<div class=\"dcp-login\">\n  <div class=\"dcp-login__card\">\n    <div class=\"dcp-login__brand\">\n      <img src=\"/static/branding/evergrow/evergrow-logo.svg\" alt=\"EVERGROW\">\n      <span class=\"dcp-brand__name\" style=\"border:0;padding:0;\">QualiPhos ERP</span>\n    </div>\n    <h1 class=\"dcp-h1\" style=\"font-size:23px;\">تسجيل الدخول</h1>\n    <p class=\"dcp-sub\" style=\"margin-block-end:20px;\">مصنع DCP · إيفرجرو</p>\n    \n    \n    <div id=\"cookie-note\" class=\"dcp-flash__item dcp-flash__item--error\" style=\"margin-block-end:14px; display:none;\">\n      المتصفح مش بيحفظ كوكيز الموقع، فالدخول مش هيكمل. افتح الرابط في كروم أو سفاري، أو اسمح بالكوكيز للموقع.\n    </div>\n    <form method=\"post\" class=\"dcp-form\">\n      <input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"<CSRF>\">\n      <div class=\"dcp-field\">\n        <label for=\"username\">اسم المستخدم</label>\n        <input id=\"username\" name=\"username\" autocomplete=\"username\" required autofocus>\n      </div>\n      <div class=\"dcp-field\">\n        <label for=\"password\">كلمة السر</label>\n        <input id=\"password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required>\n      </div>\n      <button class=\"dcp-btn dcp-btn--primary\" type=\"submit\" style=\"margin-block-start:8px;\">دخول</button>\n    </form>\n  </div>\n</div>\n<script>\n// لو المتصفح مش بيحفظ كوكيز الموقع، الدخول مش هينفع — بنقول له على طول.\n(function () {\n  var form = document.querySelector('form.dcp-form');\n  if (!form) return;\n  form.addEventListener('submit', function (event) {\n    if (document.cookie.indexOf('csrftoken=') === -1) {\n      event.preventDefault();\n      var note = document.getElementById('cookie-note');\n      if (note) note.style.display = '';\n    }\n  });\n})();\n// تسجيل الـservice worker: بيخزّن الملفات الثابتة بس، وصفحة «لا يوجد اتصال».\nif ('serviceWorker' in navigator) {\n  window.addEventListener('load', function () {\n    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});\n  });\n}\n</script>\n</body>\n</html>\n",
+ "db": {
+  "accounts.User": {
+   "added": [],
+   "changed": [
+    {
+     "after": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أدمن النظام",
+      "id": 1,
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": true,
+      "last_login": "2026-12-25T08:00:00+00:00",
+      "last_name": "",
+      "password": "md5$M8dNNZ9nqhbVCqtdX3hidl$<uuid>",
+      "role": "admin",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "admin"
+     },
+     "before": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أدمن النظام",
+      "id": 1,
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": true,
+      "last_login": null,
+      "last_name": "",
+      "password": "md5$M8dNNZ9nqhbVCqtdX3hidl$<uuid>",
+      "role": "admin",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "admin"
+     },
+     "id": 1
+    }
+   ],
+   "removed": []
+  }
+ },
+ "html_sha256": "d87a39c819e47402d9b5f81cab0e7f6b6b003881481b42737ca2a6aa024b5bec",
+ "messages": [],
+ "mode": "empty",
+ "path": "/logout/",
+ "redirect_chain": [
+  "/login/"
+ ],
+ "role": "admin",
+ "scenario": "logout__empty",
+ "status": 200
+}

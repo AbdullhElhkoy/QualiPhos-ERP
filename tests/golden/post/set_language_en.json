@@ -1,0 +1,56 @@
+{
+ "body": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>خطأ في السيرفر · QualiPhos ERP</title>\n<link rel=\"stylesheet\" href=\"/static/design/chemflow.css\">\n<link rel=\"stylesheet\" href=\"/static/dcp/dcp.css\">\n</head>\n<body>\n<div class=\"dcp-login\">\n  <div class=\"dcp-login__card\">\n    <h1 class=\"dcp-h1\" style=\"font-size:23px;\">حصل خطأ في السيرفر</h1>\n    <p class=\"dcp-sub\">جرّب تحديث الصفحة. لو المشكلة كملت، قول للمسؤول.</p>\n    <div class=\"dcp-actions\" style=\"margin-block-start:12px;\">\n      <a class=\"dcp-btn dcp-btn--primary\" href=\"/\">تحديث الصفحة</a>\n    </div>\n  </div>\n</div>\n</body>\n</html>\n",
+ "db": {
+  "accounts.User": {
+   "added": [],
+   "changed": [
+    {
+     "after": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أدمن النظام",
+      "id": 1,
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": true,
+      "last_login": "2026-12-25T08:00:00+00:00",
+      "last_name": "",
+      "password": "md5$M8dNNZ9nqhbVCqtdX3hidl$<uuid>",
+      "role": "admin",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "admin"
+     },
+     "before": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أدمن النظام",
+      "id": 1,
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": true,
+      "last_login": null,
+      "last_name": "",
+      "password": "md5$M8dNNZ9nqhbVCqtdX3hidl$<uuid>",
+      "role": "admin",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "admin"
+     },
+     "id": 1
+    }
+   ],
+   "removed": []
+  }
+ },
+ "html_sha256": "6af9184ce19746b0c5c83c588c0e655c9acd8a0b2265874dcdf3e2ce4c8e8679",
+ "messages": [],
+ "mode": "data",
+ "path": "/i18n/setlang/",
+ "redirect_chain": [],
+ "role": "admin",
+ "scenario": "set_language_en",
+ "status": 500
+}

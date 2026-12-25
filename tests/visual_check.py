@@ -1,0 +1,204 @@
+"""Screenshot baseline: every page, two widths, both themes, pixel-for-pixel.
+
+Usage:
+    python tests/visual_check.py --write   # record the baseline
+    python tests/visual_check.py --check   # compare against it (zero diff)
+
+The app is served by ``tests/frozen_server.py`` in its own process with the
+clock frozen at the fixture instant, so the pages print the same times on every
+run.  The browser is headless Chromium through Playwright.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tests.settings_visual")
+os.environ.setdefault("QP_VISUAL_DB", "/tmp/qp-visual/db.sqlite3")
+
+SHOT_DIR = os.path.join(BASE, "tests", "screenshots")
+MANIFEST = os.path.join(SHOT_DIR, "manifest.json")
+WIDTHS = (390, 1366)
+THEMES = ("light", "dark")
+# Pixel hashes are kept for every pass; PNG files only for this one, so the
+# repository stays a sensible size while the comparison stays pixel-exact.
+SAVE_PNG = {("light", 1366)}
+
+# Pages that render HTML for a signed-in user.  Exports, images and the PWA
+# files are covered by the response and artefact tests instead.
+SKIP_PREFIXES = (
+    "pwa_", "packing_shift_xlsx", "packing_shift_pdf", "packing_sacks_xlsx",
+    "packing_sacks_pdf", "classify_xlsx", "classify_pdf", "all_bags_export",
+    "listing_xlsx", "spec_sheet", "login", "logout", "theme", "accounts_setup",
+    "accounts_set_password", "accounts_toggle_user",
+)
+
+
+def html_paths():
+    from tests.scenarios import GET_PATHS
+
+    paths = []
+    for key, path in GET_PATHS:
+        if key.startswith(SKIP_PREFIXES):
+            continue
+        if key.startswith("records_") and (key.endswith("_pdf") or key.endswith("_xlsx")):
+            continue
+        paths.append((key, path))
+    return paths
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def prepare_database():
+    db_path = os.environ["QP_VISUAL_DB"]
+    shutil.rmtree(os.path.dirname(db_path), ignore_errors=True)
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    subprocess.run([sys.executable, os.path.join(BASE, "tests", "make_visual_db.py")], check=True)
+
+
+def start_server(port):
+    log = open("/tmp/qp-visual/server.log", "wb")
+    process = subprocess.Popen(
+        [sys.executable, os.path.join(BASE, "tests", "frozen_server.py"), str(port)],
+        cwd=BASE, stdout=log, stderr=subprocess.STDOUT,
+    )
+    deadline = time.time() + 60
+    while time.time() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                return process
+        except OSError:
+            if process.poll() is not None:
+                with open("/tmp/qp-visual/server.log", encoding="utf-8", errors="replace") as handle:
+                    print(handle.read())
+                raise SystemExit("server exited before it was ready")
+            time.sleep(0.2)
+    raise SystemExit("server did not start")
+
+
+def set_theme(theme):
+    """Flip the signed-in user's theme in the screenshot database.
+
+    Written with sqlite3 on purpose: Playwright's sync API keeps an async
+    context open, where the Django ORM refuses to run.
+    """
+    import sqlite3
+
+    connection = sqlite3.connect(os.environ["QP_VISUAL_DB"])
+    try:
+        connection.execute("UPDATE accounts_user SET theme = ? WHERE username = 'admin'", (theme,))
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def pixel_hash(png_bytes):
+    from io import BytesIO
+
+    from PIL import Image
+
+    image = Image.open(BytesIO(png_bytes)).convert("RGB")
+    return {
+        "width": image.width,
+        "height": image.height,
+        "pixels": hashlib.sha256(image.tobytes()).hexdigest(),
+    }
+
+
+def capture(write):
+    from playwright.sync_api import sync_playwright
+
+    port = free_port()
+    server = start_server(port)
+    base_url = f"http://127.0.0.1:{port}"
+    paths = html_paths()
+    limit = int(os.environ.get("QP_VISUAL_LIMIT", "0"))
+    if limit:
+        paths = paths[:limit]
+    manifest = {}
+    problems = []
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(args=["--force-color-profile=srgb", "--disable-lcd-text"])
+            for theme in THEMES:
+                set_theme(theme)
+                for width in WIDTHS:
+                    context = browser.new_context(
+                        viewport={"width": width, "height": 900}, device_scale_factor=1,
+                        locale="ar-EG", timezone_id="Africa/Cairo",
+                    )
+                    page = context.new_page()
+                    page.goto(f"{base_url}/login/", wait_until="load")
+                    page.fill('input[name="username"]', "admin")
+                    page.fill('input[name="password"]', "Passw0rd!2026")
+                    page.click('button[type="submit"], input[type="submit"]')
+                    page.wait_for_load_state("load")
+                    for key, path in paths:
+                        page.goto(base_url + path, wait_until="load")
+                        page.wait_for_function("document.fonts.status === 'loaded'")
+                        png = page.screenshot(full_page=True, animations="disabled", caret="hide")
+                        digest = pixel_hash(png)
+                        digest["status"] = page.evaluate("document.readyState")
+                        name = f"{theme}_{width}/{key}.png"
+                        manifest[f"{theme}_{width}/{key}"] = digest
+                        if write and (theme, width) in SAVE_PNG:
+                            target = os.path.join(SHOT_DIR, name)
+                            os.makedirs(os.path.dirname(target), exist_ok=True)
+                            with open(target, "wb") as handle:
+                                handle.write(png)
+                    context.close()
+            browser.close()
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+
+    if write:
+        os.makedirs(SHOT_DIR, exist_ok=True)
+        with open(MANIFEST, "w", encoding="utf-8") as handle:
+            json.dump(manifest, handle, ensure_ascii=False, indent=1, sort_keys=True)
+        print(f"wrote {len(manifest)} screenshots")
+        return 0
+
+    with open(MANIFEST, encoding="utf-8") as handle:
+        expected = json.load(handle)
+    for key, value in sorted(expected.items()):
+        actual = manifest.get(key)
+        if actual is None:
+            problems.append(f"{key}: missing")
+        elif actual != value:
+            problems.append(f"{key}: differs ({value} -> {actual})")
+    for key in sorted(set(manifest) - set(expected)):
+        problems.append(f"{key}: new screenshot")
+    if problems:
+        print("\n".join(problems[:60]))
+        print(f"{len(problems)} screenshot differences")
+        return 1
+    print(f"{len(manifest)} screenshots identical")
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if args.write:
+        prepare_database()
+        raise SystemExit(capture(True))
+    prepare_database()
+    raise SystemExit(capture(False))

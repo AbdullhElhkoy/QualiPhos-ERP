@@ -1,0 +1,1156 @@
+<!doctype html>
+
+
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل البجزات · QualiPhos ERP</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
+<link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
+<link rel="stylesheet" href="/static/dcp/dcp.css?v=20261223d">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#07160f">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/branding/evergrow/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QualiPhos ERP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+/* الشيت بيتزحلق جوه نفسه في الاتجاهين، فالعمود الأول وصف العناوين بيفضلوا
+     مثبتين ومفيش عمود بيتزنق ولا حاجة بتغطي الشريط العلوي. */
+  /* الشيت بيتزحلق مع الصفحة عادي — لفوق لآخر الصفحة ولتحت. مفيش ارتفاع
+     ثابت للصندوق ولا سكرول رأسي جواه: الصندوق بيعرض الأعمدة اللي أوسع من
+     الشاشة (سكرول أفقي واحد) وارتفاعه على قد الجدول، فالسحب بيمشي طبيعي.
+     صف العناوين بيفضل مثبت تحت الشريط العلوي، وعمود «البجزة» بيفضل مثبت
+     وانت بتتزحلق يمين وشمال. */
+  .pc-wrap {
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* نفس شكل شاشة إدخال البجزات: خط 16، الجدول بعرض الصفحة، الأعمدة بنسب،
+     وكل حاجة في النص. */
+  table.pc { border-collapse: collapse; font-size: 16px; inline-size: 100%; min-inline-size: 1180px; table-layout: fixed; }
+  table.pc th, table.pc td { border: 1px solid var(--line); padding: 0; text-align: center; overflow: hidden; }
+  table.pc thead th { background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; font-weight: 700; white-space: normal; line-height: 1.2; padding: 5px 2px; }
+  table.pc td.num { direction: ltr; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; padding: 3px 1px; font-size: 15px; }
+  /* رقم C: الرقم + حرف C الثابت — 12C */
+  table.pc td.pc-cycle { white-space: nowrap; letter-spacing: .3px; }
+  table.pc td.pc-sample { font-size: 14px; color: var(--ink-3, #6b7280); white-space: nowrap; padding: 6px 3px; }
+  /* الملاحظة: خانة كتابة حقيقية بتتحفظ على العينة نفسها */
+  table.pc td.pc-note, table.pc td.pc-note2 { padding: 0; }
+  table.pc th.c-note, table.pc td.c-note { min-inline-size: 118px; }
+  table.pc th.c-note2, table.pc td.c-note2 { min-inline-size: 108px; }
+  table.pc th.c-height { min-inline-size: 106px; }
+  table.pc th.c-silo { min-inline-size: 56px; }
+  table.pc th.c-sample { min-inline-size: 52px; }
+  /* ملاحظة الممثلة الكيميائية: نص ثابت على صف الممثلة */
+  table.pc td.pc-sample-note { font-size: 12.5px; font-weight: 700; padding: 4px 3px; white-space: normal; line-height: 1.25; color: var(--ink); }
+  /* نفس الملاحظة الكيميائية بتنزل على صفوف بجزات الممثلة */
+  table.pc td.pc-bag-note { font-size: 12px; padding: 4px 3px; white-space: normal; line-height: 1.25; color: var(--ink-2); }
+  table.pc textarea.pc-note { inline-size: 100%; min-inline-size: 0; border: 0; background: transparent; font: inherit; font-size: 13px; padding: 4px 4px; color: var(--ink); text-align: start; resize: vertical; min-block-size: 34px; line-height: 1.25; }
+  table.pc textarea.pc-note:focus { outline: 2px solid var(--navy-600); outline-offset: -2px; background: var(--navy-50, #eef2fb); }
+  table.pc td.pc-class { font-weight: 800; font-size: 16px; }
+  td.pc-class.is-G { background: #d9f2d0; color: #1f6b1f; }
+  td.pc-class.is-Y { background: #fdf0b5; color: #7a5b06; }
+  td.pc-class.is-GY { background: linear-gradient(90deg, #d9f2d0 0 50%, #fdf0b5 50% 100%); color: #4a5a1c; }
+  td.pc-class.is-B { background: #d7e6fb; color: #1e448d; }
+  td.pc-class.is-W { background: #ffffff; color: #334155; box-shadow: inset 0 0 0 1px #cbd5e1; }
+  td.pc-class.is-R { background: #f9c9c9; color: #a30000; }
+  table.pc td.pc-codes { direction: ltr; font-size: 12px; padding: 6px 2px; white-space: normal; word-break: break-word; line-height: 1.2; }
+  table.pc td.pc-mark { white-space: nowrap; padding: 4px 2px; }
+  table.pc td.pc-mark button { border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 13px; font-weight: 700; padding: 3px 6px; border-radius: 5px; cursor: pointer; color: var(--ink-2); }
+  table.pc td.pc-mark button + button { margin-inline-start: 3px; }
+  table.pc td.pc-mark button.is-on.pg-w { background: #fdf6e3; border-color: #ecd9a3; color: #6b5312; }
+  table.pc td.pc-mark button.is-on.pg-r { background: #fdecec; border-color: #e5b3b3; color: #a32222; }
+  /* الاختيار المقفول (أبيض على بجزة حمرا كيميائيًا) يبان مقفول فعلًا */
+  table.pc td.pc-mark button[disabled] { opacity: .32; cursor: not-allowed; background: transparent; color: var(--muted); border-style: dashed; }
+  /* عمود الارتفاع: ↑105 / ↓105 — سهم رفيع وراه الرقم، والاتنين جنب بعض من غير إطار */
+  table.pc td.pc-height { padding: 0 2px; white-space: nowrap; }
+  table.pc .pc-hopt { border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 1px; color: var(--ink-3, #9aa0ab); cursor: pointer; direction: ltr; unicode-bidi: isolate; }
+  table.pc .pc-hopt + .pc-hopt { margin-inline-start: 3px; }
+  table.pc .pc-hopt.on { color: var(--ink); }
+  table.pc .pc-hopt:hover { color: var(--navy-600); }
+  table.pc .pc-hopt:focus-visible { outline: 2px solid var(--navy-600); outline-offset: 1px; border-radius: 4px; }
+  table.pc .pc-hopt[disabled] { cursor: default; }
+  /* عرض كل عمود من محتواه: رأس العمود على سطر واحد ومايتقصّش، والجدول بيملا
+     الصفحة. لو المجموع أكبر من الصفحة الشريط بيزحلق بدل قص الكلام. */
+  /* عرض الأعمدة بنسب من صفحة واحدة: الشيت بيملا الشاشة من غير أي شريط أفقي */
+  /* عمود البجزة: أرقام الممثلة بتتكتب كلها من غير ما تتقص */
+  table.pc col.c-bag { width: 186px; }
+  table.pc col.c-silo { inline-size: 3.6%; }
+  table.pc col.c-cycle { inline-size: 3.6%; }
+  table.pc col.c-mc, table.pc col.c-p2o5, table.pc col.c-f,
+  table.pc col.c-cl, table.pc col.c-bd, table.pc col.c-ca { inline-size: 4.4%; }
+  table.pc col.c-height { inline-size: 7.6%; }
+  table.pc col.c-class { inline-size: 4.6%; }
+  table.pc col.c-rc, table.pc col.c-wc { inline-size: 5.6%; }
+  table.pc col.c-im, table.pc col.c-over, table.pc col.c-color { inline-size: 5.2%; }
+  table.pc col.c-note, table.pc col.c-note2 { inline-size: 9.6%; }
+  /* صف العينة: كود العينة كامل، وتحاليلها، ونتيجتها، وملاحظتها الكيميائية */
+  table.pc tr.pc-sample-row td { background: var(--surface-2); }
+  table.pc td.pc-sample-code { text-align: center; padding: 5px 2px; font-size: 11px; font-weight: 800; color: var(--navy-700, #1e448d); direction: ltr; white-space: normal; word-break: break-word; line-height: 1.25; }
+  table.pc td.pc-sample-silo { font-weight: 700; }
+  table.pc tr.pc-sample-row input.pc-chem__input { font-weight: 700; }
+  table.pc tr.pc-bag-row td { background: var(--surface); }
+  table.pc input.pc-chem__input { inline-size: 100%; min-inline-size: 44px; border: 0; background: transparent; font: inherit; font-size: 15px; padding: 3px 1px; text-align: center; color: var(--ink); direction: ltr; }
+  table.pc input.pc-chem__input:focus { outline: 2px solid var(--navy-600); outline-offset: -2px; background: var(--navy-50, #eef2fb); }
+  table.pc .pc-editline { display: block; font-size: 10.5px; line-height: 1.35; color: var(--muted); padding: 0 4px 3px; text-align: start; }
+  table.pc .pc-was { color: var(--ink-3, #6b7280); }
+  .pc-warn { background: #fdf6e3; border: 1px solid #ecd9a3; color: #6b5312; padding: 10px 12px; border-radius: 10px; margin-block-end: 12px; font-size: 13px; }
+  .pc-step { font-size: 12.5px; color: var(--ink-3, #6b7280); margin-block-end: 10px; }
+  /* الموبايل: خط 14، عمود «العينة» بيتخفي بس — «الملاحظة» بيفضل ظاهر
+     عشان الكتابة فيها، والجدول بيتزحلق بدل ما يتزنق */
+  @media (max-width: 720px) {
+    table.pc { font-size: 14px; table-layout: auto; }
+    table.pc thead th { font-size: 12px; padding: 4px 2px; }
+    table.pc td.num { font-size: 14px; }
+    table.pc .pc-hopt { font-size: 13px; }
+    table.pc textarea.pc-note { font-size: 14px; }
+  }
+  table.pc textarea.pc-note[readonly] { color: var(--muted); background: var(--surface-3, #f1f2f6); cursor: not-allowed; }
+  table.pc .pc-editline { display: block; font-size: 11px; line-height: 1.4; color: var(--muted); padding: 0 6px 5px; text-align: start; }
+
+  /* ---------------- التثبيت والتصدير ----------------
+     الشيت كله بيتحرك مع الصفحة عادي (يمين وشمال وتحت)، واللي بيفضل ثابت
+     هو صف العناوين وعمود «البجزة» بس — مش الشيت نفسه. */
+  /* صف العناوين بيتثبت بإزاحة من السكربت (الصفحة هي اللي بتتزحلق، مفيش سكرول
+     رأسي جوه الصندوق)، فخلاياه مش sticky — بس الصف نفسه فوق صفوف البجزات. */
+  table.pc thead { position: relative; z-index: 5; }
+  table.pc thead th { position: static; box-shadow: 0 1px 0 var(--line-strong, #cbd5e1); background: var(--surface-2); }
+  table.pc td:first-child, table.pc thead th:first-child { position: sticky; z-index: 4; }
+  /* الاتجاه بالـ right/left مش بالـ inline: خانة «البجزة» نفسها direction: ltr
+     فـ inset-inline-start بتقلبها على الشمال. */
+  html[dir="rtl"] table.pc td:first-child, html[dir="rtl"] table.pc thead th:first-child { right: 0; }
+  html[dir="ltr"] table.pc td:first-child, html[dir="ltr"] table.pc thead th:first-child { left: 0; }
+  table.pc thead th:first-child { z-index: 6; background: var(--surface-2); }
+  table.pc thead th { background: var(--surface-2); }
+  table.pc td:first-child { background: var(--surface); border-inline-end: 1px solid var(--line-strong, #cbd5e1); }
+  table.pc tr.pc-sample-row td:first-child { background: var(--surface-2); }
+  /* زرارين التصدير مربعين بنفس ارتفاع «حفظ» وجنبها في نفس الصف */
+  .pc-x { display: inline-flex; align-items: center; justify-content: center; inline-size: 46px; block-size: 46px; padding: 0; border: 1px solid var(--line-strong, #cbd5e1); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 800; text-decoration: none; flex: 0 0 auto; }
+  .pc-x:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+  .pc-save { block-size: 46px; padding-inline: 22px; flex: 0 0 auto; }
+  .pc-acts { display: flex; align-items: center; gap: 8px; }
+
+  .ab-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block: 12px 8px; }
+  .ab-sum { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .ab-sum b { color: var(--ink); }
+  .ab-top__acts { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
+  .ab-pager { display: flex; align-items: center; gap: 10px; justify-content: center; margin-block-start: 14px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .ab-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); }
+  @media (max-width: 720px) {
+    .ab-top { gap: 8px; }
+    .ab-top__acts { margin-inline-start: auto; }
+  }
+</style>
+
+</head>
+<body class="dcp">
+<header class="dcp-top">
+  <div class="dcp-top__inner">
+    <div class="dcp-top__lead">
+    
+    <button type="button" class="dcp-back" aria-label="رجوع"
+            onclick="if (history.length > 1) { history.back(); } else { location.href='/'; }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    
+    <a class="dcp-brand" href="/">
+      <img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW">
+      <span class="dcp-brand__name">QualiPhos ERP</span>
+    </a>
+    </div>
+    
+    <form class="dcp-search" method="get" action="/listing/" role="search">
+      <input type="search" name="number" inputmode="numeric" autocomplete="off"
+             placeholder="بحث في النظام..." aria-label="بحث في النظام">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </form>
+    <a class="dcp-bell dcp-chat-link" href="/chat/" aria-label="الشات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span class="dcp-bell__badge">1</span>
+    </a>
+    <a class="dcp-bell" href="/activity/" aria-label="سجل النشاط">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </a>
+    <form class="dcp-lang" method="post" action="/i18n/setlang/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+      <input type="hidden" name="next" value="/entry/bags/">
+      <button type="submit" name="language" value="en" aria-pressed="false">EN</button>
+      <button type="submit" name="language" value="ar" aria-pressed="true">عربي</button>
+    </form>
+    <div class="dcp-user">
+      <a class="dcp-avatar" href="/account/password/" title="تغيير كلمة السر">
+        <span aria-hidden="true">أ</span>
+      </a>
+      <a class="dcp-user__name" href="/account/password/" title="تغيير كلمة السر">أدمن النظام</a>
+      <button type="button" class="dcp-theme" id="theme-toggle"
+              aria-label="تبديل الثيم" title="تبديل الثيم"
+              data-theme-url="/theme/">
+        <svg class="dcp-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="dcp-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="dcp-user__out" href="/logout/">خروج</a>
+    </div>
+    
+  </div>
+  
+<style>
+/* شريط التنقل: تابات زي الكمبيوتر + مسار الصفحة + أزرار رجوع/تقدم/لأعلى/تحديث */
+.dcp-nav { display: flex; flex-direction: column; gap: 6px; padding: 7px 10px 9px; border-top: 1px solid var(--line); background: var(--surface); }
+.dcp-nav__path { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.dcp-nav__btns { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dcp-nav__btns button { inline-size: 28px; block-size: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; }
+.dcp-nav__btns button:hover:not([disabled]) { background: var(--surface); color: var(--ink); }
+.dcp-nav__btns button[disabled] { opacity: .4; cursor: default; }
+.dcp-nav__btns svg { inline-size: 15px; block-size: 15px; }
+.dcp-crumbs { display: flex; align-items: center; gap: 4px; min-inline-size: 0; flex: 1 1 auto; overflow: hidden; font-size: 15px; font-weight: 600; }
+.dcp-crumb { color: var(--ink-3, #6b7280); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 260px; padding: 2px 4px; border-radius: 6px; }
+.dcp-crumb:hover { color: var(--ink); background: var(--surface-2); text-decoration: none; }
+.dcp-crumb.is-here { color: var(--ink); font-weight: 700; flex: 0 0 auto; max-inline-size: none; }
+.dcp-crumb__sep { color: var(--muted); flex: 0 0 auto; font-size: 15px; }
+@media (max-width: 640px) {
+  .dcp-nav { padding: 6px 8px 8px; gap: 5px; }
+  /* المسار على الموبايل: خط أكبر، ولو مش داخل سطر واحد بيلف على سطرين — من غير قص */
+  .dcp-crumbs { font-size: 14px; flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+  .dcp-crumb { max-inline-size: none; flex: 0 0 auto; }
+  .dcp-crumb.is-here { max-inline-size: none; }
+  .dcp-crumb__sep { font-size: 14px; }
+  .dcp-nav__btns button { inline-size: 28px; block-size: 28px; }
+}
+</style>
+<nav class="dcp-nav" id="dcp-nav"
+     data-up="/entry/"
+     aria-label="شريط التنقل">
+  <div class="dcp-nav__path">
+    <div class="dcp-nav__btns">
+      <button type="button" data-back title="رجوع" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-fwd title="تقدم" aria-label="تقدم">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-up-btn title="لأعلى مستوى" aria-label="لأعلى مستوى">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-refresh title="تحديث" aria-label="تحديث">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4.5V10h-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="dcp-crumbs">
+      
+        
+        <a class="dcp-crumb" href="/">مصنع DCP</a>
+      
+        <span class="dcp-crumb__sep">›</span>
+        <a class="dcp-crumb" href="/entry/">إدخال البيانات</a>
+      
+        <span class="dcp-crumb__sep">›</span>
+        <span class="dcp-crumb is-here">كل البجزات</span>
+      
+    </div>
+  </div>
+</nav>
+<script>
+// أزرار الشريط: رجوع/تقدم/لأعلى/تحديث. المسار فوق بيفضل زي ما هو.
+(function () {
+  var bar = document.getElementById('dcp-nav');
+  if (!bar) return;
+  var back = bar.querySelector('[data-back]');
+  var fwd = bar.querySelector('[data-fwd]');
+  var refresh = bar.querySelector('[data-refresh]');
+  var upBtn = bar.querySelector('[data-up-btn]');
+  if (back) back.addEventListener('click', function () { history.back(); });
+  if (fwd) fwd.addEventListener('click', function () { history.forward(); });
+  if (refresh) refresh.addEventListener('click', function () { location.reload(); });
+  var up = bar.getAttribute('data-up');
+  if (upBtn && up) upBtn.addEventListener('click', function () { location.href = up; });
+})();
+</script>
+
+</header>
+
+<main class="dcp-main">
+  
+  
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">مصنع DCP · بجزات كل الورديات</p>
+    <h1 class="dcp-h1">كل البجزات</h1>
+    <p class="dcp-sub">نفس شيت «بجزات الوردية»، بس بكل بجزات المصنع من الأحدث للأقدم. صف العينة فوق بجزاتها بتحاليلها ونتيجتها وملاحظتها، وكل بجزة صف لوحدها بعلاماتها وارتفاعها وملاحظاتها — والتعديل هنا نفسه. تعديل الممثلة بينزل على بجزاتها، وتعديل البجزة ما بيلمسش الممثلة.</p>
+  </div>
+</div>
+
+
+
+<nav class="shift-nav dcp-noprint" aria-label="التنقل بين شاشات الوردية">
+  <a class="shift-nav__btn"
+     href="/entry/production/">إدخال البيانات</a>
+  <a class="shift-nav__btn"
+     href="/entry/production/classify/">بجزات الوردية</a>
+  <a class="shift-nav__btn is-active"
+     href="/entry/bags/" aria-current="page">كل البجزات</a>
+</nav>
+
+
+
+<form method="post">
+  <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+  <input type="hidden" name="page" value="1">
+
+  <div class="ab-top">
+    <p class="ab-sum">البجزات <b>10</b> · إجمالي <b>10</b> طن</p>
+    <div class="ab-top__acts pc-acts">
+      <a class="pc-x" href="/entry/bags/export/" title="تصدير إكسل" aria-label="تصدير إكسل">XLS</a>
+      <a class="pc-x" href="/entry/bags/export.pdf" title="تصدير PDF" aria-label="تصدير PDF">PDF</a>
+      <button class="dcp-btn dcp-btn--primary pc-save" type="submit" >حفظ</button>
+    </div>
+  </div>
+
+  
+<div class="pc-wrap" data-wlock="أحمر — الأبيض مقفول">
+    <table class="pc">
+      <colgroup>
+        <col class="c-bag"><col class="c-silo"><col class="c-cycle">
+        <col class="c-mc"><col class="c-p2o5"><col class="c-f">
+        <col class="c-cl"><col class="c-bd"><col class="c-ca">
+        <col class="c-height"><col class="c-class">
+        <col class="c-rc"><col class="c-wc">
+        <col class="c-im"><col class="c-over"><col class="c-color">
+        <col class="c-note"><col class="c-note2">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>البجزة</th>
+          <th>السايلو</th>
+          <th class="c-cycle">رقم C</th>
+          <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
+          <th class="c-height">الارتفاع</th>
+          <th>التصنيف</th>
+          <th>R-C</th><th>W-C</th>
+          <th>IM</th><th>OVER</th><th>COLOR</th>
+          <th class="c-note">ملاحظة كيميائية</th>
+          <th class="c-note2">ملاحظات أخرى</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr class="pc-sample-row" data-group-row="3">
+          <td class="pc-sample-code">9</td>
+          <td class="pc-sample-silo">C</td>
+          <td class="num pc-cycle">11C</td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="3" name="group3_mc" value="3.2" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="3" name="group3_p2o5" value="38.5" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="3" name="group3_f_ppm" value="1800" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="3" name="group3_cl" value="1.2" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="3" name="group3_bd" value="1.15" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="3" name="group3_ca" value="26" ></td>
+          
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td><td></td><td></td>
+          <td class="pc-note pc-sample-note"><textarea class="pc-note" data-note name="group3_note" rows="2" placeholder="ملاحظة كيميائية"></textarea></td>
+          <td></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="9" data-group="3"
+            data-mc="3.2" data-p2o5="38.5"
+            data-f="1800" data-cl="1.2"
+            data-ca="26" data-bd="1.15"
+            data-height="—">
+          <td class="num"><b>9</b></td>
+          <td>C</td>
+          <td class="num pc-cycle">11C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="3" name="bag9_mc" value="3.2" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="3" name="bag9_p2o5" value="38.5" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="3" name="bag9_f_ppm" value="1800" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="3" name="bag9_cl" value="1.2" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="3" name="bag9_bd" value="1.15" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="3" name="bag9_ca" value="26" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag9_pick" value="Y" disabled>
+              <button type="button" class="pc-hopt on" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>R</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0"  disabled title="أحمر — الأبيض مقفول">W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag9_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0"  disabled title="أحمر — الأبيض مقفول">W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag9_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0"  disabled title="أحمر — الأبيض مقفول">W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag9_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag9_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        
+        <tr class="pc-sample-row" data-group-row="2">
+          <td class="pc-sample-code">8+7+6+5</td>
+          <td class="pc-sample-silo">B</td>
+          <td class="num pc-cycle">12C</td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="group2_mc" value="2.4" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="group2_p2o5" value="40.8" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="group2_f_ppm" value="1700" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="group2_cl" value="0.6" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="group2_bd" value="1.05" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="group2_ca" value="26.2" ></td>
+          
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td><td></td><td></td>
+          <td class="pc-note pc-sample-note"><textarea class="pc-note" data-note name="group2_note" rows="2" placeholder="ملاحظة كيميائية"></textarea></td>
+          <td></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="8" data-group="2"
+            data-mc="2.4" data-p2o5="40.8"
+            data-f="1700" data-cl="0.6"
+            data-ca="26.2" data-bd="1.05"
+            data-height="—">
+          <td class="num"><b>8</b></td>
+          <td>B</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="bag8_mc" value="2.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="bag8_p2o5" value="40.8" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="bag8_f_ppm" value="1700" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="bag8_cl" value="0.6" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="bag8_bd" value="1.05" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="bag8_ca" value="26.2" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag8_pick" value="Y" disabled>
+              <button type="button" class="pc-hopt on" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>G</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag8_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag8_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag8_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag8_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="7" data-group="2"
+            data-mc="2.4" data-p2o5="40.8"
+            data-f="1700" data-cl="0.6"
+            data-ca="26.2" data-bd="1.05"
+            data-height="—">
+          <td class="num"><b>7</b></td>
+          <td>B</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="bag7_mc" value="2.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="bag7_p2o5" value="40.8" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="bag7_f_ppm" value="1700" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="bag7_cl" value="0.6" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="bag7_bd" value="1.05" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="bag7_ca" value="26.2" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag7_pick" value="Y" disabled>
+              <button type="button" class="pc-hopt on" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>Y</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag7_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag7_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag7_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag7_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="6" data-group="2"
+            data-mc="2.4" data-p2o5="40.8"
+            data-f="1700" data-cl="0.6"
+            data-ca="26.2" data-bd="1.05"
+            data-height="95.0">
+          <td class="num"><b>6</b></td>
+          <td>A</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="bag6_mc" value="2.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="bag6_p2o5" value="40.8" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="bag6_f_ppm" value="1700" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="bag6_cl" value="0.6" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="bag6_bd" value="1.05" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="bag6_ca" value="26.2" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag6_pick" value="G" disabled>
+              <button type="button" class="pc-hopt" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt on" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>Y</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag6_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag6_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag6_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag6_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="5" data-group="2"
+            data-mc="2.4" data-p2o5="40.8"
+            data-f="1700" data-cl="0.6"
+            data-ca="26.2" data-bd="1.05"
+            data-height="95.0">
+          <td class="num"><b>5</b></td>
+          <td>A</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="bag5_mc" value="2.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="bag5_p2o5" value="40.8" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="bag5_f_ppm" value="1700" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="bag5_cl" value="0.6" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="bag5_bd" value="1.05" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="bag5_ca" value="26.2" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag5_pick" value="G" disabled>
+              <button type="button" class="pc-hopt" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt on" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>Y</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag5_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag5_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag5_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag5_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        
+        <tr class="pc-sample-row" data-group-row="1">
+          <td class="pc-sample-code">4+3+2+1</td>
+          <td class="pc-sample-silo">A</td>
+          <td class="num pc-cycle">12C</td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="1" name="group1_mc" value="2.1" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="1" name="group1_p2o5" value="40.2" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="1" name="group1_f_ppm" value="1500" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="1" name="group1_cl" value="0.4" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="1" name="group1_bd" value="1" ></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="1" name="group1_ca" value="26.5" ></td>
+          
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td><td></td><td></td>
+          <td class="pc-note pc-sample-note"><textarea class="pc-note" data-note name="group1_note" rows="2" placeholder="ملاحظة كيميائية">عينة الصبح</textarea></td>
+          <td></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="4" data-group="1"
+            data-mc="2.1" data-p2o5="40.2"
+            data-f="1500" data-cl="0.4"
+            data-ca="26.5" data-bd="1"
+            data-height="95.0">
+          <td class="num"><b>4</b></td>
+          <td>A</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="1" name="bag4_mc" value="2.1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="1" name="bag4_p2o5" value="40.2" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="1" name="bag4_f_ppm" value="1500" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="1" name="bag4_cl" value="0.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="1" name="bag4_bd" value="1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="1" name="bag4_ca" value="26.5" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag4_pick" value="G" disabled>
+              <button type="button" class="pc-hopt" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt on" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>G</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag4_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag4_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag4_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note">عينة الصبح</td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag4_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="3" data-group="1"
+            data-mc="2.1" data-p2o5="40.2"
+            data-f="1500" data-cl="0.4"
+            data-ca="26.5" data-bd="1"
+            data-height="95.0">
+          <td class="num"><b>3</b></td>
+          <td>A</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="1" name="bag3_mc" value="2.1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="1" name="bag3_p2o5" value="40.2" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="1" name="bag3_f_ppm" value="1500" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="1" name="bag3_cl" value="0.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="1" name="bag3_bd" value="1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="1" name="bag3_ca" value="26.5" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag3_pick" value="G" disabled>
+              <button type="button" class="pc-hopt" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt on" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>G</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag3_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag3_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag3_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note">عينة الصبح</td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag3_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="2" data-group="1"
+            data-mc="2.1" data-p2o5="40.2"
+            data-f="1500" data-cl="0.4"
+            data-ca="26.5" data-bd="1"
+            data-height="95.0">
+          <td class="num"><b>2</b></td>
+          <td>A</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="1" name="bag2_mc" value="2.1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="1" name="bag2_p2o5" value="40.2" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="1" name="bag2_f_ppm" value="1500" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="1" name="bag2_cl" value="0.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="1" name="bag2_bd" value="1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="1" name="bag2_ca" value="26.5" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag2_pick" value="G" disabled>
+              <button type="button" class="pc-hopt" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt on" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>G</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag2_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag2_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag2_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note">عينة الصبح</td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag2_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="1" data-group="1"
+            data-mc="2.1" data-p2o5="40.2"
+            data-f="1500" data-cl="0.4"
+            data-ca="26.5" data-bd="1"
+            data-height="95.0">
+          <td class="num"><b>1</b></td>
+          <td>A</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="1" name="bag1_mc" value="2.1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="1" name="bag1_p2o5" value="40.2" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="1" name="bag1_f_ppm" value="1500" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="1" name="bag1_cl" value="0.4" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="1" name="bag1_bd" value="1" ></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="1" name="bag1_ca" value="26.5" ></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="0" name="bag1_pick" value="G" disabled>
+              <button type="button" class="pc-hopt" data-opt="Y" data-ro="0" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt on" data-opt="G" data-ro="0" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>G</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag1_im" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag1_over" value="" >
+          </td>
+          <td class="pc-mark">
+            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
+            <input type="hidden" name="bag1_color" value="" >
+          </td>
+          <td class="pc-note pc-bag-note">عينة الصبح</td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag1_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+        
+        
+        <tr class="pc-bag-row" data-bag="10" data-group="">
+          <td class="num"><b>10</b></td>
+          <td>D</td>
+          <td class="num pc-cycle">10C</td>
+          <td class="num" colspan="6">— · — · — · — · — · —</td>
+          <td>—</td><td class="pc-class" data-class>W</td>
+          <td class="pc-codes">—</td>
+          <td class="pc-codes">—</td>
+          <td>—</td><td>—</td><td>—</td><td class="pc-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag10_open_note" rows="2" ></textarea></td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+
+  <div class="ab-top">
+    <p class="ab-sum">صفحة 1 / 1</p>
+    <div class="ab-top__acts">
+      <button class="dcp-btn dcp-btn--primary pc-save" type="submit" >حفظ</button>
+    </div>
+  </div>
+</form>
+
+<div class="ab-pager">
+  
+  <span>صفحة 1 / 1</span>
+  
+</div>
+
+
+
+</main>
+
+
+
+
+<footer class="dcp-foot">
+  <span>QualiPhos ERP · مصنع DCP · إيفرجرو</span>
+  <span>EV-QC-P-10-F-31 · EV-QC-P-10-F-08 · C-1-10</span>
+</footer>
+
+<script>
+(function () {
+  var table = document.querySelector("table.pc");
+  if (!table) return;
+
+  function num(v) { if (v === null || v === undefined || v === "") return null; var n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
+
+  function chemOf(tr) {
+    var out = {};
+    tr.querySelectorAll("[data-chem]").forEach(function (inp) { out[inp.getAttribute("data-chem")] = num(inp.value); });
+    if (!Object.keys(out).length) {
+      var d = tr.dataset;
+      out = { MC: num(d.mc), P2O5: num(d.p2o5), F: num(d.f), CL: num(d.cl), CA: num(d.ca), BD: num(d.bd) };
+    }
+    return out;
+  }
+
+  function recompute(tr) {
+    var chem = chemOf(tr);
+    var pickSelect = tr.querySelector("[data-pick]");
+    var pick = pickSelect ? pickSelect.value : "";
+    var mc = chem.MC, p = chem.P2O5, f = chem.F, cl = chem.CL, ca = chem.CA;
+    var rc = [], wc = [];
+    function add(level, name) { if (level === "R") rc.push(name); else if (level === "W") wc.push(name); }
+    var levels = [];
+    if (mc !== null) { var l = mc > 4 ? "R" : (mc > 3 ? "W" : ""); levels.push(l); add(l, "MC"); }
+    if (p !== null) {
+      var lp = p < 39 ? "R" : (p <= 40.5 ? "W" : (pick === "G" ? "G" : "Y"));
+      levels.push(lp); add(lp, "P2O5");
+    }
+    if (ca !== null) levels.push(ca > 27 ? "B" : (ca < 26 ? "GY" : ""));
+    if (cl !== null) { var lc = cl > 1 ? "R" : ""; levels.push(lc); add(lc, "Cl"); }
+    if (f !== null) { var lf = f > 1800 ? "R" : (f >= 1600 ? "W" : ""); levels.push(lf); add(lf, "F"); }
+    var combo = (ca !== null && ca > 27) && (f !== null && f >= 1600 && f <= 1800);
+    var chemical = "";
+    if (combo || levels.indexOf("R") >= 0) chemical = "R";
+    else if (levels.indexOf("W") >= 0) chemical = "W";
+    else if (levels.indexOf("GY") >= 0) chemical = "GY";
+    else if (levels.indexOf("B") >= 0) chemical = "B";
+    else if (levels.indexOf("Y") >= 0) chemical = "Y";
+    else if (levels.indexOf("G") >= 0) chemical = "G";
+    if (combo) {
+      if (rc.indexOf("Ca") < 0) rc.push("Ca");
+      if (rc.indexOf("F") < 0) rc.push("F");
+      wc = wc.filter(function (x) { return x !== "F"; });
+    }
+
+    var marks = ["im", "over", "color"].map(function (k) {
+      var inp = tr.querySelector('input[name$="_' + k + '"]');
+      return inp ? inp.value : "";
+    });
+    // ترتيب القفزان: أي سبب للاحمر يغلب، وبعده أي سبب للأبيض، وبعده الكيمياء.
+    var hasRed = chemical === "R" || marks.indexOf("R") >= 0;
+    var hasWhite = chemical === "W" || marks.indexOf("W") >= 0;
+    var finalCls = hasRed ? "R" : (hasWhite ? "W" : chemical);
+    if (finalCls === "R") wc = [];
+    else if (finalCls === "W") rc = [];
+    ["IM", "OVER", "COLOR"].forEach(function (name, i) {
+      if (marks[i] === "R") rc.push(name); else if (marks[i] === "W") wc.push(name);
+    });
+    if (finalCls === "R") wc = [];
+    else if (finalCls === "W") rc = [];
+
+    // «الأبيض» في IM/OVER/COLOR مقفول طول ما البجزة حمرا لأي سبب، إلا لو الأحمر
+    // جه من علامة R والكيمياء سليمة — نفس قاعدة السيرفر.
+    var wrapEl = table.closest(".pc-wrap");
+    var lockText = wrapEl ? (wrapEl.getAttribute("data-wlock") || "") : "";
+    var whiteLock = finalCls === "R";
+    Array.prototype.forEach.call(tr.querySelectorAll(".pc-mark .pg-w"), function (b) {
+      var ro = b.getAttribute("data-ro") === "1";
+      b.disabled = ro || whiteLock;
+      b.title = (!ro && whiteLock) ? lockText : "";
+    });
+
+    // الارتفاع لصفوف Y و G بس. أي لون تاني الخانة بتفرغ لـ«—» والاختيار
+    // بيتقفل كمان، فمش بيتحفظ ارتفاع على صف أحمر أو أبيض.
+    var yg = (finalCls === "Y" || finalCls === "G");
+    var pickWrap = tr.querySelector("[data-pick-wrap]");
+    var pickDash = tr.querySelector("[data-pick-dash]");
+    if (pickWrap && pickDash && pickSelect) {
+      pickWrap.hidden = !yg;
+      pickDash.hidden = yg;
+      pickSelect.disabled = !yg || pickSelect.getAttribute("data-ro") === "1";
+      Array.prototype.forEach.call(tr.querySelectorAll("[data-opt]"), function (b) {
+        b.disabled = !yg || b.getAttribute("data-ro") === "1";
+      });
+    }
+
+    // صف الممثلة مالوش تصنيف ولا أسباب — التحاليل بس. الخانات دي على صفوف البجزات.
+    var clsCell = tr.querySelector("[data-class]");
+    if (clsCell) {
+      clsCell.textContent = finalCls ? (finalCls === "GY" ? "G+Y" : finalCls) : "—";
+      clsCell.className = "pc-class" + (finalCls ? " is-" + finalCls : "");
+    }
+    var rcCell = tr.querySelector("[data-rc]");
+    if (rcCell) rcCell.textContent = rc.join("+") || "—";
+    var wcCell = tr.querySelector("[data-wc]");
+    if (wcCell) wcCell.textContent = wc.join("+") || "—";
+  }
+
+  table.addEventListener("click", function (e) {
+    var btn = e.target.closest(".pc-mark button");
+    if (!btn) return;
+    var cell = btn.closest("td.pc-mark");
+    var input = cell.querySelector("input");
+    var value = btn.getAttribute("data-v");
+    input.value = (input.value === value) ? "" : value;
+    cell.querySelectorAll("button").forEach(function (b) {
+      b.classList.toggle("is-on", b.getAttribute("data-v") === input.value);
+    });
+    recompute(btn.closest("tr"));
+  });
+
+  // الاتجاه واحد: تعديل صف الممثلة بيسري على بجزاتها كلها، وتعديل صف البجزة
+  // بيخص البجزة دي بس — مبيوصلش للممثلة ولا لباقي بجزات العينة.
+  table.addEventListener("input", function (e) {
+    var inp = e.target.closest("[data-chem]");
+    if (!inp) return;
+    var gid = inp.getAttribute("data-group");
+    var code = inp.getAttribute("data-chem");
+    var tr = inp.closest("tr");
+    if (!gid) { recompute(tr); return; }
+    if (tr && tr.classList.contains("pc-sample-row")) {
+      Array.prototype.forEach.call(
+        table.querySelectorAll('tr.pc-bag-row[data-group="' + gid + '"] [data-chem="' + code + '"]'),
+        function (other) { other.value = inp.value; }
+      );
+      Array.prototype.forEach.call(
+        table.querySelectorAll('tr[data-group="' + gid + '"], tr[data-group-row="' + gid + '"]'),
+        recompute
+      );
+      return;
+    }
+    recompute(tr);
+  });
+
+  // الارتفاع: ↑105 و ↓105 جنب بعض، واللي مختاره هو اللي غامق والتاني باهت
+  function paintHeight(tr) {
+    var inp = tr.querySelector("[data-pick]");
+    if (!inp) return;
+    Array.prototype.forEach.call(tr.querySelectorAll("[data-opt]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-opt") === inp.value);
+    });
+  }
+
+  table.addEventListener("click", function (e) {
+    var opt = e.target.closest("[data-opt]");
+    if (!opt) return;
+    var tr = opt.closest("tr");
+    var inp = tr.querySelector("[data-pick]");
+    if (!inp || inp.disabled || opt.disabled) return;
+    inp.value = opt.getAttribute("data-opt");
+    paintHeight(tr);
+    recompute(tr);
+  });
+
+  table.addEventListener("change", function (e) {
+    if (e.target.matches("[data-pick]")) recompute(e.target.closest("tr"));
+  });
+
+  Array.prototype.forEach.call(table.querySelectorAll("tr[data-bag]"), function (tr) {
+    paintHeight(tr);
+    tr.querySelectorAll(".pc-mark button").forEach(function (b) {
+      var inp = b.closest("td.pc-mark").querySelector("input");
+      b.classList.toggle("is-on", b.getAttribute("data-v") === inp.value);
+    });
+  });
+})();
+</script>
+<script>
+// الشيت بيتزحلق مع الصفحة عادي، وصف العناوين بيفضل مثبت تحت الشريط العلوي
+// وانت نازل. الصندوق مالوش سكرول رأسي (ارتفاعه على قد الجدول)، فالتثبيت
+// بيتعمل بإزاحة صف العناوين بمقدار اللي الصفحة اتزحلقته — والعمود الأول
+// مثبته CSS لأن الصندوق بيسكرول أفقي.
+(function () {
+  var wrap = document.querySelector(".pc-wrap");
+  if (!wrap) return;
+  var table = wrap.querySelector("table.pc");
+  var thead = table ? table.tHead : null;
+  if (!table || !thead) return;
+  var bar = document.querySelector(".dcp-top");
+  var pending = false;
+
+  function fit() {
+    pending = false;
+    var barHeight = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--pc-top", barHeight + "px");
+    var box = wrap.getBoundingClientRect();
+    var headHeight = thead.getBoundingClientRect().height || 0;
+    var room = Math.max(0, table.getBoundingClientRect().height - headHeight);
+    var shift = Math.min(Math.max(0, barHeight - box.top), room);
+    thead.style.transform = shift > 0.5 ? "translateY(" + Math.round(shift) + "px)" : "";
+  }
+
+  // rAF بيتأخر أو بيقف في التابات اللي مش ظاهرة وأثناء السحب السريع، فبنعمل
+  // احتياطي بـ setTimeout كمان — نفس الحساب، مرة واحدة.
+  function queue() {
+    if (pending) return;
+    pending = true;
+    var done = false;
+    function run() {
+      if (done) return;
+      done = true;
+      fit();
+    }
+    window.requestAnimationFrame(run);
+    window.setTimeout(run, 90);
+  }
+
+  fit();
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+  window.addEventListener("scroll", queue, { passive: true });
+})();
+</script>
+
+
+<script>
+// تبديل الثيم: بيتبدّل في الصفحة على طول، وبيتحفظ على المستخدم.
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function paint(theme) {
+    root.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07160f' : '#ffffff');
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    paint(next);
+    var body = new FormData();
+    body.append('theme', next);
+    fetch(btn.dataset.themeUrl, {
+      method: 'POST',
+      body: body,
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': 'MBbINxcErgalHbEYWFwTdUJ7sHGv0YhKUqhdrqzlXSXNan3n8Y40L2u3s8bfrxmD' },
+      credentials: 'same-origin'
+    }).catch(function () {
+      var form = document.createElement('form');
+      form.method = 'post';
+      form.action = btn.dataset.themeUrl;
+      var input = document.createElement('input');
+      input.type = 'hidden'; input.name = 'theme'; input.value = next;
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
+    });
+  });
+})();
+</script>
+<style>
+  /* وميض الرقم اللي اتفتح من سجل النشاط: ١٠ ثواني وبعدها يهدى لوحده */
+  @keyframes dcp-focus-flash {
+    0%, 100% { background-image: none; }
+    50% { background-image: linear-gradient(color-mix(in srgb, var(--primary) 42%, transparent), color-mix(in srgb, var(--primary) 42%, transparent)); }
+  }
+  tr.is-focus > td { animation: dcp-focus-flash 1.1s ease-in-out 9; }
+  .is-focus { scroll-margin-block: 40vh; }
+</style>
+<script>
+// القفز للرقم اللي جاي من سجل النشاط ووميضه ١٠ ثواني
+(function () {
+  // بندوّر على أقرب حاوية بتتزحلق (شيت الطن مثلًا) ونوسّط الصف جواها،
+  // عشان الصفحة نفسها ما تنطش والهيدر يفضل مكانه.
+  function scrollerOf(el) {
+    var node = el.parentElement;
+    while (node && node !== document.body) {
+      var style = window.getComputedStyle(node);
+      var scrollable = /(auto|scroll)/.test(style.overflowY) || /(auto|scroll)/.test(style.overflow);
+      if (scrollable && node.scrollHeight > node.clientHeight + 4) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function jump() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id) return;
+    // focus-batch-<key>: المرتجع الجماعي كله بيتعلّم مرة واحدة
+    var targets = [];
+    if (id.indexOf('focus-batch-') === 0) {
+      var key = id.slice('focus-batch-'.length);
+      targets = Array.prototype.slice.call(
+        document.querySelectorAll('tr[data-batch="' + key.replace(/"/g, '') + '"]')
+      );
+    } else {
+      var el = document.getElementById(id);
+      if (el) targets = [el];
+    }
+    if (!targets.length) return;
+    // بنشيل الـ# من الرابط بعد ما مسكناه، عشان المتصفح ما يعملش قفزة تانية لوحده
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    var first = targets[0];
+    var box = scrollerOf(first);
+    if (box) {
+      var boxRect = box.getBoundingClientRect();
+      var elRect = first.getBoundingClientRect();
+      box.scrollTop += (elRect.top - boxRect.top) - (box.clientHeight / 2) + (elRect.height / 2);
+    } else {
+      first.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+    targets.forEach(function (node) { node.classList.add('is-focus'); });
+    setTimeout(function () {
+      targets.forEach(function (node) { node.classList.remove('is-focus'); });
+    }, 10000);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', jump);
+  } else {
+    jump();
+  }
+})();
+</script>
+<script>
+// تسجيل الـservice worker: بيخزّن الملفات الثابتة بس، وصفحة «لا يوجد اتصال».
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
+

@@ -1,0 +1,68 @@
+{
+ "body": "{\"ok\": true, \"closed\": 1}",
+ "db": {
+  "accounts.User": {
+   "added": [],
+   "changed": [
+    {
+     "after": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أخصائي أ",
+      "id": 7,
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "last_login": "2026-12-25T08:00:00+00:00",
+      "last_name": "",
+      "password": "md5$h9ujZGHvqmGez97VWK23IR$<uuid>",
+      "role": "specialist",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "spec_a"
+     },
+     "before": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أخصائي أ",
+      "id": 7,
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "last_login": null,
+      "last_name": "",
+      "password": "md5$h9ujZGHvqmGez97VWK23IR$<uuid>",
+      "role": "specialist",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "spec_a"
+     },
+     "id": 7
+    }
+   ],
+   "removed": []
+  },
+  "dcp.SalesNoticeSeen": {
+   "added": [
+    {
+     "id": 2,
+     "notice": 1,
+     "seen_at": "2026-12-25T08:00:00+00:00",
+     "user": 7
+    }
+   ],
+   "changed": [],
+   "removed": []
+  }
+ },
+ "html_sha256": "b5020fb75f12ac85916c25913cbb9ed36f9348a763be229b7a80c4565e077c89",
+ "messages": [],
+ "mode": "data",
+ "path": "/sales/notices/seen/",
+ "redirect_chain": [],
+ "role": "specialist",
+ "scenario": "sales_notices_seen",
+ "status": 200
+}
