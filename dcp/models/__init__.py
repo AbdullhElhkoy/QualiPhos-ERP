@@ -4,8 +4,16 @@ Everything is re-exported explicitly, including the underscore names, so
 ``dcp.models.<name>`` keeps working for the rest of the project.
 """
 
-from .choices import (
+from .chat import (
+    settings,
+    models,
+    timezone,
     _,
+    ChatRoom,
+    ChatMessage,
+    ChatRead,
+)
+from .choices import (
     PROPERTIES,
     PROPERTY_CODES,
     PROPERTY_LABELS,
@@ -33,9 +41,6 @@ from .choices import (
 )
 from .logistics import (
     Decimal,
-    settings,
-    models,
-    timezone,
     Bag,
     DcpReport,
     PackingBatch,
@@ -75,9 +80,6 @@ from .returns import (
     CustomerReturnDisposal,
 )
 from ._legacy import (
-    ChatRoom,
-    ChatMessage,
-    ChatRead,
     SalesNotification,
     trim_decimal,
     SalesNotificationItem,
@@ -98,7 +100,13 @@ from ._legacy import (
 )
 
 __all__ = [
+    "settings",
+    "models",
+    "timezone",
     "_",
+    "ChatRoom",
+    "ChatMessage",
+    "ChatRead",
     "PROPERTIES",
     "PROPERTY_CODES",
     "PROPERTY_LABELS",
@@ -124,9 +132,6 @@ __all__ = [
     "SALES_UNIT_LABELS",
     "SALES_KIND_LABELS",
     "Decimal",
-    "settings",
-    "models",
-    "timezone",
     "Bag",
     "DcpReport",
     "PackingBatch",
@@ -158,9 +163,6 @@ __all__ = [
     "SpecSheet",
     "CustomerReturn",
     "CustomerReturnDisposal",
-    "ChatRoom",
-    "ChatMessage",
-    "ChatRead",
     "SalesNotification",
     "trim_decimal",
     "SalesNotificationItem",
