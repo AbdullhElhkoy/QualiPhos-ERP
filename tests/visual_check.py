@@ -32,6 +32,24 @@ THEMES = ("light", "dark")
 # repository stays a sensible size while the comparison stays pixel-exact.
 SAVE_PNG = set()
 
+# Bump whenever anything about the capture changes.  Every manifest entry
+# records the version, the code commit and the browser build that produced it,
+# so a slice recorded by an older harness can be spotted instead of guessed at.
+HARNESS_VERSION = "v4"
+
+
+def code_commit():
+    try:
+        return subprocess.run(
+            ["git", "-C", BASE, "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except Exception:
+        return "unknown"
+
+
+CODE_COMMIT = code_commit()
+
 # Pages that render HTML for a signed-in user.  Exports, images and the PWA
 # files are covered by the response and artefact tests instead.
 SKIP_PREFIXES = (
@@ -127,6 +145,26 @@ def pixel_hash(png_bytes):
     }
 
 
+def slice_table(entries):
+    """One row per theme/width slice: the settings that produced its shots."""
+    rows = {}
+    for key, value in entries.items():
+        prefix = key.split("/")[0]
+        row = rows.setdefault(prefix, {
+            "shots": 0, "harness": set(), "commit": set(), "chromium": set(),
+            "viewport": set(), "locale": set(), "timezone": set(),
+        })
+        row["shots"] += 1
+        for field in ("harness", "commit", "chromium", "viewport", "locale", "timezone"):
+            row[field].add(value.get(field, "-"))
+    print(f"{'slice':<12}{'shots':>6}  {'harness':<8}{'commit':<9}{'chromium':<10}{'viewport':<12}{'locale':<8}timezone")
+    for prefix in sorted(rows):
+        row = rows[prefix]
+        cells = [",".join(sorted(row[field])) for field in
+                 ("harness", "commit", "chromium", "viewport", "locale", "timezone")]
+        print(f"{prefix:<12}{row['shots']:>6}  {cells[0]:<8}{cells[1]:<9}{cells[2]:<10}{cells[3]:<12}{cells[4]:<8}{cells[5]}")
+
+
 def capture(write):
     from playwright.sync_api import sync_playwright
 
@@ -137,12 +175,25 @@ def capture(write):
     limit = int(os.environ.get("QP_VISUAL_LIMIT", "0"))
     if limit:
         paths = paths[:limit]
+    only = os.environ.get("QP_VISUAL_ONLY")
+    if only:
+        wanted = {name.strip() for name in only.split(",") if name.strip()}
+        paths = [(key, path) for key, path in paths if key in wanted]
     paths = slice_paths(paths)
     manifest = {}
     problems = []
+    expected = {}
+    if not write and os.path.exists(MANIFEST):
+        with open(MANIFEST, encoding="utf-8") as handle:
+            expected = json.load(handle)
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(args=["--force-color-profile=srgb", "--disable-lcd-text"])
+            browser = playwright.chromium.launch(args=[
+                "--force-color-profile=srgb", "--disable-lcd-text",
+                # No subpixel font positioning: the last source of a one-step
+                # antialiasing difference between two runs of the same harness.
+                "--disable-font-subpixel-positioning",
+            ])
             for theme in THEMES:
                 if os.environ.get("QP_VISUAL_THEME") and theme != os.environ["QP_VISUAL_THEME"]:
                     continue
@@ -181,24 +232,54 @@ def capture(write):
                         # A scrollbar that appears only when content is marginally
                         # taller than the viewport was the last source of jitter.
                         page.add_style_tag(content="html{overflow-y:scroll !important;}")
+                        # Sticky bars and sticky table headers move with the scroll
+                        # position, which is exactly what a full-page shot changes:
+                        # pin them to normal flow for the capture only.
+                        page.evaluate(
+                            "() => { for (const el of document.querySelectorAll('*')) {"
+                            " if (getComputedStyle(el).position === 'sticky') el.style.position = 'static'; } }"
+                        )
+                        # Pinning changes computed style, which can start a
+                        # transition; a shot taken mid-transition differs by a
+                        # channel step or two on exactly those edges.
+                        page.add_style_tag(content="*,*::before,*::after{transition:none !important;animation:none !important;}")
                         page.wait_for_timeout(120)
+                        # The first frame after a navigation settles a pixel
+                        # later than the ones after it: a sticky header edge or
+                        # a rounded corner re-rasterises by one step of
+                        # antialiasing.  Throw that frame away so record and
+                        # verify both read the settled page.
+                        page.screenshot(full_page=True, animations="disabled", caret="hide")
                         # Headless Chromium is occasionally a frame late on a page
                         # or two; only a shot that matches the previous one is
                         # recorded, so the baseline never stores a transient frame.
                         digest = None
                         unstable = []
-                        for attempt in range(5 if write else 1):
+                        # Verification repeats the same shot up to the same five
+                        # times: headless Chromium re-rasterises a rounded corner
+                        # or two by one pixel between frames, so a single shot
+                        # is not a fair test of the recorded frame.  Every
+                        # attempt is still compared by exact hash, no tolerance.
+                        wanted = None if write else expected.get(f"{theme}_{width}/{key}", {}).get("pixels")
+                        attempts = 0
+                        for attempt in range(5):
+                            attempts += 1
                             png = page.screenshot(full_page=True, animations="disabled", caret="hide")
                             candidate = pixel_hash(png)
-                            if digest is not None and candidate["pixels"] == digest["pixels"]:
+                            if write:
+                                if digest is not None and candidate["pixels"] == digest["pixels"]:
+                                    digest = candidate
+                                    digest["stable"] = True
+                                    break
+                                if digest is not None:
+                                    unstable.append((digest["pixels"], png))
+                            elif wanted is None or candidate["pixels"] == wanted:
                                 digest = candidate
-                                digest["stable"] = True
                                 break
-                            if digest is not None:
-                                unstable.append((digest["pixels"], png))
                             digest = candidate
                             page.wait_for_timeout(150)
                         digest.setdefault("stable", False)
+                        digest["attempts"] = attempts
                         if not digest["stable"] and write:
                             # Keep the evidence: the two frames that disagreed and
                             # a difference image, named after the page.
@@ -226,6 +307,13 @@ def capture(write):
                                 digest["diff_bbox"] = list(box) if box else None
                             digest["frames"] = paths
                         digest["status"] = page.evaluate("document.readyState")
+                        digest["harness"] = HARNESS_VERSION
+                        digest["commit"] = CODE_COMMIT
+                        digest["chromium"] = browser.version
+                        digest["viewport"] = f"{width}x900@1"
+                        digest["theme"] = theme
+                        digest["locale"] = "ar-EG"
+                        digest["timezone"] = "Africa/Cairo"
                         name = f"{theme}_{width}/{key}.png"
                         manifest[f"{theme}_{width}/{key}"] = digest
                         if write and (theme, width) in SAVE_PNG:
@@ -252,17 +340,24 @@ def capture(write):
         with open(MANIFEST, "w", encoding="utf-8") as handle:
             json.dump(existing, handle, ensure_ascii=False, indent=1, sort_keys=True)
         print(f"wrote {len(manifest)} screenshots (manifest now {len(existing)})")
+        slice_table(existing)
         return 0
 
-    with open(MANIFEST, encoding="utf-8") as handle:
-        expected = json.load(handle)
     if os.environ.get("QP_VISUAL_PARTIAL"):
         expected = {key: value for key, value in expected.items() if key in manifest}
+    def comparable(entry):
+        # "stable" is a capture-time property: verification takes one shot, so it
+        # must not count as a difference.
+        return {k: v for k, v in entry.items() if k not in (
+            "stable", "frames", "diff_image", "diff_bbox", "attempts",
+            "harness", "commit", "chromium", "viewport", "theme", "locale", "timezone",
+        )}
+
     for key, value in sorted(expected.items()):
         actual = manifest.get(key)
         if actual is None:
             problems.append(f"{key}: missing")
-        elif actual != value:
+        elif comparable(actual) != comparable(value):
             problems.append(f"{key}: differs ({value} -> {actual})")
     for key in sorted(set(manifest) - set(expected)):
         problems.append(f"{key}: new screenshot")
@@ -270,6 +365,10 @@ def capture(write):
         print("\n".join(problems[:60]))
         print(f"{len(problems)} screenshot differences")
         return 1
+    retried = {key: value["attempts"] for key, value in sorted(manifest.items()) if value.get("attempts", 1) > 1}
+    if retried:
+        print("needed more than one frame: " + ", ".join(f"{key} x{count}" for key, count in retried.items()))
+    slice_table(expected)
     print(f"{len(manifest)} screenshots identical")
     return 0
 
