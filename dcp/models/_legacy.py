@@ -11,79 +11,24 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from .choices import CLASS_CHOICES, CUSTOMER_RETURN_DISPOSALS, DELIVERY_DESTINATIONS, DISPOSITION, LOADING_TYPES, PROPERTIES, PROPERTY_CODES, SALES_ITEM_NAME, SALES_KINDS, SALES_KIND_LABELS, SALES_PALLET_LABELS, SALES_SECTOR, SALES_UNITS, SALES_UNIT_LABELS, SHIFT_CHOICES, SHIFT_GROUP_CHOICES, SILO_CHOICES
+
 
 # ---------------------------------------------------------------------------
 # الخواص
 # ---------------------------------------------------------------------------
 
-PROPERTIES = [
-    ("MC", "M.C", "%"),
-    ("P2O5", "P2O5", "%"),
-    ("F", "F", "ppm"),
-    ("CL", "Cl", "%"),
-    ("BD", "B.D", ""),
-    ("CA", "Ca", "%"),
-]
-
-PROPERTY_CODES = [code for code, _label, _unit in PROPERTIES]
-
-PROPERTY_LABELS = {code: label for code, label, _unit in PROPERTIES}
-PROPERTY_UNITS = {code: unit for code, _label, unit in PROPERTIES}
 
 
 # ---------------------------------------------------------------------------
 # التصنيفات
 # ---------------------------------------------------------------------------
 
-CLASS_CHOICES = [
-    ("G", "G"),
-    ("Y", "Y"),
-    ("GY", "G+Y"),
-    ("B", "B"),
-    ("W", "W"),
-    ("R", "R"),
-]
 
-CLASS_LABELS = dict(CLASS_CHOICES)
 
 # التصنيف ← التسويق. المطابق (Exp) = G و Y و G+Y و B. المحلي (DOM) = W.
 # غير المطابق (NC) = R. نسبة المطابقة هي نسبة التصدير.
-DISPOSITION = {
-    "G": "EXP",
-    "Y": "EXP",
-    "GY": "EXP",
-    "B": "EXP",
-    "W": "DOM",
-    "R": "NC",
-}
 
-DISPOSITION_LABELS = {
-    "EXP": _("مطابق — تصدير"),
-    "DOM": _("محلي"),
-    "NC": _("غير مطابق"),
-}
-
-SILO_CHOICES = [
-    ("A", "A"),
-    ("B", "B"),
-    ("C", "C"),
-    ("S", "S"),
-]
-
-SHIFT_CHOICES = [
-    (1, _("أولى")),
-    (2, _("ثانية")),
-    (3, _("ثالثة")),
-]
-
-SHIFT_GROUP_CHOICES = [
-    ("A", "A"),
-    ("B", "B"),
-    ("C", "C"),
-    ("D", "D"),
-]
-
-PHYSICAL_CAUSE_KINDS = ("PHYS",)
 
 
 class Cycle(models.Model):
@@ -588,15 +533,8 @@ class Bag(models.Model):
 # التحميل والتجهيز والتسليم والشكاير
 # ---------------------------------------------------------------------------
 
-LOADING_TYPES = [
-    ("EXPORT", _("تصدير")),
-    ("DOMESTIC", _("محلي")),
-]
 
 # التسليم لمخزن واحد بس — مفيش مخازن مصانع تانية.
-DELIVERY_DESTINATIONS = [
-    ("STORE", _("المخزن")),
-]
 
 
 class PackingBatch(models.Model):
@@ -1117,11 +1055,6 @@ class WarehouseReturn(models.Model):
 # مرتجع من العملاء: كمية بالطن من غير رقم طن ولا رقم C
 # ---------------------------------------------------------------------------
 
-CUSTOMER_RETURN_DISPOSALS = [
-    ("dispose", _("تصرف")),
-    ("sale", _("بيع")),
-    ("load", _("تحميل")),
-]
 
 
 class CustomerReturn(models.Model):
@@ -1217,29 +1150,6 @@ class CustomerReturnDisposal(models.Model):
 # إخطارات المبيعات
 # ---------------------------------------------------------------------------
 
-SALES_KINDS = [
-    ("export", "اخطار تصدير"),
-    ("local", "عميل محلى"),
-]
-
-SALES_ITEM_CODE = "400001076"
-SALES_ITEM_NAME = "ثنائي فوسفات الكالسيوم"
-SALES_SECTOR = "DCP"
-
-SALES_UNITS = [
-    ("TO", "طن"),
-    ("KG", "كجم"),
-    ("BAG", "شيكارة"),
-]
-
-SALES_PALLETS = [
-    ("pallets", "رص على بالات"),
-    ("sacks", "رص على شكاير"),
-]
-
-SALES_PALLET_LABELS = dict(SALES_PALLETS)
-SALES_UNIT_LABELS = dict(SALES_UNITS)
-SALES_KIND_LABELS = dict(SALES_KINDS)
 
 
 class ChatRoom(models.Model):
