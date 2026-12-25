@@ -7,6 +7,7 @@ table against the pristine fixture state.
 """
 
 from django.contrib.messages import get_messages
+from django.db import connection
 from django.test import TestCase
 
 from tests.fixtures_data import build_fixtures
@@ -24,6 +25,18 @@ from tests.support import (
 )
 
 import hashlib
+import os
+
+
+# The sales lists run SalesNotification.objects.filter(kind=...) with no
+# order_by, so on PostgreSQL the row order follows whatever the database
+# returns and a full run shows a different order than an isolated one.  That is
+# a pre-existing bug (REFACTOR_NOTES.md section 10) and it is not fixed here, so
+# PostgreSQL keeps its own POST goldens, recorded from the pre-split code.  The
+# comparison stays byte-exact; only the reference differs per engine.
+GOLDEN_PREFIX = os.environ.get("QP_POST_GOLDEN") or (
+    "post_pg" if connection.vendor == "postgresql" else "post"
+)
 
 
 class PostFlowTests(TestCase):
@@ -89,7 +102,7 @@ class PostFlowTests(TestCase):
                 snapshot = self._snapshot(scenario, scenario.role, response, "empty")
             else:
                 snapshot = self._replay(scenario)
-        store_or_compare(f"post/{scenario.key}", snapshot)
+        store_or_compare(f"{GOLDEN_PREFIX}/{scenario.key}", snapshot)
 
     def _replay(self, scenario):
         """Submit the form the page renders, filled with what is already on it."""
