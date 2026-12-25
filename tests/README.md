@@ -26,3 +26,23 @@ python tests/visual_check.py --write
 Golden files live in `tests/golden/`. The clock, `random` and UUIDs are pinned in
 `tests/support.py`; fixture data (one user per role, one per shift group, data for
 every section) is in `tests/fixtures_data.py`.
+
+## PostgreSQL
+
+The suite has to pass on SQLite and on a local PostgreSQL. The server is a
+micromamba environment, not a system service, so it has to be started again
+after a sandbox restart:
+
+```bash
+~/bin/micromamba create -y -p ~/pg18 -c conda-forge postgresql=18   # once
+export PATH=$HOME/pg18/bin:$PATH
+initdb -D /tmp/qp-pgdata -U postgres --auth=trust -E UTF8           # once
+pg_ctl -D /tmp/qp-pgdata -o "-p 5433 -k /tmp -c listen_addresses=127.0.0.1" -l /tmp/qp-pg.log start
+createdb -h 127.0.0.1 -p 5433 -U postgres qualiphos                 # once
+python manage.py test tests --settings=tests.settings_pg
+```
+
+Ids have to start from the same place on both engines: PostgreSQL sequences are
+not rolled back with the test transaction, so `reset_sequences()` runs before
+the fixtures and before each POST scenario. Without it every scenario URL that
+carries a pk points at another row and returns 404.
