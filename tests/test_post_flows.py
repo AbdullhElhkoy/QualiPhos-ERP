@@ -18,6 +18,7 @@ from tests.support import (
     dump_db,
     frozen_time,
     normalize_text,
+    reset_sequences,
     seed_random,
     store_or_compare,
 )
@@ -32,6 +33,13 @@ class PostFlowTests(TestCase):
             seed_random()
             cls.fx = build_fixtures()
         cls.baseline = dump_db()
+
+    def setUp(self):
+        # Ids written by a scenario have to come out the same in every test:
+        # PostgreSQL sequences are not rolled back with the transaction, SQLite
+        # ones are, so without this the second test in the class writes ids the
+        # first one already used up.
+        reset_sequences()
 
     # -- helpers ---------------------------------------------------------
     def _client(self, role, language="ar"):

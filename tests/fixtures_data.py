@@ -85,6 +85,9 @@ def _user(username, name, role, shift="", **extra):
 
 def build_fixtures():
     """Create the whole dataset; returns a dict of the objects scenarios need."""
+    from tests.support import reset_sequences
+
+    reset_sequences()
     today = date(2026, 12, 25)
 
     # -- users ------------------------------------------------------------

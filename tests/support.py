@@ -74,6 +74,25 @@ _UUID_DASHED = re.compile(
 )
 
 
+def reset_sequences():
+    """Make primary keys start from the same place on every database.
+
+    PostgreSQL sequences are not transactional, so ids keep climbing from one
+    test class to the next; a scenario URL that carries a pk then points at a
+    different row and the golden comparison fails for a reason that has nothing
+    to do with the code.  SQLite has no sequences, so this is a no-op there.
+    """
+    from django.apps import apps
+    from django.core.management.color import no_style
+    from django.db import connection
+
+    models = list(apps.get_app_config("dcp").get_models()) + list(apps.get_app_config("accounts").get_models())
+    statements = connection.ops.sequence_reset_sql(no_style(), models)
+    with connection.cursor() as cursor:
+        for statement in statements:
+            cursor.execute(statement)
+
+
 def normalize_text(text):
     """Strip the only two things that legitimately change between runs."""
     text = _CSRF_INPUT.sub(r"\1<CSRF>\2", text)
