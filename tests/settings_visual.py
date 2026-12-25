@@ -11,7 +11,9 @@ os.environ.setdefault("DJANGO_DEBUG", "0")
 
 from config.settings import *  # noqa: F401,F403,E402
 
-DEBUG = False
+# DEBUG stays on for the screenshot server only: runserver serves static files
+# from the app when DEBUG is on, and without them every page renders unstyled.
+DEBUG = True
 SECURE_SSL_REDIRECT = False
 SECURE_HSTS_SECONDS = 0
 SESSION_COOKIE_SECURE = False

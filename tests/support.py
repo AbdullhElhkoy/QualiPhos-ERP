@@ -304,6 +304,7 @@ def workbook_digest(blob):
             "widths": {key: dim.width for key, dim in sorted(sheet.column_dimensions.items())},
             "heights": {key: dim.height for key, dim in sorted(sheet.row_dimensions.items())},
             "freeze": sheet.freeze_panes,
+            "rtl": bool(sheet.sheet_view.rightToLeft),
             "rows": rows,
         })
     return digest
