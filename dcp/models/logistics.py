@@ -1,4 +1,4 @@
-"""logistics: moved verbatim out of dcp/views.py."""
+"""logistics: moved verbatim out of dcp/models.py."""
 
 from decimal import Decimal
 from django.conf import settings

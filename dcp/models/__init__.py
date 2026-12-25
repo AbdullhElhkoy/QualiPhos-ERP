@@ -1,7 +1,7 @@
 """dcp.models package: the names that used to live in dcp/models.py.
 
-Everything is re-exported explicitly, including the underscore names, so
-``dcp.models.<name>`` keeps working for the rest of the project.
+Every model and constant is re-exported explicitly so ``dcp.models.<name>``
+keeps working for the rest of the project.
 """
 
 from .chat import (
@@ -48,18 +48,25 @@ from .church import (
     ChurchIndustrialIssue,
     ChurchAcidIssue,
 )
-from .logistics import (
+from .loading import (
     Decimal,
+    Customer,
+    LOADING_SECTIONS,
+    ExportBagsLoading,
+    ExportBagsContainer,
+    LOCAL_LOADING_KINDS,
+    LocalLoading,
+    LocalLoadingRow,
+)
+from .logistics import (
     Bag,
     PackingBatch,
     PackingBoxNumbers,
     Country,
-    Customer,
     PREPARATION_SECTIONS,
     Preparation,
     SackGroup,
     PackingSpec,
-    LOADING_SECTIONS,
     LoadingSlip,
     LoadingSlipLine,
     Loading,
@@ -94,13 +101,6 @@ from .sales import (
     SalesInstalment,
     SalesNotice,
     SalesNoticeSeen,
-)
-from ._legacy import (
-    ExportBagsLoading,
-    ExportBagsContainer,
-    LOCAL_LOADING_KINDS,
-    LocalLoading,
-    LocalLoadingRow,
 )
 
 __all__ = [
@@ -143,16 +143,21 @@ __all__ = [
     "ChurchIndustrialIssue",
     "ChurchAcidIssue",
     "Decimal",
+    "Customer",
+    "LOADING_SECTIONS",
+    "ExportBagsLoading",
+    "ExportBagsContainer",
+    "LOCAL_LOADING_KINDS",
+    "LocalLoading",
+    "LocalLoadingRow",
     "Bag",
     "PackingBatch",
     "PackingBoxNumbers",
     "Country",
-    "Customer",
     "PREPARATION_SECTIONS",
     "Preparation",
     "SackGroup",
     "PackingSpec",
-    "LOADING_SECTIONS",
     "LoadingSlip",
     "LoadingSlipLine",
     "Loading",
@@ -179,9 +184,4 @@ __all__ = [
     "SalesInstalment",
     "SalesNotice",
     "SalesNoticeSeen",
-    "ExportBagsLoading",
-    "ExportBagsContainer",
-    "LOCAL_LOADING_KINDS",
-    "LocalLoading",
-    "LocalLoadingRow",
 ]

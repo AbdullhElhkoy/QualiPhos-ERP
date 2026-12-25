@@ -1,62 +1,12 @@
-"""QualiPhos ERP — نموذج البيانات.
-
-كل رقم بجزة هو سجل واحد بحالة واحدة. البجزة بتتولد في تقرير مصنع DCP،
-والرقم لازم يكون موجود هنا قبل أي حركة عليه.
-"""
+"""loading: moved verbatim out of dcp/models.py."""
 
 from decimal import Decimal
-
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-
-from .choices import CLASS_CHOICES, CUSTOMER_RETURN_DISPOSALS, DELIVERY_DESTINATIONS, DISPOSITION, LOADING_TYPES, PROPERTIES, PROPERTY_CODES, SALES_ITEM_NAME, SALES_KINDS, SALES_KIND_LABELS, SALES_PALLET_LABELS, SALES_SECTOR, SALES_UNITS, SALES_UNIT_LABELS, SHIFT_CHOICES, SHIFT_GROUP_CHOICES, SILO_CHOICES
-
-from .reference import Cycle, Reason
-
-from .production import Bag, DcpReport
-
+from .production import DcpReport
 from .logistics import Customer, LOADING_SECTIONS
-
-
-
-# ---------------------------------------------------------------------------
-# الخواص
-# ---------------------------------------------------------------------------
-
-
-
-# ---------------------------------------------------------------------------
-# التصنيفات
-# ---------------------------------------------------------------------------
-
-
-
-# التصنيف ← التسويق. المطابق (Exp) = G و Y و G+Y و B. المحلي (DOM) = W.
-# غير المطابق (NC) = R. نسبة المطابقة هي نسبة التصدير.
-
-
-
-# ---------------------------------------------------------------------------
-# التحميل والتجهيز والتسليم والشكاير
-# ---------------------------------------------------------------------------
-
-
-# التسليم لمخزن واحد بس — مفيش مخازن مصانع تانية.
-
-
-
-# ---------------------------------------------------------------------------
-# مرتجع من العملاء: كمية بالطن من غير رقم طن ولا رقم C
-# ---------------------------------------------------------------------------
-
-
-
-# ---------------------------------------------------------------------------
-# إخطارات المبيعات
-# ---------------------------------------------------------------------------
-
 
 
 class ExportBagsLoading(models.Model):
@@ -113,6 +63,7 @@ class ExportBagsLoading(models.Model):
         )
 
 
+
 class ExportBagsContainer(models.Model):
     """حاوية في قائمة بجزات التصدير: رقمها ووزنها القائم والصافي."""
 
@@ -140,15 +91,11 @@ class ExportBagsContainer(models.Model):
 
 
 
-# مصادر صرف البجزات لمصنع حمض الفسفوريك: المستخدم بيختار المصدر لكل تسجيل.
-# مصدر قديم اتشال من القايمة: صفوفه القديمة بتفضل في الجدول وبتتعرض باسمها.
-
-
-
 LOCAL_LOADING_KINDS = [
     ("فرش", _("فرش")),
     ("بالتات", _("بالتات")),
 ]
+
 
 
 class LocalLoading(models.Model):
@@ -211,6 +158,7 @@ class LocalLoading(models.Model):
         return sum((row.net_wt for row in self.rows.all()), Decimal("0"))
 
 
+
 class LocalLoadingRow(models.Model):
     """سطر في قائمة التحميل المحلي: نوع التحميل (فرش/بالتات) والوزن القائم والصافي."""
 
@@ -231,3 +179,4 @@ class LocalLoadingRow(models.Model):
 
     def __str__(self):
         return f"{self.loading_type} — {self.net_wt}"
+

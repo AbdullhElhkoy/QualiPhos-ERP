@@ -1,4 +1,4 @@
-"""church: moved verbatim out of dcp/views.py."""
+"""church: moved verbatim out of dcp/models.py."""
 
 from django.conf import settings
 from django.db import models

@@ -1,4 +1,4 @@
-"""choices: moved verbatim out of dcp/views.py."""
+"""choices: moved verbatim out of dcp/models.py."""
 
 from django.utils.translation import gettext_lazy as _
 

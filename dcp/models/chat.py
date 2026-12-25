@@ -1,4 +1,4 @@
-"""chat: moved verbatim out of dcp/views.py."""
+"""chat: moved verbatim out of dcp/models.py."""
 
 from django.conf import settings
 from django.db import models

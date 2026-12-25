@@ -1,4 +1,4 @@
-"""returns: moved verbatim out of dcp/views.py."""
+"""returns: moved verbatim out of dcp/models.py."""
 
 from decimal import Decimal
 from django.conf import settings
@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from .choices import CUSTOMER_RETURN_DISPOSALS
 from .production import DcpReport
 from .logistics import Customer
+from .sales import trim_decimal
 
 
 class CustomerReturn(models.Model):
