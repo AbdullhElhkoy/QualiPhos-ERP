@@ -1,0 +1,417 @@
+"""church_views: moved verbatim out of dcp/views.py."""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from dcp import rotation
+from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport
+
+
+@login_required(login_url="dcp:login")
+def _church_shift(request):
+    """الوردية الحالية (أو اللي في ?report=) لتسجيلات بجزات الكنسه والصناعى."""
+    current = rotation.shift_at(timezone.now())
+    report = None
+    chosen = request.GET.get("report") or ""
+    if chosen:
+        report = DcpReport.objects.filter(pk=chosen).first() if str(chosen).isdigit() else None
+    if report is None:
+        report, _created = DcpReport.objects.get_or_create(
+            date=current["date"],
+            shift_no=current["slot"],
+            shift_group=current["group"],
+            defaults={"cycle_day": current.get("cycle_day"), "created_by": request.user},
+        )
+    return report, current
+
+
+
+def _church_quantity(text):
+    """الكمية: أرقام صحيحة أكبر من صفر، وإلا None."""
+    text = (text or "").strip()
+    return int(text) if text.isdigit() and int(text) > 0 else None
+
+
+
+def _church_totals():
+    """أرقام الشاشات: إنتاج الكنسه، التدوير، التسليم للمخزن، وصرف حمض الفسفوريك من كل مصدر."""
+    production_total = ChurchBagProduction.objects.aggregate(total=Sum("quantity"))["total"] or 0
+    conversion = ChurchIndustrialConversion.objects.aggregate(
+        broom=Sum("broom_quantity"), industrial=Sum("industrial_quantity"),
+    )
+    broom_in = conversion["broom"] or 0
+    industrial_out = conversion["industrial"] or 0
+    store_delivered = ChurchIndustrialIssue.objects.aggregate(total=Sum("quantity"))["total"] or 0
+    acid = {
+        row["source"]: row["total"] or 0
+        for row in ChurchAcidIssue.objects.values("source").annotate(total=Sum("quantity"))
+    }
+    acid_broom = acid.get("broom", 0)
+    acid_industrial = acid.get("industrial", 0)
+    acid_store_waste = acid.get("store_waste", 0)
+    acid_floor = acid.get("floor", 0)
+    # هادر المخزن وبجزات أرضية الإنتاج: كل واحد رصيد منفصل لوحده، ولسه مفيش
+    # تسجيل بيدخّل عليهم، فالمتاح منهم صفر لحد ما مصدرهم يتحدد.
+    store_waste_in = 0
+    floor_in = 0
+    return {
+        "production_total": production_total,
+        "broom_in_total": broom_in,
+        "industrial_out_total": industrial_out,
+        "store_delivered_total": store_delivered,
+        "acid_total": sum(acid.values()),
+        "acid_broom_total": acid_broom,
+        "acid_industrial_total": acid_industrial,
+        "acid_store_waste_total": acid_store_waste,
+        "acid_floor_total": acid_floor,
+        "broom_available": production_total - broom_in - acid_broom,
+        "industrial_available": industrial_out - store_delivered - acid_industrial,
+        "store_waste_available": store_waste_in - acid_store_waste,
+        "floor_available": floor_in - acid_floor,
+    }
+
+
+
+def _church_balance(source, totals=None):
+    """المتاح من الرصيد اللي المصدر ده بيتخصم منه."""
+    t = totals or _church_totals()
+    return {
+        "broom": t["broom_available"],
+        "industrial": t["industrial_available"],
+        "store_waste": t["store_waste_available"],
+        "floor": t["floor_available"],
+    }.get(source, 0)
+
+
+
+@login_required(login_url="dcp:login")
+def church_production(request):
+    """بجزات الكنسه والصناعى: تلات مربعات، كل مربع بيفتح صفحته."""
+    report, current = _church_shift(request)
+    return render(request, "dcp/church_production_hub.html", {
+        "report": report,
+        "shift": current,
+        **_church_totals(),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def church_production_new(request):
+    """إنتاج بجزات الكنسه: كمية على وردية — من غير أرقام طن ولا C.
+
+    بياناته لوحدها، مش مربوطة ببجزات المصنع ولا بدورة الأرقام.
+    """
+    report, current = _church_shift(request)
+
+    if request.method == "POST":
+        quantity = _church_quantity(request.POST.get("quantity"))
+        if quantity is None:
+            messages.error(request, "الكمية أرقام بس، وأكبر من صفر.")
+            return redirect("dcp:church_production_new")
+        ChurchBagProduction.objects.create(
+            date=current["date"],
+            report=report,
+            shift_no=current["slot"],
+            shift_group=current["group"],
+            quantity=quantity,
+            note=(request.POST.get("note") or "").strip()[:160],
+            created_by=request.user,
+        )
+        messages.success(request, f"اتسجل إنتاج {quantity} بجزة كنسه على وردية {current['group']}-{current['slot']}.")
+        return redirect("dcp:church_production_new")
+
+    shift_rows = list(
+        ChurchBagProduction.objects.filter(report=report).select_related("created_by")
+        if report is not None else []
+    )
+    all_rows = list(ChurchBagProduction.objects.select_related("created_by")[:200])
+    return render(request, "dcp/church_production.html", {
+        "report": report,
+        "shift": current,
+        "shift_rows": shift_rows,
+        "all_rows": all_rows,
+        "shift_total": sum(row.quantity for row in shift_rows),
+        "all_total": sum(row.quantity for row in all_rows),
+        **_church_totals(),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def church_industrial_conversion(request):
+    """تدوير بجزات الكنسه لصناعى: الكنسه الداخلة والصناعى الناتج على الوردية."""
+    report, current = _church_shift(request)
+
+    if request.method == "POST":
+        broom = _church_quantity(request.POST.get("broom_quantity"))
+        industrial = _church_quantity(request.POST.get("industrial_quantity"))
+        if broom is None or industrial is None:
+            messages.error(request, "كمية الكنسه الداخلة وكمية الصناعى الناتجة أرقام بس، وأكبر من صفر.")
+            return redirect("dcp:church_industrial_conversion")
+        broom_available = _church_totals()["broom_available"]
+        if broom > broom_available:
+            messages.error(
+                request,
+                f"مينفعش: المتاح من بجزات الكنسه {broom_available} بجزة بس، والكمية المطلوبة للتدوير {broom}.",
+            )
+            return redirect("dcp:church_industrial_conversion")
+        ChurchIndustrialConversion.objects.create(
+            date=current["date"],
+            report=report,
+            shift_no=current["slot"],
+            shift_group=current["group"],
+            broom_quantity=broom,
+            industrial_quantity=industrial,
+            note=(request.POST.get("note") or "").strip()[:160],
+            created_by=request.user,
+        )
+        messages.success(
+            request,
+            f"اتسجل تدوير {broom} بجزة كنسه → {industrial} بجزة صناعى على وردية {current['group']}-{current['slot']}.",
+        )
+        return redirect("dcp:church_industrial_conversion")
+
+    shift_rows = list(
+        ChurchIndustrialConversion.objects.filter(report=report).select_related("created_by")
+        if report is not None else []
+    )
+    all_rows = list(ChurchIndustrialConversion.objects.select_related("created_by")[:200])
+    return render(request, "dcp/church_industrial_conversion.html", {
+        "report": report,
+        "shift": current,
+        "shift_rows": shift_rows,
+        "all_rows": all_rows,
+        "shift_broom": sum(row.broom_quantity for row in shift_rows),
+        "shift_industrial": sum(row.industrial_quantity for row in shift_rows),
+        "all_broom": sum(row.broom_quantity for row in all_rows),
+        "all_industrial": sum(row.industrial_quantity for row in all_rows),
+        **_church_totals(),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def church_industrial_issue(request):
+    """تسليم البجزات الصناعى للمخزن: كمية بجزات صناعى بتتسلّم للمخزن على الوردية."""
+    report, current = _church_shift(request)
+
+    if request.method == "POST":
+        quantity = _church_quantity(request.POST.get("quantity"))
+        if quantity is None:
+            messages.error(request, "الكمية أرقام بس، وأكبر من صفر.")
+            return redirect("dcp:church_industrial_issue")
+        available = _church_totals()["industrial_available"]
+        if quantity > available:
+            messages.error(
+                request,
+                f"مينفعش: المتاح من بجزات الصناعى {available} بجزة بس، والكمية المطلوبة {quantity}.",
+            )
+            return redirect("dcp:church_industrial_issue")
+        ChurchIndustrialIssue.objects.create(
+            date=current["date"],
+            report=report,
+            shift_no=current["slot"],
+            shift_group=current["group"],
+            quantity=quantity,
+            note=(request.POST.get("note") or "").strip()[:160],
+            created_by=request.user,
+        )
+        messages.success(
+            request,
+            f"اتسلّم {quantity} بجزة صناعى للمخزن على وردية {current['group']}-{current['slot']}.",
+        )
+        return redirect("dcp:church_industrial_issue")
+
+    shift_rows = list(
+        ChurchIndustrialIssue.objects.filter(report=report).select_related("created_by")
+        if report is not None else []
+    )
+    all_rows = list(ChurchIndustrialIssue.objects.select_related("created_by")[:200])
+    return render(request, "dcp/church_industrial_issue.html", {
+        "report": report,
+        "shift": current,
+        "shift_rows": shift_rows,
+        "all_rows": all_rows,
+        "shift_total": sum(row.quantity for row in shift_rows),
+        "all_total": sum(row.quantity for row in all_rows),
+        **_church_totals(),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def church_acid_issue(request):
+    """صرف البجزات لمصنع حمض الفسفوريك: كمية مع المصدر اللي بتتخصم منه."""
+    report, current = _church_shift(request)
+    sources = dict(CHURCH_ACID_SOURCES)
+    totals = _church_totals()
+    # كل مصدر في القايمة جنبه المتاح بتاعه دلوقتي — بيتحدث مع كل تحميل للصفحة.
+    source_options = [
+        (value, f"{label} · المتاح:\u00a0{_church_balance(value, totals)}")
+        for value, label in CHURCH_ACID_SOURCES
+    ]
+
+    if request.method == "POST":
+        source = (request.POST.get("source") or "").strip()
+        quantity = _church_quantity(request.POST.get("quantity"))
+        if source not in sources:
+            messages.error(request, "اختار المصدر اللي البجزات هتتصرف منه.")
+            return redirect("dcp:church_acid_issue")
+        if quantity is None:
+            messages.error(request, "الكمية أرقام بس، وأكبر من صفر.")
+            return redirect("dcp:church_acid_issue")
+        available = _church_balance(source, totals)
+        if quantity > available:
+            messages.error(
+                request,
+                f"مينفعش: المتاح من {sources[source]} {available} بجزة بس، والكمية المطلوبة {quantity}.",
+            )
+            return redirect("dcp:church_acid_issue")
+        ChurchAcidIssue.objects.create(
+            date=current["date"],
+            report=report,
+            shift_no=current["slot"],
+            shift_group=current["group"],
+            source=source,
+            quantity=quantity,
+            note=(request.POST.get("note") or "").strip()[:160],
+            created_by=request.user,
+        )
+        messages.success(
+            request,
+            f"اتصرف {quantity} بجزة لمصنع حمض الفسفوريك من {sources[source]} على وردية {current['group']}-{current['slot']}.",
+        )
+        return redirect("dcp:church_acid_issue")
+
+    shift_rows = list(
+        ChurchAcidIssue.objects.filter(report=report).select_related("created_by")
+        if report is not None else []
+    )
+    all_rows = list(ChurchAcidIssue.objects.select_related("created_by")[:200])
+    return render(request, "dcp/church_acid_issue.html", {
+        "report": report,
+        "shift": current,
+        "shift_rows": shift_rows,
+        "all_rows": all_rows,
+        "sources": CHURCH_ACID_SOURCES,
+        "source_options": source_options,
+        "shift_total": sum(row.quantity for row in shift_rows),
+        "all_total": sum(row.quantity for row in all_rows),
+        **totals,
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def store_warehouse(request):
+    """المخزن على مستوى المصنع: أرصدة المخزن وسجل اللي دخل واللي خرج — للعرض بس.
+
+    الداخل: سطور التسليم للمخزن (بجزات وشكاير) + تسليم البجزات الصناعى من
+    موديول البجزات. الخارج: مرتجع من المخزن. المرتجع بيلغي سطر التسليم نفسه،
+    فالرصيد مش بيتخصم منه مرتين — المرتجع بيظهر في سجل الخارج بس.
+    """
+    current = rotation.shift_at(timezone.now())
+
+    lines = list(
+        DeliveryLine.objects.select_related("bag", "sack_group", "delivery")
+        .filter(delivery__destination="STORE")
+    )
+    bag_lines = [line for line in lines if line.bag_id]
+    sack_lines = [line for line in lines if line.sack_group_id]
+    sacks_in = sum((line.sack_group.sacks_count or 0) for line in sack_lines)
+
+    church_deliveries = list(ChurchIndustrialIssue.objects.all())
+    industrial_in = sum(row.quantity for row in church_deliveries)
+
+    returns = list(WarehouseReturn.objects.select_related("bag", "sack_group", "created_by")[:300])
+
+    entries = []
+    for line in bag_lines:
+        entries.append({
+            "when": line.delivery.delivered_at,
+            "date": line.delivery.delivered_at.date(),
+            "kind": "بجزة",
+            "quantity": 1,
+            "reference": f"تسليم البجزات للمخزن — {line.bag.label}",
+        })
+    for line in sack_lines:
+        entries.append({
+            "when": line.delivery.delivered_at,
+            "date": line.delivery.delivered_at.date(),
+            "kind": "شكاير",
+            "quantity": line.sack_group.sacks_count or 0,
+            "reference": "تسليم الشكاير للمخزن",
+        })
+    for row in church_deliveries:
+        entries.append({
+            "when": row.created_at,
+            "date": row.date,
+            "kind": "بجزات صناعى",
+            "quantity": row.quantity,
+            "reference": "تسليم البجزات الصناعى للمخزن",
+        })
+    entries.sort(key=lambda row: row["when"], reverse=True)
+
+    exits = []
+    for record in returns:
+        exits.append({
+            "when": record.returned_at,
+            "date": record.returned_at.date(),
+            "kind": "مرتجع من المخزن — " + ("بجزة" if record.kind == "bag" else "شكاير"),
+            "quantity": 1 if record.kind == "bag" else (record.sacks_count or 0),
+            "reference": f"طن {record.ton_number}" + (f" · C {record.c_number}" if record.c_number else ""),
+        })
+    exits.sort(key=lambda row: row["when"], reverse=True)
+
+    balance_rows = [
+        {
+            "label": "بجزات الكنسة",
+            "source": "مفيش تسجيل لدخول بجزات كنسة المخزن",
+            "in_total": 0, "out_total": 0, "balance": 0,
+        },
+        {
+            "label": "بجزات الصناعى",
+            "source": "تسليم البجزات الصناعى للمخزن (موديول البجزات)",
+            "in_total": industrial_in, "out_total": 0, "balance": industrial_in,
+        },
+        {
+            "label": "الشكائر",
+            "source": "تسليم الشكاير للمخزن (مجموعات الشكاير)",
+            "in_total": sacks_in, "out_total": 0, "balance": sacks_in,
+        },
+        {
+            "label": "بجزات المصنع",
+            "source": "تسليم البجزات للمخزن",
+            "in_total": len(bag_lines), "out_total": 0, "balance": len(bag_lines),
+        },
+    ]
+    return render(request, "dcp/store_warehouse.html", {
+        "shift": current,
+        "balance_rows": balance_rows,
+        "total_in": sum(row["in_total"] for row in balance_rows),
+        "total_out": sum(row["out_total"] for row in balance_rows),
+        "total_balance": sum(row["balance"] for row in balance_rows),
+        "entries": entries,
+        "exits": exits,
+        "bags_recorded": Bag.objects.count(),
+        "sack_groups_recorded": SackGroup.objects.count(),
+        "returns_count": len(returns),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def church_waste_store(request):
+    """هادر مخزن: صفحة فاضية — المحتوى هيتحدد بعدين."""
+    return render(request, "dcp/church_placeholder.html", {"title": "هادر مخزن"})
+
+
+
+@login_required(login_url="dcp:login")
+def church_waste_production(request):
+    """هادر إنتاج: صفحة فاضية — المحتوى هيتحدد بعدين."""
+    return render(request, "dcp/church_placeholder.html", {"title": "هادر إنتاج"})
+
