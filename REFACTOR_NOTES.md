@@ -117,3 +117,15 @@
 - على SQLite الترتيب ثابت، وعلى PostgreSQL بيتغيّر لما صف يتحدّث (الصف بيتحرك مكانه الفيزيائي)، فاختبارات `sales_edit_save` و`sales_new_export_save` و`sales_new_local_save` بتفشل أحيانًا في الشوط الكامل وبتنجح لوحدها. اتأكدت: بتنجح مرتين متتاليتين لوحدها، وبتفشل في الشوط الكامل.
 - نفس قرار `activity_feed`: مش متصلح هنا. يتصلح بعد التقسيم على فرع لوحده بإضافة `order_by` ثابت.
 - الـgoldens بتاعة الـGET على PostgreSQL اتسجلت من كود 7f90f97 نفسه (worktree منفصل) في `tests/golden/get_pg/`، والمقارنة لسه بايت-بايت زي ما هي.
+
+## 11. مسارات مش مغطاة في دوال الكتابة (26 ديسمبر)
+
+التغطية الكلية 71%. الدوال اللي بتكتب (بتقرا `request.POST`) ولسه فيها مسارات مش مغطاة، بالاسم والنسبة:
+
+- `dcp/views/delivery_views.py`: `delivery_bags_entry` 62%، `delivery_sacks_entry` 68%، `delivery_bags_edit` 59%، `delivery_sacks_edit` 59%
+- `dcp/views/preparation_views.py`: `preparation_section` 60%
+- `dcp/views/returns_views.py`: `return_apply` 67%، `customer_return_edit` 70%، `customer_return_dispose` 74%، `return_store_section` 77%
+- `dcp/views/packing_views.py`: `packing_batches_local` 38%، `packing_spec` 50%، `_save_sacks_rows` 51%، `sacks_entry` 56%، `lists_view` 75%
+- `dcp/views/sales_views.py`: `sales_edit` 61%، `sales_new` 79%
+
+القرار: الاختبارات دي تتكتب قبل أي تعديل على الدالة نفسها، مش قبل الدمج — التقسيم نقل حرفي، والـAST بيثبت إن الأجسام زي ما هي، وpyflakes بيغطي الأسماء الناقصة.
