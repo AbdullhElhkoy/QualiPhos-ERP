@@ -42,6 +42,16 @@ SKIP_PREFIXES = (
 )
 
 
+def slice_paths(paths):
+    """QP_VISUAL_SLICE=i/n keeps the i-th of n equal parts (one pass per call)."""
+    spec = os.environ.get("QP_VISUAL_SLICE")
+    if not spec:
+        return paths
+    index, parts = (int(part) for part in spec.split("/"))
+    size = (len(paths) + parts - 1) // parts
+    return paths[index * size:(index + 1) * size]
+
+
 def html_paths():
     from tests.scenarios import GET_PATHS
 
@@ -127,6 +137,7 @@ def capture(write):
     limit = int(os.environ.get("QP_VISUAL_LIMIT", "0"))
     if limit:
         paths = paths[:limit]
+    paths = slice_paths(paths)
     manifest = {}
     problems = []
     try:
@@ -152,6 +163,15 @@ def capture(write):
                     for key, path in paths:
                         page.goto(base_url + path, wait_until="load")
                         page.wait_for_function("document.fonts.status === 'loaded'")
+                        # Let late layout, webfont paint and any fetch settle before
+                        # the shot: without this a couple of grid pages differ
+                        # between two runs.
+                        try:
+                            page.wait_for_load_state("networkidle", timeout=1500)
+                        except Exception:
+                            pass
+                        page.evaluate("window.scrollTo(0, 0)")
+                        page.wait_for_timeout(120)
                         png = page.screenshot(full_page=True, animations="disabled", caret="hide")
                         digest = pixel_hash(png)
                         digest["status"] = page.evaluate("document.readyState")
