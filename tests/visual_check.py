@@ -137,6 +137,10 @@ def capture(write):
     limit = int(os.environ.get("QP_VISUAL_LIMIT", "0"))
     if limit:
         paths = paths[:limit]
+    only = os.environ.get("QP_VISUAL_ONLY")
+    if only:
+        wanted = {name.strip() for name in only.split(",") if name.strip()}
+        paths = [(key, path) for key, path in paths if key in wanted]
     paths = slice_paths(paths)
     manifest = {}
     problems = []
@@ -181,6 +185,13 @@ def capture(write):
                         # A scrollbar that appears only when content is marginally
                         # taller than the viewport was the last source of jitter.
                         page.add_style_tag(content="html{overflow-y:scroll !important;}")
+                        # Sticky bars and sticky table headers move with the scroll
+                        # position, which is exactly what a full-page shot changes:
+                        # pin them to normal flow for the capture only.
+                        page.evaluate(
+                            "() => { for (const el of document.querySelectorAll('*')) {"
+                            " if (getComputedStyle(el).position === 'sticky') el.style.position = 'static'; } }"
+                        )
                         page.wait_for_timeout(120)
                         # Headless Chromium is occasionally a frame late on a page
                         # or two; only a shot that matches the previous one is
@@ -258,11 +269,16 @@ def capture(write):
         expected = json.load(handle)
     if os.environ.get("QP_VISUAL_PARTIAL"):
         expected = {key: value for key, value in expected.items() if key in manifest}
+    def comparable(entry):
+        # "stable" is a capture-time property: verification takes one shot, so it
+        # must not count as a difference.
+        return {k: v for k, v in entry.items() if k not in ("stable", "frames", "diff_image", "diff_bbox")}
+
     for key, value in sorted(expected.items()):
         actual = manifest.get(key)
         if actual is None:
             problems.append(f"{key}: missing")
-        elif actual != value:
+        elif comparable(actual) != comparable(value):
             problems.append(f"{key}: differs ({value} -> {actual})")
     for key in sorted(set(manifest) - set(expected)):
         problems.append(f"{key}: new screenshot")
