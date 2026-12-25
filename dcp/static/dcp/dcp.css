@@ -498,8 +498,8 @@ html[data-theme="dark"] .dcp-card-tile__icon { background: #123a26; color: #b9dc
   .dcp-top__lead { grid-area: lead; display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
   .dcp-back { margin-inline-end: 2px; }
   .dcp-brand { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; gap: 6px; }
-  .dcp-brand img { block-size: 30px; max-inline-size: 100%; inline-size: auto; }
-  .dcp-brand__name { display: inline; flex: 0 0 auto; font-size: 12px; padding-inline-start: 6px; white-space: nowrap; }
+  .dcp-brand img { display: none; }
+  .dcp-brand__name { display: inline; flex: 0 0 auto; font-size: 14px; padding-inline-start: 0; border-inline-start: 0; white-space: nowrap; }
   .dcp-user { display: contents; }
   .dcp-user__name { display: none; }
   .dcp-avatar { grid-area: avatar; }
