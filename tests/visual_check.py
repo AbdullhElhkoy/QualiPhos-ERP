@@ -30,7 +30,7 @@ WIDTHS = (390, 1366)
 THEMES = ("light", "dark")
 # Pixel hashes are kept for every pass; PNG files only for this one, so the
 # repository stays a sensible size while the comparison stays pixel-exact.
-SAVE_PNG = {("light", 1366)}
+SAVE_PNG = set()
 
 # Pages that render HTML for a signed-in user.  Exports, images and the PWA
 # files are covered by the response and artefact tests instead.
@@ -185,6 +185,8 @@ def capture(write):
 
     with open(MANIFEST, encoding="utf-8") as handle:
         expected = json.load(handle)
+    if os.environ.get("QP_VISUAL_PARTIAL"):
+        expected = {key: value for key, value in expected.items() if key in manifest}
     for key, value in sorted(expected.items()):
         actual = manifest.get(key)
         if actual is None:

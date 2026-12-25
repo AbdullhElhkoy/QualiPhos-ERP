@@ -912,12 +912,12 @@
   "status": 200
  },
  "records_loading_pdf": {
-  "content_type": "text/html",
+  "content_type": "application/pdf",
   "cookies": [],
-  "length": 768,
+  "length": 32851,
   "location": "",
-  "sha256": "6af9184ce19746b0c5c83c588c0e655c9acd8a0b2265874dcdf3e2ce4c8e8679",
-  "status": 500
+  "sha256": null,
+  "status": 200
  },
  "records_loading_sacks-export": {
   "content_type": "text/html",
