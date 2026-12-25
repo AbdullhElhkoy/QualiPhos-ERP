@@ -118,6 +118,13 @@ def table_pdf(title, columns, rows, subtitle=""):
         story.append(Paragraph(ar(subtitle), sub_style))
     story.append(Spacer(1, 6))
 
+    if not columns:
+        # A section with no table (the loading hub) still gets its page: the
+        # title, the subtitle, and a plain "no data" line instead of a crash.
+        story.append(Paragraph(ar("لا توجد بيانات"), sub_style))
+        doc.build(story)
+        return buffer.getvalue()
+
     size, widths = _fit_size(columns, rows, doc.width)
     scale = min(1.0, doc.width / max(sum(widths), 1))
     widths = [value * scale for value in widths]
