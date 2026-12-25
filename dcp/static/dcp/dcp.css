@@ -499,7 +499,7 @@ html[data-theme="dark"] .dcp-card-tile__icon { background: #123a26; color: #b9dc
   .dcp-back { margin-inline-end: 2px; }
   .dcp-brand { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; gap: 6px; }
   .dcp-brand img { block-size: 30px; max-inline-size: 100%; inline-size: auto; }
-  .dcp-brand__name { display: inline; font-size: 11.5px; padding-inline-start: 6px; max-inline-size: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dcp-brand__name { display: inline; flex: 0 0 auto; font-size: 12px; padding-inline-start: 6px; white-space: nowrap; }
   .dcp-user { display: contents; }
   .dcp-user__name { display: none; }
   .dcp-avatar { grid-area: avatar; }
