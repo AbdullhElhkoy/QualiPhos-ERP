@@ -162,7 +162,14 @@ def capture(write):
                     page.wait_for_load_state("load")
                     for key, path in paths:
                         page.goto(base_url + path, wait_until="load")
-                        page.wait_for_function("document.fonts.status === 'loaded'")
+                        # Fonts and images first: a shot taken mid-swap is the
+                        # most likely reason two runs disagreed.
+                        page.evaluate(
+                            "async () => { await document.fonts.ready;"
+                            " await Promise.all(Array.from(document.images)"
+                            "  .filter(img => !img.complete)"
+                            "  .map(img => new Promise(done => { img.onload = img.onerror = done; }))); }"
+                        )
                         # Let late layout, webfont paint and any fetch settle before
                         # the shot: without this a couple of grid pages differ
                         # between two runs.
@@ -179,16 +186,45 @@ def capture(write):
                         # or two; only a shot that matches the previous one is
                         # recorded, so the baseline never stores a transient frame.
                         digest = None
-                        for attempt in range(4):
+                        unstable = []
+                        for attempt in range(5 if write else 1):
                             png = page.screenshot(full_page=True, animations="disabled", caret="hide")
                             candidate = pixel_hash(png)
                             if digest is not None and candidate["pixels"] == digest["pixels"]:
                                 digest = candidate
                                 digest["stable"] = True
                                 break
+                            if digest is not None:
+                                unstable.append((digest["pixels"], png))
                             digest = candidate
                             page.wait_for_timeout(150)
                         digest.setdefault("stable", False)
+                        if not digest["stable"] and write:
+                            # Keep the evidence: the two frames that disagreed and
+                            # a difference image, named after the page.
+                            from PIL import Image, ImageChops
+                            from io import BytesIO
+
+                            folder = "/tmp/qp-visual/unstable"
+                            os.makedirs(folder, exist_ok=True)
+                            base_name = f"{theme}_{width}-{key}"
+                            frames = [frame for _hash, frame in unstable[-2:]] + [png]
+                            paths = []
+                            for index, frame in enumerate(frames):
+                                target = os.path.join(folder, f"{base_name}-{index}.png")
+                                with open(target, "wb") as handle:
+                                    handle.write(frame)
+                                paths.append(target)
+                            first = Image.open(BytesIO(frames[0])).convert("RGB")
+                            last = Image.open(BytesIO(frames[-1])).convert("RGB")
+                            if first.size == last.size:
+                                diff = ImageChops.difference(first, last)
+                                diff_path = os.path.join(folder, f"{base_name}-diff.png")
+                                diff.save(diff_path)
+                                digest["diff_image"] = diff_path
+                                box = diff.getbbox()
+                                digest["diff_bbox"] = list(box) if box else None
+                            digest["frames"] = paths
                         digest["status"] = page.evaluate("document.readyState")
                         name = f"{theme}_{width}/{key}.png"
                         manifest[f"{theme}_{width}/{key}"] = digest
