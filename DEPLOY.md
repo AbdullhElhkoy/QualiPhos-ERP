@@ -1,4 +1,4 @@
-# خطوات النشر — Dcp Evergrow
+# خطوات النشر — QualiPhos ERP
 
 1. **قاعدة البيانات**: قاعدة Postgres لوحدها (Neon). خد `DATABASE_URL` كامل مع `sslmode=require`.
 2. **خدمة Render جديدة** (Web Service · Python 3 · Free):

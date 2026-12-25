@@ -1,4 +1,4 @@
-"""شاشات Dcp Evergrow."""
+"""شاشات QualiPhos ERP."""
 
 import json
 import os

@@ -279,7 +279,7 @@ def records_workbook(title, columns, rows, subtitle=""):
     ws.title = (title or "ورقة")[:31]
     ws.sheet_view.rightToLeft = True
 
-    ws["A1"] = "Dcp Evergrow — " + (title or "")
+    ws["A1"] = "QualiPhos ERP — " + (title or "")
     ws["A1"].font = TITLE_FONT
     ws["A2"] = subtitle or ""
     _header(ws, 3, columns)
@@ -351,7 +351,7 @@ def analysis_workbook(data, filters, demo=False):
     # ---------------- الأساس ----------------
     ws = wb.active
     ws.title = "الأساس"
-    ws["A1"] = "Dcp Evergrow — الأساس الإحصائي"
+    ws["A1"] = "QualiPhos ERP — الأساس الإحصائي"
     ws["A1"].font = TITLE_FONT
     ws["A2"] = f"من {filters['date_from']} إلى {filters['date_to']}" + (" — بيانات تجريبية" if demo else "")
     ws["A3"] = f"عدد العينات الممثلة: {data['groups_count']} · عدد البجزات: {data['bags_count']}"

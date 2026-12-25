@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{% translate "Dcp Evergrow" %}{% endblock %} · Dcp Evergrow</title>
+<title>{% block title %}{% translate "الرئيسية" %}{% endblock %} · QualiPhos ERP</title>
 <link rel="icon" type="image/png" sizes="32x32" href="{% static 'branding/evergrow/favicon-32.png' %}">
 <link rel="stylesheet" href="{% static 'design/chemflow.css' %}?v=20261223d">
 <link rel="stylesheet" href="{% static 'dcp/dcp.css' %}?v=20261223d">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{% static 'branding/evergrow/apple-touch-icon-180.png' %}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Dcp Evergrow">
+<meta name="apple-mobile-web-app-title" content="QualiPhos ERP">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 {% block extrahead %}{% endblock %}
 </head>
@@ -30,7 +30,7 @@
     {% endif %}
     <a class="dcp-brand" href="{% url 'dcp:home' %}">
       <img src="{% static 'branding/evergrow/evergrow-logo.svg' %}" alt="EVERGROW">
-      <span class="dcp-brand__name">Dcp Evergrow</span>
+      <span class="dcp-brand__name">QualiPhos ERP</span>
     </a>
     </div>
     {% if user.is_authenticated %}
@@ -84,7 +84,7 @@
 {% include "dcp/_sales_notice.html" %}
 
 <footer class="dcp-foot">
-  <span>{% translate "Dcp Evergrow · مصنع DCP · إيفرجرو" %}</span>
+  <span>{% translate "QualiPhos ERP · مصنع DCP · إيفرجرو" %}</span>
   <span>EV-QC-P-10-F-31 · EV-QC-P-10-F-08 · C-1-10</span>
 </footer>
 {% block scripts %}{% endblock %}

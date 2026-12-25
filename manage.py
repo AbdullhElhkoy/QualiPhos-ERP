@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""أداة إدارة Dcp Evergrow."""
+"""أداة إدارة QualiPhos ERP."""
 import os
 import sys
 

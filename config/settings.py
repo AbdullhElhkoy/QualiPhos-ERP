@@ -1,4 +1,4 @@
-"""إعدادات Dcp Evergrow — تطبيق مستقل.
+"""إعدادات QualiPhos ERP — تطبيق مستقل.
 
 مفيش أي اعتماد على مشروع الـERP: قاعدة بيانات لوحدها، مستخدمين لوحدهم،
 وملفات التصميم جوه التطبيق نفسه.
@@ -128,7 +128,7 @@ CSRF_TRUSTED_ORIGINS = [
     origin for origin in _env("DJANGO_CSRF_TRUSTED_ORIGINS").split(",") if origin
 ]
 # الرابط اللي التطبيق شغال عليه، حتى لو المتغير مش مضبوط على السيرفر.
-for _origin in ("https://dcp-evergrow.onrender.com",):
+for _origin in ("https://dcp-evergrow.onrender.com", "https://qualiphos-erp.onrender.com"):
     if _origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(_origin)
 

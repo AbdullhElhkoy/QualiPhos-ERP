@@ -1,4 +1,4 @@
-"""حسابات Dcp Evergrow — مستخدمين لوحدهم، مش مستخدمين الـERP."""
+"""حسابات QualiPhos ERP — مستخدمين لوحدهم، مش مستخدمين الـERP."""
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models

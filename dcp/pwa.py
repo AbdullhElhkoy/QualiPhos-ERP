@@ -1,4 +1,4 @@
-"""واجهة PWA لتطبيق Dcp Evergrow: المانيفست، الـservice worker، وasset links.
+"""واجهة PWA لتطبيق QualiPhos ERP: المانيفست، الـservice worker، وasset links.
 
 التلاتة بيتخدموا من جذر الموقع عن قصد:
 - المانيفست والـservice worker لازم يكونوا على نفس الأصل، والـworker محتاج
@@ -13,7 +13,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-APP_NAME = "Dcp Evergrow"
+APP_NAME = "QualiPhos ERP"
 
 # تطبيق أندرويد: نفس اسم الحزمة والبصمة اللي في مفتاح التوقيع.
 ANDROID_PACKAGE = "com.evergrow.dcp"
@@ -52,7 +52,7 @@ ASSET_LINKS = [
 ]
 
 SERVICE_WORKER = r"""
-/* Dcp Evergrow — service worker.
+/* QualiPhos ERP — service worker.
    بيخزّن الملفات الثابتة بس. صفحات البيانات والتقارير وصفحة الدخول
    مش بتتخزن أبدًا: أي طلب عليها بيروح للشبكة على طول. */
 const VERSION = 'dcp-static-v2';
