@@ -31,18 +31,13 @@ from .choices import (
     SALES_UNIT_LABELS,
     SALES_KIND_LABELS,
 )
-from .reference import (
+from .production import (
     Decimal,
     settings,
     models,
-    Cycle,
-    CNumberSettings,
-    SpecLimit,
-    SpecSheet,
-    Reason,
-)
-from ._legacy import (
     timezone,
+    Cycle,
+    Reason,
     DcpReport,
     Batch,
     _stamp,
@@ -50,6 +45,13 @@ from ._legacy import (
     ChemistryEdit,
     SampleGroup,
     Bag,
+)
+from .reference import (
+    CNumberSettings,
+    SpecLimit,
+    SpecSheet,
+)
+from ._legacy import (
     PackingBatch,
     PackingBoxNumbers,
     Country,
@@ -120,12 +122,9 @@ __all__ = [
     "Decimal",
     "settings",
     "models",
-    "Cycle",
-    "CNumberSettings",
-    "SpecLimit",
-    "SpecSheet",
-    "Reason",
     "timezone",
+    "Cycle",
+    "Reason",
     "DcpReport",
     "Batch",
     "_stamp",
@@ -133,6 +132,9 @@ __all__ = [
     "ChemistryEdit",
     "SampleGroup",
     "Bag",
+    "CNumberSettings",
+    "SpecLimit",
+    "SpecSheet",
     "PackingBatch",
     "PackingBoxNumbers",
     "Country",
