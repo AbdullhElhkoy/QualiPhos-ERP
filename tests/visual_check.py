@@ -171,9 +171,24 @@ def capture(write):
                         except Exception:
                             pass
                         page.evaluate("window.scrollTo(0, 0)")
+                        # A scrollbar that appears only when content is marginally
+                        # taller than the viewport was the last source of jitter.
+                        page.add_style_tag(content="html{overflow-y:scroll !important;}")
                         page.wait_for_timeout(120)
-                        png = page.screenshot(full_page=True, animations="disabled", caret="hide")
-                        digest = pixel_hash(png)
+                        # Headless Chromium is occasionally a frame late on a page
+                        # or two; only a shot that matches the previous one is
+                        # recorded, so the baseline never stores a transient frame.
+                        digest = None
+                        for attempt in range(4):
+                            png = page.screenshot(full_page=True, animations="disabled", caret="hide")
+                            candidate = pixel_hash(png)
+                            if digest is not None and candidate["pixels"] == digest["pixels"]:
+                                digest = candidate
+                                digest["stable"] = True
+                                break
+                            digest = candidate
+                            page.wait_for_timeout(150)
+                        digest.setdefault("stable", False)
                         digest["status"] = page.evaluate("document.readyState")
                         name = f"{theme}_{width}/{key}.png"
                         manifest[f"{theme}_{width}/{key}"] = digest
