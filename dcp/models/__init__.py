@@ -79,13 +79,15 @@ from .returns import (
     CustomerReturn,
     CustomerReturnDisposal,
 )
-from ._legacy import (
+from .sales import (
     SalesNotification,
     trim_decimal,
     SalesNotificationItem,
     SalesInstalment,
     SalesNotice,
     SalesNoticeSeen,
+)
+from ._legacy import (
     ExportBagsLoading,
     ExportBagsContainer,
     ChurchBagProduction,
