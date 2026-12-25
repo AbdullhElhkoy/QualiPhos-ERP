@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from accounts.models import User
 from django.db import IntegrityError, transaction
@@ -107,42 +107,10 @@ from .common_views import can_manage, _shift_guard, _shift_report, _day_shift, _
 
 
 
-
-
-
-
-
 # ---------------------------------------------------------------------------
 # الدخول
 # ---------------------------------------------------------------------------
 
-def dcp_login(request):
-    if request.user.is_authenticated:
-        return redirect("dcp:home")
-
-    from accounts.views import _has_manager
-
-    if not _has_manager():
-        return redirect("accounts:setup")
-    error = ""
-    if request.method == "POST":
-        username = (request.POST.get("username") or "").strip()
-        password = request.POST.get("password") or ""
-        user = authenticate(request, username=username, password=password)
-        if user is None:
-            error = "الاسم أو كلمة السر غلط."
-        else:
-            login(request, user)
-            return redirect(request.GET.get("next") or "dcp:home")
-    return render(request, "dcp/login.html", {
-        "error": error,
-        "expired": request.GET.get("expired") == "1",
-    })
-
-
-def dcp_logout(request):
-    logout(request)
-    return redirect("dcp:login")
 
 
 # ---------------------------------------------------------------------------
@@ -784,8 +752,6 @@ def production_grid(request):
 
 
 
-
-
 ALL_BAGS_CHEM = (
     ("mc", "MC", "M.C"),
     ("p2o5", "P2O5", "P2O5"),
@@ -1362,8 +1328,6 @@ def _next_number(cycle):
 
 
 
-
-
 def _update_group(request, report):
     """حفظ بجزات مجموعة واحدة مرة واحدة، مع رسالة باللي ناقص لكل بجزة."""
     group = get_object_or_404(SampleGroup, pk=request.POST.get("group_id"), report=report)
@@ -1663,7 +1627,6 @@ def _filters(request):
         "classification": q.get("classification") or "",
         "window_days": q.get("window_days") or "30",
     }
-
 
 
 
@@ -2175,7 +2138,6 @@ REPORT_LIST = [
     ("quantities", "تقرير كميات"),
     ("day-analysis", "تقرير تحليل بيانات اليوم"),
 ]
-
 
 
 
@@ -2695,9 +2657,6 @@ def loading_hub(request):
 
 
 # كيميائي الوردية بيتختار من الأدوار دي، من ناس الوردية الحالية
-
-
-
 
 
 
@@ -5363,19 +5322,6 @@ def delivery_sacks_edit(request):
 
 # صفوف البداية في شيت تعبئة الشكاير — الشيت بيزيد لوحده مع كل طن بيتكتب.
 PACKING_START_ROWS = 3
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
