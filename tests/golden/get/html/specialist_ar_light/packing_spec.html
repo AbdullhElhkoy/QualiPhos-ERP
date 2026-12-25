@@ -213,7 +213,7 @@
 <div class="sales-notice" id="sales-notice"
      data-ids="1"
      data-seen-url="/sales/notices/seen/"
-     data-csrf="z8xEcm3PYbLAa2CjlKr4PKnK2ShtAGyJWg1r1ZIwR3tPNsQOQhFEU85iUoblQFOY">
+     data-csrf="<CSRF>">
   <div class="sales-notice__card" role="dialog" aria-modal="true" aria-labelledby="sales-notice-title">
     <div class="sales-notice__top">
       <span class="sales-notice__tag">
@@ -297,7 +297,7 @@
     fetch(btn.dataset.themeUrl, {
       method: 'POST',
       body: body,
-      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': 'z8xEcm3PYbLAa2CjlKr4PKnK2ShtAGyJWg1r1ZIwR3tPNsQOQhFEU85iUoblQFOY' },
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
       credentials: 'same-origin'
     }).catch(function () {
       var form = document.createElement('form');

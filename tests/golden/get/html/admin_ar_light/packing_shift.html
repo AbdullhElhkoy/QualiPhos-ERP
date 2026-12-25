@@ -458,7 +458,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch(btn.dataset.themeUrl, {
       method: 'POST',
       body: body,
-      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '9O0dkNjbPPrUQyZbsAFIxd2tBc6GJca0ionyTB8t7h2ycjG0vf1xx4GZIcMjs18c' },
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
       credentials: 'same-origin'
     }).catch(function () {
       var form = document.createElement('form');

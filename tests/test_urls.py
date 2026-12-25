@@ -27,7 +27,7 @@ class UrlListTests(SimpleTestCase):
         missing = []
         for key, path in GET_PATHS:
             try:
-                resolve(path)
+                resolve(path.split("?")[0])
             except Resolver404:
                 missing.append(f"{key} -> {path}")
         self.assertEqual(missing, [], "scenario paths that do not resolve")
@@ -36,7 +36,7 @@ class UrlListTests(SimpleTestCase):
         """Every named route is exercised by at least one scenario path."""
         covered = set()
         for _key, path in GET_PATHS:
-            match = resolve(path)
+            match = resolve(path.split("?")[0])
             if match.namespace:
                 covered.add(f"{match.namespace}:{match.url_name}")
             else:

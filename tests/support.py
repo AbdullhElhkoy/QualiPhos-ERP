@@ -61,6 +61,14 @@ def seed_random():
 
 _CSRF_INPUT = re.compile(r'(name="csrfmiddlewaretoken" value=")[^"]*(")')
 _UUID_HEX = re.compile(r"\b[0-9a-f]{32}\b")
+# Password hashes carry a random salt per run; the algorithm and the fact that a
+# hash exists is what matters for a code move.
+# The warehouse-return batch key is uuid4().hex[:12]; it is random per run.
+_BATCH_KEY = re.compile(r"(batch=|data-batch=\"|focus-batch-)([0-9a-f]{12})")
+_CSRF_ATTR = re.compile(r'(data-csrf=")[^"]*(")')
+_CSRF_JS = re.compile(r"(X-CSRFToken'?\s*:\s*')[^']*(')")
+_CSRF_JS_DQ = re.compile(r'("X-CSRFToken"\s*:\s*")[^"]*(")')
+_PASSWORD_HASH = re.compile(r"(?:md5|pbkdf2_[a-z0-9_]+|argon2[a-z0-9]*|bcrypt[a-z0-9_]*)\$[^\s\"']+")
 _UUID_DASHED = re.compile(
     r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"
 )
@@ -69,6 +77,11 @@ _UUID_DASHED = re.compile(
 def normalize_text(text):
     """Strip the only two things that legitimately change between runs."""
     text = _CSRF_INPUT.sub(r"\1<CSRF>\2", text)
+    text = _BATCH_KEY.sub(r"\1<batch>", text)
+    text = _CSRF_ATTR.sub(r"\1<CSRF>\2", text)
+    text = _CSRF_JS.sub(r"\1<CSRF>\2", text)
+    text = _CSRF_JS_DQ.sub(r"\1<CSRF>\2", text)
+    text = _PASSWORD_HASH.sub("<password-hash>", text)
     text = _UUID_DASHED.sub("<uuid>", text)
     text = _UUID_HEX.sub("<uuid>", text)
     return text
@@ -84,6 +97,8 @@ def normalize_value(value):
     if isinstance(value, (bytes, bytearray, memoryview)):
         return "sha256:" + hashlib.sha256(bytes(value)).hexdigest()
     if isinstance(value, str):
+        if re.fullmatch(r"[0-9a-f]{12}", value):
+            return "<batch>"
         return normalize_text(value)
     return value
 
@@ -122,16 +137,22 @@ def response_snapshot(response):
     """Status, redirect target, cookies set and the full body (HTML normalised)."""
     content = response.content
     content_type = response.headers.get("Content-Type", "")
+    text = None
+    if content_type.startswith("text/html") or content_type.startswith("application/json"):
+        text = normalize_text(content.decode("utf-8", "replace"))
     snapshot = {
         "status": response.status_code,
         "content_type": content_type.split(";")[0],
         "location": response.headers.get("Location", ""),
         "cookies": sorted(response.cookies.keys()),
-        "sha256": hashlib.sha256(content).hexdigest(),
+        # Hash the normalised text, so a fresh CSRF token does not look like a change.
+        # Binary bodies (xlsx, pdf) carry build timestamps in their container, so
+        # they are compared by content in tests/test_exports.py instead.
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if text is not None else None,
         "length": len(content),
     }
-    if content_type.startswith("text/html") or content_type.startswith("application/json"):
-        snapshot["body"] = normalize_text(content.decode("utf-8", "replace"))
+    if text is not None:
+        snapshot["body"] = text
     return snapshot
 
 
@@ -185,9 +206,22 @@ def store_or_compare(key, actual, suffix=".json"):
         else:
             path.write_text(actual, encoding="utf-8")
         return None
+    if os.environ.get("QP_DUMP"):
+        import pathlib
+
+        dump = pathlib.Path("/tmp/actual") / f"{key.replace('/', '_')}{suffix}"
+        dump.parent.mkdir(parents=True, exist_ok=True)
+        dump.write_text(
+            json.dumps(actual, ensure_ascii=False, indent=1, sort_keys=True)
+            if suffix == ".json" else actual,
+            encoding="utf-8",
+        )
     if not path.exists():
         raise AssertionError(f"missing golden {path} (run with QP_WRITE_GOLDEN=1 first)")
     if suffix == ".json":
+        # Compare the JSON form on both sides: tuples and other non-JSON types in
+        # the live value would otherwise never equal what was written to disk.
+        actual = json.loads(json.dumps(actual, ensure_ascii=False, sort_keys=True, default=str))
         expected = json.loads(path.read_text(encoding="utf-8"))
         if expected != actual:
             raise AssertionError(_describe_diff(key, expected, actual))
@@ -255,8 +289,8 @@ def workbook_digest(blob):
                     "nf": cell.number_format,
                     "b": bool(font.bold),
                     "sz": font.sz,
-                    "color": getattr(font.color, "rgb", None) if font.color is not None else None,
-                    "fill": getattr(fill.fgColor, "rgb", None) if fill is not None else None,
+                    "color": _colour(font.color),
+                    "fill": _colour(fill.fgColor) if fill is not None else None,
                     "align": [cell.alignment.horizontal, cell.alignment.vertical, bool(cell.alignment.wrap_text)],
                     "border": [bool(cell.border.left.style), bool(cell.border.right.style),
                                bool(cell.border.top.style), bool(cell.border.bottom.style)],
@@ -273,6 +307,18 @@ def workbook_digest(blob):
             "rows": rows,
         })
     return digest
+
+
+def _colour(colour):
+    """openpyxl colour -> plain string (it hands back Color/RGB objects)."""
+    if colour is None:
+        return None
+    value = getattr(colour, "rgb", None)
+    if value is None:
+        value = getattr(colour, "indexed", None)
+    if value is None:
+        value = getattr(colour, "theme", None)
+    return None if value is None else str(value)
 
 
 def pdf_text(blob):

@@ -1,0 +1,672 @@
+{
+ "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+ "disposition": "attachment; filename=\"sacks-data.xlsx\"",
+ "kind": "xlsx",
+ "path": "/packing/sacks-data/export.xlsx",
+ "status": 200,
+ "workbook": {
+  "book": [
+   {
+    "freeze": "A4",
+    "heights": {},
+    "max_column": 10,
+    "max_row": 5,
+    "merges": [],
+    "rows": [
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "001E448D",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 13.0,
+       "v": "QualiPhos ERP — بيانات الشكاير"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "2 صف · تصدير 25/12/2026 10:00"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "البجزة"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الباتش"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "رقم C"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "تاريخ الإنتاج"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "التصنيف"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "سبب اللون"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "حالة الطن"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الوردية"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "اليوم"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الوقت"
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 8
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "OV W 0127"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "12C"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/26"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Y"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "—"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "متعبّى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "ثانية"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/26"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "10:00"
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 3
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "OV W 1126"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "12C"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/26"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "G"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "—"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "تم التسليم 25/12/2026 · وردية A-1"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/26"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "10:00"
+      }
+     ]
+    ],
+    "title": "بيانات الشكاير",
+    "widths": {
+     "A": 9.0,
+     "B": 12.0,
+     "C": 8.0,
+     "D": 16.0,
+     "E": 10.0,
+     "F": 12.0,
+     "G": 36.0,
+     "H": 10.0,
+     "I": 11.0,
+     "J": 8.0
+    }
+   }
+  ],
+  "sheets": [
+   "بيانات الشكاير"
+  ]
+ }
+}

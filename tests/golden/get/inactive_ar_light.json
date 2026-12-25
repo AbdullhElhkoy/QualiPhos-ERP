@@ -518,7 +518,7 @@
   ],
   "length": 3123,
   "location": "",
-  "sha256": "66a4f0651f42b3484ec81a89abce398fd31e9a4c9c495de2e77255faea0054b5",
+  "sha256": "b45699efb1e50e2568c1d6518e45cfa4b6724fba001720dec82c234ca88df451",
   "status": 200
  },
  "logout": {
@@ -680,7 +680,7 @@
   "cookies": [],
   "length": 648,
   "location": "",
-  "sha256": "bcd6e7809affdbdf934f994a122dfa701fbd311ca4357b5a0b60a52c23c36d91",
+  "sha256": null,
   "status": 200
  },
  "pwa_service_worker": {
@@ -688,7 +688,7 @@
   "cookies": [],
   "length": 3058,
   "location": "",
-  "sha256": "d81d6c270c00374cdddc01c192ee675703baa76c16da88f23f1c7eb222c49da3",
+  "sha256": null,
   "status": 200
  },
  "reasons": {
@@ -1043,11 +1043,27 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "return_confirm_bags_selected": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/entry/return-store/bags/confirm/%3Fline%3D1",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "return_confirm_sacks": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/entry/return-store/sacks/confirm/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "return_confirm_sacks_selected": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/entry/return-store/sacks/confirm/%3Fline%3D2",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },

@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="sales-notice" id="sales-notice"
      data-ids="1"
      data-seen-url="/sales/notices/seen/"
-     data-csrf="oytSF4mlaKAeLnpf9UhtQCH2qEj4cLTEQ5zyYW57oGuTBRfXg54oR9qYadxzv2Y3">
+     data-csrf="<CSRF>">
   <div class="sales-notice__card" role="dialog" aria-modal="true" aria-labelledby="sales-notice-title">
     <div class="sales-notice__top">
       <span class="sales-notice__tag">
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch(btn.dataset.themeUrl, {
       method: 'POST',
       body: body,
-      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': 'oytSF4mlaKAeLnpf9UhtQCH2qEj4cLTEQ5zyYW57oGuTBRfXg54oR9qYadxzv2Y3' },
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
       credentials: 'same-origin'
     }).catch(function () {
       var form = document.createElement('form');

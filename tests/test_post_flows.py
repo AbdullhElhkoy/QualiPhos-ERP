@@ -40,16 +40,19 @@ class PostFlowTests(TestCase):
 
     def _snapshot(self, scenario, role, response, mode):
         body = response.content.decode("utf-8", "replace")
+        normalised = normalize_text(body)
         return {
             "scenario": scenario.key,
             "path": scenario.path,
             "mode": mode,
             "role": role,
             "status": response.status_code,
-            "redirect_chain": [str(item[0]) for item in getattr(response, "redirect_chain", [])],
+            "redirect_chain": [
+                normalize_text(str(item[0])) for item in getattr(response, "redirect_chain", [])
+            ],
             "messages": [str(message) for message in get_messages(response.wsgi_request)],
-            "html_sha256": hashlib.sha256(response.content).hexdigest(),
-            "body": normalize_text(body),
+            "html_sha256": hashlib.sha256(normalised.encode("utf-8")).hexdigest(),
+            "body": normalised,
             "db": diff_dumps(self.baseline, dump_db()),
         }
 

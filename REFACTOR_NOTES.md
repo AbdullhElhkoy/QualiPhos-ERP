@@ -49,3 +49,11 @@
 - تصحيح 1.1 و1.2.
 - تقصير الدوال الطويلة، وإدخال `services/`/`selectors/`، وتقسيم CSS والـtemplates — كلها برّه نطاق المرحلة دي زي ما الملف قال.
 - `DEPLOY.md` فيه اسم ريبو وفرع قديم (اتسجل هنا زي ما القسم 5 طلب).
+
+## 5. تغطية الاختبارات (خط الأساس، قبل أي نقل كود)
+
+- إجمالي التغطية: **70%** (`coverage run --source=dcp,accounts manage.py test tests`).
+- `dcp/views.py`: **74%** (3876 سطر، 1002 مش مغطّى).
+- 218 دالة في `dcp/views.py`: **101 دالة 100%**، و**31 دالة تحت 50%**، ومفيش دالة واحدة صفر.
+- أقل الدوال تغطية: `build_analysis` 1.3%، `report_detail` 2.0%، `build_phase2` 2.2%، `_update_group` 2.6%، `_demo_rows` 4.0%، `_delivery_edit_save` 4.5%، `test_data` 5.9%، `_rows_from_db` 7.1%، `_sales_move_prepared_ids` 7.7%، `_sales_move_prepared` 8.3%، `report_new` 8.3%، `analysis_xlsx` 10.0%.
+- ملاحظة: `report_new` و`report_detail` مش مربوطين بأي رابط في `dcp/urls.py` (كود قديم باقي)، و`analysis`/`analysis_xlsx`/`analysis_print` برضه مش عليهم روابط — عشان كده تغطيتهم منخفضة.

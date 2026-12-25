@@ -133,8 +133,12 @@ def capture(write):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(args=["--force-color-profile=srgb", "--disable-lcd-text"])
             for theme in THEMES:
+                if os.environ.get("QP_VISUAL_THEME") and theme != os.environ["QP_VISUAL_THEME"]:
+                    continue
                 set_theme(theme)
                 for width in WIDTHS:
+                    if os.environ.get("QP_VISUAL_WIDTH") and str(width) != os.environ["QP_VISUAL_WIDTH"]:
+                        continue
                     context = browser.new_context(
                         viewport={"width": width, "height": 900}, device_scale_factor=1,
                         locale="ar-EG", timezone_id="Africa/Cairo",
@@ -169,9 +173,14 @@ def capture(write):
 
     if write:
         os.makedirs(SHOT_DIR, exist_ok=True)
+        existing = {}
+        if os.path.exists(MANIFEST) and os.environ.get("QP_VISUAL_PARTIAL"):
+            with open(MANIFEST, encoding="utf-8") as handle:
+                existing = json.load(handle)
+        existing.update(manifest)
         with open(MANIFEST, "w", encoding="utf-8") as handle:
-            json.dump(manifest, handle, ensure_ascii=False, indent=1, sort_keys=True)
-        print(f"wrote {len(manifest)} screenshots")
+            json.dump(existing, handle, ensure_ascii=False, indent=1, sort_keys=True)
+        print(f"wrote {len(manifest)} screenshots (manifest now {len(existing)})")
         return 0
 
     with open(MANIFEST, encoding="utf-8") as handle:

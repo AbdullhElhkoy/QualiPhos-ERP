@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 <script id="notice-data" type="application/json"></script>
-<script id="eligible-data" type="application/json">[{"number": 2, "cycle": 12, "date": "25/12/26", "cls": "G", "batch": "OV W 1", "weight": "1"}]</script>
+<script id="eligible-data" type="application/json">[{"number": 2, "cycle": 12, "date": "25/12/26", "cls": "G", "batch": "OV W 1126", "weight": "1"}]</script>
 <script>
 (function () {
   var rowsData = [];
@@ -536,7 +536,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch(btn.dataset.themeUrl, {
       method: 'POST',
       body: body,
-      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '8ldiR7lfxCRFCiMwfInsKbv2uSgDe9w8KS2FaZxyLOXUtyxzw5mE3dNgTfTGeLWU' },
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
       credentials: 'same-origin'
     }).catch(function () {
       var form = document.createElement('form');

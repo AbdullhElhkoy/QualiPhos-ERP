@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 <script id="notice-data" type="application/json"></script>
-<script id="eligible-data" type="application/json">[{"number": 2, "cycle": 12, "date": "25/12/26", "cls": "G", "batch": "OV W 1", "weight": "1"}]</script>
+<script id="eligible-data" type="application/json">[{"number": 2, "cycle": 12, "date": "25/12/26", "cls": "G", "batch": "OV W 1126", "weight": "1"}]</script>
 <script>
 (function () {
   var rowsData = [];
@@ -484,7 +484,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="sales-notice" id="sales-notice"
      data-ids="1"
      data-seen-url="/sales/notices/seen/"
-     data-csrf="QXyufFoReyIjONwZ4SVPO7TBVSSZGDvYrCEoFnycttsjfTlfn3v4RvP7mqn1C8ix">
+     data-csrf="<CSRF>">
   <div class="sales-notice__card" role="dialog" aria-modal="true" aria-labelledby="sales-notice-title">
     <div class="sales-notice__top">
       <span class="sales-notice__tag">
@@ -568,7 +568,7 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch(btn.dataset.themeUrl, {
       method: 'POST',
       body: body,
-      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': 'QXyufFoReyIjONwZ4SVPO7TBVSSZGDvYrCEoFnycttsjfTlfn3v4RvP7mqn1C8ix' },
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
       credentials: 'same-origin'
     }).catch(function () {
       var form = document.createElement('form');

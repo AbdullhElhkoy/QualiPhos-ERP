@@ -16,7 +16,7 @@
       "is_superuser": true,
       "last_login": "2026-12-25T08:00:00+00:00",
       "last_name": "",
-      "password": "md5$M8dNNZ9nqhbVCqtdX3hidl$<uuid>",
+      "password": "<password-hash>",
       "role": "admin",
       "shift_group": "A",
       "theme": "light",
@@ -33,7 +33,7 @@
       "is_superuser": true,
       "last_login": null,
       "last_name": "",
-      "password": "md5$M8dNNZ9nqhbVCqtdX3hidl$<uuid>",
+      "password": "<password-hash>",
       "role": "admin",
       "shift_group": "A",
       "theme": "light",
@@ -45,7 +45,7 @@
    "removed": []
   }
  },
- "html_sha256": "dd278f9e0940dd3aa2910a724b3cfbaf61925b8cd643f5da227b4c7a87ea8456",
+ "html_sha256": "b45699efb1e50e2568c1d6518e45cfa4b6724fba001720dec82c234ca88df451",
  "messages": [],
  "mode": "data",
  "path": "/logout/",
