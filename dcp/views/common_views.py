@@ -3,6 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from accounts.models import User
+from django.utils.translation import gettext as _t
 from django.utils import timezone
 from dcp import rotation
 from dcp.models import DeliveryLine, SackGroup, DcpReport, trim_decimal
@@ -163,7 +164,7 @@ def _delivery_when(delivery):
         moment = timezone.localtime(moment)
     text = f"{moment:%d/%m/%Y}"
     if delivery.report_id:
-        text += f" · وردية {delivery.report.code}"
+        text += f" · {_t('وردية')} {delivery.report.code}"
     return text
 
 

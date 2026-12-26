@@ -210,7 +210,7 @@ def build(filters):
                 bag.physical_cause.code if bag.physical_cause_id else "",
                 bag.rc_codes or (bag.rc_reason.code if bag.rc_reason_id else ""),
                 bag.wc_codes or (bag.wc_reason.code if bag.wc_reason_id else ""),
-                "من غير عينة",
+                _t("من غير عينة"),
                 "",
                 "",
             ],
