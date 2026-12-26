@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
 from django.http import HttpResponse
+from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from dcp.models import CNumberSettings, PackingSpec, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, Bag, Cycle, Reason, SpecLimit, SpecSheet
@@ -22,17 +23,17 @@ def spec(request):
         if request.POST.get("action") == "sheet":
             upload = request.FILES.get("sheet")
             if upload is None:
-                messages.error(request, "اختار صورة الأول.")
+                messages.error(request, _t("اختار صورة الأول."))
                 return redirect("dcp:spec")
             if not (upload.content_type or "").startswith("image/"):
-                messages.error(request, "الملف لازم يكون صورة.")
+                messages.error(request, _t("الملف لازم يكون صورة."))
                 return redirect("dcp:spec")
             SpecSheet.objects.create(
                 image=upload.read(),
                 content_type=upload.content_type or "image/png",
                 uploaded_by=request.user,
             )
-            messages.success(request, "صورة المواصفة اتحدّثت.")
+            messages.success(request, _t("صورة المواصفة اتحدّثت."))
             return redirect("dcp:spec")
         # أي تعديل حدود بيتبعت من صفحة البجزات
         return spec_bags(request)
@@ -57,17 +58,17 @@ def spec_bags(request):
         if request.POST.get("action") == "sheet":
             upload = request.FILES.get("sheet")
             if upload is None:
-                messages.error(request, "اختار صورة الأول.")
+                messages.error(request, _t("اختار صورة الأول."))
                 return redirect("dcp:spec_bags")
             if not (upload.content_type or "").startswith("image/"):
-                messages.error(request, "الملف لازم يكون صورة.")
+                messages.error(request, _t("الملف لازم يكون صورة."))
                 return redirect("dcp:spec_bags")
             SpecSheet.objects.create(
                 image=upload.read(),
                 content_type=upload.content_type or "image/png",
                 uploaded_by=request.user,
             )
-            messages.success(request, "صورة المواصفة اتحدّثت.")
+            messages.success(request, _t("صورة المواصفة اتحدّثت."))
             return redirect("dcp:spec_bags")
 
         prop = (request.POST.get("property") or "").strip()
@@ -85,7 +86,7 @@ def spec_bags(request):
         if min_value is not None and max_value is not None and min_value > max_value:
             missing.append("ترتيب الحدين (الأدنى أكبر من الأقصى)")
         if missing:
-            messages.error(request, "ناقص: " + "، ".join(missing))
+            messages.error(request, _t("ناقص: ") + "، ".join(missing))
             return redirect("dcp:spec_bags")
 
         _limit, created = SpecLimit.objects.update_or_create(
@@ -100,8 +101,8 @@ def spec_bags(request):
         )
         messages.success(
             request,
-            ("حد جديد اتسجل" if created else "حد بنفس تاريخ السريان اتحدّث")
-            + f" — {PROPERTY_LABELS[prop]} من {effective_from}.",
+            (_t("حد جديد اتسجل") if created else _t("حد بنفس تاريخ السريان اتحدّث"))
+            + _t(" — {prop} من {frm}.").format(prop=PROPERTY_LABELS[prop], frm=effective_from),
         )
         return redirect("dcp:spec_bags")
 
@@ -149,20 +150,20 @@ def limits(request):
 def reasons(request):
     if request.method == "POST":
         if not can_manage(request.user):
-            messages.error(request, "قايمة الأسباب بيحدّثها رئيس القسم.")
+            messages.error(request, _t("قايمة الأسباب بيحدّثها رئيس القسم."))
             return redirect("dcp:reasons")
         kind = (request.POST.get("kind") or "").strip()
         code = (request.POST.get("code") or "").strip()
         label = (request.POST.get("label") or "").strip()
         if kind not in (Reason.KIND_R, Reason.KIND_W, Reason.KIND_PHYS):
-            messages.error(request, "ناقص: النوع")
+            messages.error(request, _t("ناقص: النوع"))
         elif not code:
-            messages.error(request, "ناقص: الكود")
+            messages.error(request, _t("ناقص: الكود"))
         else:
             _obj, created = Reason.objects.update_or_create(
                 kind=kind, code=code, defaults={"label": label, "is_active": True}
             )
-            messages.success(request, "السبب اتسجل." if created else "السبب اتحدّث.")
+            messages.success(request, _t("السبب اتسجل.") if created else _t("السبب اتحدّث."))
         return redirect("dcp:reasons")
 
     return render(request, "dcp/reasons.html", {
@@ -183,7 +184,7 @@ def cnumber_settings(request):
     counter = CNumberSettings.load()
     if request.method == "POST":
         if not can_manage(request.user):
-            messages.error(request, "إعداد الترقيم بيظبطه رئيس القسم.")
+            messages.error(request, _t("إعداد الترقيم بيظبطه رئيس القسم."))
             return redirect("dcp:cnumber_settings")
         try:
             start_number = int((request.POST.get("start_number") or "").strip())
@@ -191,16 +192,16 @@ def cnumber_settings(request):
             tons_per_step = int((request.POST.get("tons_per_step") or "").strip())
             tons_counted = Decimal((request.POST.get("tons_counted") or "0").strip() or "0")
         except (ValueError, ArithmeticError):
-            messages.error(request, "الأرقام لازم تكون أرقام صحيحة.")
+            messages.error(request, _t("الأرقام لازم تكون أرقام صحيحة."))
             return redirect("dcp:cnumber_settings")
         if min(start_number, current_number, tons_per_step) < 1:
-            messages.error(request, "مفيش أرقام أقل من 1.")
+            messages.error(request, _t("مفيش أرقام أقل من 1."))
             return redirect("dcp:cnumber_settings")
         if current_number < start_number:
-            messages.error(request, "الرقم الحالي مش أقل من رقم البداية.")
+            messages.error(request, _t("الرقم الحالي مش أقل من رقم البداية."))
             return redirect("dcp:cnumber_settings")
         if tons_counted < 0:
-            messages.error(request, "الطن المتراكم مش أقل من صفر.")
+            messages.error(request, _t("الطن المتراكم مش أقل من صفر."))
             return redirect("dcp:cnumber_settings")
         counter.start_number = start_number
         counter.current_number = current_number
@@ -208,7 +209,7 @@ def cnumber_settings(request):
         counter.tons_counted = tons_counted
         counter.save()
         Cycle.get_or_create_number(current_number)
-        messages.success(request, f"الترقيم اتظبط على {counter.code}.")
+        messages.success(request, _t("الترقيم اتظبط على {a1}.").format(a1=counter.code))
         return redirect("dcp:cnumber_settings")
 
     total_tons = Bag.objects.aggregate(total=Sum("weight_kg"))["total"] or 0

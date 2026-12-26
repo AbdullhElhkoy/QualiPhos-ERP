@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _t
 from dcp import rotation
 from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport
 
@@ -109,7 +110,7 @@ def church_production_new(request):
     if request.method == "POST":
         quantity = _church_quantity(request.POST.get("quantity"))
         if quantity is None:
-            messages.error(request, "الكمية أرقام بس، وأكبر من صفر.")
+            messages.error(request, _t("الكمية أرقام بس، وأكبر من صفر."))
             return redirect("dcp:church_production_new")
         ChurchBagProduction.objects.create(
             date=current["date"],
@@ -120,7 +121,7 @@ def church_production_new(request):
             note=(request.POST.get("note") or "").strip()[:160],
             created_by=request.user,
         )
-        messages.success(request, f"اتسجل إنتاج {quantity} بجزة كنسه على وردية {current['group']}-{current['slot']}.")
+        messages.success(request, _t("اتسجل إنتاج {a1} بجزة كنسه على وردية {a2}-{a3}.").format(a1=quantity, a2=current['group'], a3=current['slot']))
         return redirect("dcp:church_production_new")
 
     shift_rows = list(
@@ -149,13 +150,12 @@ def church_industrial_conversion(request):
         broom = _church_quantity(request.POST.get("broom_quantity"))
         industrial = _church_quantity(request.POST.get("industrial_quantity"))
         if broom is None or industrial is None:
-            messages.error(request, "كمية الكنسه الداخلة وكمية الصناعى الناتجة أرقام بس، وأكبر من صفر.")
+            messages.error(request, _t("كمية الكنسه الداخلة وكمية الصناعى الناتجة أرقام بس، وأكبر من صفر."))
             return redirect("dcp:church_industrial_conversion")
         broom_available = _church_totals()["broom_available"]
         if broom > broom_available:
             messages.error(
-                request,
-                f"مينفعش: المتاح من بجزات الكنسه {broom_available} بجزة بس، والكمية المطلوبة للتدوير {broom}.",
+                request, _t("مينفعش: المتاح من بجزات الكنسه {a1} بجزة بس، والكمية المطلوبة للتدوير {a2}.").format(a1=broom_available, a2=broom),
             )
             return redirect("dcp:church_industrial_conversion")
         ChurchIndustrialConversion.objects.create(
@@ -169,8 +169,7 @@ def church_industrial_conversion(request):
             created_by=request.user,
         )
         messages.success(
-            request,
-            f"اتسجل تدوير {broom} بجزة كنسه → {industrial} بجزة صناعى على وردية {current['group']}-{current['slot']}.",
+            request, _t("اتسجل تدوير {a1} بجزة كنسه → {a2} بجزة صناعى على وردية {a3}-{a4}.").format(a1=broom, a2=industrial, a3=current['group'], a4=current['slot']),
         )
         return redirect("dcp:church_industrial_conversion")
 
@@ -201,13 +200,12 @@ def church_industrial_issue(request):
     if request.method == "POST":
         quantity = _church_quantity(request.POST.get("quantity"))
         if quantity is None:
-            messages.error(request, "الكمية أرقام بس، وأكبر من صفر.")
+            messages.error(request, _t("الكمية أرقام بس، وأكبر من صفر."))
             return redirect("dcp:church_industrial_issue")
         available = _church_totals()["industrial_available"]
         if quantity > available:
             messages.error(
-                request,
-                f"مينفعش: المتاح من بجزات الصناعى {available} بجزة بس، والكمية المطلوبة {quantity}.",
+                request, _t("مينفعش: المتاح من بجزات الصناعى {a1} بجزة بس، والكمية المطلوبة {a2}.").format(a1=available, a2=quantity),
             )
             return redirect("dcp:church_industrial_issue")
         ChurchIndustrialIssue.objects.create(
@@ -220,8 +218,7 @@ def church_industrial_issue(request):
             created_by=request.user,
         )
         messages.success(
-            request,
-            f"اتسلّم {quantity} بجزة صناعى للمخزن على وردية {current['group']}-{current['slot']}.",
+            request, _t("اتسلّم {a1} بجزة صناعى للمخزن على وردية {a2}-{a3}.").format(a1=quantity, a2=current['group'], a3=current['slot']),
         )
         return redirect("dcp:church_industrial_issue")
 
@@ -258,16 +255,15 @@ def church_acid_issue(request):
         source = (request.POST.get("source") or "").strip()
         quantity = _church_quantity(request.POST.get("quantity"))
         if source not in sources:
-            messages.error(request, "اختار المصدر اللي البجزات هتتصرف منه.")
+            messages.error(request, _t("اختار المصدر اللي البجزات هتتصرف منه."))
             return redirect("dcp:church_acid_issue")
         if quantity is None:
-            messages.error(request, "الكمية أرقام بس، وأكبر من صفر.")
+            messages.error(request, _t("الكمية أرقام بس، وأكبر من صفر."))
             return redirect("dcp:church_acid_issue")
         available = _church_balance(source, totals)
         if quantity > available:
             messages.error(
-                request,
-                f"مينفعش: المتاح من {sources[source]} {available} بجزة بس، والكمية المطلوبة {quantity}.",
+                request, _t("مينفعش: المتاح من {a1} {a2} بجزة بس، والكمية المطلوبة {a3}.").format(a1=sources[source], a2=available, a3=quantity),
             )
             return redirect("dcp:church_acid_issue")
         ChurchAcidIssue.objects.create(
@@ -281,8 +277,7 @@ def church_acid_issue(request):
             created_by=request.user,
         )
         messages.success(
-            request,
-            f"اتصرف {quantity} بجزة لمصنع حمض الفسفوريك من {sources[source]} على وردية {current['group']}-{current['slot']}.",
+            request, _t("اتصرف {a1} بجزة لمصنع حمض الفسفوريك من {a2} على وردية {a3}-{a4}.").format(a1=quantity, a2=sources[source], a3=current['group'], a4=current['slot']),
         )
         return redirect("dcp:church_acid_issue")
 
@@ -368,7 +363,7 @@ def store_warehouse(request):
 
     balance_rows = [
         {
-            "label": "بجزات الكنسة",
+            "label": _t("بجزات الكنسة"),
             "source": "مفيش تسجيل لدخول بجزات كنسة المخزن",
             "in_total": 0, "out_total": 0, "balance": 0,
         },

@@ -382,15 +382,15 @@
       try {
         text = await navigator.clipboard.readText();
       } catch (err) {
-        note("المتصفح مش سامح بالقراءة من الحافظة. دوس مطوّل في الخانة واختار لصق، أو استخدم Ctrl+V.");
+        note("{% translate "المتصفح مش سامح بالقراءة من الحافظة. دوس مطوّل في الخانة واختار لصق، أو استخدم Ctrl+V." %}");
         return;
       }
       if (!text) {
-        note("الحافظة فاضية — انسخ بلوك من الشيت الأول.");
+        note("{% translate "الحافظة فاضية — انسخ بلوك من الشيت الأول." %}");
         return;
       }
       var filled = fillFrom(target, text);
-      note(filled ? "تم لصق " + filled + " خانة." : "مفيش خانات اتفلت — جرّب تقف في الخانة اللي عايز تبدأ منها.");
+      note(filled ? "{% translate "تم لصق" %} " + filled + " {% translate "خانة." %}" : "{% translate "مفيش خانات اتفلت — جرّب تقف في الخانة اللي عايز تبدأ منها." %}");
     });
   }
 

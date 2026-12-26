@@ -162,7 +162,7 @@
   var bagsBody = document.getElementById('bags-body');
   var bagsTotal = document.getElementById('bags-total');
   var contBody = document.getElementById('cont-body');
-  var EMPTY = 'اكتب رقم الإخطار والـ PI — الشكاير المتجهّزة بتيجي لوحدها من التجهيز.';
+  var EMPTY = '{% translate "اكتب رقم الإخطار والـ PI — الشكاير المتجهّزة بتيجي لوحدها من التجهيز." %}';
 
   function chosenInstalment() {
     var notice = notices[(noticeInput.value || '').trim()];
@@ -190,7 +190,7 @@
       var td = document.createElement('td');
       td.className = 'pk-cell eb-empty';
       td.colSpan = 6;
-      td.textContent = line ? 'مفيش شكاير متجهّزة على الـ PI ده.' : EMPTY;
+      td.textContent = line ? '{% translate "مفيش شكاير متجهّزة على الـ PI ده." %}' : EMPTY;
       tr.appendChild(td);
       bagsBody.appendChild(tr);
       bagsTotal.textContent = '';
@@ -202,15 +202,15 @@
       sacks += parseInt(row.sacks, 10) || 0;
       var tr = document.createElement('tr');
       tr.innerHTML = '<td class="pk-rowno">' + (index + 1) + '</td>' +
-        '<td class="pk-cell">' + row.number + (row.loaded ? ' — محمّلة' : '') + '</td>' +
+        '<td class="pk-cell">' + row.number + (row.loaded ? ' — {% translate "محمّلة" %}' : '') + '</td>' +
         '<td class="pk-cell">' + (row.cycle || '—') + '</td>' +
         '<td class="pk-cell num">' + (row.sacks || '—') + '</td>' +
         '<td class="pk-cell num">' + row.weight + '</td>' +
         '<td class="pk-cell">' + (row.batch || '—') + '</td>';
       bagsBody.appendChild(tr);
     });
-    bagsTotal.textContent = rows.length + ' طن متجهّز · ' + sacks + ' شيكارة' +
-      (line && parseFloat(line.loaded) > 0 ? ' · اتحمّل منها ' + line.loaded + ' طن' : '');
+    bagsTotal.textContent = rows.length + ' {% translate "طن متجهّز" %} · ' + sacks + ' {% translate "شيكارة" %}' +
+      (line && parseFloat(line.loaded) > 0 ? ' · {% translate "اتحمّل منها" %} ' + line.loaded + ' {% translate "طن" %}' : '');
   }
 
   if (noticeInput) noticeInput.addEventListener('input', paint);

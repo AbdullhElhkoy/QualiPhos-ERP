@@ -185,7 +185,7 @@
     packCls.textContent = (info && info.pack_cls) || '—';
     packBatch.textContent = (info && info.pack_batch) || '—';
     packSacks.textContent = (info && info.pack_sacks) || '—';
-    packKg.textContent = info && info.pack_kg ? (info.pack_kg + ' كجم') : '—';
+    packKg.textContent = info && info.pack_kg ? (info.pack_kg + ' {% translate "كجم" %}') : '—';
   }
 
   function currentBatch() {
@@ -215,8 +215,8 @@
     stripCountry.textContent = notice.country || '—';
     stripNotes.textContent = notice.notes || '—';
     stripNotes.title = notice.notes || '';
-    stripTotal.textContent = (notice.total || '0') + ' طن';
-    stripTotalRem.textContent = (notice.remaining || '0') + ' طن';
+    stripTotal.textContent = (notice.total || '0') + ' {% translate "طن" %}';
+    stripTotalRem.textContent = (notice.remaining || '0') + ' {% translate "طن" %}';
     var chosen = null;
     if (pi) {
       for (var i = 0; i < notice.instalments.length; i++) {
@@ -227,8 +227,8 @@
     }
     if (chosen) {
       stripBatch.textContent = chosen.batch || '—';
-      stripQty.textContent = (chosen.quantity || '0') + ' طن';
-      stripRem.textContent = (chosen.remaining || '0') + ' طن';
+      stripQty.textContent = (chosen.quantity || '0') + ' {% translate "طن" %}';
+      stripRem.textContent = (chosen.remaining || '0') + ' {% translate "طن" %}';
     }
   }
 
@@ -249,19 +249,19 @@
     if (codeValue) {
       info = data[codeValue + '-' + ton] || null;
       if (!info) {
-        status.textContent = 'مش موجود تحت C ' + codeValue;
+        status.textContent = '{% translate "مش موجود تحت C" %} ' + codeValue;
         status.className = 'pk-cell pk-status is-taken';
         return;
       }
     } else {
       var numInfo = data['num-' + ton];
       if (!numInfo || !numInfo.cycles || !numInfo.cycles.length) {
-        status.textContent = 'الطن مش موجود';
+        status.textContent = '{% translate "الطن مش موجود" %}';
         status.className = 'pk-cell pk-status is-taken';
         return;
       }
       if (numInfo.cycles.length > 1) {
-        status.textContent = 'اكتب رقم C';
+        status.textContent = '{% translate "اكتب رقم C" %}';
         status.className = 'pk-cell pk-status is-taken';
         return;
       }
@@ -280,31 +280,31 @@
     var where = info.status_detail || '';
     if (sacksMode && where && where.indexOf('شكاير') === -1) delivered = false;
     if (info.loaded) {
-      status.textContent = 'متحمّل'; status.className = 'pk-cell pk-status is-taken';
-      result.textContent = 'متحمّل قبل كده';
+      status.textContent = '{% translate "متحمّل" %}'; status.className = 'pk-cell pk-status is-taken';
+      result.textContent = '{% translate "متحمّل قبل كده" %}';
       return;
     }
     if (info.prepared) {
-      status.textContent = 'متجهّز قبل كده'; status.className = 'pk-cell pk-status is-taken';
-      result.textContent = info.prepared_where ? ('متجهّز في ' + info.prepared_where) : 'متجهّز قبل كده';
+      status.textContent = '{% translate "متجهّز قبل كده" %}'; status.className = 'pk-cell pk-status is-taken';
+      result.textContent = info.prepared_where ? ('{% translate "متجهّز في" %} ' + info.prepared_where) : '{% translate "متجهّز قبل كده" %}';
       return;
     }
     if (!delivered) {
-      status.textContent = sacksMode ? 'مش متسلّم شكاير' : 'مش متسلّم بجزات';
+      status.textContent = sacksMode ? '{% translate "مش متسلّم شكاير" %}' : '{% translate "مش متسلّم بجزات" %}';
       status.className = 'pk-cell pk-status is-taken';
       return;
     }
     var batch = noticesMode ? currentBatch() : '';
     if (batch && info.batch && info.batch.toLowerCase() !== batch.toLowerCase()) {
-      status.textContent = 'باتش مختلف'; status.className = 'pk-cell pk-status is-taken';
-      result.textContent = 'باتشه ' + info.batch + ' مش باتش الدفعة ' + batch;
+      status.textContent = '{% translate "باتش مختلف" %}'; status.className = 'pk-cell pk-status is-taken';
+      result.textContent = '{% translate "باتشه" %} ' + info.batch + ' {% translate "مش باتش الدفعة" %} ' + batch;
       return;
     }
-    status.textContent = 'متاح'; status.className = 'pk-cell pk-status is-free';
+    status.textContent = '{% translate "متاح" %}'; status.className = 'pk-cell pk-status is-free';
     if (!noticesMode) {
-      result.textContent = 'متاح للتجهيز' + (info.pack_batch ? (' · باتش ' + info.pack_batch) : '');
+      result.textContent = '{% translate "متاح للتجهيز" %}' + (info.pack_batch ? (' · {% translate "باتش" %} ' + info.pack_batch) : '');
     } else {
-      result.textContent = 'متاح للتجهيز';
+      result.textContent = '{% translate "متاح للتجهيز" %}';
     }
   }
 

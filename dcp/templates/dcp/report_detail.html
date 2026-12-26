@@ -35,17 +35,17 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "C-1-10 · تقرير مصنع DCP" %}</p>
-    <h1 class="dcp-h1">وردية {{ report.code }}</h1>
+    <h1 class="dcp-h1">{% translate "وردية" %} {{ report.code }}</h1>
     <p class="dcp-sub">
       {{ report.date }} · {{ report.shift_label }}
-      {% if report.cycle_day %} · اليوم {{ report.cycle_day }} من الدورة{% endif %}
-      · {{ report.bags_count }} بجزة · {{ report.tons|trimnum }} طن
+      {% if report.cycle_day %} · {% translate "اليوم" %} {{ report.cycle_day }} {% translate "من الدورة" %}{% endif %}
+      · {{ report.bags_count }} {% translate "بجزة" %} · {{ report.tons|trimnum }} {% translate "طن" %}
     </p>
   </div>
   <div class="dcp-actions">
     <a class="dcp-btn" href="{% url 'dcp:analysis' %}?date_from={{ report.date }}&date_to={{ report.date }}">{% translate "تحليل اليوم" %}</a>
     <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports' %}">{% translate "كل الورديات" %}</a>
-    <form method="post" onsubmit="return confirm('تشيل الوردية بكل بجزاتها وعيناتها؟');">
+    <form method="post" onsubmit="return confirm('{% translate "تشيل الوردية بكل بجزاتها وعيناتها؟" %}');">
       {% csrf_token %}
       <input type="hidden" name="action" value="delete_report">
       <button class="dcp-btn dcp-btn--sm dcp-btn--danger" type="submit">{% translate "حذف الوردية" %}</button>
@@ -62,7 +62,7 @@
 
 {% if "بيانات تجريبية" in report.note %}
 <div class="dcp-note dcp-note--warn" style="margin-block-end:14px;">
-  <b>{% translate "دي وردية اختبار." %}</b> {{ report.note }} — بتتمسح من شاشة «بيانات الاختبار».
+  <b>{% translate "دي وردية اختبار." %}</b> {{ report.note }} — {% translate "بتتمسح من شاشة «بيانات الاختبار»." %}
 </div>
 {% endif %}
 
@@ -75,7 +75,7 @@
   <br>{% translate "رئيس الوردية والكميائي والمشرف ليهم ٤ ساعات بعد نهاية الوردية، وأي حد تاني نص ساعة، ورئيس القسم والمدير في أي وقت." %}</div>
 
 <div class="dcp-note" style="margin-block-end:20px;">
-  الترقيم متسلسل على المصنع كله جوه الدورة. آخر رقم محفوظ في الدورة {{ last_cycle.code }} هو
+  {% blocktranslate with code=last_cycle.code %}الترقيم متسلسل على المصنع كله جوه الدورة. آخر رقم محفوظ في الدورة {{ code }} هو{% endblocktranslate %}
   <b>{{ next_number|add:"-1" }}</b>{% translate "، فالرقم اللي بعده" %}<b>{{ next_number }}</b>{% translate ". التعارض بيتفحص على الدورة والرقم بس — السايلو جزء من الهوية مش من الفحص." %}</div>
 
 <section class="dcp-card">
@@ -191,7 +191,7 @@
             {% if not row.chem_edits and not row.note_edits %}—{% endif %}
           </td>
           <td>
-            <form method="post" onsubmit="return confirm('تشيل المجموعة ببجزاتها؟');">
+            <form method="post" onsubmit="return confirm('{% translate "تشيل المجموعة ببجزاتها؟" %}');">
               {% csrf_token %}
               <input type="hidden" name="action" value="delete_group">
               <input type="hidden" name="group_id" value="{{ row.group.pk }}">

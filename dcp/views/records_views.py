@@ -349,7 +349,7 @@ def records_section(request, section):
     """قسم من البيانات المسجلة: اللي اتسجل في اليوم والوردية، للقراءة بس."""
     name = dict(RECORD_SECTION_LIST).get(section)
     if name is None:
-        messages.error(request, "القسم ده مش موجود.")
+        messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:records")
     flt = _records_filter(request)
     if section == "loading":
@@ -415,7 +415,7 @@ def records_loading_section(request, section):
     """قسم من أقسام قائمة التحميل في البيانات المسجلة."""
     name = dict(LOADING_SECTION_LIST).get(section)
     if name is None:
-        messages.error(request, "القسم ده مش موجود.")
+        messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:records_section", section="loading")
     day = _day_shift()
     flt = _records_filter(request)

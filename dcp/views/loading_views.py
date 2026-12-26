@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -106,7 +107,7 @@ def loading_bags_export(request):
                 problems.append("كيميائي الوردية لازم يكون واحد من ناس الوردية.")
 
         if problems:
-            messages.error(request, "ما اتحفظش — " + " · ".join(problems))
+            messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -133,8 +134,10 @@ def loading_bags_export(request):
                 )
         messages.success(
             request,
-            f"اتسجلت قائمة بجزات تصدير — إخطار {notification.number} · PI {instalment.pi} · "
-            f"{len(containers) + sum(1 for row in containers if row['container_no_2'])} حاوية.",
+            _t("اتسجلت قائمة بجزات تصدير — إخطار {n} · PI {pi} · {c} حاوية.").format(
+                n=notification.number, pi=instalment.pi,
+                c=len(containers) + sum(1 for row in containers if row["container_no_2"]),
+            ),
         )
         return redirect(page)
 
@@ -284,7 +287,7 @@ def loading_sacks_export(request):
                 problems.append("كيميائي الوردية لازم يكون واحد من ناس الوردية.")
 
         if problems:
-            messages.error(request, "ما اتحفظش — " + " · ".join(problems))
+            messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -311,8 +314,10 @@ def loading_sacks_export(request):
                 )
         messages.success(
             request,
-            f"اتسجلت قائمة شكاير تصدير — إخطار {notification.number} · PI {instalment.pi} · "
-            f"{len(containers) + sum(1 for row in containers if row['container_no_2'])} حاوية.",
+            _t("اتسجلت قائمة شكاير تصدير — إخطار {n} · PI {pi} · {c} حاوية.").format(
+                n=notification.number, pi=instalment.pi,
+                c=len(containers) + sum(1 for row in containers if row["container_no_2"]),
+            ),
         )
         return redirect(page)
 
@@ -487,7 +492,7 @@ def loading_sacks_local(request):
                 problems.append("كيميائي الوردية لازم يكون واحد من ناس الوردية.")
 
         if problems:
-            messages.error(request, "ما اتحفظش — " + " · ".join(problems))
+            messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -514,8 +519,7 @@ def loading_sacks_local(request):
                     position=position,
                 )
         messages.success(
-            request,
-            f"اتسجلت قائمة شكاير محلي — {customer.name} · {len(rows)} سطر.",
+            request, _t("اتسجلت قائمة شكاير محلي — {a1} · {a2} سطر.").format(a1=customer.name, a2=len(rows)),
         )
         return redirect(page)
 
@@ -640,7 +644,7 @@ def loading_bags_local(request):
             problems.append("اكتب وزن واحد على الأقل.")
 
         if problems:
-            messages.error(request, "ما اتحفظش — " + " · ".join(problems))
+            messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -667,8 +671,7 @@ def loading_bags_local(request):
             for bag in chosen:
                 LoadingLine.objects.create(loading=record, bag=bag)
         messages.success(
-            request,
-            f"اتسجل تحميل بجزات محلي — {customer.name} · {len(chosen)} طن.",
+            request, _t("اتسجل تحميل بجزات محلي — {a1} · {a2} طن.").format(a1=customer.name, a2=len(chosen)),
         )
         return redirect(page)
 
@@ -778,7 +781,7 @@ def loading_bulk(request):
                     problems.append("أطنان باتشها مش باتش الإخطار: " + "، ".join(str(n) for n in wrong))
 
         if problems:
-            messages.error(request, "ما اتحفظش — " + " · ".join(problems))
+            messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -808,8 +811,9 @@ def loading_bulk(request):
                 LoadingLine.objects.create(loading=record, bag=bag)
         messages.success(
             request,
-            f"اتسجل تحميل بالك — إخطار {notification.number} · PI {instalment.pi}"
-            f" · {len(chosen)} طن.",
+            _t("اتسجل تحميل بالك — إخطار {n} · PI {pi} · {c} طن.").format(
+                n=notification.number, pi=instalment.pi, c=len(chosen),
+            ),
         )
         return redirect(page)
 
@@ -842,7 +846,7 @@ def loading_section(request, section):
     """قسم تحميل: العنوان بس، لحد ما حقوله تتحدد."""
     name = dict(LOADING_SECTION_LIST).get(section)
     if name is None:
-        messages.error(request, "القسم ده مش موجود.")
+        messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:loading")
     if section == "sacks-export":
         return redirect("dcp:loading_sacks_export")

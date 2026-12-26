@@ -32,7 +32,7 @@
   <form method="post" class="dcp-form">
     {% csrf_token %}
     <div class="dcp-actions">
-      <button class="dcp-btn dcp-btn--primary" type="submit">افتح وردية {{ shift.group }} — {{ shift.slot_label }}</button>
+      <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "افتح وردية" %} {{ shift.group }} — {{ shift.slot_label }}</button>
     </div>
   </form>
 </section>

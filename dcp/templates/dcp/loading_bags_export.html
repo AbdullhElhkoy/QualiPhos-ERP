@@ -161,7 +161,7 @@
   var bagsBody = document.getElementById('bags-body');
   var bagsTotal = document.getElementById('bags-total');
   var contBody = document.getElementById('cont-body');
-  var EMPTY = 'اكتب رقم الإخطار والـ PI — أرقام البجزات بتيجي لوحدها من التجهيز.';
+  var EMPTY = '{% translate "اكتب رقم الإخطار والـ PI — أرقام البجزات بتيجي لوحدها من التجهيز." %}';
 
   function chosenInstalment() {
     var notice = notices[(noticeInput.value || '').trim()];
@@ -189,7 +189,7 @@
       var td = document.createElement('td');
       td.className = 'pk-cell eb-empty';
       td.colSpan = 5;
-      td.textContent = line ? 'مفيش بجزات متجهّزة على الـ PI ده.' : EMPTY;
+      td.textContent = line ? '{% translate "مفيش بجزات متجهّزة على الـ PI ده." %}' : EMPTY;
       tr.appendChild(td);
       bagsBody.appendChild(tr);
       bagsTotal.textContent = '';
@@ -200,14 +200,14 @@
       tons += parseFloat(row.weight) || 0;
       var tr = document.createElement('tr');
       tr.innerHTML = '<td class="pk-rowno">' + (index + 1) + '</td>' +
-        '<td class="pk-cell">' + row.number + (row.loaded ? ' — محمّلة' : '') + '</td>' +
+        '<td class="pk-cell">' + row.number + (row.loaded ? ' — {% translate "محمّلة" %}' : '') + '</td>' +
         '<td class="pk-cell">' + (row.cycle || '—') + '</td>' +
         '<td class="pk-cell num">' + row.weight + '</td>' +
         '<td class="pk-cell">' + (row.batch || '—') + '</td>';
       bagsBody.appendChild(tr);
     });
-    bagsTotal.textContent = rows.length + ' بجزة · ' + (Math.round(tons * 100) / 100) + ' طن' +
-      (line && parseFloat(line.loaded) > 0 ? ' · اتحمّل منها ' + line.loaded + ' طن' : '');
+    bagsTotal.textContent = rows.length + ' {% translate "بجزة" %} · ' + (Math.round(tons * 100) / 100) + ' {% translate "طن" %}' +
+      (line && parseFloat(line.loaded) > 0 ? ' · {% translate "اتحمّل منها" %} ' + line.loaded + ' {% translate "طن" %}' : '');
   }
 
   if (noticeInput) noticeInput.addEventListener('input', paint);

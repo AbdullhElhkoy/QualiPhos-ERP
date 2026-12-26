@@ -88,11 +88,11 @@ def report_new(request):
                           "created_by": request.user},
             )
         except (ValueError, IntegrityError):
-            messages.error(request, "الوردية دي مسجّلة قبل كده بنفس اليوم.")
+            messages.error(request, _t("الوردية دي مسجّلة قبل كده بنفس اليوم."))
             return render(request, "dcp/report_new.html", {"shift": current})
 
         if not created:
-            messages.info(request, "التقرير موجود، فتحناه لك.")
+            messages.info(request, _t("التقرير موجود، فتحناه لك."))
         return redirect("dcp:report_detail", report_id=report.pk)
 
     return render(request, "dcp/report_new.html", {"shift": current})
@@ -131,7 +131,7 @@ def report_detail(request, report_id):
                     _t("مش ممكن الحذف: في حركات (تحميل أو تجهيز أو تسليم أو شكاير) مربوطة بأرقام البجزات دي."),
                 )
                 return redirect("dcp:report_detail", report_id=report.pk)
-            messages.success(request, "المجموعة اتشالت.")
+            messages.success(request, _t("المجموعة اتشالت."))
             return redirect("dcp:report_detail", report_id=report.pk)
 
         if action == "delete_report":
@@ -143,7 +143,7 @@ def report_detail(request, report_id):
                     _t("مش ممكن حذف الوردية: في حركات (تحميل أو تجهيز أو تسليم أو شكاير) مربوطة بأرقامها."),
                 )
                 return redirect("dcp:report_detail", report_id=report.pk)
-            messages.success(request, "الوردية اتشالت بكل اللي فيها.")
+            messages.success(request, _t("الوردية اتشالت بكل اللي فيها."))
             return redirect("dcp:reports")
 
     groups = report.groups.select_related("cycle", "rc_reason", "wc_reason").prefetch_related(
@@ -254,15 +254,14 @@ def _update_group(request, report):
 
     if problems:
         messages.error(
-            request,
-            "الحفظ اترفض — " + " · ".join(problems),
+            request, _t("الحفظ اترفض — ") + " · ".join(problems),
         )
         return redirect("dcp:report_detail", report_id=report.pk)
 
     with transaction.atomic():
         for bag in changed:
             bag.save()
-    messages.success(request, f"بجزات {group.code} اتحفظت ({len(changed)} بجزة).")
+    messages.success(request, _t("بجزات {a1} اتحفظت ({a2} بجزة).").format(a1=group.code, a2=len(changed)))
     return redirect("dcp:report_detail", report_id=report.pk)
 
 
@@ -292,7 +291,7 @@ def reports_section(request, section):
     """تقرير: العنوان واليوم والوردية بس، لحد ما حقوله تتحدد."""
     name = dict(REPORT_LIST).get(section)
     if name is None:
-        messages.error(request, "التقرير ده مش موجود.")
+        messages.error(request, _t("التقرير ده مش موجود."))
         return redirect("dcp:reports")
     if section == "loadings":
         # تقرير التحميلات: نفس الستة أقسام بالترتيب والاسم، وكل قسم تقريره لوحده
@@ -312,7 +311,7 @@ def reports_loading_section(request, section):
     """تقرير قسم من قائمة التحميل: بيانات القسم في اليوم والوردية، أو صفحة فاضية لحد ما القسم يتبني."""
     name = dict(LOADING_SECTION_LIST).get(section)
     if name is None:
-        messages.error(request, "القسم ده مش موجود.")
+        messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:reports_section", section="loadings")
     day = _day_shift()
     report, _shift = _shift_report(timezone.now())

@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from .choices import CLASS_CHOICES, DISPOSITION, SHIFT_CHOICES, SHIFT_GROUP_CHOICES, SILO_CHOICES
 from .reference import Cycle, Reason
 
@@ -95,8 +96,8 @@ class NoteEdit(models.Model):
 
     class Meta:
         ordering = ["-edited_at", "-id"]
-        verbose_name = "تعديل ملاحظة كيميائية"
-        verbose_name_plural = "تعديلات الملاحظة الكيميائية"
+        verbose_name = _("تعديل ملاحظة كيميائية")
+        verbose_name_plural = _("تعديلات الملاحظة الكيميائية")
 
     def __str__(self):
         return f"{self.group_id} · {_stamp(self.edited_at)}"
@@ -135,8 +136,8 @@ class ChemistryEdit(models.Model):
 
     class Meta:
         ordering = ["-edited_at", "-id"]
-        verbose_name = "تعديل تحليل عينة"
-        verbose_name_plural = "تعديلات تحاليل العينات"
+        verbose_name = _("تعديل تحليل عينة")
+        verbose_name_plural = _("تعديلات تحاليل العينات")
 
     def __str__(self):
         return f"{self.group_id} · {self.param} · {_stamp(self.edited_at)}"

@@ -84,7 +84,7 @@
                 <button type="button" class="bk-pick-opt{% if not row.batch %} is-current{% endif %}" data-value="" data-label="—">—</button>
                 {% for b in batches_local %}<button type="button" class="bk-pick-opt{% if b == row.batch %} is-current{% endif %}" data-kind="local" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
                 {% for b in batches_export %}<button type="button" class="bk-pick-opt{% if b == row.batch %} is-current{% endif %}" data-kind="export" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
-                {% if row.batch and row.batch not in batches %}<button type="button" class="bk-pick-opt is-current" data-value="{{ row.batch }}" data-label="{{ row.batch }}">{{ row.batch }} (مش في اللستة)</button>{% endif %}
+                {% if row.batch and row.batch not in batches %}<button type="button" class="bk-pick-opt is-current" data-value="{{ row.batch }}" data-label="{{ row.batch }}">{{ row.batch }} ({% translate "مش في اللستة" %})</button>{% endif %}
               </div>
             </div>
           </td>

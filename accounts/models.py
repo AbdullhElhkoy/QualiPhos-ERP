@@ -34,19 +34,19 @@ class User(AbstractUser):
 
     SHIFT_GROUP_CHOICES = [("A", "A"), ("B", "B"), ("C", "C"), ("D", "D")]
 
-    role = models.CharField("الدور", max_length=20, choices=ROLE_CHOICES, default=ROLE_SPECIALIST)
+    role = models.CharField(_("الدور"), max_length=20, choices=ROLE_CHOICES, default=ROLE_SPECIALIST)
     # الثيم اللي اختاره المستخدم — بيتبدّل من الزرار اللي في الشريط العلوي.
     THEME_CHOICES = [("light", "نهاري"), ("dark", "ليلي")]
-    theme = models.CharField("الثيم", max_length=8, choices=THEME_CHOICES, default="light")
+    theme = models.CharField(_("الثيم"), max_length=8, choices=THEME_CHOICES, default="light")
     shift_group = models.CharField(
-        "مجموعة الوردية", max_length=1, choices=SHIFT_GROUP_CHOICES, blank=True
+        _("مجموعة الوردية"), max_length=1, choices=SHIFT_GROUP_CHOICES, blank=True
     )
     # صلاحية مستقلة: إدخال الإخطارات وتعديلها. بتتفتح للحساب من شاشة تعديل الحساب.
     can_enter_notices = models.BooleanField("إدخال وتعديل الإخطارات", default=False)
 
     class Meta:
-        verbose_name = "مستخدم"
-        verbose_name_plural = "المستخدمين"
+        verbose_name = _("مستخدم")
+        verbose_name_plural = _("المستخدمين")
 
     @property
     def role_label(self):

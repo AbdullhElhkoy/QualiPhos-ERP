@@ -367,7 +367,7 @@ def delivery_bags_entry(request):
             messages.error(request, _delivery_post_problems_text([], row_problems, unavailable))
             return redirect(page)
         if not bags:
-            messages.error(request, "مفيش صفوف فيها رقم طن.")
+            messages.error(request, _t("مفيش صفوف فيها رقم طن."))
             return redirect(page)
 
         blocked = _shift_guard(request, bags)
@@ -383,8 +383,7 @@ def delivery_bags_entry(request):
             )
             if packed_now:
                 messages.error(
-                    request,
-                    "مفيش حاجة اتحفظت — أطنان اتعبّت شكاير: " + "، ".join(str(n) for n in packed_now),
+                    request, _t("مفيش حاجة اتحفظت — أطنان اتعبّت شكاير: ") + "، ".join(str(n) for n in packed_now),
                 )
                 return redirect(page)
             delivered_now = sorted(
@@ -392,8 +391,7 @@ def delivery_bags_entry(request):
             )
             if delivered_now:
                 messages.error(
-                    request,
-                    "مفيش حاجة اتحفظت — أطنان اتسلّمت قبل كده: " + "، ".join(str(n) for n in delivered_now),
+                    request, _t("مفيش حاجة اتحفظت — أطنان اتسلّمت قبل كده: ") + "، ".join(str(n) for n in delivered_now),
                 )
                 return redirect(page)
             delivery = Delivery.objects.create(
@@ -407,8 +405,8 @@ def delivery_bags_entry(request):
                 DeliveryLine.objects.create(delivery=delivery, bag=bag)
         messages.success(
             request,
-            f"التسليم اتسجل: {len(bags)} طن"
-            + (f" على الوردية {report.code}." if report is not None else "."),
+            _t("التسليم اتسجل: {n} طن").format(n=len(bags))
+            + (_t(" على الوردية {code}.").format(code=report.code) if report is not None else "."),
         )
         return redirect(page)
 
@@ -453,7 +451,7 @@ def delivery_sacks_entry(request):
             messages.error(request, _delivery_post_problems_text([], row_problems, unavailable))
             return redirect(page)
         if not groups:
-            messages.error(request, "مفيش صفوف فيها رقم طن.")
+            messages.error(request, _t("مفيش صفوف فيها رقم طن."))
             return redirect(page)
 
         blocked = _shift_guard(request, [group.source_bag for group in groups])
@@ -481,8 +479,8 @@ def delivery_sacks_entry(request):
                 DeliveryLine.objects.create(delivery=delivery, sack_group=group)
         messages.success(
             request,
-            f"التسليم اتسجل: {len(groups)} طن شكاير"
-            + (f" على الوردية {report.code}." if report is not None else "."),
+            _t("التسليم اتسجل: {n} طن شكاير").format(n=len(groups))
+            + (_t(" على الوردية {code}.").format(code=report.code) if report is not None else "."),
         )
         return redirect(page)
 

@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.utils.translation import gettext as _t
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from dcp.models import LoadingLine, Preparation, SALES_KINDS, SALES_ITEM_CODE, SALES_ITEM_NAME, SALES_PALLETS, SALES_SECTOR, SALES_UNIT_LABELS, SALES_UNITS, SalesNotice, SalesNoticeSeen, SalesInstalment, SalesNotification, SalesNotificationItem, trim_decimal
@@ -17,7 +18,7 @@ from .returns_views import CUSTOMER_RETURN_EDIT_ROLES
 def sales_orders(request):
     """إخطارات المبيعات: الصفحة جاهزة، والتفاصيل هتتضاف لما يقول."""
     if not can_manage(request.user):
-        messages.error(request, "إخطارات المبيعات لرئيس القسم والمدير.")
+        messages.error(request, _t("إخطارات المبيعات لرئيس القسم والمدير."))
         return redirect("dcp:home")
     return render(request, "dcp/sales_orders.html", {})
 
@@ -63,7 +64,7 @@ def _sales_guard(request):
     user = request.user
     if can_manage(user) or getattr(user, "can_enter_notices", False) or getattr(user, "is_superuser", False):
         return None
-    messages.error(request, "إخطارات المبيعات محتاجة صلاحية «إدخال وتعديل الإخطارات».")
+    messages.error(request, _t("إخطارات المبيعات محتاجة صلاحية «إدخال وتعديل الإخطارات»."))
     return redirect("dcp:home")
 
 
@@ -477,19 +478,19 @@ def sales_notice_open(request):
     if blocked:
         return blocked
     if not _sales_edit_perm(request.user):
-        messages.error(request, "تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات».")
+        messages.error(request, _t("تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات»."))
         return redirect("dcp:sales_home")
     kind = (request.POST.get("kind") or "").strip()
     number = (request.POST.get("number") or "").strip()
     if kind not in dict(SALES_KINDS) or not number.isdigit():
-        messages.error(request, "اختار النوع واكتب رقم الإخطار.")
+        messages.error(request, _t("اختار النوع واكتب رقم الإخطار."))
         return redirect("dcp:sales_home")
     notification = SalesNotification.objects.filter(kind=kind, number=int(number)).first()
     if notification is None:
-        messages.error(request, f"مفيش {dict(SALES_KINDS).get(kind)} بالرقم {number}.")
+        messages.error(request, _t("مفيش {a1} بالرقم {a2}.").format(a1=dict(SALES_KINDS).get(kind), a2=number))
         return redirect("dcp:sales_home")
     if _notice_has_loading(notification):
-        messages.error(request, f"الإخطار {notification.number}: تم التحميل عليه، مينفعش يتعدل.")
+        messages.error(request, _t("الإخطار {a1}: تم التحميل عليه، مينفعش يتعدل.").format(a1=notification.number))
         return redirect("dcp:sales_home")
     return redirect("dcp:sales_edit", notification.pk)
 
@@ -566,7 +567,7 @@ def sales_new(request, kind):
     if kind not in dict(SALES_KINDS):
         return redirect("dcp:sales_home")
     if not _sales_edit_perm(request.user):
-        messages.error(request, "إدخال الإخطارات محتاج صلاحية «إدخال وتعديل الإخطارات».")
+        messages.error(request, _t("إدخال الإخطارات محتاج صلاحية «إدخال وتعديل الإخطارات»."))
         return redirect("dcp:sales_home")
 
     if request.method == "POST":
@@ -576,7 +577,7 @@ def sales_new(request, kind):
                 messages.error(request, error)
         else:
             _sales_notice(target, request.user, "add")
-            messages.success(request, f"اتسجل {target.kind_label} رقم {target.number}.")
+            messages.success(request, _t("اتسجل {a1} رقم {a2}.").format(a1=target.kind_label, a2=target.number))
             return redirect("dcp:sales_export" if kind == "export" else "dcp:sales_local")
 
     return render(request, "dcp/sales_form.html", {
@@ -648,10 +649,10 @@ def sales_edit(request, pk):
         return blocked
     notification = get_object_or_404(SalesNotification, pk=pk)
     if not _sales_edit_perm(request.user):
-        messages.error(request, "تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات».")
+        messages.error(request, _t("تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات»."))
         return redirect("dcp:sales_export" if notification.kind == "export" else "dcp:sales_local")
     if _notice_has_loading(notification):
-        messages.error(request, f"الإخطار {notification.number}: تم التحميل عليه، مينفعش يتعدل.")
+        messages.error(request, _t("الإخطار {a1}: تم التحميل عليه، مينفعش يتعدل.").format(a1=notification.number))
         return redirect("dcp:sales_export" if notification.kind == "export" else "dcp:sales_local")
     before = _sales_snapshot(notification)
 
@@ -689,8 +690,7 @@ def sales_edit(request, pk):
 
         if pending:
             messages.error(
-                request,
-                "في تجهيز على دفعة اتشالت أو اتغيّر باتشها أو قلت كميتها — اختار إخطار ودفعة تحوّلهم عليهم الأول.",
+                request, _t("في تجهيز على دفعة اتشالت أو اتغيّر باتشها أو قلت كميتها — اختار إخطار ودفعة تحوّلهم عليهم الأول."),
             )
             return render(request, "dcp/sales_form.html", {
                 "kind": notification.kind,
@@ -730,7 +730,7 @@ def sales_edit(request, pk):
                 if before.get(label, "") != after.get(label, ""):
                     changes.append(f"{label} من «{before.get(label) or '—'}» إلى «{after.get(label) or '—'}»")
             _sales_notice(target, request.user, "edit", " · ".join(changes + moved_notes))
-            messages.success(request, f"اتحفظ تعديل {target.kind_label} رقم {target.number}.")
+            messages.success(request, _t("اتحفظ تعديل {a1} رقم {a2}.").format(a1=target.kind_label, a2=target.number))
             for note in moved_notes:
                 messages.success(request, note)
             return redirect("dcp:sales_export" if target.kind == "export" else "dcp:sales_local")

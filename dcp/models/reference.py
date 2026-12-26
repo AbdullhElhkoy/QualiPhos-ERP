@@ -56,7 +56,7 @@ class CNumberSettings(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "إعداد ترقيم رقم C"
+        verbose_name = _("إعداد ترقيم رقم C")
 
     def __str__(self):
         return f"{self.current_number}C"
