@@ -1,0 +1,31 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "التجهيز" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+  <h1 class="dcp-h1">{% translate "التجهيز" %}</h1>
+</div></div>
+<form method="post" class="dcp-card">
+  {% csrf_token %}
+  <label>{% translate "رقم البجزة" %} <input name="bag" inputmode="numeric" size="8"></label>
+  <label>{% translate "القسم" %}
+    <select name="section">
+      {% for key, label in sections %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% translate "عدد الشكاير" %} <input name="sacks" inputmode="numeric" size="6"></label>
+  <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "تجهيز" %}</button>
+</form>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "آخر التجهيزات" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "الطن" %}</th><th>{% translate "القسم" %}</th><th class="num">{% translate "شكاير" %}</th><th>{% translate "الوقت" %}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.bag.number }}</td><td>{{ row.get_section_display }}</td><td class="num">{{ row.sacks_count }}</td><td>{{ row.prepared_at|date:"d/m/Y H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="4">{% translate "مفيش تجهيزات لسه." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

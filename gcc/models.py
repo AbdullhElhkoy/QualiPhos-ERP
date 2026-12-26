@@ -62,7 +62,8 @@ class Plant(models.Model):
     """GCC1 / GCC2. The only shared table in this app."""
 
     code = models.SlugField(_("الكود"), max_length=20, unique=True)
-    name = models.CharField(_("الاسم"), max_length=80)
+    name_ar = models.CharField(_("الاسم العربي"), max_length=80)
+    is_dcp = models.BooleanField(_("مصنع DCP"), default=False)
     is_active = models.BooleanField(_("مفعّل"), default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -72,7 +73,11 @@ class Plant(models.Model):
         verbose_name_plural = _("مصانع GCC")
 
     def __str__(self):
-        return self.name
+        return self.name_ar
+
+    def label(self, lang):
+        """Arabic UI shows the product name, English UI shows the code."""
+        return self.name_ar if lang == "ar" else self.code
 
     @property
     def is_ready(self):

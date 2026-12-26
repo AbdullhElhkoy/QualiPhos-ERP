@@ -1,0 +1,39 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "التحميل" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+  <h1 class="dcp-h1">{% translate "التحميل" %}</h1>
+  <p class="dcp-sub">{% translate "بيتحمّل بس اللي متسلّم للمخزن ومتجهّز." %}</p>
+</div></div>
+{% if data_errors %}
+<div class="dcp-warn">
+  <b>{% translate "خطأ بيانات: سطور تحميل من غير سطر تسليم" %}</b>
+  <ul>{% for line in data_errors %}<li>{% translate "تحميل" %} #{{ line.loading_id }} — {% translate "البجزة" %} {{ line.bag.number }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+<form method="post" class="dcp-card">
+  {% csrf_token %}
+  <label>{% translate "أرقام البجزات" %} <input name="bags" size="30" autocomplete="off"></label>
+  <label>{% translate "العميل" %} <input name="customer" size="14"></label>
+  <label>{% translate "النوع" %}
+    <select name="loading_type">
+      <option value="EXPORT">{% translate "تصدير" %}</option>
+      <option value="DOMESTIC">{% translate "محلي" %}</option>
+    </select>
+  </label>
+  <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "تحميل" %}</button>
+</form>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "آخر التحميلات" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "الوقت" %}</th><th>{% translate "العميل" %}</th><th class="num">{% translate "بجزات" %}</th></tr></thead>
+    <tbody>
+    {% for row in loadings %}
+      <tr><td>{{ row.loaded_at|date:"d/m/Y H:i" }}</td><td>{{ row.customer_name }}</td><td class="num">{{ row.bags_count }}</td></tr>
+    {% empty %}<tr><td colspan="3">{% translate "مفيش تحميلات لسه." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

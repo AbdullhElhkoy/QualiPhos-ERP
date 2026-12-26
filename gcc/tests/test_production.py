@@ -14,16 +14,16 @@ class ProductionEntryTests(TestCase):
         self.user.save()
         self.client.force_login(self.user)
         self.plant, _ = models.Plant.objects.update_or_create(
-            code="gcc1", defaults={"name": "GCC 1", "is_active": True})
+            code="GCC1", defaults={"name_ar": "كلوريد الكالسيوم المحبب 1", "is_active": True})
         self.other, _ = models.Plant.objects.update_or_create(
-            code="gcc2", defaults={"name": "GCC 2", "is_active": True})
+            code="GCC2", defaults={"name_ar": "كلوريد الكالسيوم المحبب 2", "is_active": True})
 
-    def _open_shift(self, code="gcc1"):
+    def _open_shift(self, code="GCC1"):
         return self.client.post(reverse("gcc:shift", args=[code]))
 
     def test_open_shift_then_save_bags(self):
         self._open_shift()
-        response = self.client.post(reverse("gcc:production", args=["gcc1"]), {
+        response = self.client.post(reverse("gcc:production", args=["GCC1"]), {
             "sample_code": "S-1",
             "sample_silo": "A",
             "mc": "1.5",
@@ -43,8 +43,8 @@ class ProductionEntryTests(TestCase):
     def test_duplicate_bag_number_in_same_plant_is_refused(self):
         self._open_shift()
         payload = {"row_number": ["201"], "row_weight": ["1000"], "row_batch": [""]}
-        self.client.post(reverse("gcc:production", args=["gcc1"]), payload, follow=True)
-        response = self.client.post(reverse("gcc:production", args=["gcc1"]), payload, follow=True)
+        self.client.post(reverse("gcc:production", args=["GCC1"]), payload, follow=True)
+        response = self.client.post(reverse("gcc:production", args=["GCC1"]), payload, follow=True)
         self.assertContains(response, "مسجل قبل كده")
         token = models.set_current_plant(self.plant)
         try:
@@ -53,9 +53,9 @@ class ProductionEntryTests(TestCase):
             models.reset_current_plant(token)
 
     def test_same_number_allowed_in_the_other_plant(self):
-        self._open_shift("gcc1")
-        self._open_shift("gcc2")
+        self._open_shift("GCC1")
+        self._open_shift("GCC2")
         payload = {"row_number": ["301"], "row_weight": ["1000"], "row_batch": [""]}
-        self.client.post(reverse("gcc:production", args=["gcc1"]), payload, follow=True)
-        self.client.post(reverse("gcc:production", args=["gcc2"]), payload, follow=True)
+        self.client.post(reverse("gcc:production", args=["GCC1"]), payload, follow=True)
+        self.client.post(reverse("gcc:production", args=["GCC2"]), payload, follow=True)
         self.assertEqual(models.Bag.objects.all_plants().count(), 2)

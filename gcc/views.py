@@ -31,16 +31,19 @@ def _base(request, plant):
 @login_required(login_url="dcp:login")
 def choose(request):
     """The GCC door: pick a plant once, then it is remembered."""
-    plants = list(models.Plant.objects.filter(is_active=True))
+    plants = list(models.Plant.objects.all())
     remembered = request.session.get("gcc_plant")
     if remembered and request.GET.get("ask") != "1":
         target = next((p for p in plants if p.code == remembered), None)
         if target is not None:
             return redirect("gcc:home", plant_code=target.code)
-    if len(plants) == 1 and request.GET.get("ask") != "1":
-        request.session["gcc_plant"] = plants[0].code
-        return redirect("gcc:home", plant_code=plants[0].code)
-    return render(request, "gcc/choose.html", {"plants": plants, "remembered": remembered})
+    active = [plant for plant in plants if plant.is_active and not plant.is_dcp]
+    if len(active) == 1 and request.GET.get("ask") != "1":
+        request.session["gcc_plant"] = active[0].code
+        return redirect("gcc:home", plant_code=active[0].code)
+    return render(request, "gcc/choose.html", {
+        "plants": plants, "remembered": remembered, "active_count": len(active),
+    })
 
 
 @login_required(login_url="dcp:login")
@@ -167,3 +170,192 @@ def production(request, plant_code):
     ctx["blank_rows"] = range(6)
     ctx["today"] = date
     return render(request, "gcc/production.html", ctx)
+
+
+def _bags_by_numbers(raw):
+    """The bag numbers typed in a form, as Bag rows of the current plant."""
+    numbers = [item.strip() for item in (raw or "").replace(",", " ").split() if item.strip()]
+    found, missing = [], []
+    for number in numbers:
+        if not number.isdigit():
+            missing.append(number)
+            continue
+        bag = models.Bag.objects.filter(number=int(number)).first()
+        if bag is None:
+            missing.append(number)
+        else:
+            found.append(bag)
+    return found, missing
+
+
+def _current_report():
+    date, slot, group = shifts.report_key()
+    return models.ShiftReport.objects.filter(date=date, shift_no=slot, shift_group=group).first()
+
+
+@login_required(login_url="dcp:login")
+def delivery(request, plant_code):
+    """Delivery to the plant store: the step that puts a ton inside the warehouse."""
+    plant = _plant_or_404(request)
+    if request.method == "POST":
+        bags, missing = _bags_by_numbers(request.POST.get("bags"))
+        problems = []
+        if missing:
+            problems.append(_t("أرقام مش موجودة في المصنع ده: {items}.").format(items=", ".join(missing)))
+        already = [bag.number for bag in bags
+                   if bag.delivery_lines.filter(delivery__destination=models.Delivery.DESTINATION_STORE).exists()]
+        if already:
+            problems.append(_t("بجزات متسلّمة قبل كده: {items}.").format(items=", ".join(map(str, already))))
+        fresh = [bag for bag in bags if bag.number not in already]
+        if not fresh and not problems:
+            problems.append(_t("اكتب رقم بجزة واحد على الأقل."))
+        if fresh:
+            with transaction.atomic():
+                record = models.Delivery.objects.create(report=_current_report(), created_by=request.user)
+                for bag in fresh:
+                    models.DeliveryLine.objects.create(delivery=record, bag=bag)
+            messages.success(request, _t("اتسجل تسليم {n} بجزة للمخزن.").format(n=len(fresh)))
+            return redirect("gcc:delivery", plant_code=plant.code)
+        for problem in problems:
+            messages.error(request, problem)
+
+    ctx = _base(request, plant)
+    ctx["deliveries"] = list(models.Delivery.objects.all()[:20])
+    ctx["lines"] = list(models.DeliveryLine.objects.all()[:40])
+    return render(request, "gcc/delivery.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def packing(request, plant_code):
+    """Packing: open a delivered ton into sacks."""
+    plant = _plant_or_404(request)
+    if request.method == "POST":
+        bag = models.Bag.objects.filter(number=int(request.POST.get("bag") or 0)).first() if (
+            request.POST.get("bag") or "").isdigit() else None
+        sacks = request.POST.get("sacks") or ""
+        problems = []
+        if bag is None:
+            problems.append(_t("رقم البجزة مش موجود في المصنع ده."))
+        elif not sacks.isdigit() or int(sacks) <= 0:
+            problems.append(_t("عدد الشكاير لازم يكون رقم أكبر من صفر."))
+        elif not bag.delivery_lines.filter(delivery__destination=models.Delivery.DESTINATION_STORE).exists():
+            problems.append(_t("الطن لازم يكون متسلّم للمخزن الأول."))
+        elif models.SackGroup.objects.filter(source_bag=bag).exists():
+            problems.append(_t("الطن ده متعبّى شكاير قبل كده."))
+        if not problems:
+            models.SackGroup.objects.create(
+                source_bag=bag, sacks_count=int(sacks),
+                weight_per_sack_kg=_decimal(request.POST.get("sack_kg")) or 25,
+                batch_no=(request.POST.get("batch") or "").strip()[:40],
+                created_by=request.user,
+            )
+            messages.success(request, _t("اتعبّى الطن {n} شكاير.").format(n=bag.number))
+            return redirect("gcc:packing", plant_code=plant.code)
+        for problem in problems:
+            messages.error(request, problem)
+
+    ctx = _base(request, plant)
+    ctx["groups"] = list(models.SackGroup.objects.all()[:30])
+    return render(request, "gcc/packing.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def preparation(request, plant_code):
+    """Preparation: a delivered ton marked ready, per section."""
+    plant = _plant_or_404(request)
+    if request.method == "POST":
+        raw = (request.POST.get("bag") or "").strip()
+        bag = models.Bag.objects.filter(number=int(raw)).first() if raw.isdigit() else None
+        section = request.POST.get("section") or models.Preparation.SECTION_BAGS_EXPORT
+        problems = []
+        if bag is None:
+            problems.append(_t("رقم البجزة مش موجود في المصنع ده."))
+        elif section not in dict(models.Preparation.SECTION_CHOICES):
+            problems.append(_t("القسم مش معروف."))
+        elif not bag.delivery_lines.filter(delivery__destination=models.Delivery.DESTINATION_STORE).exists():
+            problems.append(_t("الطن لازم يكون متسلّم للمخزن الأول."))
+        elif models.Preparation.objects.filter(bag=bag).exists():
+            problems.append(_t("الطن ده متجهّز قبل كده."))
+        elif models.LoadingLine.objects.filter(bag=bag).exists():
+            problems.append(_t("الطن اتحمّل — ما ينفعش يترجع للتجهيز."))
+        if not problems:
+            sacks = request.POST.get("sacks") or "0"
+            models.Preparation.objects.create(
+                bag=bag, section=section,
+                sacks_count=int(sacks) if sacks.isdigit() else 0,
+                created_by=request.user,
+            )
+            messages.success(request, _t("اتجهّز الطن {n}.").format(n=bag.number))
+            return redirect("gcc:preparation", plant_code=plant.code)
+        for problem in problems:
+            messages.error(request, problem)
+
+    ctx = _base(request, plant)
+    ctx["rows"] = list(models.Preparation.objects.all()[:30])
+    ctx["sections"] = models.Preparation.SECTION_CHOICES
+    return render(request, "gcc/preparation.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def loading(request, plant_code):
+    """Loading: only delivered, prepared tons leave the store."""
+    plant = _plant_or_404(request)
+    if request.method == "POST":
+        bags, missing = _bags_by_numbers(request.POST.get("bags"))
+        problems = []
+        if missing:
+            problems.append(_t("أرقام مش موجودة في المصنع ده: {items}.").format(items=", ".join(missing)))
+        not_delivered = [bag.number for bag in bags
+                         if not bag.delivery_lines.filter(delivery__destination=models.Delivery.DESTINATION_STORE).exists()]
+        if not_delivered:
+            problems.append(_t("بجزات مش متسلّمة للمخزن: {items}.").format(
+                items=", ".join(map(str, not_delivered))))
+        not_prepared = [bag.number for bag in bags
+                        if not models.Preparation.objects.filter(bag=bag).exists()]
+        if not_prepared:
+            problems.append(_t("بجزات مش متجهّزة: {items}.").format(items=", ".join(map(str, not_prepared))))
+        loaded = [bag.number for bag in bags if models.LoadingLine.objects.filter(bag=bag).exists()]
+        if loaded:
+            problems.append(_t("بجزات متحمّلة قبل كده: {items}.").format(items=", ".join(map(str, loaded))))
+        ready = [bag for bag in bags
+                 if bag.number not in not_delivered and bag.number not in not_prepared
+                 and bag.number not in loaded]
+        if not ready and not problems:
+            problems.append(_t("اكتب رقم بجزة واحد على الأقل."))
+        if ready:
+            with transaction.atomic():
+                record = models.Loading.objects.create(
+                    report=_current_report(),
+                    customer_name=(request.POST.get("customer") or "").strip()[:120],
+                    loading_type=request.POST.get("loading_type") or models.Loading.LOADING_EXPORT,
+                    created_by=request.user,
+                )
+                for bag in ready:
+                    models.LoadingLine.objects.create(loading=record, bag=bag)
+            messages.success(request, _t("اتحمّل {n} بجزة.").format(n=len(ready)))
+            return redirect("gcc:loading", plant_code=plant.code)
+        for problem in problems:
+            messages.error(request, problem)
+
+    ctx = _base(request, plant)
+    ctx["loadings"] = list(models.Loading.objects.all()[:20])
+    # سطور تحميل من غير سطر تسليم: خطأ بيانات بيظهر، مش بيتخفي.
+    ctx["data_errors"] = [
+        line for line in models.LoadingLine.objects.all()
+        if not line.bag.delivery_lines.filter(delivery__destination=models.Delivery.DESTINATION_STORE).exists()
+    ]
+    return render(request, "gcc/loading.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def users(request):
+    """Users live outside the plants; this is the list they share.
+
+    The per-user permission page is built here later.
+    """
+    from accounts.models import User
+
+    return render(request, "gcc/users.html", {
+        "rows": User.objects.order_by("username"),
+        "plants": models.Plant.objects.all(),
+    })

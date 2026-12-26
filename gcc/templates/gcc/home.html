@@ -1,11 +1,11 @@
 {% extends "gcc/base.html" %}
 {% load i18n %}
-{% block title %}{{ plant.name }}{% endblock %}
+{% block title %}{{ plant.code }}{% endblock %}
 {% block content %}
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
-    <h1 class="dcp-h1">{{ plant.name }}</h1>
+    <h1 class="dcp-h1">{% if ui_lang == "ar" %}{{ plant.name_ar }}{% else %}{{ plant.code }}{% endif %}</h1>
     <p class="dcp-sub">{% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.date|date:"d/m/Y" }}</p>
   </div>
 </div>

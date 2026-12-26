@@ -4,21 +4,34 @@
 {% block content %}
 <div class="dcp-head">
   <div>
-    <p class="dcp-eyebrow">GCC</p>
+    <p class="dcp-eyebrow">GCC · {% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
     <h1 class="dcp-h1">{% translate "اختيار المصنع" %}</h1>
     <p class="dcp-sub">{% translate "اختار المصنع اللي هتشتغل عليه. الاختيار بيتحفظ، وتقدر تغيّره في أي وقت." %}</p>
   </div>
 </div>
-{% if plants %}
 <div class="dcp-tiles dcp-tiles--entries">
   {% for item in plants %}
-  <a class="dcp-tile" href="{% url 'gcc:home' item.code %}">
-    <h2 class="dcp-tile__title">{{ item.name }}</h2>
-    <p class="dcp-tile__hint">{{ item.code }}{% if remembered == item.code %} · {% translate "آخر اختيار" %}{% endif %}</p>
-  </a>
+    {% if item.is_dcp %}
+    <a class="dcp-tile" href="{% url 'dcp:home' %}">
+      <h2 class="dcp-tile__title">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</h2>
+      <p class="dcp-tile__hint">{{ item.code }} · {% translate "النظام الحالي" %}</p>
+    </a>
+    {% elif item.is_active %}
+    <a class="dcp-tile" href="{% url 'gcc:home' item.code %}">
+      <h2 class="dcp-tile__title">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</h2>
+      <p class="dcp-tile__hint">{{ item.code }}{% if remembered == item.code %} · {% translate "آخر اختيار" %}{% endif %}</p>
+    </a>
+    {% else %}
+    <div class="dcp-tile dcp-tile--off">
+      <h2 class="dcp-tile__title">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</h2>
+      <p class="dcp-tile__hint">{{ item.code }} · {% translate "قيد التجهيز" %}</p>
+    </div>
+    {% endif %}
   {% endfor %}
 </div>
-{% else %}
-<p class="dcp-empty">{% translate "مفيش مصانع مفعّلة لسه." %}</p>
-{% endif %}
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "المستخدمين" %}</h2>
+  <p class="dcp-sub">{% translate "المستخدمين بره المصانع — حساب واحد بيشتغل في أي مصنع." %}</p>
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:users' %}">{% translate "قايمة المستخدمين" %}</a>
+</section>
 {% endblock %}

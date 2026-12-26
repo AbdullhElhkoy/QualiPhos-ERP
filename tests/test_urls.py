@@ -49,11 +49,8 @@ class UrlListTests(SimpleTestCase):
         }
         # GCC is a separate app with its own tests (gcc/tests); its pages are
         # not part of the DCP scenario matrix.
-        other_apps = {
-            "gcc:choose",
-            "gcc:home",
-            "gcc:shift",
-            "gcc:production",
-        }
-        missing = sorted(url_names() - covered - post_only - other_apps)
+        missing = sorted(
+            name for name in (url_names() - covered - post_only)
+            if not name.startswith("gcc:")
+        )
         self.assertEqual(missing, [], "named URLs with no GET scenario")
