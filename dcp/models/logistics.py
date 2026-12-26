@@ -241,8 +241,8 @@ class PackingSpec(models.Model):
     )
 
     class Meta:
-        verbose_name = "مواصفة تعبئة الشكاير"
-        verbose_name_plural = "مواصفة تعبئة الشكاير"
+        verbose_name = _("مواصفة تعبئة الشكاير")
+        verbose_name_plural = _("مواصفة تعبئة الشكاير")
 
     def __str__(self):
         return "مواصفة تعبئة الشكاير"
