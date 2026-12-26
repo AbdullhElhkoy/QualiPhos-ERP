@@ -1,0 +1,47 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{{ plant.code }}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{% if ui_lang == "ar" %}{{ plant.name_ar }}{% else %}{{ plant.code }}{% endif %}</h1>
+    <p class="dcp-sub">{% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.date|date:"d/m/Y" }}</p>
+  </div>
+</div>
+<div class="dcp-tiles dcp-tiles--entries">
+  <a class="dcp-tile" href="{% url 'gcc:shift' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "الوردية" %}</h2>
+    <p class="dcp-tile__hint">{% translate "فتح سجل الوردية" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:reports' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "التقارير" %}</h2>
+    <p class="dcp-tile__hint">{% translate "ملخص الورديات وتصدير إكسل" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:returns_store' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "مرتجع للمخزن" %}</h2>
+    <p class="dcp-tile__hint">{% translate "ترجيع طن من المخزن" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:returns_customer' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "مرتجع عميل" %}</h2>
+    <p class="dcp-tile__hint">{% translate "كمية راجعة من عميل" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:production' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "إدخال الإنتاج" %}</h2>
+    <p class="dcp-tile__hint">{{ bags_count }} {% translate "بجزة" %} · {{ tons }} {% translate "طن" %}</p>
+  </a>
+</div>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "آخر الورديات" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "التاريخ" %}</th><th>{% translate "الوردية" %}</th><th class="num">{% translate "بجزات" %}</th><th class="num">{% translate "طن" %}</th></tr></thead>
+    <tbody>
+    {% for row in reports %}
+      <tr><td>{{ row.date|date:"d/m/Y" }}</td><td>{{ row.code }}</td><td class="num">{{ row.bags_count }}</td><td class="num">{{ row.tons }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4">{% translate "مفيش ورديات مسجلة لسه." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

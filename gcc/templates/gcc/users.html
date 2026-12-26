@@ -1,0 +1,28 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "المستخدمين" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">GCC</p>
+  <h1 class="dcp-h1">{% translate "المستخدمين" %}</h1>
+  <p class="dcp-sub">{% translate "المستخدمين مشتركين بين المصانع. الصلاحيات لكل مستخدم هتتبني هنا بعدين." %}</p>
+</div></div>
+<section class="dcp-card">
+  <table class="pk">
+    <thead><tr><th>{% translate "المستخدم" %}</th><th>{% translate "الاسم" %}</th><th>{% translate "الدور" %}</th><th>{% translate "الحالة" %}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.username }}</td>
+        <td>{{ row.get_full_name|default:"—" }}</td>
+        <td>{{ row.get_role_display }}</td>
+        <td>{% if row.is_active %}{% translate "مفعّل" %}{% else %}{% translate "موقوف" %}{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">{% translate "مفيش مستخدمين." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:choose' %}?ask=1">{% translate "رجوع لاختيار المصنع" %}</a>
+</section>
+{% endblock %}

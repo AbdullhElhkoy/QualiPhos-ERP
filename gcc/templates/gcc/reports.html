@@ -1,0 +1,35 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "التقارير" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+  <h1 class="dcp-h1">{% translate "التقارير" %}</h1>
+  <p class="dcp-sub">{% translate "كل وردية: البجزات والأطنان، والتسليم للمخزن، والتحميل." %}</p>
+</div></div>
+<section class="dcp-card">
+  <div class="dcp-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:reports_xlsx' plant.code %}">XLS</a>
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:reports_pdf' plant.code %}">PDF</a>
+  </div>
+  <table class="pk">
+    <thead><tr>
+      <th>{% translate "التاريخ" %}</th><th>{% translate "الوردية" %}</th>
+      <th class="num">{% translate "بجزات" %}</th><th class="num">{% translate "طن" %}</th>
+      <th class="num">{% translate "تسلّم للمخزن" %}</th><th class="num">{% translate "اتحمّل" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.report.date|date:"d/m/Y" }}</td>
+        <td>{{ row.report.code }}</td>
+        <td class="num">{{ row.bags }}</td>
+        <td class="num">{{ row.tons }}</td>
+        <td class="num">{{ row.delivered }}</td>
+        <td class="num">{{ row.loaded }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="6">{% translate "مفيش ورديات مسجلة لسه." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

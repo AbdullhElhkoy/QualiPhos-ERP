@@ -10,6 +10,7 @@ urlpatterns = [
     path("sw.js", pwa.service_worker, name="pwa_service_worker"),
     path(".well-known/assetlinks.json", pwa.assetlinks, name="pwa_assetlinks"),
     path("", include("dcp.urls")),
+    path("", include("gcc.urls")),
     path("", include("accounts.urls")),
 ]
 
