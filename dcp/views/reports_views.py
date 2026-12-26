@@ -10,6 +10,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _t
+from django.utils.translation import gettext_lazy as _l
 from dcp import pdf, production, rotation
 from dcp.classification import classify_bag, compose_codes, evaluate, height_for_pick, missing_reasons
 from dcp.exports import classify_workbook
@@ -267,11 +268,11 @@ def _update_group(request, report):
 
 
 REPORT_LIST = [
-    ("production-bags", "تقرير إنتاج البجزات"),
-    ("sacks-delivery-prep", "تقرير تعبئة الشكاير والتسليمات والتجهيزات"),
-    ("loadings", "تقرير التحميلات"),
-    ("quantities", "تقرير كميات"),
-    ("day-analysis", "تقرير تحليل بيانات اليوم"),
+    ("production-bags", _l("تقرير إنتاج البجزات")),
+    ("sacks-delivery-prep", _l("تقرير تعبئة الشكاير والتسليمات والتجهيزات")),
+    ("loadings", _l("تقرير التحميلات")),
+    ("quantities", _l("تقرير كميات")),
+    ("day-analysis", _l("تقرير تحليل بيانات اليوم")),
 ]
 
 

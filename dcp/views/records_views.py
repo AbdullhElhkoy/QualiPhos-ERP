@@ -257,7 +257,7 @@ def _records_rows(section, flt):
                 prep.bag.number if prep.bag_id else "—",
                 prep.bag.silo if prep.bag_id else "—",
                 prep.bag.cycle.number if prep.bag_id and prep.bag.cycle_id else "—",
-                dict(PREPARATION_SECTIONS).get(prep.section, prep.section or "—"),
+                _t(dict(PREPARATION_SECTIONS).get(prep.section, "")) or (prep.section or "—"),
                 prep.notification.number if prep.notification_id else "—",
                 prep.instalment.pi if prep.instalment_id else "—",
                 prep.packing_batch or "—",

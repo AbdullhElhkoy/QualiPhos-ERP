@@ -159,7 +159,7 @@ def preparation_entry(request):
         row.tons = sacks_tons(row.sacks_count)
         row.focus_id = f"focus-prep-{row.pk}"
         row.where = _prep_where(row)
-        row.section_label = dict(PREPARATION_SECTIONS).get(row.section, "التجهيز")
+        row.section_label = _t(dict(PREPARATION_SECTIONS).get(row.section, "التجهيز"))
     return render(request, "dcp/preparation.html", {
         "shift": rotation.shift_at(timezone.now()),
         "sections": [
@@ -344,7 +344,7 @@ def preparation_section(request, section):
         "info": info,
         "sections": [{"key": key, "name": value["name"]} for key, value in PREP_SECTIONS.items()],
         "ton_json": json.dumps(_prep_ton_rows(bags), ensure_ascii=False),
-        "notice_json": json.dumps(_prep_notice_json(), ensure_ascii=False),
+        "notice_json": json.dumps(_prep_notice_json(), ensure_ascii=False, default=str),
         "rows": recent,
         "blank_rows": range(8),
     })

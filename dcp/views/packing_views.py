@@ -374,8 +374,8 @@ def _sacks_status(group):
         .first()
     )
     if line is None or line.delivery is None:
-        return "متعبّى"
-    return "تم التسليم " + _delivery_when(line.delivery)
+        return _t("متعبّى")
+    return _t("تم التسليم ") + _delivery_when(line.delivery)
 
 
 

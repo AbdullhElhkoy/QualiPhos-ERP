@@ -52,7 +52,7 @@ def _activity_stream(limit=240):
     for prep in Preparation.objects.select_related(
         "created_by", "bag", "notification", "instalment"
     ).order_by("-prepared_at")[:20]:
-        section_label = dict(PREPARATION_SECTIONS).get(prep.section, "")
+        section_label = _t(dict(PREPARATION_SECTIONS).get(prep.section, ""))
         where = _prep_where(prep)
         if prep.sacks_count:
             what = f"{sacks_tons(prep.sacks_count)} طن شكاير"
