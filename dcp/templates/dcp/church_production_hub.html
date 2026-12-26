@@ -8,7 +8,6 @@
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
     <h1 class="dcp-h1">{% translate "بجزات الكنسه والصناعى" %}</h1>
-    <p class="dcp-sub">{% translate "ست خطوات: إنتاج بجزات الكنسه، تدويرها لصناعى، تسليم البجزات الصناعى للمخزن، صرف البجزات لمصنع حمض الفسفوريك، وهادر المخزن وهادر الإنتاج. كل مربع بيفتح صفحته." %}</p>
   </div>
 </div>
 
@@ -45,25 +44,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5 9.5A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-3.5L14 8V3"/><path d="M7.5 15h9"/></svg>
     </span>
     <span class="dcp-card-tile__title">{% translate "صرف البجزات لمصنع حمض الفسفوريك" %}</span>
-    <span class="dcp-card-tile__hint">{% translate "من هادر المخزن أو رصيد الكنسة أو رصيد الصناعى." %}</span>
+    <span class="dcp-card-tile__hint">{% translate "من رصيد الكنسة أو رصيد الصناعى." %}</span>
     <span class="dcp-card-tile__count">{{ acid_total }} {% translate "بجزة" %}</span>
   </a>
 
-  <a class="dcp-card-tile cb-choice" href="{% url 'dcp:church_waste_store' %}">
-    <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/><path d="M10.5 10.5v6M13.5 10.5v6"/></svg>
-    </span>
-    <span class="dcp-card-tile__title">{% translate "هادر مخزن" %}</span>
-    <span class="dcp-card-tile__hint">{% translate "هادر بيخرج من المخزن." %}</span>
-  </a>
-
-  <a class="dcp-card-tile cb-choice" href="{% url 'dcp:church_waste_production' %}">
-    <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-5h6v5"/><path d="M4 12h16" opacity=".55"/></svg>
-    </span>
-    <span class="dcp-card-tile__title">{% translate "هادر إنتاج" %}</span>
-    <span class="dcp-card-tile__hint">{% translate "هادر بيخرج من الإنتاج." %}</span>
-  </a>
 </div>
 
 <section class="dcp-card cb-bal">
@@ -81,14 +65,9 @@
         <tr><td>{% translate "تسليم البجزات الصناعى للمخزن" %}</td><td class="num">{{ store_delivered_total }}</td></tr>
         <tr><td>{% translate "مصروف لمصنع حمض الفسفوريك من رصيد الصناعى" %}</td><td class="num">{{ acid_industrial_total }}</td></tr>
         <tr><td><b>{% translate "المتاح من بجزات الصناعى" %}</b></td><td class="num"><b>{{ industrial_available }}</b></td></tr>
-        <tr><td>{% translate "مصروف لمصنع حمض الفسفوريك من هادر المخزن" %}</td><td class="num">{{ acid_store_waste_total }}</td></tr>
-        <tr><td><b>{% translate "المتاح من هادر المخزن" %}</b></td><td class="num"><b>{{ store_waste_available }}</b></td></tr>
       </tbody>
     </table>
   </div>
-  <p class="pk-hint" style="margin-block-start:10px;">
-    {% translate "رصيد هادر المخزن لسه مفيش تسجيل بيدخّل عليه — فالمتاح منه صفر، ومينفعش يتسجل صرف منه لحد ما مصدره يتحدد." %}
-  </p>
 </section>
 
 {% endblock %}

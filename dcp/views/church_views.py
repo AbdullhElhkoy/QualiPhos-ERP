@@ -246,9 +246,12 @@ def church_acid_issue(request):
     sources = dict(CHURCH_ACID_SOURCES)
     totals = _church_totals()
     # كل مصدر في القايمة جنبه المتاح بتاعه دلوقتي — بيتحدث مع كل تحميل للصفحة.
+    # «هادر المخزن» اتشال من الواجهة بكلمته. المصدر نفسه لسه في الموديل والبيانات،
+    # فالصفوف القديمة اللي مصدرها store_waste زي ما هي.
     source_options = [
         (value, f"{_t(label)} · {_t('المتاح:')}\u00a0{_church_balance(value, totals)}")
         for value, label in CHURCH_ACID_SOURCES
+        if value != "store_waste"
     ]
 
     if request.method == "POST":

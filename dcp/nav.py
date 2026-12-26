@@ -20,8 +20,6 @@ PAGES = {
     "church_industrial_conversion": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("تدوير بجزات الكنسة فى صناعى")),
     "church_industrial_issue": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("تسليم البجزات الصناعى للمخزن")),
     "church_acid_issue": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("صرف البجزات لمصنع حمض الفسفوريك")),
-    "church_waste_store": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("هادر مخزن")),
-    "church_waste_production": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("هادر إنتاج")),
     "production_classify": (_l("إدخال البيانات"), "/entry/production/", _l("بجزات الوردية")),
     "loading": (_l("إدخال البيانات"), "/entry/", _l("التحميل")),
     "loading_bags_export": (_l("إدخال البيانات"), "/entry/loading/", _l("تحميل بجزات تصدير")),
