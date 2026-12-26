@@ -263,3 +263,173 @@ class Bag(PlantScopedModel):
     @property
     def tons(self):
         return Decimal(self.weight_kg or 0) / Decimal("1000")
+
+
+class SackGroup(PlantScopedModel):
+    """A bag opened into sacks: the ton, the sack count and the packing batch."""
+
+    source_bag = models.OneToOneField(
+        Bag, on_delete=models.CASCADE, related_name="sack_group", verbose_name=_("الطن")
+    )
+    sacks_count = models.PositiveIntegerField(_("عدد الشكاير"), default=0)
+    weight_per_sack_kg = models.DecimalField(
+        _("وزن الشيكارة كجم"), max_digits=8, decimal_places=2, default=Decimal("25")
+    )
+    batch_no = models.CharField(_("الباتش"), max_length=40, blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_sack_groups", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("مجموعة شكاير")
+        verbose_name_plural = _("مجموعات الشكاير")
+
+    def __str__(self):
+        return f"{self.source_bag.number} · {self.sacks_count}"
+
+    @property
+    def tons(self):
+        return (Decimal(self.sacks_count or 0) * Decimal(self.weight_per_sack_kg or 0)) / Decimal("1000")
+
+
+class Delivery(PlantScopedModel):
+    """A delivery to the plant store, or to a customer."""
+
+    DESTINATION_STORE = "STORE"
+    DESTINATION_CHOICES = [(DESTINATION_STORE, _("المخزن"))]
+
+    report = models.ForeignKey(
+        ShiftReport, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="deliveries", verbose_name=_("الوردية"),
+    )
+    destination = models.CharField(_("الوجهة"), max_length=10, choices=DESTINATION_CHOICES,
+                                   default=DESTINATION_STORE)
+    delivered_at = models.DateTimeField(_("وقت التسليم"), default=timezone.now)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_deliveries", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-delivered_at"]
+        verbose_name = _("تسليم")
+        verbose_name_plural = _("تسليمات")
+
+    def __str__(self):
+        return f"{self.plant.code} · {self.delivered_at:%d/%m/%Y}"
+
+    @property
+    def bags_count(self):
+        return self.lines.filter(bag__isnull=False).count()
+
+    @property
+    def tons(self):
+        total = Decimal("0")
+        for line in self.lines.all():
+            if line.bag_id:
+                total += line.bag.tons
+            elif line.sack_group_id:
+                total += line.sack_group.tons
+        return total
+
+
+class DeliveryLine(PlantScopedModel):
+    """One bag or one sack group delivered."""
+
+    delivery = models.ForeignKey(
+        Delivery, on_delete=models.CASCADE, related_name="lines", verbose_name=_("التسليم")
+    )
+    bag = models.ForeignKey(
+        Bag, null=True, blank=True, on_delete=models.PROTECT, related_name="delivery_lines",
+        verbose_name=_("البجزة"),
+    )
+    sack_group = models.ForeignKey(
+        SackGroup, null=True, blank=True, on_delete=models.PROTECT, related_name="delivery_lines",
+        verbose_name=_("مجموعة الشكاير"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("سطر تسليم")
+        verbose_name_plural = _("سطور التسليم")
+
+
+class Preparation(PlantScopedModel):
+    """A delivered ton prepared for loading. One row per bag."""
+
+    SECTION_BAGS_EXPORT = "bags_export"
+    SECTION_SACKS_EXPORT = "sacks_export"
+    SECTION_SACKS_LOCAL = "sacks_local"
+    SECTION_CHOICES = [
+        (SECTION_BAGS_EXPORT, _("تجهيز بجزات التصدير")),
+        (SECTION_SACKS_EXPORT, _("تجهيز شكاير التصدير")),
+        (SECTION_SACKS_LOCAL, _("تجهيز شكاير المحلي")),
+    ]
+
+    bag = models.OneToOneField(
+        Bag, on_delete=models.CASCADE, related_name="preparation", verbose_name=_("الطن")
+    )
+    section = models.CharField(_("القسم"), max_length=14, choices=SECTION_CHOICES,
+                               default=SECTION_BAGS_EXPORT)
+    sacks_count = models.PositiveIntegerField(_("عدد الشكاير"), default=0)
+    prepared_at = models.DateTimeField(_("وقت التجهيز"), default=timezone.now)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_preparations", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-prepared_at"]
+        verbose_name = _("تجهيز")
+        verbose_name_plural = _("تجهيزات")
+
+
+class Loading(PlantScopedModel):
+    """A loading list: the bags that left against a customer."""
+
+    LOADING_EXPORT = "EXPORT"
+    LOADING_DOMESTIC = "DOMESTIC"
+    LOADING_CHOICES = [(LOADING_EXPORT, _("تصدير")), (LOADING_DOMESTIC, _("محلي"))]
+
+    report = models.ForeignKey(
+        ShiftReport, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="loadings", verbose_name=_("الوردية"),
+    )
+    customer_name = models.CharField(_("اسم العميل"), max_length=120, blank=True, default="")
+    loading_type = models.CharField(_("نوع التحميل"), max_length=10, choices=LOADING_CHOICES,
+                                    default=LOADING_EXPORT)
+    loaded_at = models.DateTimeField(_("وقت التحميل"), default=timezone.now)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_loadings", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-loaded_at"]
+        verbose_name = _("تحميل")
+        verbose_name_plural = _("تحميلات")
+
+    @property
+    def bags_count(self):
+        return self.lines.count()
+
+
+class LoadingLine(PlantScopedModel):
+    """One bag on a loading list — a bag loads once."""
+
+    loading = models.ForeignKey(
+        Loading, on_delete=models.CASCADE, related_name="lines", verbose_name=_("التحميل")
+    )
+    bag = models.OneToOneField(
+        Bag, on_delete=models.PROTECT, related_name="loading_line", verbose_name=_("البجزة")
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("سطر تحميل")
+        verbose_name_plural = _("سطور التحميل")
