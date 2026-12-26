@@ -55,6 +55,18 @@ DCP = PlantEntry(
 )
 
 
+# المستخدمين: مش مصنع، بس كارت في نفس الصفحة، وللأدمن بس.
+USERS = PlantEntry(
+    code="users",
+    name_ar="المستخدمين",
+    name_en="Users",
+    prefix="/users/",
+    home="accounts:users",
+    roles=("admin",),
+    kind="users",
+)
+
+
 def from_row(row):
     """تسجيل مصنع GCC من سطره في جدول المصانع."""
     return PlantEntry(
@@ -80,6 +92,14 @@ def active():
 def entries(user=None):
     """المصانع المفعّلة اللي المستخدم ده يقدر يدخلها."""
     return [entry for entry in active() if entry.allows(user)]
+
+
+def cards(user=None):
+    """كروت الرئيسية: المصانع، وبعدهم المستخدمين لو المستخدم من الأدمن."""
+    out = entries(user)
+    if USERS.allows(user):
+        out.append(USERS)
+    return out
 
 
 def get(code):

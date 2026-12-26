@@ -1,5 +1,5 @@
 {% extends "portal/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% translate "الرئيسية" %}{% endblock %}
 {% block extrahead %}
 <style>
@@ -26,17 +26,30 @@
 </style>
 {% endblock %}
 {% block content %}
-<div class="dcp-head"><div>
-  <p class="dcp-eyebrow">{% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
-  <h1 class="dcp-h1">{% translate "الرئيسية" %}</h1>
-</div></div>
-
+<section class="dcp-hero">
+  <div class="dcp-hero__photo" aria-hidden="true"></div>
+  <div class="dcp-hero__wave" aria-hidden="true"></div>
+  <div class="dcp-hero__inner">
+    <div class="dcp-hero__text">
+      <p class="dcp-hero__date">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>{{ today|date:"j F Y" }}</span>
+      </p>
+      <h1 class="dcp-hero__title">{% translate "مرحباً بك في كواليفوس" %}</h1>
+      <p class="dcp-hero__sub">{% translate "لإدارة بيانات الإنتاج والجودة" %}</p>
+      <p class="dcp-hero__sub">{% translate "إيفرجرو للأسمدة والكيماويات المتخصصة" %}</p>
+    </div>
+    <div class="dcp-hero__product" aria-hidden="true">
+      <img src="{% static 'branding/evergrow/hero-powder.png' %}" alt="">
+    </div>
+  </div>
+</section>
 <div class="pf-choice">
   <div class="pf-choice__grid">
     {% for card in cards %}
       <a class="pf-choice__card" href="{{ card.url }}">
         <span class="pf-choice__icon" aria-hidden="true">
-          {% if card.is_dcp %}
+          {% if card.kind == "dcp" %}
             <svg viewBox="0 0 24 24"><path d="M4 9.5 12 4.5l8 5V20H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-5.5h6V20" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
           {% else %}
             <svg viewBox="0 0 24 24"><path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l5 2v9M17 20V8l4 2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -46,10 +59,6 @@
       </a>
     {% endfor %}
 
-    <a class="pf-choice__card" href="{{ users_url }}">
-      <span class="pf-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6S14 16 14.6 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.6 14.6c2.3-.3 4.3 1.2 4.9 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-      <span class="pf-choice__name">{% translate "المستخدمين" %}</span>
-    </a>
   </div>
 </div>
 {% endblock %}

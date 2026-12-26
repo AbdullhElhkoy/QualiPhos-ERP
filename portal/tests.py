@@ -27,7 +27,7 @@ class ChooserTests(TestCase):
         self.assertContains(response, reverse("portal:dcp_home"))
         self.assertContains(response, reverse("gcc:home", args=["GCC1"]))
         self.assertContains(response, reverse("gcc:home", args=["GCC2"]))
-        self.assertContains(response, reverse("gcc:users"))
+        self.assertContains(response, reverse("accounts:users"))
 
     def test_dcp_home_lives_behind_its_card(self):
         response = self.client.get(reverse("portal:dcp_home"))
@@ -70,3 +70,11 @@ class ChooserTests(TestCase):
         codes = [entry.code for entry in plants.entries(self.user)]
         self.assertEqual(codes, ["DCP", "GCC1", "GCC2"])
         self.assertEqual(plants.get("gcc1").prefix, "/gcc/GCC1/")
+
+    def test_users_card_is_admin_only(self):
+        chemist = User.objects.create_user(
+            username="portal-viewer", password="Passw0rd!2026", role=User.ROLE_CHEMIST)
+        self.client.force_login(chemist)
+        response = self.client.get("/")
+        self.assertNotContains(response, reverse("accounts:users"))
+        self.assertContains(response, reverse("portal:dcp_home"))
