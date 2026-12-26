@@ -5,6 +5,7 @@
 """
 
 import io
+from django.utils.translation import gettext as _t
 
 import arabic_reshaper
 from bidi.algorithm import get_display
@@ -186,7 +187,7 @@ def bags_pdf(reports, title="بجزات الوردية"):
         story.append(Spacer(1, 4))
 
         rows = _bags_rows(report)
-        size, widths = _fit_size(SHEET_HEADERS, rows, doc.width)
+        size, widths = _fit_size([_t(header) for header in SHEET_HEADERS], rows, doc.width)
         scale = min(1.0, doc.width / max(sum(widths), 1))
         widths = [value * scale for value in widths]
 

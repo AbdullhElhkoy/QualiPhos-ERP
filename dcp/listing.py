@@ -7,6 +7,7 @@
 from collections import OrderedDict
 from decimal import Decimal, InvalidOperation
 
+from django.utils.translation import gettext as _t
 from dcp.models import CLASS_LABELS, Bag, DcpReport, NoteEdit, PROPERTY_LABELS
 
 
@@ -222,7 +223,7 @@ def build(filters):
     bags_count = sum(1 for r in rows if r["kind"] == "bag")
     samples_count = sum(1 for r in rows if r["kind"] == "sample")
     return {
-        "headers": HEADERS,
+        "headers": [_t(header) for header in HEADERS],
         "rows": rows,
         "bags_count": bags_count,
         "samples_count": samples_count,

@@ -5,6 +5,7 @@
 
 import io
 
+from django.utils.translation import gettext as _t
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -20,7 +21,7 @@ TITLE_FONT = Font(bold=True, size=13, color="1E448D")
 
 def _header(ws, row, values):
     for index, value in enumerate(values, start=1):
-        cell = ws.cell(row=row, column=index, value=value)
+        cell = ws.cell(row=row, column=index, value=_t(value) if isinstance(value, str) else value)
         cell.fill = HEADER_FILL
         cell.font = HEADER_FONT
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
