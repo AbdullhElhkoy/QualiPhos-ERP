@@ -23,6 +23,8 @@ class PlantEntry:
     prefix: str
     home: str
     home_kwargs: dict = field(default_factory=dict)
+    hint_ar: str = ""
+    hint_en: str = ""
     roles: tuple = ()
     kind: str = "gcc"
     is_dcp: bool = False
@@ -37,6 +39,9 @@ class PlantEntry:
 
     def name(self, lang):
         return self.name_ar if lang == "ar" else (self.name_en or self.code)
+
+    def hint(self, lang):
+        return self.hint_ar if lang == "ar" else self.hint_en
 
     @property
     def url(self):
@@ -60,6 +65,8 @@ USERS = PlantEntry(
     code="users",
     name_ar="إدارة المستخدمين والصلاحيات",
     name_en="User management and permissions",
+    hint_ar="إضافة الحسابات وتعديلها",
+    hint_en="Add and edit accounts",
     prefix="/users/",
     home="accounts:users",
     roles=("admin",),

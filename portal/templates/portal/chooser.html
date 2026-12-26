@@ -1,68 +1,32 @@
 {% extends "portal/base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "الرئيسية" %}{% endblock %}
-{% block extrahead %}
-<style>
-  .pf-choice { max-inline-size: 640px; margin-inline: auto; }
-  .pf-choice__grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px; margin-block-start: 18px;
-  }
-  .pf-choice__card {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px; text-align: center; text-decoration: none; color: inherit;
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 18px; padding: 22px 14px; min-block-size: 128px;
-    box-shadow: var(--sh-1);
-    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
-  }
-  .pf-choice__card:hover { transform: translateY(-2px); box-shadow: var(--sh-2); border-color: var(--line-strong); }
-  .pf-choice__icon {
-    display: grid; place-items: center; inline-size: 46px; block-size: 46px;
-    border-radius: 14px; background: var(--primary-tint); color: var(--green-800);
-  }
-  .pf-choice__icon svg { inline-size: 24px; block-size: 24px; }
-  .pf-choice__code { font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.3; letter-spacing: .02em; }
-  .pf-choice__name { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.4; }
-  /* نفس عرض بلوك نص بانر DCP، فالتاريخ والعنوان يقفوا في نفس المكان بالظبط */
-  .pf-hero .dcp-hero__text { min-inline-size: min(440px, 100%); }
-</style>
-{% endblock %}
 {% block content %}
-<section class="dcp-hero pf-hero">
-  <div class="dcp-hero__photo" aria-hidden="true"></div>
-  <div class="dcp-hero__wave" aria-hidden="true"></div>
-  <div class="dcp-hero__inner">
-    <div class="dcp-hero__text">
-      <p class="dcp-hero__date">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span>{{ today|date:"j F Y" }}</span>
-      </p>
-      <h1 class="dcp-hero__title">{% translate "مرحباً بك في كواليفوس" %}</h1>
-      <p class="dcp-hero__sub">{% translate "لإدارة بيانات الإنتاج والجودة" %}</p>
-      <p class="dcp-hero__sub">{% translate "إيفرجرو للأسمدة والكيماويات المتخصصة" %}</p>
-    </div>
-    <div class="dcp-hero__product" aria-hidden="true">
-      <img src="{% static 'branding/evergrow/hero-powder.png' %}" alt="">
-    </div>
+<p class="who">{% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
+<section class="hero">
+  <div>
+    <span class="date">{{ today|date:"j F Y" }}</span>
+    <h1>{% translate "مرحباً بك في كواليفوس" %}</h1>
+    <p>{% translate "لإدارة بيانات الإنتاج والجودة" %}</p>
+    <p>{% translate "إيفرجرو للأسمدة والكيماويات المتخصصة" %}</p>
   </div>
+  <img src="{% static 'branding/evergrow/hero-powder.png' %}" alt="">
 </section>
-<div class="pf-choice">
-  <div class="pf-choice__grid">
-    {% for card in cards %}
-      <a class="pf-choice__card" href="{{ card.url }}">
-        <span class="pf-choice__icon" aria-hidden="true">
-          {% if card.kind == "dcp" %}
-            <svg viewBox="0 0 24 24"><path d="M4 9.5 12 4.5l8 5V20H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-5.5h6V20" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-          {% else %}
-            <svg viewBox="0 0 24 24"><path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l5 2v9M17 20V8l4 2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          {% endif %}
-        </span>
-        <span class="pf-choice__code">{{ card.title }}</span>
-        {% if card.sub %}<span class="pf-choice__name">{{ card.sub }}</span>{% endif %}
-      </a>
-    {% endfor %}
-
-  </div>
-</div>
+<nav class="grid">
+  {% for card in cards %}
+    <a class="card" href="{{ card.url }}">
+      <span class="ic" aria-hidden="true">
+        {% if card.kind == "users" %}
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7 19v-3a5 4 0 0 1 10 0v3zM1 18v-2a4 3 0 0 1 5-3v5zm22 0v-2a4 3 0 0 0-5-3v5z"/></svg>
+        {% else %}
+          <svg viewBox="0 0 24 24"><path d="M3 21V11l6 4v-4l6 4V3h4l2 18zM6 17v2h2v-2zm5 0v2h2v-2zm5 0v2h2v-2z"/></svg>
+        {% endif %}
+      </span>
+      <span>
+        <b{% if card.kind == "users" %} class="adm"{% endif %}>{{ card.title }}</b>
+        <small>{{ card.sub }}</small>
+      </span>
+    </a>
+  {% endfor %}
+</nav>
 {% endblock %}

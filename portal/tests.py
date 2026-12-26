@@ -83,4 +83,24 @@ class ChooserTests(TestCase):
         response = self.client.get("/")
         body = response.content.decode()
         for code in ("DCP", "GCC1", "GCC2"):
-            self.assertIn(f'<span class="pf-choice__code">{code}</span>', body)
+            self.assertIn(f"<b>{code}</b>", body)
+        self.assertIn('class="card" href="/dcp/"', body)
+        self.assertIn('class="card" href="/users/"', body)
+
+    def test_date_is_rendered_server_side(self):
+        response = self.client.get("/")
+        self.assertContains(response, '<span class="date">')
+        self.assertNotContains(response, "toLocaleDateString")
+
+    def test_language_button_offers_the_other_language(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'value="en">English</button>')
+        self.client.cookies["django_language"] = "en"
+        response = self.client.get("/")
+        self.assertContains(response, 'value="ar">العربية</button>')
+
+    def test_chosen_dark_theme_wins_over_the_device(self):
+        self.user.theme = "dark"
+        self.user.save()
+        response = self.client.get("/")
+        self.assertContains(response, 'data-theme="dark"')
