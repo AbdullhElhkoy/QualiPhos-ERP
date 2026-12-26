@@ -1,0 +1,55 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "الرئيسية" %}{% endblock %}
+{% block extrahead %}
+<style>
+  .pf-choice { max-inline-size: 640px; margin-inline: auto; }
+  .pf-choice__grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-block-start: 18px;
+  }
+  .pf-choice__card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center; text-decoration: none; color: inherit;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 22px 14px; min-block-size: 128px;
+    box-shadow: var(--sh-1);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .pf-choice__card:hover { transform: translateY(-2px); box-shadow: var(--sh-2); border-color: var(--line-strong); }
+  .pf-choice__icon {
+    display: grid; place-items: center; inline-size: 46px; block-size: 46px;
+    border-radius: 14px; background: var(--primary-tint); color: var(--green-800);
+  }
+  .pf-choice__icon svg { inline-size: 24px; block-size: 24px; }
+  .pf-choice__name { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
+  <h1 class="dcp-h1">{% translate "الرئيسية" %}</h1>
+</div></div>
+
+<div class="pf-choice">
+  <div class="pf-choice__grid">
+    {% for card in cards %}
+      <a class="pf-choice__card" href="{{ card.url }}">
+        <span class="pf-choice__icon" aria-hidden="true">
+          {% if card.is_dcp %}
+            <svg viewBox="0 0 24 24"><path d="M4 9.5 12 4.5l8 5V20H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-5.5h6V20" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          {% else %}
+            <svg viewBox="0 0 24 24"><path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l5 2v9M17 20V8l4 2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          {% endif %}
+        </span>
+        <span class="pf-choice__name">{{ card.name }}</span>
+      </a>
+    {% endfor %}
+
+    <a class="pf-choice__card" href="{{ users_url }}">
+      <span class="pf-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6S14 16 14.6 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.6 14.6c2.3-.3 4.3 1.2 4.9 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <span class="pf-choice__name">{% translate "المستخدمين" %}</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

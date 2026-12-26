@@ -21,21 +21,8 @@ _base = base_context
 
 @login_required(login_url="dcp:login")
 def choose(request):
-    """The GCC door: pick a plant once, then it is remembered."""
-    plants = list(models.Plant.objects.all())
-    remembered = request.session.get("gcc_plant")
-    if remembered and request.GET.get("ask") != "1":
-        target = next((p for p in plants if p.code == remembered), None)
-        if target is not None:
-            return redirect("gcc:home", plant_code=target.code)
-    active = [plant for plant in plants if plant.is_active and not plant.is_dcp]
-    if len(active) == 1 and request.GET.get("ask") != "1":
-        request.session["gcc_plant"] = active[0].code
-        return redirect("gcc:home", plant_code=active[0].code)
-    return render(request, "gcc/choose.html", {
-        "plants": plants, "remembered": remembered, "active_count": len(active),
-        "variant": "2" if request.GET.get("v") == "2" else "1",
-    })
+    """اختيار المصنع بقى في بوابة الموقع (portal) — ده تحويل للمكان الجديد."""
+    return redirect("portal:chooser")
 
 
 @login_required(login_url="dcp:login")

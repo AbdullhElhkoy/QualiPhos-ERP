@@ -73,20 +73,18 @@ class PlantIsolationTests(TestCase):
         self.assertEqual(response.context["bags_count"], 1)
         self.assertEqual(len(response.context["reports"]), 1)
 
-    def test_choose_shows_every_plant_but_links_only_active_ones(self):
-        self.two.is_active = False
-        self.two.save()
+    def test_choose_redirects_to_the_portal(self):
+        """اختيار المصنع بقى صفحة الموقع الرئيسية، والمسار القديم بيحوّل عليها."""
         response = self.client.get(reverse("gcc:choose") + "?ask=1")
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "كلوريد الكالسيوم المحبب 1")
-        self.assertContains(response, "كلوريد الكالسيوم المحبب 2")          # ظاهر في القايمة
-        self.assertContains(response, 'aria-disabled="true"')  # بس مش لينك
-        self.assertNotContains(response, reverse("gcc:home", args=["GCC2"]))
-        self.assertContains(response, reverse("gcc:home", args=["GCC1"]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("portal:chooser"))
 
-    def test_choose_lists_dcp_as_an_option(self):
-        response = self.client.get(reverse("gcc:choose") + "?ask=1")
-        self.assertContains(response, reverse("dcp:home"))
+    def test_portal_lists_dcp_and_every_active_plant(self):
+        response = self.client.get(reverse("portal:chooser"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("portal:dcp_home"))
+        self.assertContains(response, reverse("gcc:home", args=["GCC1"]))
+        self.assertContains(response, reverse("gcc:home", args=["GCC2"]))
 
 
 class UsersPageTests(TestCase):

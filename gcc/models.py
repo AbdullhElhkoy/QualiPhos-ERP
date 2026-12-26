@@ -63,6 +63,11 @@ class Plant(models.Model):
 
     code = models.SlugField(_("الكود"), max_length=20, unique=True)
     name_ar = models.CharField(_("الاسم العربي"), max_length=80)
+    name_en = models.CharField(_("الاسم الإنجليزي"), max_length=80, blank=True)
+    allowed_roles = models.CharField(
+        _("الأدوار المسموحة"), max_length=200, blank=True,
+        help_text=_("أكواد الأدوار مفصولة بفاصلة. فاضي = كل المستخدمين."),
+    )
     is_dcp = models.BooleanField(_("مصنع DCP"), default=False)
     is_active = models.BooleanField(_("مفعّل"), default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -82,6 +87,20 @@ class Plant(models.Model):
     @property
     def is_ready(self):
         return self.is_active
+
+    @property
+    def roles_list(self):
+        """أكواد الأدوار المسموحة — فاضية معناها الكل."""
+        return [part.strip() for part in (self.allowed_roles or "").split(",") if part.strip()]
+
+    def allows(self, user):
+        """هل المستخدم ده يدخل المصنع؟"""
+        if not getattr(user, "is_authenticated", False):
+            return False
+        roles = self.roles_list
+        if not roles or getattr(user, "is_superuser", False):
+            return True
+        return getattr(user, "role", "") in roles
 
 
 class PlantScopedModel(models.Model):

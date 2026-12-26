@@ -25,7 +25,7 @@ class PlantMiddleware:
             code = (match.kwargs or {}).get("plant_code", "") or ""
         if code:
             plant = models.Plant.objects.filter(code__iexact=code, is_active=True).first()
-            if plant is None:
+            if plant is None or not plant.allows(request.user):
                 raise Http404("المصنع مش موجود.")
         request.gcc_plant = plant
         request.gcc_plant_code = code
