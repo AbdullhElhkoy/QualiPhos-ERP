@@ -21,7 +21,7 @@
 
 <p class="pk-hint">
   {% translate "أطنان الوردية" %}: <b>{{ total_tons }}</b>
-  {% for key, bucket in counts.items %} · {{ bucket.label }}: <b>{{ bucket.bags }}</b> · {{ bucket.tons }} {{ "طن" }}{% endfor %}
+  {% for key, bucket in counts.items %} · {{ bucket.label }}: <b>{{ bucket.bags }}</b> · {{ bucket.tons }} {% translate "طن" %}{% endfor %}
 </p>
 
 <form method="post" class="pk-form">
