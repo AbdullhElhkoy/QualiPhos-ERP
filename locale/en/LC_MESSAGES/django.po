@@ -82,7 +82,7 @@ msgid "آخر التسليمات"
 msgstr "Latest deliveries"
 
 msgid "آخر مجموعات الشكاير"
-msgstr "Latest sack groups"
+msgstr "Latest S.B groups"
 
 msgid "أخصائي"
 msgstr "Specialist"
@@ -91,10 +91,10 @@ msgid "أدنى"
 msgstr "LSL"
 
 msgid "أرقام البجزات"
-msgstr "Bag numbers"
+msgstr "B.B numbers"
 
 msgid "أرقام البجزات الكبيرة"
-msgstr "Big-bag numbers"
+msgstr "big B.B numbers"
 
 msgid "أسباب التصنيف"
 msgstr "Classification causes"
@@ -172,7 +172,7 @@ msgid "احفظ السبب"
 msgstr "Save cause"
 
 msgid "اختار اليوم والوردية والمجموعة، وبعدها تدخل العينات والبجزات."
-msgstr "Pick the day, shift and group, then enter the samples and bags."
+msgstr "Pick the day, shift and group, then enter the samples and B.B."
 
 msgid "اختياري"
 msgstr "Optional"
@@ -202,7 +202,7 @@ msgid "افتراضي لكل الأرقام، وتقدر تغيّره لرقم �
 msgstr "default for all numbers; you can change it to one number below."
 
 msgid "اكتب أرقام البجزات، رقم ورا رقم"
-msgstr "Write the bag numbers, one after another"
+msgstr "Write the B.B numbers, one after another"
 
 msgid "الأساس الإحصائي"
 msgstr "Basic statistics"
@@ -253,22 +253,22 @@ msgid "الباتش و TYPE و Q — للإنتاج بالطن لكل باتش."
 msgstr "The batch, TYPE and Q — for production in tons per batch."
 
 msgid "البجزات الكبيرة بأرقامها، والشكاير، والكنسة ككمية من غير أرقام. التسليم لمصنع تاني بيتخصم من رصيد المصنع."
-msgstr "Big bags with their numbers, sacks, and the broom as a quantity without numbers. A delivery to another plant is deducted from this plant's balance."
+msgstr "big B.B with their numbers, S.B, and the KANSA as a quantity without numbers. A delivery to another plant is deducted from this plant's balance."
 
 msgid "البجزات المسجلة"
-msgstr "Recorded bags"
+msgstr "Recorded B.B"
 
 msgid "البجزة"
-msgstr "Bag"
+msgstr "B.B"
 
 msgid "البجزة الكبيرة"
-msgstr "Big bag"
+msgstr "big B.B"
 
 msgid "البجزة الكبيرة بتتفتح شكاير ٢٥ كجم، وكل مجموعة شكاير ليها تصنيفها، وباتش التعبئة بيتكتب بإيد."
-msgstr "A big bag is opened into 25 kg sacks, each sack group is classified on its own, and the packing batch is written by hand."
+msgstr "A big B.B is opened into 25 kg S.B, each S.B group is classified on its own, and the packing batch is written by hand."
 
 msgid "البجزة بتتولد هنا. الرقم لازم يكون موجود في التقرير قبل أي حركة عليه."
-msgstr "A bag is born here. Its number must exist in the report before any movement on it."
+msgstr "A B.B is born here. Its number must exist in the report before any movement on it."
 
 msgid "البيانات المسجلة"
 msgstr "Recorded data"
@@ -280,7 +280,7 @@ msgid "التجهيز"
 msgstr "Preparation"
 
 msgid "التحاليل من المعمل الكيميائي. العينة الممثلة بتتحسب عينة واحدة، مش بتتكرر على كل بجزة."
-msgstr "Analyses come from the lab. The representative sample counts once, not once per bag."
+msgstr "Analyses come from the lab. The representative sample counts once, not once per B.B."
 
 msgid "التحليل"
 msgstr "Analysis"
@@ -373,10 +373,10 @@ msgid "الشاشة دي لسه ما اتبنتش."
 msgstr "This screen is not built yet."
 
 msgid "الشكاير"
-msgstr "Sacks"
+msgstr "S.B"
 
 msgid "الشكاير اللي بتتجهز قبل التحميل. باتش التعبئة بيتكتب بإيد."
-msgstr "The sacks prepared before loading. The packing batch is written by hand."
+msgstr "The S.B prepared before loading. The packing batch is written by hand."
 
 msgid "الشهر"
 msgstr "Month"
@@ -412,10 +412,10 @@ msgid "الكل"
 msgstr "All"
 
 msgid "الكنسة كجم"
-msgstr "Broom kg"
+msgstr "KANSA kg"
 
 msgid "الكنسة ككمية منفصلة: منتجة، محمّلة، ومسلَّمة لمصنع تاني."
-msgstr "The broom as a separate quantity: produced, loaded, and delivered to another plant."
+msgstr "The KANSA as a separate quantity: produced, loaded, and delivered to another plant."
 
 msgid "الكود"
 msgstr "Code"
@@ -433,7 +433,7 @@ msgid "المجموعة"
 msgstr "Group"
 
 msgid "المحمّل (بجزات وشكاير وطن، بالعميل والدولة)."
-msgstr "Loaded (bags and sacks and tons, by customer and country)."
+msgstr "Loaded (B.B and S.B and tons, by customer and country)."
 
 msgid "المدى"
 msgstr "Range"
@@ -448,10 +448,10 @@ msgid "المستخدمين"
 msgstr "Users"
 
 msgid "المسلَّم للمخزن (بجزات وطن)."
-msgstr "Delivered to store (bags and tons)."
+msgstr "Delivered to store (B.B and tons)."
 
 msgid "المطابق = G و Y و G+Y و B (تصدير) · المحلي = W · غير المطابق = R. Cp/Cpk و Pp/Ppk على اليوم كله بس، ومن 21 عينة وطالع. Cp/Cpk بسيجما اللي جوه، وPp/Ppk بالسيجما الكلية."
-msgstr "Conforming = G, Y, G+Y and B (export) · Local = W · Non-conforming = R. Cp/Cpk and Pp/Ppk are for the whole day only, from 21 samples up. Cp/Cpk use within sigma, Pp/Ppk use overall sigma."
+msgstr "Conforming = G, Y, G+Y and B (EXP) · DOM = W · Non-conforming = R. Cp/Cpk and Pp/Ppk are for the whole day only, from 21 samples up. Cp/Cpk use within sigma, Pp/Ppk use overall sigma."
 
 msgid "المطابقة والقدرة"
 msgstr "Conformance and capability"
@@ -460,13 +460,13 @@ msgid "المطلوب لتشغيله:"
 msgstr "Needed to run it:"
 
 msgid "المعبأ (شكاير وطن)."
-msgstr "Packed (sacks and tons)."
+msgstr "Packed (S.B and tons)."
 
 msgid "المعروف عنها لحد دلوقتي"
 msgstr "What is known about it so far"
 
 msgid "المنتج بيتحسب من البجزات المسجلة. باقي أطراف الميزان محتاجة حركات التسليم والتعبئة والتحميل والكنسة، ودي لسه مش موجودة في البرنامج."
-msgstr "Produced is computed from the recorded bags. The other sides of the balance need the delivery, packing, loading and broom movements, and those do not exist in the app yet."
+msgstr "Produced is computed from the recorded B.B. The other sides of the balance need the delivery, packing, loading and KANSA movements, and those do not exist in the app yet."
 
 msgid "المنتج في الفترة"
 msgstr "Produced in the period"
@@ -526,19 +526,19 @@ msgid "باريتو"
 msgstr "Pareto"
 
 msgid "باريتو لكل تصنيف، وخريطة p لنسبة البجزات غير G لكل يوم."
-msgstr "Pareto per class, and a p chart for the share of non-G bags each day."
+msgstr "Pareto per class, and a p chart for the share of non-G B.B each day."
 
 msgid "باريتو وخريطة p"
 msgstr "Pareto and p chart"
 
 msgid "بجزات"
-msgstr "Bags"
+msgstr "B.B"
 
 msgid "بجزة"
-msgstr "bags"
+msgstr "B.B"
 
 msgid "بجزة مطابقة (تصدير)"
-msgstr "conforming bags (export)"
+msgstr "conforming B.B (EXP)"
 
 msgid "بدون باتش"
 msgstr "No batch"
@@ -613,16 +613,16 @@ msgid "تسليم جديد"
 msgstr "New delivery"
 
 msgid "تصدير"
-msgstr "Export"
+msgstr "EXP"
 
 msgid "تصدير Excel"
-msgstr "Export Excel"
+msgstr "EXP Excel"
 
 msgid "تصفية"
 msgstr "Filter"
 
 msgid "تصنيف مجموعة الشكاير"
-msgstr "Sack group class"
+msgstr "S.B group class"
 
 msgid "تعديل"
 msgstr "Edit"
@@ -643,7 +643,7 @@ msgid "تقرير المصنع"
 msgstr "Factory report"
 
 msgid "تقرير المصنع C-1-10، والتصدير والطباعة."
-msgstr "The C-1-10 factory report, export and print."
+msgstr "The C-1-10 factory report, EXP and print."
 
 msgid "تلات قواعد تنبيه: نقطة بره حد التحكم، سبع نقط متتالية صاعدة أو نازلة، واتنين من تلاتة بره ٢ سيجما. الحدود محسوبة من البيانات (المدى المتحرك)."
 msgstr "Three alert rules: a point outside a control limit, seven consecutive points rising or falling, and two of three beyond 2 sigma. Limits are computed from the data (moving range)."
@@ -715,7 +715,7 @@ msgid "حفظ"
 msgstr "Save"
 
 msgid "حفظ البجزات"
-msgstr "Save bags"
+msgstr "Save B.B"
 
 msgid "خروج"
 msgstr "Sign out"
@@ -766,16 +766,16 @@ msgid "رجوع للمستخدمين"
 msgstr "Back to users"
 
 msgid "رقم البجزة"
-msgstr "Bag number"
+msgstr "B.B number"
 
 msgid "رقم البجزة الكبيرة"
-msgstr "Big-bag number"
+msgstr "big B.B number"
 
 msgid "رقم الحاوية"
 msgstr "Container number"
 
 msgid "زمن الدورة بين الإنتاج والتسليم والتجهيز والتحميل، وأعمار الرصيد الراكد، وميزان المواد: منتج مقابل مسلّم ومعبأ ومحمّل ورصيد، والكنسة ككمية منفصلة."
-msgstr "Cycle times between production, delivery, preparation and loading, the age of stagnant stock, and the material balance: produced against delivered, packed, loaded and remaining, with the broom as a separate quantity."
+msgstr "Cycle times between production, delivery, preparation and loading, the age of stagnant stock, and the material balance: produced against delivered, packed, loaded and remaining, with the KANSA as a separate quantity."
 
 msgid "ساري"
 msgstr "in force"
@@ -808,7 +808,7 @@ msgid "سجّل التسليم"
 msgstr "Save delivery"
 
 msgid "سجّل الشكاير"
-msgstr "Save sacks"
+msgstr "Save S.B"
 
 msgid "سجّل المجموعة"
 msgstr "Save the sample"
@@ -835,10 +835,10 @@ msgid "شاشة التحميل"
 msgstr "Loading screen"
 
 msgid "شكارة"
-msgstr "sack"
+msgstr "S.B"
 
 msgid "شكاير"
-msgstr "Sacks"
+msgstr "S.B"
 
 msgid "شهر بشهر"
 msgstr "Month by month"
@@ -865,10 +865,10 @@ msgid "طن"
 msgstr "ton"
 
 msgid "عدد أرقام العينة"
-msgstr "Number of bags in the sample"
+msgstr "Number of B.B in the sample"
 
 msgid "عدد الشكاير"
-msgstr "Sacks count"
+msgstr "S.B count"
 
 msgid "عربي"
 msgstr "عربي"
@@ -928,7 +928,7 @@ msgid "كروسكال-واليس"
 msgstr "Kruskal-Wallis"
 
 msgid "كل اللي اتسجل زي ما هو، صف لكل بجزة، وقبل كل مجموعة بجزات صف العينة الممثلة برقم البالتة وأرقام البجزات — بنفس شكل الشيت."
-msgstr "Everything recorded, as it is: one row per bag, and before each group of bags the sample row carrying the pallet number and the bag numbers — the same shape as the sheet."
+msgstr "Everything recorded, as it is: one row per B.B, and before each group of B.B the sample row carrying the pallet number and the B.B numbers — the same shape as the sheet."
 
 msgid "كل اللي اتسجل، مسطح بنفس شكل الشيت."
 msgstr "Everything recorded, flat in the sheet's own shape."
@@ -937,10 +937,10 @@ msgid "كل الورديات"
 msgstr "All shifts"
 
 msgid "كل جدول وكل رسم ليهم تصدير. Excel بملف واحد فيه الشيتات كلها، والـ PDF من الطباعة."
-msgstr "Every table and every chart has an export. Excel as one file with all sheets, and PDF from printing."
+msgstr "Every table and every chart has an EXP. Excel as one file with all sheets, and PDF from printing."
 
 msgid "كل رقم على البجزة بيتنقل هنا. التحميل مجمّع بالتصنيف، والتصدير بحاويات بعد التجهيز، والمحلي بيتحمّل مباشرة."
-msgstr "Every number on the bag is carried here. Loading is grouped by classification, export goes into containers after preparation, and domestic loads go direct."
+msgstr "Every number on the B.B is carried here. Loading is grouped by classification, EXP goes into containers after preparation, and domestic loads go direct."
 
 msgid "كل مجموعة عينة واحدة"
 msgstr "Each group is one sample"
@@ -991,7 +991,7 @@ msgid "للتجربة بس · مش بيانات مصنع"
 msgstr "For testing only · not plant data"
 
 msgid "للتصدير بس"
-msgstr "For export only"
+msgstr "For EXP only"
 
 msgid "لو حد أدنى أو أقصى مش موجود، سيبه فاضي."
 msgstr "If a min or max does not exist, leave it empty."
@@ -1009,28 +1009,28 @@ msgid "مجموعات"
 msgstr "Groups"
 
 msgid "مجموعات الشكاير"
-msgstr "Sack groups"
+msgstr "S.B groups"
 
 msgid "مجموعات الورديات"
 msgstr "Shift groups"
 
 msgid "مجموعة الشكاير"
-msgstr "Sack group"
+msgstr "S.B group"
 
 msgid "مجموعة الوردية"
 msgstr "Shift group"
 
 msgid "مجموعة شكاير"
-msgstr "Sack group"
+msgstr "S.B group"
 
 msgid "مجموعة شكاير جديدة"
-msgstr "New sack group"
+msgstr "New S.B group"
 
 msgid "محلي"
-msgstr "Local"
+msgstr "DOM"
 
 msgid "محلي:"
-msgstr "Local:"
+msgstr "DOM:"
 
 msgid "مخزن المصنع"
 msgstr "Plant store"
@@ -1054,7 +1054,7 @@ msgid "مصنع تاني"
 msgstr "Another plant"
 
 msgid "مطابق — تصدير"
-msgstr "Conforming — export"
+msgstr "Conforming — EXP"
 
 msgid "مطابق:"
 msgstr "Conforming:"
@@ -1078,7 +1078,7 @@ msgid "مفيش باتشات مسجّلة."
 msgstr "No batches recorded."
 
 msgid "مفيش بجزات في الفترة والفلاتر دي. سجّل وردية من"
-msgstr "No bags in this period and these filters. Record a shift from"
+msgstr "No B.B in this period and these filters. Record a shift from"
 
 msgid "مفيش بيانات اختبار دلوقتي."
 msgstr "No test data right now."
@@ -1114,7 +1114,7 @@ msgid "مفيش حقول ولا شاشة بتتخترع من غير ما تحد�
 msgstr "No fields or screens are invented before you define them. Once you say what belongs in it, it gets built like the production screen."
 
 msgid "مفيش شكاير مسجّلة لسه."
-msgstr "No sacks recorded yet."
+msgstr "No S.B recorded yet."
 
 msgid "مفيش فرق معنوي بين المجموعات."
 msgstr "No significant difference between the groups."
@@ -1174,31 +1174,31 @@ msgid "وردية جديدة"
 msgstr "New shift"
 
 msgid "وزن الشكارة كجم"
-msgstr "Sack weight kg"
+msgstr "S.B weight kg"
 
 msgid "وقت إنشاء كل بجزة (تاريخ الوردية ووقتها) — بيتسجل من أول يوم."
-msgstr "When each bag was created (the shift's date and time) — recorded from day one."
+msgstr "When each B.B was created (the shift's date and time) — recorded from day one."
 
 msgid "وقت التجهيز"
 msgstr "Prepared at"
 
 msgid "وقت التجهيز لكل بجزة."
-msgstr "Preparation time for each bag."
+msgstr "Preparation time for each B.B."
 
 msgid "وقت التحميل"
 msgstr "Loaded at"
 
 msgid "وقت التحميل لكل بجزة أو شكارة، مع العميل والدولة."
-msgstr "Loading time for each bag or sack, with the customer and country."
+msgstr "Loading time for each B.B or S.B, with the customer and country."
 
 msgid "وقت التسليم"
 msgstr "Delivered at"
 
 msgid "وقت التسليم للمخزن لكل بجزة أو شكارة."
-msgstr "Delivery-to-store time for each bag or sack."
+msgstr "Delivery-to-store time for each B.B or S.B."
 
 msgid "وقت التعبئة لكل بجزة (لما البجزة تتفتح للتعبئة)."
-msgstr "Packing time for each bag (when the bag is opened for packing)."
+msgstr "Packing time for each B.B (when the B.B is opened for packing)."
 
 msgid "وقت الفتح"
 msgstr "Opened at"
@@ -1210,7 +1210,7 @@ msgid "١ · الأساس الإحصائي"
 msgstr "1 · Basic statistics"
 
 msgid "١٠ · التصدير"
-msgstr "10 · Export"
+msgstr "10 · EXP"
 
 msgid "٢ · I-MR لكل خاصية"
 msgstr "2 · I-MR per property"
@@ -1249,10 +1249,10 @@ msgid "الشاشة دي لرئيس القسم بس، ومش مسموح لك ت�
 msgstr "This screen is for the department head only. You are not allowed to open it or save anything in it."
 
 msgid "إنتاج البجزات"
-msgstr "B.B Production"
+msgstr "B.B production"
 
 msgid "صف لكل عينة ممثلة، تحاليلها وأرقام بجزاتها، وحفظ واحد للكل."
-msgstr "One row per representative sample: its chemistry and bag numbers, saved all at once."
+msgstr "One row per representative sample: its chemistry and B.B numbers, saved all at once."
 
 msgid "مش مسموح بالإدخال دلوقتي"
 msgstr "Entry is not allowed right now"
@@ -1273,10 +1273,10 @@ msgid "إلى رقم"
 msgstr "To number"
 
 msgid "عدد البجزات"
-msgstr "Bag count"
+msgstr "B.B count"
 
 msgid "ارتفاع القفير"
-msgstr "Bag height"
+msgstr "B.B height"
 
 msgid "احفظ كل الصفوف"
 msgstr "Save all rows"
@@ -1291,10 +1291,10 @@ msgid "عدد العينات"
 msgstr "Number of samples"
 
 msgid "تصنيف البجزات"
-msgstr "Bag classification"
+msgstr "B.B classification"
 
 msgid "كل بجزة صف لوحدها، وتحاليل عينتها قدامها، وبعدها علامات IM و OVER و COLOR."
-msgstr "Each bag is its own row, with its sample's analysis in front of it, then the IM, OVER and COLOR marks."
+msgstr "Each B.B is its own row, with its sample's analysis in front of it, then the IM, OVER and COLOR marks."
 
 msgid "الخطوة ١ من ٢ — التحاليل"
 msgstr "Step 1 of 2 - chemistry"
@@ -1303,7 +1303,7 @@ msgid "الخطوة ٢ من ٢ — التصنيف والعلامات"
 msgstr "Step 2 of 2 - classification and marks"
 
 msgid "صف لكل عينة ممثلة: التحاليل وأرقام البجزات. بعدها زر التصنيف بينقلك لتصنيف كل بجزة."
-msgstr "One row per representative sample: its chemistry and bag numbers. Then the classification button takes you to per-bag classification."
+msgstr "One row per representative sample: its chemistry and B.B numbers. Then the classification button takes you to per-B.B classification."
 
 msgid "الارتفاع"
 msgstr "Height"
@@ -1324,10 +1324,10 @@ msgid "خطوة التحاليل"
 msgstr "Chemistry step"
 
 msgid "مفيش بجزات على الوردية دي لسه. سجّل التحاليل في الخطوة الأولى الأول."
-msgstr "No bags on this shift yet. Enter the chemistry in step 1 first."
+msgstr "No B.B on this shift yet. Enter the chemistry in step 1 first."
 
 msgid "صف لكل عينة ممثلة: عدد بجزاتها وتحاليلها. بعدها زر التصنيف بينقلك لتصنيف كل بجزة."
-msgstr "One row per representative sample: its bag count and chemistry. Then the classification button takes you to per-bag classification."
+msgstr "One row per representative sample: its B.B count and chemistry. Then the classification button takes you to per-B.B classification."
 
 msgid "الممثلة"
 msgstr "Representative sample"
@@ -1348,7 +1348,7 @@ msgid "ورقة المواصفة"
 msgstr "Specification sheet"
 
 msgid "قواعد تصنيف البجزة زي ما اتفقنا عليها."
-msgstr "The bag classification rules as agreed."
+msgstr "The B.B classification rules as agreed."
 
 msgid "استبدل صورة المواصفة"
 msgstr "Replace the specification image"
@@ -1387,19 +1387,19 @@ msgid "لرئيس القسم والمدير"
 msgstr "For the department head and the manager"
 
 msgid "إخطارات المبيعات"
-msgstr "Sales orders"
+msgstr "seals Order"
 
 msgid "المبيعات"
 msgstr "Sales"
 
 msgid "أوامر البيع وإخطاراتها."
-msgstr "Sales orders and their notices."
+msgstr "seals Order and their Orders."
 
 msgid "الصفحة جاهزة. التفاصيل هتتضاف لما تحددها."
 msgstr "The page is ready. Details will be added once you define them."
 
 msgid "تعبئة الشكاير"
-msgstr "S.B Packing"
+msgstr "S.B packing"
 
 msgid "التسليم للمخزن"
 msgstr "Warehouse Delivery"
@@ -1411,7 +1411,7 @@ msgid "ملاحظات أخرى"
 msgstr "Other notes"
 
 msgid "حفظ البجزات المعدّلة في الجدول اللي تحت."
-msgstr "Save the edited bags in the table below."
+msgstr "Save the edited B.B in the table below."
 
 msgid "الملاحظة الكيميائية بعد الحفظ بتتعدّل من رئيس القسم بس."
 msgstr "After saving, the chemical note can only be edited by the department head."
@@ -1426,7 +1426,7 @@ msgid "بيانات الوردية"
 msgstr "Shift data"
 
 msgid "صف العينة فوق بجزاتها: كودها وتحاليلها ونتيجتها وملاحظتها الكيميائية. وكل بجزة صف لوحدها بعلاماتها وارتفاعها وملاحظاتها."
-msgstr "Sample row above its bags: its code, analyses, result and chemical note. Each bag is its own row with its marks, height and notes."
+msgstr "Sample row above its B.B: its code, analyses, result and chemical note. Each B.B is its own row with its marks, height and notes."
 
 msgid "تنزيل الشيت"
 msgstr "Download sheet"
@@ -1435,13 +1435,13 @@ msgid "بيانات الوردية المسجلة"
 msgstr "Saved shift records"
 
 msgid "نفس شكل شيت التصنيف: صف العينة وتحته بجزاتها، ومعاه التاريخ والوردية."
-msgstr "Same shape as the classification sheet: the sample row with its bags, plus the date and the shift."
+msgstr "Same shape as the classification sheet: the sample row with its B.B, plus the date and the shift."
 
 msgid "عينات الوردية"
 msgstr "Shift samples"
 
 msgid "التحاليل والعلامات والملاحظات بتتعدل من شاشة «تصنيف البجزات» — هنا الحذف بس."
-msgstr "Analyses, marks and notes are edited on the bag classification screen — only deletion happens here."
+msgstr "Analyses, marks and notes are edited on the B.B classification screen — only deletion happens here."
 
 msgid "تعديلات الملاحظة والتحاليل"
 msgstr "Note and analysis edits"
@@ -1450,10 +1450,10 @@ msgid "رقم الباتش"
 msgstr "Batch No."
 
 msgid "كل صف بجزة كبيرة اتفتحت: باتش التعبئة بإيدك، ورقم البجزة. الشكاير والتصنيف بيتقروا من البجزة."
-msgstr "Each row is one opened bag: the packing batch you type, and the bag number. Sacks and classification are read from the bag."
+msgstr "Each row is one opened B.B: the packing batch you type, and the B.B number. S.B and classification are read from the B.B."
 
 msgid "اكتب رقم الباتش مرة، وبعده أرقام البجزات تحت بعضها: Enter بتنزّل على الصف اللي تحته، والصفوف بتزيد لوحدها."
-msgstr "Type the batch once, then the bag numbers one under another: Enter moves down a row, and rows add themselves."
+msgstr "Type the batch once, then the B.B numbers one under another: Enter moves down a row, and rows add themselves."
 
 msgid "رقم الطن"
 msgstr "Ton No."
@@ -1483,7 +1483,7 @@ msgid "مرتجع من المخزن"
 msgstr "Return from warehouse"
 
 msgid "بجزات فقط"
-msgstr "Bags only"
+msgstr "B.B only"
 
 msgid "مرتجع من العملاء"
 msgstr "Return from customers"
@@ -1495,10 +1495,10 @@ msgid "رقم C للصفوف"
 msgstr "C number for rows"
 
 msgid "التنقل بين شاشات تعبئة الشكاير"
-msgstr "Navigation between bag-filling screens"
+msgstr "Navigation between B.B-filling screens"
 
 msgid "أطنان التعبئة بتصنيفها، قراية بس. التصنيف بيتحسب في شاشة البجزات وبيوصل هنا لوحده."
-msgstr "Packing tons with their classification, read only. The classification is computed on the bags screen and arrives here by itself."
+msgstr "Packing tons with their classification, read only. The classification is computed on the B.B screen and arrives here by itself."
 
 msgid "أطنان الوردية"
 msgstr "Shift tons"
@@ -1513,13 +1513,13 @@ msgid "مفيش أطنان متعبة على الوردية دي لسه."
 msgstr "No packed tons on this shift yet."
 
 msgid "تعديل تعبئة الشكاير"
-msgstr "Edit bag filling"
+msgstr "Edit B.B filling"
 
 msgid "أطنان التعبئة المحفوظة على الوردية بتصنيفها، قراية بس لحد ما يتحدد التعديل بيتم إزاي."
 msgstr "The shift's saved packing tons with their classification, read only until the edit flow is defined."
 
 msgid "مواصفة تعبئة الشكاير"
-msgstr "Bag filling specification"
+msgstr "S.B packing spec"
 
 msgid "حقول الشاشة وقواعدها، وقاعدة توليد رقم الباتش. المدير بس هو اللي بيغيّر فيها."
 msgstr "The screen's fields and rules, and the batch number generation rule. Only the manager can change it."
@@ -1546,22 +1546,22 @@ msgid "البرنامج بيجيبه من وردية إنتاج الطن"
 msgstr "Filled by the system from the ton's production shift"
 
 msgid "البرنامج بيجيبه من تصنيف البجزة"
-msgstr "Filled by the system from the bag's classification"
+msgstr "Filled by the system from the B.B's classification"
 
 msgid "البرنامج بيجيبه من سبب الأبيض أو الأحمر"
 msgstr "Filled by the system from the white or red reason"
 
 msgid "البرنامج بيقولها: متاح، أو اتسلّم بجزات، أو متعبّى قبل كده"
-msgstr "Set by the system: available, delivered as a bag, or already packed"
+msgstr "Set by the system: available, delivered as a B.B, or already packed"
 
 msgid "قواعد الموديول"
 msgstr "Module rules"
 
 msgid "الطن اللي اتسلّم للمخزن بجزات مش بيتعبّى."
-msgstr "A ton delivered to the warehouse as a bag is not packed."
+msgstr "A ton delivered to the warehouse as a B.B is not packed."
 
 msgid "الطن اللي اتعبّى مش بيتسلّم بجزات بعد كده."
-msgstr "A packed ton is not delivered as a bag afterwards."
+msgstr "A packed ton is not delivered as a B.B afterwards."
 
 msgid "الحفظ بيرفض الشيت كله لو فيه صف فيه طن مش متاح، وبيقول أرقام الأطنان وأسبابها."
 msgstr "Saving rejects the whole sheet if any row holds an unavailable ton, and lists the ton numbers with the reasons."
@@ -1588,10 +1588,10 @@ msgid "آخر تحديث"
 msgstr "Last updated"
 
 msgid "كل مواصفة في كارتها: البجزات لوحدها، وتعبئة الشكاير لوحدها. كل واحدة بتفتح صفحتها، والمدير بس هو اللي بيعدّل."
-msgstr "Each specification has its own card: bags on its own, bag filling on its own. Each opens its own page, and only the manager edits."
+msgstr "Each specification has its own card: B.B on its own, B.B filling on its own. Each opens its own page, and only the manager edits."
 
 msgid "مواصفة بجزات ثنائي فوسفات الكاسيوم"
-msgstr "Dicalcium phosphate bags specification"
+msgstr "Dicalcium phosphate B.B specification"
 
 msgid "حدود الخواص وتاريخ سريانها، وكل تعديل باسم صاحبه ووقته."
 msgstr "Property limits with their effective dates, and every change with its author and time."
@@ -1606,7 +1606,7 @@ msgid "كل المواصفات"
 msgstr "All specifications"
 
 msgid "رقم البجزة لوحده مش كفاية — نفس الرقم بيتكرر في دورة تانية. اختار رقم الـ C (الدورة) كمان."
-msgstr "The bag number alone is not enough — the same number repeats in another cycle. Pick the C number (cycle) too."
+msgstr "The B.B number alone is not enough — the same number repeats in another cycle. Pick the C number (cycle) too."
 
 msgid "لستة الباتش"
 msgstr "Batch list"
@@ -1660,16 +1660,16 @@ msgid "المستخدمين والأدوار وصلاحيات المدير وا�
 msgstr "Users, roles, and manager and supervision permissions"
 
 msgid "أوامر البيع وطلبات العملاء"
-msgstr "Sales orders and customer requests"
+msgstr "seals Order and customer requests"
 
 msgid "إيفرجرو للأسمدة والكيماويات المتخصصة"
 msgstr "Evergrow for specialised fertilisers and chemicals"
 
 msgid "تسليم البجزات"
-msgstr "Bulk Bag Delivery"
+msgstr "B.B delivery"
 
 msgid "تسليم الشكائر"
-msgstr "Sack Delivery"
+msgstr "S.B Delivery"
 
 msgid "التسليم ما اتسجلش. اختار نوع التسليم وافتح النموذج الجديد."
 msgstr "Delivery was not recorded. Choose a delivery type and open its new form."
@@ -1678,13 +1678,13 @@ msgid "اختار نوع تسليم واحد لكل عملية."
 msgstr "Choose one delivery type per transaction."
 
 msgid "أرقام متعبّية شكاير مش بتتسلّم بجزات."
-msgstr "Tons packed into sacks cannot be delivered as bulk bags."
+msgstr "Tons packed into S.B cannot be delivered as bulk B.B."
 
 msgid "الشكاير دي من أطنان اتسلّمت بجزات قبل كده."
-msgstr "These sacks are from tons already delivered as bulk bags."
+msgstr "These S.B are from tons already delivered as bulk B.B."
 
 msgid "شكاير متسلّمة قبل كده."
-msgstr "These sacks have already been delivered."
+msgstr "These S.B have already been delivered."
 
 msgid "مفيش حاجة اتحفظت. حالة طن اتغيّرت، راجع الشيت وحاول تاني."
 msgstr "Nothing was saved. A ton changed status. Check the sheet and try again."
@@ -1693,10 +1693,10 @@ msgid "المخزن"
 msgstr "Warehouse"
 
 msgid "الطن يا يتعبّى شكاير يا يتسلّم زي ما هو للمخزن. كل صف: رقم الطن ورقم الـ C، وجنبه تاريخ الإنتاج والتصنيف وسبب اللون وحالة الطن. الطن اللي اتعبّى شكاير مش بيتسلّم بجزات."
-msgstr "A ton is either packed into sacks or delivered as it is to the warehouse. Each row: the ton number and the C number, with the production date, classification, colour reason and ton status beside it. A ton packed into sacks cannot be delivered as a bulk bag."
+msgstr "A ton is either packed into S.B or delivered as it is to the warehouse. Each row: the ton number and the C number, with the production date, classification, colour reason and ton status beside it. A ton packed into S.B cannot be delivered as a bulk B.B."
 
 msgid "الشكاير المتعبّاة بس هي اللي بتتسلّم. اكتب رقم الطن ورقم الـ C، والباتش بيظهر لوحده من سجل التعبئة. طن لسه ما اتعبّاش شكاير مفيش منه تسليم."
-msgstr "Only sacks that were actually packed can be delivered. Type the ton number and the C number; the batch appears by itself from the packing record. A ton that was never packed cannot be delivered as sacks."
+msgstr "Only S.B that were actually packed can be delivered. Type the ton number and the C number; the batch appears by itself from the packing record. A ton that was never packed cannot be delivered as S.B."
 
 msgid "اكتب رقم الطن، ورقم الـ C بيتكتب لوحده من العينة، والباتش بيظهر من سجل التعبئة. Enter بتنزّل على الصف اللي تحته، والصفوف بتزيد لوحدها."
 msgstr "Type the ton number; the C number fills itself from the sample and the batch appears from the packing record. Enter moves down a row, and rows add themselves."
@@ -1741,40 +1741,40 @@ msgid "تعديل اللي اتسلّم: غيّر رقم الطن والباقي
 msgstr "Editing a delivery: change the ton number and the rest of the row follows, tick Delete to drop the row, then Save changes."
 
 msgid "إخطار"
-msgstr "notification"
+msgstr "Order"
 
 msgid "إخطار جديد"
-msgstr "New notification"
+msgstr "New Order"
 
 msgid "إخطار مسجل"
 msgstr "recorded"
 
 msgid "إخطارات المبيعات · تصدير"
-msgstr "Sales notifications · Export"
+msgstr "seals Order · EXP"
 
 msgid "إخطارات المبيعات · محلى"
-msgstr "Sales notifications · Local"
+msgstr "seals Order · DOM"
 
 msgid "إشعارات جديدة"
-msgstr "New notifications"
+msgstr "New Orders"
 
 msgid "اخطار تصدير"
-msgstr "Export notification"
+msgstr "EXP Order"
 
 msgid "اخطار تصدير جديد"
-msgstr "New export notification"
+msgstr "New EXP Order"
 
 msgid "اخطار رقم"
-msgstr "Notification no."
+msgstr "Order no."
 
 msgid "اخطار عميل محلى جديد"
-msgstr "New local customer notification"
+msgstr "New DOM customer Order"
 
 msgid "اخطار محلى"
-msgstr "Local notification"
+msgstr "DOM Order"
 
 msgid "اخطارات التصدير"
-msgstr "Export notifications"
+msgstr "EXP Orders"
 
 msgid "ادارة المبيعات"
 msgstr "Sales department"
@@ -1798,7 +1798,7 @@ msgid "الأصناف"
 msgstr "Items"
 
 msgid "الإخطارات المسجلة"
-msgstr "Recorded notifications"
+msgstr "Recorded Orders"
 
 msgid "الادارة"
 msgstr "Management"
@@ -1810,7 +1810,7 @@ msgid "الباتش والتواريخ"
 msgstr "Batch and dates"
 
 msgid "الباجزات"
-msgstr "Bags"
+msgstr "B.B"
 
 msgid "البالتات"
 msgstr "Pallets"
@@ -1831,7 +1831,7 @@ msgid "الرقم المتاح · بيتغير لو حبيت"
 msgstr "Next free number · you can change it"
 
 msgid "الشكائر"
-msgstr "Sacks"
+msgstr "S.B"
 
 msgid "الصفوف بتزيد لوحدها مع كل صنف. السطر اللي من غير كمية بيتشال لوحده."
 msgstr "Rows grow with every item. A row with no quantity is dropped."
@@ -1840,7 +1840,7 @@ msgid "الصنف"
 msgstr "Item"
 
 msgid "العملاء المحليين"
-msgstr "Local customers"
+msgstr "DOM customers"
 
 msgid "القطاع"
 msgstr "Sector"
@@ -1867,13 +1867,13 @@ msgid "الوحدة"
 msgstr "Unit"
 
 msgid "امر بيع"
-msgstr "Sales order"
+msgstr "seals Order"
 
 msgid "بواسطة"
 msgstr "By"
 
 msgid "بيانات الإخطار"
-msgstr "Notification details"
+msgstr "Order details"
 
 msgid "تاريخ الاصدار"
 msgstr "Issue date"
@@ -1882,13 +1882,13 @@ msgid "تاريخ التعديل"
 msgstr "Revision date"
 
 msgid "تسجيل اخطار تصدير جديد"
-msgstr "Record a new export notification"
+msgstr "Record a new EXP Order"
 
 msgid "تسجيل عميل محلى جديد"
-msgstr "Record a new local customer"
+msgstr "Record a new DOM customer"
 
 msgid "تعديل إخطار"
-msgstr "Edit notification"
+msgstr "Edit Order"
 
 msgid "تم"
 msgstr "Done"
@@ -1900,7 +1900,7 @@ msgid "ثنائي فوسفات الكالسيوم"
 msgstr "Dicalcium phosphate"
 
 msgid "حفظ الإخطار"
-msgstr "Save notification"
+msgstr "Save Order"
 
 msgid "حفظ التعديل"
 msgstr "Save changes"
@@ -1927,28 +1927,28 @@ msgid "طلب شراء"
 msgstr "Purchase request"
 
 msgid "عميل محلى جديد"
-msgstr "New local customer"
+msgstr "New DOM customer"
 
 msgid "فورم اخطار التصدير — العميل، PI، امر بيع، التعبئة والاستيكر"
-msgstr "Export notification form — customer, PI, sales order, packing and sticker"
+msgstr "EXP Order form — customer, PI, seals Order, packing and sticker"
 
 msgid "فورم اخطار العميل المحلى"
-msgstr "Local customer notification form"
+msgstr "DOM customer Order form"
 
 msgid "قطاع"
 msgstr "Sector"
 
 msgid "كل إخطار بتفاصيله قدامه"
-msgstr "every notification with its details"
+msgstr "every Order with its details"
 
 msgid "كل إخطار مسجل بتفاصيله — اضغط على رقم الإخطار تفتحه وتطبعه."
-msgstr "Every recorded notification with its details — tap the notification number to open and print it."
+msgstr "Every recorded Order with its details — tap the Order number to open and print it."
 
 msgid "كل عميل بتفاصيله قدامه"
 msgstr "every customer with their details"
 
 msgid "كل عميل محلى وإخطاراته — اضغط على رقم الإخطار تفتحه وتطبعه."
-msgstr "Every local customer and their notifications — tap the notification number to open and print it."
+msgstr "Every DOM customer and their Orders — tap the Order number to open and print it."
 
 msgid "كود التعبئة"
 msgstr "Packing code"
@@ -1972,10 +1972,10 @@ msgid "مشرف مبيعات"
 msgstr "Sales supervisor"
 
 msgid "مفيش إخطارات تصدير مسجلة لسه."
-msgstr "No export notifications recorded yet."
+msgstr "No EXP Orders recorded yet."
 
 msgid "مفيش إخطارات عملاء محليين مسجلة لسه."
-msgstr "No local customer notifications recorded yet."
+msgstr "No DOM customer Orders recorded yet."
 
 msgid "ملاحظات"
 msgstr "Notes"
@@ -1993,22 +1993,22 @@ msgid "الرقم بيتكتب يدوي"
 msgstr "Entered manually"
 
 msgid "إخطارات التصدير والعملاء المحليين"
-msgstr "Export and local customer notifications"
+msgstr "EXP and DOM customer Orders"
 
 msgid "سجل الإشعارات"
-msgstr "Notifications log"
+msgstr "Orders log"
 
 msgid "إخطارات المبيعات · سجل"
-msgstr "Sales notifications · log"
+msgstr "seals Order · log"
 
 msgid "كل تغيير اتسجل في إخطارات المبيعات — مين عمله وامتى، واللي اتغير بالتفصيل."
-msgstr "Every change recorded in sales notifications — who did it, when, and what changed."
+msgstr "Every change recorded in seals Order — who did it, when, and what changed."
 
 msgid "الإشعارات المسجلة"
-msgstr "Recorded notifications"
+msgstr "Recorded Orders"
 
 msgid "الإخطار"
-msgstr "Notification"
+msgstr "Order"
 
 msgid "الصنف والكمية"
 msgstr "Item and quantity"
@@ -2020,7 +2020,7 @@ msgid "الساعة"
 msgstr "Time"
 
 msgid "إشعار"
-msgstr "notifications"
+msgstr "Orders"
 
 msgid "صفحة"
 msgstr "Page"
@@ -2032,7 +2032,7 @@ msgid "التالي"
 msgstr "Next"
 
 msgid "مفيش إشعارات مسجلة لسه."
-msgstr "No notifications recorded yet."
+msgstr "No Orders recorded yet."
 
 msgid "سجل النشاط"
 msgstr "Activity log"
@@ -2071,7 +2071,7 @@ msgid "عدّل"
 msgstr "edited"
 
 msgid "شيكارة"
-msgstr "sack"
+msgstr "S.B"
 
 msgid "أدمن"
 msgstr "Admin"
@@ -2191,13 +2191,13 @@ msgid "الشات العام"
 msgstr "General chat"
 
 msgid "طن شكاير"
-msgstr "tons of sacks"
+msgstr "tons of S.B"
 
 msgid "مرتجع بجزات"
-msgstr "Bag returns"
+msgstr "B.B return"
 
 msgid "مرتجع طن شكاير"
-msgstr "Sack-ton returns"
+msgstr "S.B-ton returns"
 
 msgid "رجّع"
 msgstr "Return"
@@ -2278,10 +2278,10 @@ msgid "السطر مش موجود في التسليم."
 msgstr "That line is not in a delivery."
 
 msgid "السطر ده مش بجزة."
-msgstr "That line is not a bag."
+msgstr "That line is not a B.B."
 
 msgid "السطر ده مش شكاير."
-msgstr "That line is not sacks."
+msgstr "That line is not S.B."
 
 msgid "الطن {number} مش في المخزن — مش متسلّم أو رجع قبل كده."
 msgstr "Ton {number} is not in the warehouse — it was not delivered or was already returned."
@@ -2548,13 +2548,13 @@ msgid "اتمسح تصرف {tons} طن — الباقي في المخزن {left}
 msgstr "A disposal of {tons} tons was deleted — {left} tons remain in stock."
 
 msgid "تجهيز الطن لدفعة في إخطار: رقم الإخطار والـ PI فوق، والأرقام تحت في الشيت."
-msgstr "Prepare a ton for an instalment: the notice number and PI on top, the numbers below in the sheet."
+msgstr "Prepare a ton for an instalment: the Order number and PI on top, the numbers below in the sheet."
 
 msgid "طن متجهّز"
 msgstr "tons prepared"
 
 msgid "رقم الإخطار"
-msgstr "Notice number"
+msgstr "Order number"
 
 msgid "كمية الدفعة"
 msgstr "Instalment quantity"
@@ -2563,10 +2563,10 @@ msgid "الباقي من الدفعة"
 msgstr "Remaining on the instalment"
 
 msgid "إجمالي كمية الإخطار"
-msgstr "Notice total quantity"
+msgstr "Order total quantity"
 
 msgid "الباقي من الإخطار"
-msgstr "Remaining on the notice"
+msgstr "Remaining on the Order"
 
 msgid "احفظ التجهيز"
 msgstr "Save preparation"
@@ -2581,28 +2581,28 @@ msgid "دفعة"
 msgstr "Instalment"
 
 msgid "رقم الإخطار ورقم الـ PI فوق مرة واحدة، والأرقام تحت في الشيت. كل الأرقام اللي هتتحفظ في المرة دي على نفس الدفعة."
-msgstr "The notice number and PI go on top once, the numbers go below in the sheet. Every number saved in one go belongs to the same instalment."
+msgstr "The Order number and PI go on top once, the numbers go below in the sheet. Every number saved in one go belongs to the same instalment."
 
 msgid "الإخطار الواحد ممكن يخرج على أكتر من دفعة. كل دفعة ليها PI وباتش وكمية، والباتش بيمشي مع الـ PI."
-msgstr "One notice can go out in more than one instalment. Each instalment has its own PI, batch and quantity, and the batch follows the PI."
+msgstr "One Order can go out in more than one instalment. Each instalment has its own PI, batch and quantity, and the batch follows the PI."
 
 msgid "لحد 10 دفعات في الإخطار."
-msgstr "Up to 10 instalments per notice."
+msgstr "Up to 10 instalments per Order."
 
 msgid "مفيش إخطار ومفيش PI — بتكتب رقم الطن في الشيت، ونوع القفير والباتش وعدد الشكاير بيتقرأوا من سجل تعبئته."
-msgstr "No notice and no PI here: type the ton number in the sheet, and the pile type, batch and sacks count are read from its packing record."
+msgstr "No Order and no PI here: type the ton number in the sheet, and the pile type, batch and S.B count are read from its packing record."
 
 msgid "نوع القفير"
 msgstr "Pile type"
 
 msgid "وزن الشيكارة"
-msgstr "Sack weight"
+msgstr "S.B weight"
 
 msgid "قائمة التحميلات"
 msgstr "Loading lists"
 
 msgid "أربع أقسام: بجزات تصدير، بجزات محلي، شكاير تصدير، شكاير محلي. التصدير بيتسجل بالكمية مع رقم الإخطار والـ PI، والمحلي بالباتش والعميل وقت التحميل. وكل قسم بيطبع ورقة Loading Report."
-msgstr "Four sections: export bags, local bags, export sacks, local sacks. Export is recorded as a quantity with the notice number and PI; local records the batch and the client at loading time. Every section prints a Loading Report sheet."
+msgstr "Four sections: EXP B.B, DOM B.B, EXP S.B, DOM S.B. EXP is recorded as a quantity with the Order number and PI; DOM records the batch and the client at loading time. Every section prints a Loading Report sheet."
 
 msgid "ورقة تحميل"
 msgstr "Loading sheets"
@@ -2635,7 +2635,7 @@ msgid "النتيجة"
 msgstr "Result"
 
 msgid "اكتب أرقام البجزات بينهم مسافة"
-msgstr "Type the bag numbers separated by spaces"
+msgstr "Type the B.B numbers separated by spaces"
 
 msgid "احفظ القائمة"
 msgstr "Save the list"
@@ -2656,7 +2656,7 @@ msgid "ستة أقسام، كل قسم ليه حقوله لوحده."
 msgstr "Six sections, each with its own fields."
 
 msgid "الكمية الكلية للإخطار"
-msgstr "Notice total quantity"
+msgstr "Order total quantity"
 
 msgid "كونتينر 1"
 msgstr "Container 1"
@@ -2668,7 +2668,7 @@ msgid "الباقي"
 msgstr "Remaining"
 
 msgid "البجزات المتجهّزة على الدفعة"
-msgstr "Bags prepared on the instalment"
+msgstr "B.B prepared on the instalment"
 
 msgid "الوزن (طن)"
 msgstr "Weight (t)"
@@ -2677,7 +2677,7 @@ msgid "الحاويات"
 msgstr "Containers"
 
 msgid "اكتب رقم الإخطار والـ PI — أرقام البجزات بتيجي لوحدها من التجهيز."
-msgstr "Type the notice number and the PI — the bag numbers come from preparation."
+msgstr "Enter the Order number and the PI — the B.B numbers come from preparation."
 
 msgid "كيميائي الوردية"
 msgstr "Shift chemist"
@@ -2689,7 +2689,7 @@ msgid "خمسة تقارير، كل تقرير ليه حقوله لوحده."
 msgstr "Five reports, each with its own fields."
 
 msgid "اكتب رقم الإخطار ونوعه، وهيتفتح على فورم التعديل."
-msgstr "Type the notice number and its kind, and it opens on the edit form."
+msgstr "Type the Order number and its kind, and it opens on the edit form."
 
 msgid "افتح للتعديل"
 msgstr "Open for editing"
@@ -2707,16 +2707,16 @@ msgid "عدد القوائم"
 msgstr "Lists"
 
 msgid "البجزات"
-msgstr "Bags"
+msgstr "B.B"
 
 msgid "محمّلة"
 msgstr "Loaded"
 
 msgid "مفيش بجزات متجهّزة على الدفعة دي."
-msgstr "No bags prepared on this instalment."
+msgstr "No B.B prepared on this instalment."
 
 msgid "مفيش تحميل بجزات تصدير مسجل في الوردية دي."
-msgstr "No export bags loading recorded in this shift."
+msgstr "No EXP B.B loading recorded in this shift."
 
 msgid "القسم ده لسه بيتحدد — حقوله هتيجي مع قسم الإدخال بتاعه، والتقرير هياخد منه على طول."
 msgstr "This section is not defined yet — its fields come with its entry section, and this report reads from it."
@@ -2737,10 +2737,10 @@ msgid "كل قسم واللي اتسجل فيه، يوم بيوم ووردية �
 msgstr "Every section and what was recorded in it, day by day and shift by shift."
 
 msgid "مفيش بجزات مسجلة في الوردية دي."
-msgstr "No bags recorded in this shift."
+msgstr "No B.B recorded in this shift."
 
 msgid "مفيش تعبئة شكاير مسجلة في الوردية دي."
-msgstr "No sack packing recorded in this shift."
+msgstr "No S.B packing recorded in this shift."
 
 msgid "مفيش تسليم مسجل في الوردية دي."
 msgstr "No delivery recorded in this shift."
@@ -2767,10 +2767,10 @@ msgid "اتصرف"
 msgstr "Disposed"
 
 msgid "وزن الشيكارة كجم"
-msgstr "Sack weight (kg)"
+msgstr "S.B weight (kg)"
 
 msgid "شكاير "
-msgstr "Sacks "
+msgstr "S.B "
 
 msgid "يوم كامل"
 msgstr "Whole day"
@@ -2794,10 +2794,10 @@ msgid "مدى تاريخي"
 msgstr "مدى تاريخي"
 
 msgid "بجزات الوردية"
-msgstr "بجزات الوردية"
+msgstr "Shift B.B"
 
 msgid "كل البجزات"
-msgstr "كل البجزات"
+msgstr "All B.B"
 
 msgid "بجزات كل الورديات"
 msgstr "بجزات كل الورديات"
@@ -2848,7 +2848,7 @@ msgid "رقم C · كل ١٠ آلاف طن"
 msgstr "C number · every 10,000 tons"
 
 msgid "رقم واحد للمصنع كله، بيثبت لكل ١٠ آلاف طن ويزيد واحد لوحده. البجزة بتتحفظ برقمها وقت التسجيل، فالبجزات القديمة ما بتتغيرش."
-msgstr "One number for the whole plant, fixed for every 10,000 tons and it goes up by one on its own. A bag keeps the number it was recorded with, so old bags never change."
+msgstr "One number for the whole plant, fixed for every 10,000 tons and it goes up by one on its own. A B.B keeps the number it was recorded with, so old B.B never change."
 
 msgid "الرقم الحالي"
 msgstr "Current number"
@@ -2884,7 +2884,7 @@ msgid "آخر الأرقام المستخدمة"
 msgstr "Latest numbers used"
 
 msgid "مفيش بجزات متسجلة."
-msgstr "No bags recorded."
+msgstr "No B.B recorded."
 
 msgid "الرقم الحالي، ورقم البداية، وكل كام طن يزيد"
 msgstr "The current number, the start number, and the ton step"
@@ -2896,7 +2896,7 @@ msgid "بداية الترقيم في الخطوة الحالية:"
 msgstr "Numbering starts at, in the current step:"
 
 msgid "أول بجزة بتاخد الرقم ده، وبعدها بيكمل لوحده."
-msgstr "The first bag takes this number, then it continues on its own."
+msgstr "The first B.B takes this number, then it continues on its own."
 
 msgid "رقم بداية العدّاد"
 msgstr "Counter start number"
@@ -2991,7 +2991,7 @@ msgid "تحديث"
 msgstr "Refresh"
 
 msgid "إنتاج بجزات الكنسه"
-msgstr "Broom bag production"
+msgstr "KANSA B.B production"
 
 msgid "الإدخال"
 msgstr "Entry"
@@ -3015,64 +3015,64 @@ msgid "المواصفات"
 msgstr "Specs"
 
 msgid "باتشات الشكائر"
-msgstr "Sack batches"
+msgstr "S.B batches"
 
 msgid "باتشات الشكائر · تصدير"
-msgstr "Sack batches · Export"
+msgstr "S.B batches · EXP"
 
 msgid "باتشات الشكائر · محلي"
-msgstr "Sack batches · Local"
+msgstr "S.B batches · DOM"
 
 msgid "بالك تصدير"
-msgstr "Bulk export"
+msgstr "Bulk EXP"
 
 msgid "بجزات الكنسه والصناعى"
-msgstr "Broom and industrial bags"
+msgstr "KANSA and industrial B.B"
 
 msgid "بجزات محلي"
-msgstr "Local bags"
+msgstr "DOM B.B"
 
 msgid "بيانات الشكاير"
-msgstr "Sack data"
+msgstr "S.B data"
 
 msgid "تحميل بجزات تصدير"
-msgstr "Export bag loading"
+msgstr "EXP B.B loading"
 
 msgid "تدوير بجزات الكنسة فى صناعى"
-msgstr "Convert broom bags to industrial"
+msgstr "Convert KANSA B.B to industrial"
 
 msgid "تسليم البجزات الصناعى للمخزن"
 msgstr "Industrial bag delivery to the warehouse"
 
 msgid "تسليم الشكاير"
-msgstr "Sack delivery"
+msgstr "S.B delivery"
 
 msgid "تعديل تسليم البجزات"
-msgstr "Edit bag delivery"
+msgstr "Edit B.B delivery"
 
 msgid "تعديل تسليم الشكاير"
-msgstr "Edit sack delivery"
+msgstr "Edit S.B delivery"
 
 msgid "تم تسليم البجزات"
-msgstr "Bags delivered"
+msgstr "B.B delivered"
 
 msgid "تم تسليم الشكاير"
-msgstr "Sacks delivered"
+msgstr "S.B delivered"
 
 msgid "شكاير تصدير"
-msgstr "Export sacks"
+msgstr "EXP S.B"
 
 msgid "شكاير محلي"
-msgstr "Local sacks"
+msgstr "DOM S.B"
 
 msgid "صرف البجزات لمصنع حمض الفسفوريك"
-msgstr "Issue bags to the phosphoric acid plant"
+msgstr "Issue B.B to the phosphoric acid plant"
 
 msgid "قسم"
 msgstr "Section"
 
 msgid "مرتجع شكاير"
-msgstr "Sack return"
+msgstr "S.B return"
 
 msgid "مرتجع عملاء"
 msgstr "Customer return"
@@ -3081,7 +3081,7 @@ msgid "مرتجع للمخزن"
 msgstr "Return to warehouse"
 
 msgid "مواصفات البجزات"
-msgstr "Bag specs"
+msgstr "B.B specs"
 
 msgid "مواصفة التعبئة"
 msgstr "Packing spec"
@@ -3129,13 +3129,13 @@ msgid "اتسلّم قبل كده"
 msgstr "Already delivered"
 
 msgid "متعبّى شكاير"
-msgstr "Packed as sacks"
+msgstr "Packed as S.B"
 
 msgid "متاح"
 msgstr "Available"
 
 msgid "متعبّى شكاير — مينفعش يتسلّم بجزات"
-msgstr "Packed as sacks — cannot be delivered as bags"
+msgstr "Packed as S.B — cannot be delivered as B.B"
 
 msgid "تم التسليم"
 msgstr "Delivered"
@@ -3159,10 +3159,10 @@ msgid "متجهّز في"
 msgstr "Prepared in"
 
 msgid "مش متسلّم شكاير"
-msgstr "Sacks not delivered"
+msgstr "S.B not delivered"
 
 msgid "مش متسلّم بجزات"
-msgstr "Bags not delivered"
+msgstr "B.B not delivered"
 
 msgid "باتش مختلف"
 msgstr "Different batch"
@@ -3195,7 +3195,7 @@ msgid "مفيش خانات اتفلت — جرّب تقف في الخانة ال
 msgstr "No cells were pasted — try standing in the cell you want to start from."
 
 msgid "مفيش بجزات متجهّزة على الـ PI ده."
-msgstr "No prepared bags on this PI."
+msgstr "No prepared B.B on this PI."
 
 msgid "طن متاح"
 msgstr "tons available"
@@ -3207,16 +3207,16 @@ msgid "اتحمّل منها"
 msgstr "loaded from it"
 
 msgid "مفيش شكاير متجهّزة في المخزن — التجهيز بيتسجل من شاشة التجهيز الأول."
-msgstr "No prepared sacks in the warehouse — preparation is recorded on the preparation screen first."
+msgstr "No prepared S.B in the warehouse — preparation is recorded on the preparation screen first."
 
 msgid "مفيش أطنان متاحة — الطن لازم يكون متسلّم بجزات، ومش متحمّل ولا متجهّز قبل كده."
-msgstr "No tons available — the ton must be delivered as bags, and not already loaded or prepared."
+msgstr "No tons available — the ton must be delivered as B.B, and not already loaded or prepared."
 
 msgid "اكتب رقم الإخطار والـ PI — الشكاير المتجهّزة بتيجي لوحدها من التجهيز."
-msgstr "Enter the notice number and the PI — the prepared sacks come from preparation."
+msgstr "Enter the Order number and the PI — the prepared S.B come from preparation."
 
 msgid "مفيش شكاير متجهّزة على الـ PI ده."
-msgstr "No prepared sacks on this PI."
+msgstr "No prepared S.B on this PI."
 
 msgid "عينة ممثلة"
 msgstr "representative sample"
@@ -3228,10 +3228,10 @@ msgid "من الدورة"
 msgstr "of the cycle"
 
 msgid "تشيل الوردية بكل بجزاتها وعيناتها؟"
-msgstr "Delete the shift with all its bags and samples?"
+msgstr "Delete the shift with all its B.B and samples?"
 
 msgid "تشيل المجموعة ببجزاتها؟"
-msgstr "Delete the group with its bags?"
+msgstr "Delete the group with its B.B?"
 
 msgid "بتتمسح من شاشة «بيانات الاختبار»."
 msgstr "deleted from the "test data" screen."
@@ -3252,7 +3252,7 @@ msgid "آخر المرتجعات"
 msgstr "Latest returns"
 
 msgid "أرصدة الشكاير والبجزات اللي في مخزن المصنع، واللي داخل واللي خارج."
-msgstr "Sacks and bag balances in the plant warehouse, what came in and what went out."
+msgstr "S.B and B.B balances in the plant warehouse, what came in and what went out."
 
 msgid "أرصدة المخزن"
 msgstr "Warehouse balances"
@@ -3261,16 +3261,16 @@ msgid "أرصدة المخزن وسجل اللي دخل واللي خرج — ل
 msgstr "Warehouse balances and the in/out log — read only."
 
 msgid "أرصدة بجزات الكنسه والصناعى"
-msgstr "Broom and industrial bag balances"
+msgstr "KANSA and industrial B.B balances"
 
 msgid "أطنان"
 msgstr "Tons"
 
 msgid "أطنان التعبئة المحفوظة على الوردية بتصنيفها — الباتش وعدد الشكاير بيتعدلوا هنا على طول."
-msgstr "Packed tons saved on the shift with their class — the batch and the sack count are edited right here."
+msgstr "Packed tons saved on the shift with their class — the batch and the S.B count are edited right here."
 
 msgid "أمر بيع"
-msgstr "Sales order"
+msgstr "seals Order"
 
 msgid "إجمالي الأصناف"
 msgstr "Total items"
@@ -3282,31 +3282,31 @@ msgid "إجمالي المصروف للمصنع"
 msgstr "Total issued to the plant"
 
 msgid "إخطار التصدير"
-msgstr "Export notice"
+msgstr "EXP Order"
 
 msgid "إخطار تصدير"
-msgstr "Export notice"
+msgstr "EXP Order"
 
 msgid "إخطار تصدير جديد"
-msgstr "New export notice"
+msgstr "New EXP Order"
 
 msgid "إخطار رقم"
-msgstr "Notice number"
+msgstr "Order number"
 
 msgid "إخطار عميل محلى جديد"
-msgstr "New local customer notice"
+msgstr "New DOM customer Order"
 
 msgid "إخطار محلى"
-msgstr "Local notice"
+msgstr "DOM Order"
 
 msgid "إنتاج الوردية"
 msgstr "Shift production"
 
 msgid "إنتاج بجزات الكنسة"
-msgstr "Broom bag production"
+msgstr "KANSA B.B production"
 
 msgid "إنتاج بجزات الكنسه (كلي)"
-msgstr "Broom bag production (total)"
+msgstr "KANSA B.B production (total)"
 
 msgid "اتحمّل"
 msgstr "Loaded"
@@ -3315,10 +3315,10 @@ msgid "اختار المصدر"
 msgstr "Choose the source"
 
 msgid "افتح التصدير"
-msgstr "Open export"
+msgstr "Open EXP"
 
 msgid "افتح المحلي"
-msgstr "Open local"
+msgstr "Open DOM"
 
 msgid "الأطنان المتاحة للتحميل"
 msgstr "Tons available for loading"
@@ -3327,7 +3327,7 @@ msgid "الأوزان"
 msgstr "Weights"
 
 msgid "الإخطار اللي هيتحوّل عليه"
-msgstr "The notice to move it to"
+msgstr "The Order to move it to"
 
 msgid "الباتش الأول"
 msgstr "First batch"
@@ -3336,7 +3336,7 @@ msgid "الباتش الثاني"
 msgstr "Second batch"
 
 msgid "الباتشات دي جاية من إخطارات التصدير: الكود زي ما هو مكتوب في الإخطار، وأي إخطار خلص تحميله بيخرج من اللستة."
-msgstr "These batches come from the export notices: the code is exactly as written in the notice, and any notice whose loading is finished drops out of the list."
+msgstr "These batches come from the EXP Orders: the code is exactly as written in the Order, and any Order whose loading is finished drops out of the list."
 
 msgid "الباقي لسه ما اتحمّلش"
 msgstr "The rest is not loaded yet"
@@ -3360,10 +3360,10 @@ msgid "الرقم التاني"
 msgstr "Second number"
 
 msgid "الشكاير المتجهّزة على الدفعة"
-msgstr "Sacks prepared against the instalment"
+msgstr "S.B prepared against the instalment"
 
 msgid "الشكاير المتجهّزة في المخزن"
-msgstr "Sacks prepared in the warehouse"
+msgstr "S.B prepared in the warehouse"
 
 msgid "الصفوف"
 msgstr "Rows"
@@ -3378,10 +3378,10 @@ msgid "القطاع التجاري، إدارة المبيعات. فرع Sadat P
 msgstr "Commercial sector, Sales department. Sadat Plant branch, code 1100"
 
 msgid "الكمية اللي بتتسلّم من بجزات الصناعى للمخزن — على الوردية والتاريخ. الباقي في الوردية بيتصرف من صفحة صرف البجزات لمصنع حمض الفسفوريك."
-msgstr "The quantity delivered from the industrial bags to the warehouse — by shift and date. The rest of the shift is issued from the bag issue to the phosphoric acid plant screen."
+msgstr "The quantity delivered from the industrial B.B to the warehouse — by shift and date. The rest of the shift is issued from the B.B issue to the phosphoric acid plant screen."
 
 msgid "الكنسه الداخلة والصناعى الناتج."
-msgstr "Broom coming in and industrial coming out."
+msgstr "KANSA coming in and industrial coming out."
 
 msgid "اللي خرج من المخزن"
 msgstr "What left the warehouse"
@@ -3396,10 +3396,10 @@ msgid "المتاح للتحميل"
 msgstr "Available for loading"
 
 msgid "المتاح من بجزات الصناعى"
-msgstr "Available from industrial bags"
+msgstr "Available from industrial B.B"
 
 msgid "المتاح من بجزات الكنسه"
-msgstr "Available from broom bags"
+msgstr "Available from KANSA B.B"
 
 msgid "المتاح من هادر المخزن"
 msgstr "Available from store waste"
@@ -3417,37 +3417,37 @@ msgid "باتش جديد"
 msgstr "New batch"
 
 msgid "باتشات التصدير"
-msgstr "Export batches"
+msgstr "EXP batches"
 
 msgid "باتشات بتتقرا من إخطارات التصدير — عرض بس، مفيش إضافة ولا تعديل هنا. الكود زي ما هو مكتوب في الإخطار، وأي إخطار خلص تحميله بيخرج من اللستة."
-msgstr "Batches read from the export notices — read only, nothing is added or edited here. The code is exactly as written in the notice, and any notice whose loading is finished drops out of the list."
+msgstr "Batches read from the EXP Orders — read only, nothing is added or edited here. The code is exactly as written in the Order, and any Order whose loading is finished drops out of the list."
 
 msgid "بادئة"
 msgstr "Prefix"
 
 msgid "بجزات الصناعى الناتجة"
-msgstr "Industrial bags produced"
+msgstr "Industrial B.B produced"
 
 msgid "بجزات الكنسه الداخلة"
-msgstr "Broom bags coming in"
+msgstr "KANSA B.B coming in"
 
 msgid "بجزات الكنسه بالكمية على الوردية."
-msgstr "Broom bags by quantity on the shift."
+msgstr "KANSA B.B by quantity on the shift."
 
 msgid "بجزات الكنسه بتتسجل بالكمية: كمية على الوردية والتاريخ — من غير أرقام طن ولا أرقام C، وبياناتها لوحدها مش مربوطة ببجزات المصنع."
-msgstr "Broom bags are recorded as a quantity: a quantity per shift and date — no ton numbers and no C numbers, and their data stands alone, not linked to the plant bags."
+msgstr "KANSA B.B are recorded as a quantity: a quantity per shift and date — no ton numbers and no C numbers, and their data stands alone, not linked to the plant B.B."
 
 msgid "بجزات صناعى ناتجة من التدوير"
-msgstr "Industrial bags produced by conversion"
+msgstr "Industrial B.B produced by conversion"
 
 msgid "بجزات كنسه داخلة التدوير"
-msgstr "Broom bags going into conversion"
+msgstr "KANSA B.B going into conversion"
 
 msgid "بجزة صناعى"
-msgstr "Industrial bag"
+msgstr "Industrial B.B"
 
 msgid "بيانات الإخطار والعميل"
-msgstr "Notice and customer details"
+msgstr "Order and customer details"
 
 msgid "تحليل للطباعة"
 msgstr "Analysis for print"
@@ -3471,10 +3471,10 @@ msgid "تشيل الباتش ده من اللستة؟"
 msgstr "Remove this batch from the list?"
 
 msgid "تعديل الإخطار"
-msgstr "Edit the notice"
+msgstr "Edit the Order"
 
 msgid "تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات» — بتتفتح للحساب من شاشة تعديل الحساب."
-msgstr "Editing a notice needs the \"enter and edit notices\" permission — it is granted from the account edit screen."
+msgstr "Editing a Order needs the \"enter and edit Orders\" permission — it is granted from the account edit screen."
 
 msgid "تم التحميل عليه، مينفعش يتعدل"
 msgstr "It has been loaded against, it cannot be edited"
@@ -3486,10 +3486,10 @@ msgid "خارج"
 msgstr "Out"
 
 msgid "خانة المحلي: رقمين فوق، وبادئة الباتش تحتها. الاسم مرة واحدة بيعمل كود لكل رقم، والصف في اللستة بيوري البادئة وكوديها جنب بعض. وشيت تعبئة الشكاير بيختار من اللستة بس، والباتش المستخدم في أطنان مش بينشال."
-msgstr "The local tab: two numbers on top and the batch prefix under them. The name is written once and makes a code for each number, and the row in the list shows the prefix and its two codes side by side. The sack packing sheet picks from the list only, and a batch used on tons is not removed."
+msgstr "The DOM tab: two numbers on top and the batch prefix under them. The name is written once and makes a code for each number, and the row in the list shows the prefix and its two codes side by side. The S.B packing sheet picks from the list only, and a batch used on tons is not removed."
 
 msgid "خانتين: محلي وتصدير. المحلي بيتكتب هنا، والتصدير بيتقرا من إخطارات التصدير — كل خانة بتفتح صفحتها."
-msgstr "Two tabs: local and export. Local is written here, and export is read from the export notices — each tab opens its own page."
+msgstr "Two tabs: DOM and EXP. DOM is written here, and EXP is read from the EXP Orders — each tab opens its own page."
 
 msgid "داخل"
 msgstr "In"
@@ -3501,7 +3501,7 @@ msgid "رقمين فوق، وبادئة الباتش تحتها. الاسم مر
 msgstr "Two numbers on top and the batch prefix under them. The name is written once and makes a code for each number, and the row in the list shows the prefix and its two codes side by side."
 
 msgid "ست خطوات: إنتاج بجزات الكنسه، تدويرها لصناعى، تسليم البجزات الصناعى للمخزن، صرف البجزات لمصنع حمض الفسفوريك، وهادر المخزن وهادر الإنتاج. كل مربع بيفتح صفحته."
-msgstr "Six steps: broom bag production, converting them to industrial, delivering the industrial bags to the warehouse, issuing bags to the phosphoric acid plant, and store waste and production waste. Each tile opens its page."
+msgstr "Six steps: KANSA B.B production, converting them to industrial, delivering the industrial B.B to the warehouse, issuing B.B to the phosphoric acid plant, and store waste and production waste. Each tile opens its page."
 
 msgid "سلّمه"
 msgstr "Delivered"
@@ -3510,7 +3510,7 @@ msgid "صرف الوردية"
 msgstr "Shift issue"
 
 msgid "صف لكل عينة ممثلة: عدد بجزاتها وتحاليلها. بعدها زر «بجزات الوردية» بينقلك لتصنيف كل بجزة."
-msgstr "A row per representative sample: its bag count and its analyses. After that the \"shift bags\" button takes you to classifying each bag."
+msgstr "A row per representative sample: its B.B count and its analyses. After that the \"shift B.B\" button takes you to classifying each B.B."
 
 msgid "صناعى ناتج"
 msgstr "Industrial produced"
@@ -3525,10 +3525,10 @@ msgid "فتح الرابط"
 msgstr "Open the link"
 
 msgid "في تجهيز على دفعة اتشالت أو اتغيّر باتشها أو قلت كميتها. اختار إخطار ودفعة تحوّله عليهم، أو التجهيز هيضيع."
-msgstr "There is preparation on an instalment that was removed, had its batch changed, or had its quantity reduced. Choose a notice and an instalment to move it to, or the preparation will be lost."
+msgstr "There is preparation on an instalment that was removed, had its batch changed, or had its quantity reduced. Choose a Order and an instalment to move it to, or the preparation will be lost."
 
 msgid "كل إنتاج بجزات الكنسه"
-msgstr "All broom bag production"
+msgstr "All KANSA B.B production"
 
 msgid "كل التدوير"
 msgstr "All conversion"
@@ -3537,31 +3537,31 @@ msgid "كل التسليم"
 msgstr "All deliveries"
 
 msgid "كل الشكاير اللي اتعملت في المصنع من الأحدث للأقدم — صف لكل طن اتفتح شكاير، بعدد شكايره وباتشه وتصنيفه. التعديل جوه الصف بيمس الطن ده لوحده."
-msgstr "Every sack group made in the plant, newest first — a row per ton opened as sacks, with its sack count, batch and class. Editing inside the row affects that ton alone."
+msgstr "Every S.B group made in the plant, newest first — a row per ton opened as S.B, with its S.B count, batch and class. Editing inside the row affects that ton alone."
 
 msgid "كل الصرف"
 msgstr "All issues"
 
 msgid "كل تسجيل: المصدر اللي البجزات بتتصرف منه (هادر المخزن، رصيد الكنسة، أو رصيد الصناعى) والكمية — على الوردية والتاريخ."
-msgstr "Every record: the source the bags are issued from (store waste, broom balance, or industrial balance) and the quantity — by shift and date."
+msgstr "Every record: the source the B.B are issued from (store waste, KANSA balance, or industrial balance) and the quantity — by shift and date."
 
 msgid "كل تسجيل: كمية بجزات الكنسه الداخلة التدوير، وكمية بجزات الصناعى الناتجة — على الوردية والتاريخ."
-msgstr "Every record: the broom bags going into conversion and the industrial bags produced — by shift and date."
+msgstr "Every record: the KANSA B.B going into conversion and the industrial B.B produced — by shift and date."
 
 msgid "كل تسليمات البجزات"
-msgstr "All bag deliveries"
+msgstr "All B.B deliveries"
 
 msgid "كل تسليمات الشكاير"
-msgstr "All sack deliveries"
+msgstr "All S.B deliveries"
 
 msgid "كل رقم مصدره مكتوب تحته. الرصيد بيتحسب من اللي مسلَّم للمخزن ولسه موجود فيه؛ المرتجع بيلغي سطر التسليم نفسه فبيظهر في سجل الخارج ومش بيتخصم من الرصيد تاني."
 msgstr "The source of every number is written under it. The balance is computed from what was delivered to the warehouse and is still there; a return cancels the delivery line itself, so it shows in the out log and is not deducted from the balance again."
 
 msgid "كمية بجزات الصناعى المسلَّمة للمخزن."
-msgstr "The industrial bags delivered to the warehouse."
+msgstr "The industrial B.B delivered to the warehouse."
 
 msgid "كنسه داخلة"
-msgstr "Broom in"
+msgstr "KANSA in"
 
 msgid "كود"
 msgstr "Code"
@@ -3570,10 +3570,10 @@ msgid "لستة الباتشات اللي شيت التعبئة بيختار م�
 msgstr "The batch list the packing sheet picks from — add and edit."
 
 msgid "لستة باتشات الشكاير فاضية — ضيف الباتشات من الرئيسية › باتشات الشكائر، وبعدها هتختار الباتش من اللستة."
-msgstr "The sack batch list is empty — add batches from Home › Sack batches, then pick the batch from the list."
+msgstr "The S.B batch list is empty — add batches from Home › S.B batches, then pick the batch from the list."
 
 msgid "لسه مفيش عينات في الوردية دي. العينات بتتسجل من شاشة إنتاج البجزات."
-msgstr "No samples on this shift yet. Samples are recorded on the bag production screen."
+msgstr "No samples on this shift yet. Samples are recorded on the B.B production screen."
 
 msgid "مسلَّم للمخزن"
 msgstr "Delivered to the warehouse"
@@ -3585,13 +3585,13 @@ msgid "مصروف لمصنع حمض الفسفوريك من رصيد الصنا�
 msgstr "Issued to the phosphoric acid plant from the industrial balance"
 
 msgid "مصروف لمصنع حمض الفسفوريك من رصيد الكنسة"
-msgstr "Issued to the phosphoric acid plant from the broom balance"
+msgstr "Issued to the phosphoric acid plant from the KANSA balance"
 
 msgid "مصروف لمصنع حمض الفسفوريك من هادر المخزن"
 msgstr "Issued to the phosphoric acid plant from store waste"
 
 msgid "مفيش أصناف على الإخطار."
-msgstr "No items on the notice."
+msgstr "No items on the Order."
 
 msgid "مفيش إنتاج مسجّل على الوردية دي لسه."
 msgstr "No production recorded on this shift yet."
@@ -3600,7 +3600,7 @@ msgid "مفيش إنتاج مسجّل لسه."
 msgstr "No production recorded yet."
 
 msgid "مفيش باتشات تصدير دلوقتي — مفيش إخطار تصدير شايل باتش ولسه تحميله ما خلصش."
-msgstr "No export batches right now — no export notice carries a batch whose loading is still open."
+msgstr "No EXP batches right now — no EXP Order carries a batch whose loading is still open."
 
 msgid "مفيش باتشات في القسم ده."
 msgstr "No batches in this section."
@@ -3627,10 +3627,10 @@ msgid "مفيش حاجة اتسجلت داخلة المخزن لسه."
 msgstr "Nothing has been recorded entering the warehouse yet."
 
 msgid "مفيش دفعات على الإخطار."
-msgstr "No instalments on the notice."
+msgstr "No instalments on the Order."
 
 msgid "مفيش شكاير متسجلة لسه."
-msgstr "No sack groups recorded yet."
+msgstr "No S.B groups recorded yet."
 
 msgid "مفيش صرف مسجّل على الوردية دي لسه."
 msgstr "No issue recorded on this shift yet."
@@ -3645,13 +3645,13 @@ msgid "ملاحظات الصنف"
 msgstr "Item notes"
 
 msgid "ملخص الإخطار"
-msgstr "Notice summary"
+msgstr "Order summary"
 
 msgid "من هادر المخزن أو رصيد الكنسة أو رصيد الصناعى."
-msgstr "From store waste, the broom balance, or the industrial balance."
+msgstr "From store waste, the KANSA balance, or the industrial balance."
 
 msgid "نفس جدول إنتاج البجزات في إدخال البيانات — للعرض بس."
-msgstr "The same bag production table as in data entry — read only."
+msgstr "The same B.B production table as in data entry — read only."
 
 msgid "نوع التحميل والأوزان"
 msgstr "Loading type and weights"
@@ -3686,34 +3686,34 @@ msgid "اتجهّز {what} — {name}"
 msgstr "Prepared {what} — {name}"
 
 msgid "اتسجل إنتاج {a1} بجزة كنسه على وردية {a2}-{a3}."
-msgstr "Recorded {a1} broom bags produced on shift {a2}-{a3}."
+msgstr "Recorded {a1} KANSA B.B produced on shift {a2}-{a3}."
 
 msgid "اتسجل تدوير {a1} بجزة كنسه → {a2} بجزة صناعى على وردية {a3}-{a4}."
-msgstr "Recorded converting {a1} broom bags → {a2} industrial bags on shift {a3}-{a4}."
+msgstr "Recorded converting {a1} KANSA B.B → {a2} industrial B.B on shift {a3}-{a4}."
 
 msgid "اتسلّم {a1} بجزة صناعى للمخزن على وردية {a2}-{a3}."
-msgstr "Delivered {a1} industrial bags to the warehouse on shift {a2}-{a3}."
+msgstr "Delivered {a1} industrial B.B to the warehouse on shift {a2}-{a3}."
 
 msgid "اتصرف {a1} بجزة لمصنع حمض الفسفوريك من {a2} على وردية {a3}-{a4}."
-msgstr "Issued {a1} bags to the phosphoric acid plant from {a2} on shift {a3}-{a4}."
+msgstr "Issued {a1} B.B to the phosphoric acid plant from {a2} on shift {a3}-{a4}."
 
 msgid "اختار المصدر اللي البجزات هتتصرف منه."
-msgstr "Choose the source the bags are issued from."
+msgstr "Choose the source the B.B are issued from."
 
 msgid "الكمية أرقام بس، وأكبر من صفر."
 msgstr "The quantity must be numbers only and greater than zero."
 
 msgid "كمية الكنسه الداخلة وكمية الصناعى الناتجة أرقام بس، وأكبر من صفر."
-msgstr "The broom quantity in and the industrial quantity out must be numbers only and greater than zero."
+msgstr "The KANSA quantity in and the industrial quantity out must be numbers only and greater than zero."
 
 msgid "مينفعش: المتاح من {a1} {a2} بجزة بس، والكمية المطلوبة {a3}."
-msgstr "Not possible: only {a2} bags are available from {a1}, and the requested quantity is {a3}."
+msgstr "Not possible: only {a2} B.B are available from {a1}, and the requested quantity is {a3}."
 
 msgid "مينفعش: المتاح من بجزات الصناعى {a1} بجزة بس، والكمية المطلوبة {a2}."
-msgstr "Not possible: only {a1} bags are available from the industrial bags, and the requested quantity is {a2}."
+msgstr "Not possible: only {a1} B.B are available from the industrial B.B, and the requested quantity is {a2}."
 
 msgid "مينفعش: المتاح من بجزات الكنسه {a1} بجزة بس، والكمية المطلوبة للتدوير {a2}."
-msgstr "Not possible: only {a1} bags are available from the broom bags, and the quantity requested for conversion is {a2}."
+msgstr "Not possible: only {a1} B.B are available from the KANSA B.B, and the quantity requested for conversion is {a2}."
 
 msgid "التقرير ده مش موجود."
 msgstr "That report does not exist."
@@ -3734,25 +3734,25 @@ msgid "المجموعة اتشالت."
 msgstr "The group was deleted."
 
 msgid "بجزات {a1} اتحفظت ({a2} بجزة)."
-msgstr "Bags for {a1} saved ({a2} bags)."
+msgstr "B.B for {a1} saved ({a2} B.B)."
 
 msgid "اتسجل تحميل بجزات محلي — {a1} · {a2} طن."
-msgstr "Local bag loading recorded — {a1} · {a2} tons."
+msgstr "DOM B.B loading recorded — {a1} · {a2} tons."
 
 msgid "اتسجلت قائمة شكاير محلي — {a1} · {a2} سطر."
-msgstr "Local sack list recorded — {a1} · {a2} rows."
+msgstr "DOM S.B list recorded — {a1} · {a2} rows."
 
 msgid "{a1} بجزة اتغيّر تصنيفها مع تحاليل ممثلتها."
-msgstr "{a1} bags had their class changed with their representative's analyses."
+msgstr "{a1} B.B had their class changed with their representative's analyses."
 
 msgid "اتحفظ: {a1} ممثلة، {a2} بجزة."
-msgstr "Saved: {a1} representative samples, {a2} bags."
+msgstr "Saved: {a1} representative samples, {a2} B.B."
 
 msgid "اتحفظ: اتصنّفت {a1} بجزة على الوردية {a2}."
-msgstr "Saved: {a1} bags classified on shift {a2}."
+msgstr "Saved: {a1} B.B classified on shift {a2}."
 
 msgid "اتحفظت {a1} عينة و{a2} بجزة على الوردية {a3} — {a4}."
-msgstr "Saved {a1} samples and {a2} bags on shift {a3} — {a4}."
+msgstr "Saved {a1} samples and {a2} B.B on shift {a3} — {a4}."
 
 msgid "رقم الدورة مش رقم."
 msgstr "The cycle number is not a number."
@@ -3764,19 +3764,19 @@ msgid "مفيش حاجة اتحفظت — أطنان اتسلّمت قبل كد�
 msgstr "Nothing was saved — tons already delivered: "
 
 msgid "مفيش حاجة اتحفظت — أطنان اتعبّت شكاير: "
-msgstr "Nothing was saved — tons already packed as sacks: "
+msgstr "Nothing was saved — tons already packed as S.B: "
 
 msgid "مفيش صفوف فيها رقم طن."
 msgstr "No rows have a ton number."
 
 msgid "إخطارات المبيعات لرئيس القسم والمدير."
-msgstr "Sales notices are for the department head and the manager."
+msgstr "seals Order are for the department head and the manager."
 
 msgid "إخطارات المبيعات محتاجة صلاحية «إدخال وتعديل الإخطارات»."
-msgstr "Sales notices need the \"enter and edit notices\" permission."
+msgstr "seals Order need the \"enter and edit Orders\" permission."
 
 msgid "إدخال الإخطارات محتاج صلاحية «إدخال وتعديل الإخطارات»."
-msgstr "Entering notices needs the \"enter and edit notices\" permission."
+msgstr "Entering Orders needs the \"enter and edit Orders\" permission."
 
 msgid "اتحفظ تعديل {a1} رقم {a2}."
 msgstr "{a1} number {a2} was updated."
@@ -3785,13 +3785,13 @@ msgid "اتسجل {a1} رقم {a2}."
 msgstr "{a1} number {a2} was recorded."
 
 msgid "اختار النوع واكتب رقم الإخطار."
-msgstr "Choose the kind and type the notice number."
+msgstr "Choose the kind and type the Order number."
 
 msgid "الإخطار {a1}: تم التحميل عليه، مينفعش يتعدل."
-msgstr "Notice {a1}: it has been loaded against, it cannot be edited."
+msgstr "Order {a1}: it has been loaded against, it cannot be edited."
 
 msgid "في تجهيز على دفعة اتشالت أو اتغيّر باتشها أو قلت كميتها — اختار إخطار ودفعة تحوّلهم عليهم الأول."
-msgstr "There is preparation on an instalment that was removed, had its batch changed, or had its quantity reduced — choose a notice and an instalment to move it to first."
+msgstr "There is preparation on an instalment that was removed, had its batch changed, or had its quantity reduced — choose a Order and an instalment to move it to first."
 
 msgid "مفيش {a1} بالرقم {a2}."
 msgstr "No {a1} with number {a2}."
@@ -3875,10 +3875,10 @@ msgid "النوع مش محدد."
 msgstr "The kind is not set."
 
 msgid "باتشات الشكائر لرئيس القسم أو المدير."
-msgstr "Sack batches are for the department head or the manager."
+msgstr "S.B batches are for the department head or the manager."
 
 msgid "خانة التصدير بتتقرا من الإخطارات — مفيش إضافة ولا تعديل فيها."
-msgstr "The export tab is read from the notices — nothing is added or edited there."
+msgstr "The EXP tab is read from the Orders — nothing is added or edited there."
 
 msgid "قوايم التحميل لرئيس القسم أو المدير."
 msgstr "Loading lists are for the department head or the manager."
@@ -3890,10 +3890,10 @@ msgid "مفيش تغييرات."
 msgstr "No changes."
 
 msgid "مفيش صفوف فيها رقم بجزة."
-msgstr "No rows have a bag number."
+msgstr "No rows have a B.B number."
 
 msgid "مواصفة تعبئة الشكاير اتحفظت."
-msgstr "The sack packing spec was saved."
+msgstr "The S.B packing spec was saved."
 
 msgid "موجود في اللستة أصلاً: {a1}"
 msgstr "Already in the list: {a1}"
@@ -3926,43 +3926,43 @@ msgid "مفيش حاجة اتحفظت — مفيش تحاليل في أي صف. 
 msgstr "Nothing was saved — no analyses in any row. Write the silo and the analyses (M.C, P2O5, F, Cl, Ca) in the first row at least, then press classify."
 
 msgid "اتحفظت {s} عينة و{t} بجزة على الوردية {code} — {cycle}. دلوقتي صنّف كل بجزة."
-msgstr "Saved {s} samples and {t} bags on shift {code} — {cycle}. Now classify every bag."
+msgstr "Saved {s} samples and {t} B.B on shift {code} — {cycle}. Now classify every B.B."
 
 msgid "بيانات الاختبار اتزرعت: {reports} وردية، {groups} عينة، {bags} بجزة."
-msgstr "Test data seeded: {reports} shifts, {groups} samples, {bags} bags."
+msgstr "Test data seeded: {reports} shifts, {groups} samples, {B.B} B.B."
 
 msgid "بيانات الاختبار اتمسحت: {bags} بجزة و{groups} عينة و{reports} وردية."
-msgstr "Test data cleared: {bags} bags, {groups} samples and {reports} shifts."
+msgstr "Test data cleared: {B.B} B.B, {groups} samples and {reports} shifts."
 
 msgid "التسليم اتسجل: {n} طن"
 msgstr "Delivery recorded: {n} tons"
 
 msgid "التسليم اتسجل: {n} طن شكاير"
-msgstr "Delivery recorded: {n} tons of sacks"
+msgstr "Delivery recorded: {n} tons of S.B"
 
 msgid " على الوردية {code}."
 msgstr " on shift {code}."
 
 msgid "اتسجلت قائمة بجزات تصدير — إخطار {n} · PI {pi} · {c} حاوية."
-msgstr "Export bag list recorded — notice {n} · PI {pi} · {c} containers."
+msgstr "EXP B.B list recorded — Order {n} · PI {pi} · {c} containers."
 
 msgid "اتسجلت قائمة شكاير تصدير — إخطار {n} · PI {pi} · {c} حاوية."
-msgstr "Export sack list recorded — notice {n} · PI {pi} · {c} containers."
+msgstr "EXP S.B list recorded — Order {n} · PI {pi} · {c} containers."
 
 msgid "اتسجل تحميل بالك — إخطار {n} · PI {pi} · {c} طن."
-msgstr "Bulk loading recorded — notice {n} · PI {pi} · {c} tons."
+msgstr "Bulk loading recorded — Order {n} · PI {pi} · {c} tons."
 
 msgid "الباتش {stem} مستخدم في {total} طن: {numbers}{more} — مش هينشال. غيّر باتش الأطنان دي الأول من بيانات الوردية أو بيانات الشكاير."
-msgstr "Batch {stem} is used on {total} tons: {numbers}{more} — it will not be removed. Change the batch of those tons first from the shift data or the sack data."
+msgstr "Batch {stem} is used on {total} tons: {numbers}{more} — it will not be removed. Change the batch of those tons first from the shift data or the S.B data."
 
 msgid "تم التسليم "
 msgstr "Delivered "
 
 msgid "تقرير إنتاج البجزات"
-msgstr "Bag production report"
+msgstr "B.B production report"
 
 msgid "تقرير تعبئة الشكاير والتسليمات والتجهيزات"
-msgstr "Sack packing, deliveries and preparation report"
+msgstr "S.B packing, deliveries and preparation report"
 
 msgid "تقرير كميات"
 msgstr "Quantities report"
@@ -3971,19 +3971,100 @@ msgid "تقرير تحليل بيانات اليوم"
 msgstr "Day analysis report"
 
 msgid "بجزات التصدير"
-msgstr "Export bags"
+msgstr "EXP B.B"
 
 msgid "شكاير التصدير"
-msgstr "Export sacks"
+msgstr "EXP S.B"
 
 msgid "شكاير المحلي"
-msgstr "Local sacks"
+msgstr "DOM S.B"
 
 msgid "عميل محلى"
-msgstr "Local customer"
+msgstr "DOM customer"
 
 msgid "رص على بالات"
 msgstr "Stacked on pallets"
 
 msgid "رص على شكاير"
-msgstr "Stacked in sacks"
+msgstr "Stacked in S.B"
+
+msgid "تجهيز بجزات التصدير"
+msgstr "Export bags preparation"
+
+msgid "تجهيز شكاير التصدير"
+msgstr "Export sacks preparation"
+
+msgid "تجهيز شكاير المحلي"
+msgstr "Local sacks preparation"
+
+msgid "الطن لازم يكون متسلّم بجزات، ومش متجهّز قبل كده، ومش متحمّل، وباتشه باتش الدفعة."
+msgstr "The ton must be delivered as B.B, not prepared before, and not loaded, and its batch must match the Order batch."
+
+msgid "الطن لازم يكون متسلّم شكاير، ومش متجهّز قبل كده، ومش متحمّل، وباتشه باتش الدفعة."
+msgstr "The ton must be delivered as S.B, not prepared before, and not loaded, and its batch must match the Order batch."
+
+msgid "مفيش إخطار ومفيش PI — بتكتب رقم الطن بس، ونوع القفير والباتش وعدد الشكاير بيتقرأوا من سجل تعبئته. الطن لازم يكون متعبّى شكاير ومتسلّم شكاير، ومش متجهّز قبل كده، ومش متحمّل."
+msgstr "No Order and no PI — you type the ton number only; the basket kind, batch and S.B count are read from its packing record. The ton must be packed as S.B and delivered as S.B, not prepared before, and not loaded."
+
+msgid "بجزات تصدير"
+msgstr "EXP B.B"
+
+msgid "بجزات محلى"
+msgstr "DOM B.B"
+
+msgid "شكاير محلى"
+msgstr "DOM S.B"
+
+msgid "بجزات صناعى"
+msgstr "Industrial B.B"
+
+msgid "رصيد الكنسة"
+msgstr "KANSA balance"
+
+msgid "رصيد الصناعى"
+msgstr "Industrial balance"
+
+msgid "هادر المخزن"
+msgstr "Store waste"
+
+msgid "بجزات أرضية الإنتاج"
+msgstr "Production floor B.B"
+
+msgid "بجزات المصنع"
+msgstr "Factory B.B"
+
+msgid "تسليم البجزات للمخزن"
+msgstr "B.B delivery to store"
+
+msgid "تسليم الشكاير للمخزن"
+msgstr "S.B delivery to store"
+
+msgid "تسليم البجزات الصناعى للمخزن (موديول البجزات)"
+msgstr "Industrial B.B delivery to store (B.B module)"
+
+msgid "تسليم الشكاير للمخزن (مجموعات الشكاير)"
+msgstr "S.B delivery to store (S.B groups)"
+
+msgid "مفيش تسجيل لدخول بجزات كنسة المخزن"
+msgstr "No KANSA B.B store intake recorded"
+
+msgid "المتاح:"
+msgstr "Available:"
+
+msgid "التعديل متاح لحسابك في أي وقت."
+msgstr "Editing is available on your account at any time."
+
+msgid "الوقت مش معروف."
+msgstr "The time is not known."
+
+msgid "فرش"
+msgstr "Floor"
+
+msgid "بالتات"
+msgstr "Pallets"
+
+msgid "مرتجع عميل"
+msgstr "Customer return"
+
+msgid "بجزات الصناعى"
+msgstr "Industrial B.B"

@@ -247,7 +247,7 @@ def church_acid_issue(request):
     totals = _church_totals()
     # كل مصدر في القايمة جنبه المتاح بتاعه دلوقتي — بيتحدث مع كل تحميل للصفحة.
     source_options = [
-        (value, f"{label} · المتاح:\u00a0{_church_balance(value, totals)}")
+        (value, f"{_t(label)} · {_t('المتاح:')}\u00a0{_church_balance(value, totals)}")
         for value, label in CHURCH_ACID_SOURCES
     ]
 
@@ -328,25 +328,25 @@ def store_warehouse(request):
         entries.append({
             "when": line.delivery.delivered_at,
             "date": line.delivery.delivered_at.date(),
-            "kind": "بجزة",
+            "kind": _t("بجزة"),
             "quantity": 1,
-            "reference": f"تسليم البجزات للمخزن — {line.bag.label}",
+            "reference": f"{_t('تسليم البجزات للمخزن')} — {line.bag.label}",
         })
     for line in sack_lines:
         entries.append({
             "when": line.delivery.delivered_at,
             "date": line.delivery.delivered_at.date(),
-            "kind": "شكاير",
+            "kind": _t("شكاير"),
             "quantity": line.sack_group.sacks_count or 0,
-            "reference": "تسليم الشكاير للمخزن",
+            "reference": _t("تسليم الشكاير للمخزن"),
         })
     for row in church_deliveries:
         entries.append({
             "when": row.created_at,
             "date": row.date,
-            "kind": "بجزات صناعى",
+            "kind": _t("بجزات صناعى"),
             "quantity": row.quantity,
-            "reference": "تسليم البجزات الصناعى للمخزن",
+            "reference": _t("تسليم البجزات الصناعى للمخزن"),
         })
     entries.sort(key=lambda row: row["when"], reverse=True)
 
@@ -355,31 +355,31 @@ def store_warehouse(request):
         exits.append({
             "when": record.returned_at,
             "date": record.returned_at.date(),
-            "kind": "مرتجع من المخزن — " + ("بجزة" if record.kind == "bag" else "شكاير"),
+            "kind": _t("مرتجع من المخزن") + " — " + (_t("بجزة") if record.kind == "bag" else _t("شكاير")),
             "quantity": 1 if record.kind == "bag" else (record.sacks_count or 0),
-            "reference": f"طن {record.ton_number}" + (f" · C {record.c_number}" if record.c_number else ""),
+            "reference": f"{_t('طن')} {record.ton_number}" + (f" · C {record.c_number}" if record.c_number else ""),
         })
     exits.sort(key=lambda row: row["when"], reverse=True)
 
     balance_rows = [
         {
             "label": _t("بجزات الكنسة"),
-            "source": "مفيش تسجيل لدخول بجزات كنسة المخزن",
+            "source": _t("مفيش تسجيل لدخول بجزات كنسة المخزن"),
             "in_total": 0, "out_total": 0, "balance": 0,
         },
         {
-            "label": "بجزات الصناعى",
-            "source": "تسليم البجزات الصناعى للمخزن (موديول البجزات)",
+            "label": _t("بجزات الصناعى"),
+            "source": _t("تسليم البجزات الصناعى للمخزن (موديول البجزات)"),
             "in_total": industrial_in, "out_total": 0, "balance": industrial_in,
         },
         {
-            "label": "الشكائر",
-            "source": "تسليم الشكاير للمخزن (مجموعات الشكاير)",
+            "label": _t("الشكائر"),
+            "source": _t("تسليم الشكاير للمخزن (مجموعات الشكاير)"),
             "in_total": sacks_in, "out_total": 0, "balance": sacks_in,
         },
         {
-            "label": "بجزات المصنع",
-            "source": "تسليم البجزات للمخزن",
+            "label": _t("بجزات المصنع"),
+            "source": _t("تسليم البجزات للمخزن"),
             "in_total": len(bag_lines), "out_total": 0, "balance": len(bag_lines),
         },
     ]
@@ -401,12 +401,12 @@ def store_warehouse(request):
 @login_required(login_url="dcp:login")
 def church_waste_store(request):
     """هادر مخزن: صفحة فاضية — المحتوى هيتحدد بعدين."""
-    return render(request, "dcp/church_placeholder.html", {"title": "هادر مخزن"})
+    return render(request, "dcp/church_placeholder.html", {"title": _t("هادر مخزن")})
 
 
 
 @login_required(login_url="dcp:login")
 def church_waste_production(request):
     """هادر إنتاج: صفحة فاضية — المحتوى هيتحدد بعدين."""
-    return render(request, "dcp/church_placeholder.html", {"title": "هادر إنتاج"})
+    return render(request, "dcp/church_placeholder.html", {"title": _t("هادر إنتاج")})
 

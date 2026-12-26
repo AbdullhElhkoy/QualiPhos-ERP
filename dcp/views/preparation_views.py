@@ -38,11 +38,11 @@ def _prep_where(prep):
         return ""
     parts = []
     if prep.notification_id:
-        parts.append(f"{prep.notification.kind_label} {prep.notification.number}")
+        parts.append(f"{_t(prep.notification.kind_label)} {prep.notification.number}")
     if prep.instalment_id and prep.instalment.pi:
         parts.append(f"PI {prep.instalment.pi}")
     if not parts and prep.packing_batch:
-        parts.append(f"باتش {prep.packing_batch}")
+        parts.append(f"{_t('باتش')} {prep.packing_batch}")
     return " · ".join(parts)
 
 
@@ -163,7 +163,7 @@ def preparation_entry(request):
     return render(request, "dcp/preparation.html", {
         "shift": rotation.shift_at(timezone.now()),
         "sections": [
-            {"key": key, "name": info["name"], "count": counts.get(key, 0)}
+            {"key": key, "name": info["name"], "label": _t(info["name"]), "count": counts.get(key, 0)}
             for key, info in PREP_SECTIONS.items()
         ],
         "rows": recent,
@@ -341,7 +341,7 @@ def preparation_section(request, section):
     return render(request, "dcp/preparation_sheet.html", {
         "section": section,
         "shift": rotation.shift_at(timezone.now()),
-        "info": info,
+        "info": dict(info, label=_t(info["name"]), hint_label=_t(info["hint"])),
         "sections": [{"key": key, "name": value["name"]} for key, value in PREP_SECTIONS.items()],
         "ton_json": json.dumps(_prep_ton_rows(bags), ensure_ascii=False),
         "notice_json": json.dumps(_prep_notice_json(), ensure_ascii=False, default=str),
