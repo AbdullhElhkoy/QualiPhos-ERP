@@ -287,6 +287,10 @@ a.dcp-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 
 @media (max-width: 600px) {
   .shift-nav { gap: 6px; }
   .shift-nav__btn { flex: 1 1 0; min-block-size: 38px; padding-inline: 4px; font-size: 12.5px; white-space: nowrap; }
+  /* التلات أزرار بياخدوا سطرهم بالكامل على الموبايل، زي شاشة «كل البجزات» بالظبط:
+     من غير ده أزرار الصفحة (حفظ/PDF/XLS) بتزاحمهم فيبقوا أصغر على «بجزات الوردية». */
+  .shift-topbar .shift-nav { flex: 1 1 100%; }
+  .shift-topbar__acts { flex: 1 1 100%; margin-inline-start: 0; justify-content: flex-end; }
 }
 
 /* ==========================================================================
