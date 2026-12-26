@@ -1,6 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "باتشات الشكائر · تصدير" %}{% endblock %}
+{% block title %}{% translate "Sack batches · EXP" %}{% endblock %}
 {% block extrahead %}
 <style>
   .dcp-num { direction: ltr; text-align: center; }
@@ -23,7 +23,7 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "تعبئة الشكاير" %} · {% translate "رئيس القسم أو المدير" %}</p>
-    <h1 class="dcp-h1">{% translate "باتشات التصدير" %}</h1>
+    <h1 class="dcp-h1">{% translate "Export batches" %}</h1>
     <p class="dcp-sub">{% translate "باتشات بتتقرا من إخطارات التصدير — عرض بس، مفيش إضافة ولا تعديل هنا. الكود زي ما هو مكتوب في الإخطار، وأي إخطار خلص تحميله بيخرج من اللستة." %}</p>
   </div>
   <div class="dcp-actions">
@@ -32,7 +32,7 @@
 </div>
 
 <section class="dcp-card">
-  <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "باتشات التصدير" %}</h2></div>
+  <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "Export batches" %}</h2></div>
     <span class="dcp-code">{{ rows|length }} {% translate "باتش" %}</span>
   </div>
   <table class="dcp-table">
