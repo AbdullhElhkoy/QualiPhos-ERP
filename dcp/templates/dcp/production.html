@@ -54,7 +54,6 @@
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"g:i A" }}–{{ shift.end|time:"g:i A" }}</p>
     <h1 class="dcp-h1">{% translate "إنتاج البجزات" %}</h1>
-    <p class="dcp-sub">{% if ui_lang != "en" %}B.B Production · {% endif %}{% translate "صف لكل عينة ممثلة: عدد بجزاتها وتحاليلها. بعدها زر «بجزات الوردية» بينقلك لتصنيف كل بجزة." %}</p>
   </div>
 </div>
 
@@ -84,7 +83,6 @@
     <input class="pg-fixed" value="{{ next_number }}" readonly tabindex="-1" style="inline-size:90px;">
   </div>
   <button type="button" class="dcp-btn dcp-btn--sm" id="pg-paste-btn">{% translate "الصق" %}</button>
-  <div class="pg-hint">{% translate "الصق بلوك من الإكسل في أي خانة وبيتوزع على الصفوف والأعمدة. Enter بينزل صف، وTab بينقل عمود." %}</div>
   <div class="pg-hint pg-hint--scroll">{% translate "الشيت أوسع من شاشة الفون. اسحب الشيت يمين وشمال لباقي الأعمدة." %}</div>
   <div class="pg-hint" id="pg-paste-note" style="display:none;"></div>
 </form>
