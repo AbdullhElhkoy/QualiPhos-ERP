@@ -1,39 +1,6 @@
-{% load static i18n %}<!doctype html>
-<html lang="{{ ui_lang }}" dir="{{ ui_dir }}"{% if theme_choice %} data-theme="{{ theme_choice }}"{% endif %}>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f5c40">
-<title>{% block title %}{% translate "الرئيسية" %}{% endblock %} · QualiPhos ERP</title>
-<link rel="icon" type="image/png" sizes="32x32" href="{% static 'branding/evergrow/favicon-32.png' %}">
-<link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=20261227a">
-</head>
-<body>
-<header>
-  <div class="brand">
-    <img src="{% static 'branding/evergrow/evergrow-logo.svg' %}" alt="Evergrow">
-    <strong>QualiPhos ERP</strong>
-  </div>
-  <div class="acts">
-    <form method="post" action="{% url 'set_language' %}">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      {% if ui_lang == "ar" %}
-        <button type="submit" name="language" value="en">English</button>
-      {% else %}
-        <button type="submit" name="language" value="ar">العربية</button>
-      {% endif %}
-    </form>
-    <a href="{% url 'dcp:logout' %}">{% translate "خروج" %}</a>
-  </div>
-</header>
-<main>
-{% if messages %}
-<div class="dcp-messages">
-  {% for message in messages %}<p>{{ message }}</p>{% endfor %}
-</div>
-{% endif %}
-{% block content %}{% endblock %}
-</main>
-</body>
-</html>
+{% extends "dcp/base.html" %}
+{% load static %}
+{% block extrahead %}
+<link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=20261227b">
+{% endblock %}
+{% block content %}{% block portal %}{% endblock %}{% endblock %}

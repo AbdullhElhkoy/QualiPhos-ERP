@@ -3,6 +3,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from portal import plants
 
@@ -20,10 +21,10 @@ def chooser(request):
             "sub": entry.name(lang) if is_plant else entry.hint(lang),
             "kind": entry.kind,
         })
-    # الثيم: التصميم بيتبع الجهاز، واختيار المستخدم "ليلي" في التطبيق بيغلب.
-    chosen = getattr(request.user, "theme", "") or ""
+    # شريط التطبيق فوق: الثيم من زرار التطبيق، والمسار سطر واحد «الرئيسية».
     return render(request, "portal/chooser.html", {
         "cards": cards,
         "today": timezone.localdate(),
-        "theme_choice": "dark" if chosen == "dark" else "",
+        "nav_crumbs": [(_("الرئيسية"), None)],
+        "nav_up": "",
     })

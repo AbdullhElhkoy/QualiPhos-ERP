@@ -1,32 +1,36 @@
 {% extends "portal/base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "الرئيسية" %}{% endblock %}
-{% block content %}
-<p class="who">{% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
-<section class="hero">
-  <div>
-    <span class="date">{{ today|date:"j F Y" }}</span>
-    <h1>{% translate "مرحباً بك في كواليفوس" %}</h1>
-    <p>{% translate "لإدارة بيانات الإنتاج والجودة" %}</p>
-    <p>{% translate "إيفرجرو للأسمدة والكيماويات المتخصصة" %}</p>
+{% block portal %}
+<div class="qp-home">
+  <div class="inner">
+  <p class="who">{% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
+  <section class="hero">
+    <div>
+      <span class="date">{{ today|date:"j F Y" }}</span>
+      <h1>{% translate "مرحباً بك في كواليفوس" %}</h1>
+      <p>{% translate "لإدارة بيانات الإنتاج والجودة" %}</p>
+      <p>{% translate "إيفرجرو للأسمدة والكيماويات المتخصصة" %}</p>
+    </div>
+    <img src="{% static 'branding/evergrow/hero-powder.png' %}" alt="">
+  </section>
+  <nav class="grid">
+    {% for card in cards %}
+      <a class="card" href="{{ card.url }}">
+        <span class="ic" aria-hidden="true">
+          {% if card.kind == "users" %}
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7 19v-3a5 4 0 0 1 10 0v3zM1 18v-2a4 3 0 0 1 5-3v5zm22 0v-2a4 3 0 0 0-5-3v5z"/></svg>
+          {% else %}
+            <svg viewBox="0 0 24 24"><path d="M3 21V11l6 4v-4l6 4V3h4l2 18zM6 17v2h2v-2zm5 0v2h2v-2zm5 0v2h2v-2z"/></svg>
+          {% endif %}
+        </span>
+        <span>
+          <b{% if card.kind == "users" %} class="adm"{% endif %}>{{ card.title }}</b>
+          <small>{{ card.sub }}</small>
+        </span>
+      </a>
+    {% endfor %}
+  </nav>
   </div>
-  <img src="{% static 'branding/evergrow/hero-powder.png' %}" alt="">
-</section>
-<nav class="grid">
-  {% for card in cards %}
-    <a class="card" href="{{ card.url }}">
-      <span class="ic" aria-hidden="true">
-        {% if card.kind == "users" %}
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7 19v-3a5 4 0 0 1 10 0v3zM1 18v-2a4 3 0 0 1 5-3v5zm22 0v-2a4 3 0 0 0-5-3v5z"/></svg>
-        {% else %}
-          <svg viewBox="0 0 24 24"><path d="M3 21V11l6 4v-4l6 4V3h4l2 18zM6 17v2h2v-2zm5 0v2h2v-2zm5 0v2h2v-2z"/></svg>
-        {% endif %}
-      </span>
-      <span>
-        <b{% if card.kind == "users" %} class="adm"{% endif %}>{{ card.title }}</b>
-        <small>{{ card.sub }}</small>
-      </span>
-    </a>
-  {% endfor %}
-</nav>
+</div>
 {% endblock %}

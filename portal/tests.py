@@ -92,14 +92,17 @@ class ChooserTests(TestCase):
         self.assertContains(response, '<span class="date">')
         self.assertNotContains(response, "toLocaleDateString")
 
-    def test_language_button_offers_the_other_language(self):
+    def test_the_app_top_bar_is_on_top(self):
+        """شريط التطبيق زي ما هو: بحث، شات، تنبيهات، تبديل الثيم، اللغة، المستخدم."""
         response = self.client.get("/")
-        self.assertContains(response, 'value="en">English</button>')
-        self.client.cookies["django_language"] = "en"
-        response = self.client.get("/")
-        self.assertContains(response, 'value="ar">العربية</button>')
+        body = response.content.decode()
+        for marker in ('class="dcp-top"', 'class="dcp-search"', 'dcp-theme',
+                       "setlang", 'class="dcp-nav"', 'dcp-user__name'):
+            self.assertIn(marker, body)
 
-    def test_chosen_dark_theme_wins_over_the_device(self):
+    def test_theme_comes_from_the_app_setting(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'data-theme="light"')
         self.user.theme = "dark"
         self.user.save()
         response = self.client.get("/")
