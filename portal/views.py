@@ -11,10 +11,16 @@ from portal import plants
 def chooser(request):
     """الرئيسية: بانر الموقع، وكارت لكل مصنع، وكارت المستخدمين."""
     lang = "en" if str(getattr(request, "LANGUAGE_CODE", "ar")).startswith("en") else "ar"
-    cards = [
-        {"url": entry.url, "name": entry.name(lang), "kind": entry.kind}
-        for entry in plants.cards(request.user)
-    ]
+    cards = []
+    for entry in plants.cards(request.user):
+        full = entry.name(lang)
+        is_plant = entry.kind in ("dcp", "gcc")
+        cards.append({
+            "url": entry.url,
+            "title": entry.code if is_plant else full,
+            "sub": full if is_plant else "",
+            "kind": entry.kind,
+        })
     return render(request, "portal/chooser.html", {
         "cards": cards,
         "today": timezone.localdate(),

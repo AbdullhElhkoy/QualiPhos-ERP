@@ -22,7 +22,8 @@
     border-radius: 14px; background: var(--primary-tint); color: var(--green-800);
   }
   .pf-choice__icon svg { inline-size: 24px; block-size: 24px; }
-  .pf-choice__name { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+  .pf-choice__code { font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.3; letter-spacing: .02em; }
+  .pf-choice__name { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.4; }
   /* نفس عرض بلوك نص بانر DCP، فالتاريخ والعنوان يقفوا في نفس المكان بالظبط */
   .pf-hero .dcp-hero__text { min-inline-size: min(440px, 100%); }
 </style>
@@ -57,7 +58,8 @@
             <svg viewBox="0 0 24 24"><path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l5 2v9M17 20V8l4 2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           {% endif %}
         </span>
-        <span class="pf-choice__name">{{ card.name }}</span>
+        <span class="pf-choice__code">{{ card.title }}</span>
+        {% if card.sub %}<span class="pf-choice__name">{{ card.sub }}</span>{% endif %}
       </a>
     {% endfor %}
 

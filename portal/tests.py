@@ -15,8 +15,8 @@ class ChooserTests(TestCase):
         self.user.save()
         self.client.force_login(self.user)
         for code, name_ar, name_en in (
-            ("GCC1", "كلوريد الكالسيوم المحبب 1", "Calcium Chloride Granular 1"),
-            ("GCC2", "كلوريد الكالسيوم المحبب 2", "Calcium Chloride Granular 2"),
+            ("GCC1", "كلوريد الكالسيوم المحبب 1", "Granular Calcium Chloride 1"),
+            ("GCC2", "كلوريد الكالسيوم المحبب 2", "Granular Calcium Chloride 2"),
         ):
             models.Plant.objects.update_or_create(
                 code=code, defaults={"name_ar": name_ar, "name_en": name_en, "is_active": True})
@@ -44,7 +44,7 @@ class ChooserTests(TestCase):
         """مصنع جديد = سطر واحد في جدول المصانع."""
         models.Plant.objects.create(
             code="GCC3", name_ar="كلوريد الكالسيوم المحبب 3",
-            name_en="Calcium Chloride Granular 3", is_active=True)
+            name_en="Granular Calcium Chloride 3", is_active=True)
         response = self.client.get("/")
         self.assertContains(response, reverse("gcc:home", args=["GCC3"]))
         home = self.client.get(reverse("gcc:home", args=["GCC3"]))
@@ -54,8 +54,8 @@ class ChooserTests(TestCase):
     def test_registration_carries_the_english_name(self):
         self.client.cookies["django_language"] = "en"
         response = self.client.get("/")
-        self.assertContains(response, "Calcium Chloride Granular 1")
-        self.assertContains(response, "Dicalcium Phosphate")
+        self.assertContains(response, "Granular Calcium Chloride 1")
+        self.assertContains(response, "Di-calcium phosphate")
 
     def test_plant_roles_gate_the_card_and_the_screen(self):
         models.Plant.objects.filter(code="GCC2").update(allowed_roles="manager")
@@ -78,3 +78,9 @@ class ChooserTests(TestCase):
         response = self.client.get("/")
         self.assertNotContains(response, reverse("accounts:users"))
         self.assertContains(response, reverse("portal:dcp_home"))
+
+    def test_card_heading_is_the_plant_code(self):
+        response = self.client.get("/")
+        body = response.content.decode()
+        for code in ("DCP", "GCC1", "GCC2"):
+            self.assertIn(f'<span class="pf-choice__code">{code}</span>', body)

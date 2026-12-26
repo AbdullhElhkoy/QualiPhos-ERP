@@ -47,7 +47,7 @@ class PlantEntry:
 DCP = PlantEntry(
     code="DCP",
     name_ar="ثنائي فوسفات الكالسيوم",
-    name_en="Dicalcium Phosphate",
+    name_en="Di-calcium phosphate",
     prefix="/dcp/",
     home="portal:dcp_home",
     kind="dcp",
