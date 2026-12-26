@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Sum
 from django.http import HttpResponse
+from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -69,7 +70,7 @@ def production_grid(request):
         try:
             cycle_no = int(cycle_number) if cycle_number else last_cycle.number
         except ValueError:
-            messages.error(request, "رقم الدورة مش رقم.")
+            messages.error(request, _t("رقم الدورة مش رقم."))
             return redirect("dcp:production")
 
         cycle = Cycle.get_or_create_number(cycle_no)
@@ -111,7 +112,7 @@ def production_grid(request):
 
         prepared, problems = production.validate_rows(detailed, cycle, current["date"])
         if problems:
-            messages.error(request, "مفيش حاجة اتحفظت — " + production.problems_text(problems))
+            messages.error(request, _t("مفيش حاجة اتحفظت — ") + production.problems_text(problems))
             return render(request, "dcp/production.html", {
                 "rows": rows,
                 "cycle_number": cycle_no,
@@ -142,8 +143,7 @@ def production_grid(request):
         cycle_text = codes[0] if len(codes) == 1 else "دورات " + " و".join(codes)
         if next_step == "stay":
             messages.success(
-                request,
-                f"اتحفظت {len(saved)} عينة و{total} بجزة على الوردية {report.code} — {cycle_text}.",
+                request, _t("اتحفظت {a1} عينة و{a2} بجزة على الوردية {a3} — {a4}.").format(a1=len(saved), a2=total, a3=report.code, a4=cycle_text),
             )
             return redirect("dcp:production")
         messages.success(
@@ -309,9 +309,9 @@ def _save_all_bags(request):
     problems.extend(bag_problems)
 
     if saved_bags or saved_samples:
-        messages.success(request, f"اتحفظ: {saved_samples} ممثلة، {saved_bags} بجزة.")
+        messages.success(request, _t("اتحفظ: {a1} ممثلة، {a2} بجزة.").format(a1=saved_samples, a2=saved_bags))
     if reclassified:
-        messages.info(request, f"{reclassified} بجزة اتغيّر تصنيفها مع تحاليل ممثلتها.")
+        messages.info(request, _t("{a1} بجزة اتغيّر تصنيفها مع تحاليل ممثلتها.").format(a1=reclassified))
     for problem in problems[:6]:
         messages.error(request, problem)
     return redirect(f"{reverse('dcp:all_bags')}?page={page_no}")
@@ -470,9 +470,9 @@ def production_classify(request):
             user=request.user,
         )
         if problems:
-            messages.error(request, "مفيش حاجة اتحفظت — " + " · ".join(problems[:8]))
+            messages.error(request, _t("مفيش حاجة اتحفظت — ") + " · ".join(problems[:8]))
             return redirect("dcp:production_classify")
-        messages.success(request, f"اتحفظ: اتصنّفت {count} بجزة على الوردية {report.code}.")
+        messages.success(request, _t("اتحفظ: اتصنّفت {a1} بجزة على الوردية {a2}.").format(a1=count, a2=report.code))
         return redirect(f"{reverse('dcp:production_classify')}?report={report.pk}")
 
     from dcp.models import ChemistryEdit, NoteEdit
