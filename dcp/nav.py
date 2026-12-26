@@ -4,84 +4,86 @@
 جزء في المسار (من غير لينك)، واللي قبلها أقسام بتوصل لبعضها.
 """
 
+from django.utils.translation import gettext_lazy as _l
+
 # اسم الرابط في urls.py → (اسم القسم, لينك القسم, اسم الصفحة)
 PAGES = {
-    "home": ("", "", "الرئيسية"),
+    "home": ("", "", _l("الرئيسية")),
     # إدخال البيانات
-    "entries": ("إدخال البيانات", "/entry/", "الإدخال"),
-    "all_bags": ("إدخال البيانات", "/entry/", "كل البجزات"),
-    "production": ("إدخال البيانات", "/entry/", "إنتاج البجزات"),
-    "church_production": ("إدخال البيانات", "/entry/", "بجزات الكنسه والصناعى"),
-    "church_production_new": ("بجزات الكنسه والصناعى", "/entry/church-production/", "إنتاج بجزات الكنسه"),
-    "church_industrial_conversion": ("بجزات الكنسه والصناعى", "/entry/church-production/", "تدوير بجزات الكنسة فى صناعى"),
-    "church_industrial_issue": ("بجزات الكنسه والصناعى", "/entry/church-production/", "تسليم البجزات الصناعى للمخزن"),
-    "church_acid_issue": ("بجزات الكنسه والصناعى", "/entry/church-production/", "صرف البجزات لمصنع حمض الفسفوريك"),
-    "church_waste_store": ("بجزات الكنسه والصناعى", "/entry/church-production/", "هادر مخزن"),
-    "church_waste_production": ("بجزات الكنسه والصناعى", "/entry/church-production/", "هادر إنتاج"),
-    "production_classify": ("إدخال البيانات", "/entry/production/", "بجزات الوردية"),
-    "loading": ("إدخال البيانات", "/entry/", "التحميل"),
-    "loading_bags_export": ("إدخال البيانات", "/entry/loading/", "تحميل بجزات تصدير"),
-    "loading_sacks_export": ("التحميل", "/entry/loading/", "شكاير تصدير"),
-    "loading_sacks_local": ("التحميل", "/entry/loading/", "شكاير محلي"),
-    "loading_bags_local": ("التحميل", "/entry/loading/", "بجزات محلي"),
-    "loading_bulk": ("التحميل", "/entry/loading/", "بالك تصدير"),
-    "preparation": ("إدخال البيانات", "/entry/", "التجهيز"),
-    "store_warehouse": ("", "", "المخزن"),
-    "delivery": ("إدخال البيانات", "/entry/", "التسليم"),
-    "delivery_bags": ("إدخال البيانات", "/entry/delivery/", "تسليم البجزات"),
-    "delivery_bags_edit": ("إدخال البيانات", "/entry/delivery/bags/", "تعديل تسليم البجزات"),
-    "delivery_bags_done": ("إدخال البيانات", "/entry/delivery/bags/", "تم تسليم البجزات"),
-    "delivery_sacks": ("إدخال البيانات", "/entry/delivery/", "تسليم الشكاير"),
-    "delivery_sacks_edit": ("إدخال البيانات", "/entry/delivery/sacks/", "تعديل تسليم الشكاير"),
-    "delivery_sacks_done": ("إدخال البيانات", "/entry/delivery/sacks/", "تم تسليم الشكاير"),
-    "sacks": ("إدخال البيانات", "/entry/", "تعبئة الشكاير"),
-    "return_store": ("إدخال البيانات", "/entry/", "مرتجع للمخزن"),
-    "return_store_bags": ("إدخال البيانات", "/entry/return-store/", "مرتجع بجزات"),
-    "return_store_sacks": ("إدخال البيانات", "/entry/return-store/", "مرتجع شكاير"),
-    "return_customers": ("إدخال البيانات", "/entry/", "مرتجع عملاء"),
+    "entries": (_l("إدخال البيانات"), "/entry/", _l("الإدخال")),
+    "all_bags": (_l("إدخال البيانات"), "/entry/", _l("كل البجزات")),
+    "production": (_l("إدخال البيانات"), "/entry/", _l("إنتاج البجزات")),
+    "church_production": (_l("إدخال البيانات"), "/entry/", _l("بجزات الكنسه والصناعى")),
+    "church_production_new": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("إنتاج بجزات الكنسه")),
+    "church_industrial_conversion": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("تدوير بجزات الكنسة فى صناعى")),
+    "church_industrial_issue": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("تسليم البجزات الصناعى للمخزن")),
+    "church_acid_issue": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("صرف البجزات لمصنع حمض الفسفوريك")),
+    "church_waste_store": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("هادر مخزن")),
+    "church_waste_production": (_l("بجزات الكنسه والصناعى"), "/entry/church-production/", _l("هادر إنتاج")),
+    "production_classify": (_l("إدخال البيانات"), "/entry/production/", _l("بجزات الوردية")),
+    "loading": (_l("إدخال البيانات"), "/entry/", _l("التحميل")),
+    "loading_bags_export": (_l("إدخال البيانات"), "/entry/loading/", _l("تحميل بجزات تصدير")),
+    "loading_sacks_export": (_l("التحميل"), "/entry/loading/", _l("شكاير تصدير")),
+    "loading_sacks_local": (_l("التحميل"), "/entry/loading/", _l("شكاير محلي")),
+    "loading_bags_local": (_l("التحميل"), "/entry/loading/", _l("بجزات محلي")),
+    "loading_bulk": (_l("التحميل"), "/entry/loading/", _l("بالك تصدير")),
+    "preparation": (_l("إدخال البيانات"), "/entry/", _l("التجهيز")),
+    "store_warehouse": ("", "", _l("المخزن")),
+    "delivery": (_l("إدخال البيانات"), "/entry/", _l("التسليم")),
+    "delivery_bags": (_l("إدخال البيانات"), "/entry/delivery/", _l("تسليم البجزات")),
+    "delivery_bags_edit": (_l("إدخال البيانات"), "/entry/delivery/bags/", _l("تعديل تسليم البجزات")),
+    "delivery_bags_done": (_l("إدخال البيانات"), "/entry/delivery/bags/", _l("تم تسليم البجزات")),
+    "delivery_sacks": (_l("إدخال البيانات"), "/entry/delivery/", _l("تسليم الشكاير")),
+    "delivery_sacks_edit": (_l("إدخال البيانات"), "/entry/delivery/sacks/", _l("تعديل تسليم الشكاير")),
+    "delivery_sacks_done": (_l("إدخال البيانات"), "/entry/delivery/sacks/", _l("تم تسليم الشكاير")),
+    "sacks": (_l("إدخال البيانات"), "/entry/", _l("تعبئة الشكاير")),
+    "return_store": (_l("إدخال البيانات"), "/entry/", _l("مرتجع للمخزن")),
+    "return_store_bags": (_l("إدخال البيانات"), "/entry/return-store/", _l("مرتجع بجزات")),
+    "return_store_sacks": (_l("إدخال البيانات"), "/entry/return-store/", _l("مرتجع شكاير")),
+    "return_customers": (_l("إدخال البيانات"), "/entry/", _l("مرتجع عملاء")),
     # البيانات المسجلة
-    "records": ("البيانات المسجلة", "", "البيانات المسجلة"),
-    "records_section": ("البيانات المسجلة", "/records/", "قسم"),
-    "records_loading": ("البيانات المسجلة", "/records/", "التحميل"),
+    "records": (_l("البيانات المسجلة"), "", _l("البيانات المسجلة")),
+    "records_section": (_l("البيانات المسجلة"), "/records/", _l("قسم")),
+    "records_loading": (_l("البيانات المسجلة"), "/records/", _l("التحميل")),
     # التقارير
-    "reports": ("التقارير", "", "التقارير"),
-    "reports_section": ("التقارير", "/reports/", "قسم"),
+    "reports": (_l("التقارير"), "", _l("التقارير")),
+    "reports_section": (_l("التقارير"), "/reports/", _l("قسم")),
     # تعبئة الشكاير
-    "packing_classify": ("تعبئة الشكاير", "", "بيانات الوردية"),
-    "packing_shift": ("تعبئة الشكاير", "/packing/classify/", "بيانات الوردية"),
-    "packing_sacks_data": ("تعبئة الشكاير", "/packing/classify/", "بيانات الشكاير"),
-    "packing_spec": ("تعبئة الشكاير", "/packing/classify/", "مواصفة التعبئة"),
-    "packing_batches": ("تعبئة الشكاير", "/packing/classify/", "باتشات الشكائر"),
-    "packing_batches_local": ("تعبئة الشكاير", "/packing/classify/", "باتشات الشكائر · محلي"),
-    "packing_batches_export": ("تعبئة الشكاير", "/packing/classify/", "باتشات الشكائر · تصدير"),
+    "packing_classify": (_l("تعبئة الشكاير"), "", _l("بيانات الوردية")),
+    "packing_shift": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات الوردية")),
+    "packing_sacks_data": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات الشكاير")),
+    "packing_spec": (_l("تعبئة الشكاير"), "/packing/classify/", _l("مواصفة التعبئة")),
+    "packing_batches": (_l("تعبئة الشكاير"), "/packing/classify/", _l("باتشات الشكائر")),
+    "packing_batches_local": (_l("تعبئة الشكاير"), "/packing/classify/", _l("باتشات الشكائر · محلي")),
+    "packing_batches_export": (_l("تعبئة الشكاير"), "/packing/classify/", _l("باتشات الشكائر · تصدير")),
     # المبيعات والقوائم
-    "sales_home": ("المبيعات", "", "المبيعات"),
-    "sales_orders": ("المبيعات", "", "المبيعات"),
-    "sales_export": ("المبيعات", "/sales/", "تصدير"),
-    "sales_local": ("المبيعات", "/sales/", "محلي"),
-    "lists_view": ("القوائم", "", "القوائم"),
+    "sales_home": (_l("المبيعات"), "", _l("المبيعات")),
+    "sales_orders": (_l("المبيعات"), "", _l("المبيعات")),
+    "sales_export": (_l("المبيعات"), "/sales/", _l("تصدير")),
+    "sales_local": (_l("المبيعات"), "/sales/", _l("محلي")),
+    "lists_view": (_l("القوائم"), "", _l("القوائم")),
     # الإعدادات
-    "limits": ("الإعدادات", "", "الحدود"),
-    "spec": ("الإعدادات", "", "المواصفات"),
-    "spec_bags": ("الإعدادات", "/spec/", "مواصفات البجزات"),
-    "reasons": ("الإعدادات", "", "الأسباب"),
-    "cnumber_settings": ("الإعدادات", "", "رقم C"),
+    "limits": (_l("الإعدادات"), "", _l("الحدود")),
+    "spec": (_l("الإعدادات"), "", _l("المواصفات")),
+    "spec_bags": (_l("الإعدادات"), "/spec/", _l("مواصفات البجزات")),
+    "reasons": (_l("الإعدادات"), "", _l("الأسباب")),
+    "cnumber_settings": (_l("الإعدادات"), "", _l("رقم C")),
     # عام
-    "chat": ("", "", "الشات"),
-    "activity_feed": ("", "", "سجل النشاط"),
-    "listing": ("", "", "البحث"),
-    "own_password": ("", "", "كلمة السر"),
+    "chat": ("", "", _l("الشات")),
+    "activity_feed": ("", "", _l("سجل النشاط")),
+    "listing": ("", "", _l("البحث")),
+    "own_password": ("", "", _l("كلمة السر")),
 }
 
 
 SECTION_NAMES = {
-    "loading": "التحميل",
-    "preparation": "التجهيز",
-    "delivery": "التسليم",
-    "sacks": "الشكاير",
-    "bags": "البجزات",
-    "production": "الإنتاج",
-    "warehouse": "المخزن",
+    "loading": _l("التحميل"),
+    "preparation": _l("التجهيز"),
+    "delivery": _l("التسليم"),
+    "sacks": _l("الشكاير"),
+    "bags": _l("البجزات"),
+    "production": _l("الإنتاج"),
+    "warehouse": _l("المخزن"),
 }
 
 
@@ -96,8 +98,8 @@ def crumbs(request):
     # الأقسام اللي بتتفتح من نفس الصفحة (/records/<section>/): اسم القسم من اللينك
     if info and info[2] == "قسم":
         slug = (match.kwargs or {}).get("section", "")
-        info = (info[0], info[1], SECTION_NAMES.get(slug, slug or "قسم"))
-    trail = [("مصنع DCP", "/")]
+        info = (info[0], info[1], SECTION_NAMES.get(slug, slug or _l("قسم")))
+    trail = [(_l("مصنع DCP"), "/")]
 
     if info:
         section, section_url, page = info
@@ -114,7 +116,7 @@ def crumbs(request):
     else:
         # صفحة مش في القائمة: بنعرض آخر جزء من اللينك
         last = [p for p in request.path.split("/") if p]
-        trail.append((last[-1] if last else "الصفحة", None))
+        trail.append((last[-1] if last else _l("الصفحة"), None))
 
     # آخر جزء هو الصفحة الحالية: من غير لينك
     return [(label, None if i == len(trail) - 1 else url) for i, (label, url) in enumerate(trail)]
