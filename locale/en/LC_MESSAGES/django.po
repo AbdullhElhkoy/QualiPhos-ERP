@@ -3115,3 +3115,135 @@ msgstr "User"
 
 msgid "بجزات الكنسة"
 msgstr "Broom bags"
+
+msgid "مش موجود تحت C"
+msgstr "Not found under C"
+
+msgid "الطن مش موجود"
+msgstr "Ton not found"
+
+msgid "اكتب رقم C"
+msgstr "Enter a C number"
+
+msgid "اتسلّم قبل كده"
+msgstr "Already delivered"
+
+msgid "متعبّى شكاير"
+msgstr "Packed as sacks"
+
+msgid "متاح"
+msgstr "Available"
+
+msgid "متعبّى شكاير — مينفعش يتسلّم بجزات"
+msgstr "Packed as sacks — cannot be delivered as bags"
+
+msgid "تم التسليم"
+msgstr "Delivered"
+
+msgid "متعبّى قبل كده"
+msgstr "Already packed"
+
+msgid "كجم"
+msgstr "kg"
+
+msgid "متحمّل"
+msgstr "Loaded"
+
+msgid "متحمّل قبل كده"
+msgstr "Already loaded"
+
+msgid "متجهّز قبل كده"
+msgstr "Already prepared"
+
+msgid "متجهّز في"
+msgstr "Prepared in"
+
+msgid "مش متسلّم شكاير"
+msgstr "Sacks not delivered"
+
+msgid "مش متسلّم بجزات"
+msgstr "Bags not delivered"
+
+msgid "باتش مختلف"
+msgstr "Different batch"
+
+msgid "باتشه"
+msgstr "Its batch"
+
+msgid "مش باتش الدفعة"
+msgstr "is not the batch"
+
+msgid "متاح للتجهيز"
+msgstr "Available for preparation"
+
+msgid "باتش"
+msgstr "batch"
+
+msgid "المتصفح مش سامح بالقراءة من الحافظة. دوس مطوّل في الخانة واختار لصق، أو استخدم Ctrl+V."
+msgstr "The browser did not allow reading the clipboard. Press and hold in the cell and choose Paste, or use Ctrl+V."
+
+msgid "الحافظة فاضية — انسخ بلوك من الشيت الأول."
+msgstr "The clipboard is empty — copy a block from the sheet first."
+
+msgid "تم لصق"
+msgstr "Pasted"
+
+msgid "خانة."
+msgstr "cells."
+
+msgid "مفيش خانات اتفلت — جرّب تقف في الخانة اللي عايز تبدأ منها."
+msgstr "No cells were pasted — try standing in the cell you want to start from."
+
+msgid "مفيش بجزات متجهّزة على الـ PI ده."
+msgstr "No prepared bags on this PI."
+
+msgid "طن متاح"
+msgstr "tons available"
+
+msgid "لسه ما اتحمّلش"
+msgstr "not loaded yet"
+
+msgid "اتحمّل منها"
+msgstr "loaded from it"
+
+msgid "مفيش شكاير متجهّزة في المخزن — التجهيز بيتسجل من شاشة التجهيز الأول."
+msgstr "No prepared sacks in the warehouse — preparation is recorded on the preparation screen first."
+
+msgid "مفيش أطنان متاحة — الطن لازم يكون متسلّم بجزات، ومش متحمّل ولا متجهّز قبل كده."
+msgstr "No tons available — the ton must be delivered as bags, and not already loaded or prepared."
+
+msgid "اكتب رقم الإخطار والـ PI — الشكاير المتجهّزة بتيجي لوحدها من التجهيز."
+msgstr "Enter the notice number and the PI — the prepared sacks come from preparation."
+
+msgid "مفيش شكاير متجهّزة على الـ PI ده."
+msgstr "No prepared sacks on this PI."
+
+msgid "عينة ممثلة"
+msgstr "representative sample"
+
+msgid "بيانات تجريبية"
+msgstr "Demo data"
+
+msgid "من الدورة"
+msgstr "of the cycle"
+
+msgid "تشيل الوردية بكل بجزاتها وعيناتها؟"
+msgstr "Delete the shift with all its bags and samples?"
+
+msgid "تشيل المجموعة ببجزاتها؟"
+msgstr "Delete the group with its bags?"
+
+msgid "بتتمسح من شاشة «بيانات الاختبار»."
+msgstr "deleted from the "test data" screen."
+
+msgid "الترقيم متسلسل على المصنع كله جوه الدورة. آخر رقم محفوظ في الدورة {{ code }} هو"
+msgstr "The numbering runs across the whole plant inside the cycle. The last number saved in cycle {{ code }} is"
+
+msgid "افتح وردية"
+msgstr "Open shift"
+
+msgid "مش في اللستة"
+msgstr "not in the list"
+
+msgid "تحليل الفترة {{ from }} — {{ to }}"
+msgstr "Period analysis {{ from }} — {{ to }}"

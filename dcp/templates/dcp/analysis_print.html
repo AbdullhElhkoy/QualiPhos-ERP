@@ -6,11 +6,11 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "QualiPhos ERP · نسخة للطباعة" %}</p>
-    <h1 class="dcp-h1">تحليل الفترة {{ filters.date_from }} — {{ filters.date_to }}</h1>
+    <h1 class="dcp-h1">{% blocktranslate with from=filters.date_from to=filters.date_to %}تحليل الفترة {{ from }} — {{ to }}{% endblocktranslate %}</h1>
     <p class="dcp-sub">
-      {{ data.groups_count }} عينة ممثلة · {{ data.bags_count }} بجزة ·
-      نسبة المطابقة {% if data.conformance is not None %}{% widthratio data.conformance 1 100 %}%{% else %}—{% endif %}
-      {% if demo %} · بيانات تجريبية{% endif %}
+      {{ data.groups_count }} {% translate "عينة ممثلة" %} · {{ data.bags_count }} {% translate "بجزة" %} ·
+      {% translate "نسبة المطابقة" %} {% if data.conformance is not None %}{% widthratio data.conformance 1 100 %}%{% else %}—{% endif %}
+      {% if demo %} · {% translate "بيانات تجريبية" %}{% endif %}
     </p>
   </div>
   <div class="dcp-actions dcp-noprint">

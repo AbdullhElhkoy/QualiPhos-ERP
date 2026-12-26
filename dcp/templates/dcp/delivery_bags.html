@@ -155,19 +155,19 @@
     if (codeValue) {
       info = data[codeValue + '-' + ton] || null;
       if (!info) {
-        status.textContent = 'مش موجود تحت C ' + codeValue;
+        status.textContent = '{% translate "مش موجود تحت C" %} ' + codeValue;
         status.className = 'pk-cell pk-status is-taken';
         return;
       }
     } else {
       var numInfo = data['num-' + ton];
       if (!numInfo || !numInfo.cycles || !numInfo.cycles.length) {
-        status.textContent = 'الطن مش موجود';
+        status.textContent = '{% translate "الطن مش موجود" %}';
         status.className = 'pk-cell pk-status is-taken';
         return;
       }
       if (numInfo.cycles.length > 1) {
-        status.textContent = 'اكتب رقم C';
+        status.textContent = '{% translate "اكتب رقم C" %}';
         status.className = 'pk-cell pk-status is-taken';
         return;
       }
@@ -178,9 +178,9 @@
     date.textContent = info.date || '';
     if (info.cls) { cls.textContent = info.cls; cls.className = 'pk-class pk-cls is-' + info.cls; }
     reason.textContent = info.reason || '—';
-    if (info.delivered) { status.textContent = 'اتسلّم قبل كده ' + (info.status_detail || ''); status.className = 'pk-cell pk-status is-taken'; }
-    else if (info.packed) { status.textContent = 'متعبّى شكاير — مينفعش يتسلّم بجزات'; status.className = 'pk-cell pk-status is-taken'; }
-    else { status.textContent = 'متاح'; status.className = 'pk-cell pk-status is-free'; }
+    if (info.delivered) { status.textContent = '{% translate "اتسلّم قبل كده" %} ' + (info.status_detail || ''); status.className = 'pk-cell pk-status is-taken'; }
+    else if (info.packed) { status.textContent = '{% translate "متعبّى شكاير — مينفعش يتسلّم بجزات" %}'; status.className = 'pk-cell pk-status is-taken'; }
+    else { status.textContent = '{% translate "متاح" %}'; status.className = 'pk-cell pk-status is-free'; }
   }
 
   body.addEventListener('input', function (event) {

@@ -1,3 +1,4 @@
+{% load i18n %}
 <script id="ton-data" type="application/json">{{ ton_json|safe }}</script>
 <script>
 (function () {
@@ -39,11 +40,11 @@
     var info = null;
     if (code) {
       info = data[code + '-' + ton] || null;
-      if (!info) { state(row, 'مش موجود تحت C ' + code, 'taken'); return; }
+      if (!info) { state(row, '{% translate "مش موجود تحت C" %} ' + code, 'taken'); return; }
     } else {
       var byNumber = data['num-' + ton];
-      if (!byNumber || !byNumber.cycles || !byNumber.cycles.length) { state(row, 'الطن مش موجود', 'taken'); return; }
-      if (byNumber.cycles.length > 1) { state(row, 'اكتب رقم C', 'taken'); return; }
+      if (!byNumber || !byNumber.cycles || !byNumber.cycles.length) { state(row, '{% translate "الطن مش موجود" %}', 'taken'); return; }
+      if (byNumber.cycles.length > 1) { state(row, '{% translate "اكتب رقم C" %}', 'taken'); return; }
       info = data[byNumber.cycles[0] + '-' + ton];
     }
 
@@ -57,9 +58,9 @@
     if (batch) batch.textContent = info.batch || '';
     if (cls) { cls.textContent = info.cls || '—'; cls.className = 'pk-class pk-cls is-' + (info.cls || ''); }
     if (reason) reason.textContent = info.reason || '—';
-    if (info.delivered) state(row, 'اتسلّم قبل كده', 'taken');
-    else if (info.packed) state(row, 'متعبّى شكاير', 'taken');
-    else state(row, 'متاح', 'free');
+    if (info.delivered) state(row, '{% translate "اتسلّم قبل كده" %}', 'taken');
+    else if (info.packed) state(row, '{% translate "متعبّى شكاير" %}', 'taken');
+    else state(row, '{% translate "متاح" %}', 'free');
   }
 
   body.addEventListener('input', function (event) {

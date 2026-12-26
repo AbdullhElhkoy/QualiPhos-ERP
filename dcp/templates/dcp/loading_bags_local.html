@@ -162,7 +162,7 @@
   var body = document.getElementById('bags-body');
   var total = document.getElementById('bags-total');
   var contBody = document.getElementById('cont-body');
-  var EMPTY = 'مفيش أطنان متاحة — الطن لازم يكون متسلّم بجزات، ومش متحمّل ولا متجهّز قبل كده.';
+  var EMPTY = '{% translate "مفيش أطنان متاحة — الطن لازم يكون متسلّم بجزات، ومش متحمّل ولا متجهّز قبل كده." %}';
 
   function paint() {
     body.innerHTML = '';
@@ -190,7 +190,7 @@
         '<td class="pk-cell">' + (row.batch || '—') + '</td>';
       body.appendChild(tr);
     });
-    total.textContent = rowsData.length + ' طن متاح · ' + (Math.round(tons * 100) / 100) + ' طن';
+    total.textContent = rowsData.length + ' {% translate "طن متاح" %} · ' + (Math.round(tons * 100) / 100) + ' {% translate "طن" %}';
   }
   paint();
 

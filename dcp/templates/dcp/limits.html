@@ -64,8 +64,8 @@
       <p class="dcp-card__hint">
         {% translate "الساري النهارده:" %}
         {% if row.current %}
-          من {{ row.current.min_value|default_if_none:"—" }} إلى {{ row.current.max_value|default_if_none:"—" }}
-          (من {{ row.current.effective_from }})
+          {% translate "من" %} {{ row.current.min_value|default_if_none:"—" }} {% translate "إلى" %} {{ row.current.max_value|default_if_none:"—" }}
+          ({% translate "من" %} {{ row.current.effective_from }})
         {% else %}
           {% translate "مفيش حد ساري" %}
         {% endif %}
