@@ -9,6 +9,8 @@ from django.utils.translation import gettext_lazy as _l
 # اسم الرابط في urls.py → (اسم القسم, لينك القسم, اسم الصفحة)
 PAGES = {
     "home": ("", "", _l("الرئيسية")),
+    # رئيسية DCP بقت على /dcp/ والجزء الأخير في المسار هو كود المصنع
+    "dcp_home": ("", "", "DCP"),
     # إدخال البيانات
     "entries": (_l("إدخال البيانات"), "/entry/", _l("الإدخال")),
     "all_bags": (_l("إدخال البيانات"), "/entry/", _l("كل البجزات")),
@@ -99,7 +101,8 @@ def crumbs(request):
     if info and info[2] == "قسم":
         slug = (match.kwargs or {}).get("section", "")
         info = (info[0], info[1], SECTION_NAMES.get(slug, slug or _l("قسم")))
-    trail = [(_l("مصنع DCP"), "/")]
+    # أول جزء في المسار هو البوابة، وكل شاشات المصنع بتبدأ منها
+    trail = [(_l("الرئيسية"), "/")]
 
     if info:
         section, section_url, page = info
