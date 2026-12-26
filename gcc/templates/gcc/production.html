@@ -1,0 +1,60 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "إدخال الإنتاج" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{% translate "إدخال الإنتاج" %}</h1>
+    <p class="dcp-sub">{% if report %}{{ report.date|date:"d/m/Y" }} · {{ report.code }}{% else %}{% translate "مفيش سجل وردية مفتوح." %}{% endif %}</p>
+  </div>
+</div>
+{% if report %}
+<form method="post">
+  {% csrf_token %}
+  <section class="dcp-card">
+    <h2 class="dcp-card__title">{% translate "العينة الممثلة" %}</h2>
+    <div class="dcp-form-row">
+      <label>{% translate "كود العينة" %} <input name="sample_code" autocomplete="off"></label>
+      <label>{% translate "السايلو" %} <input name="sample_silo" maxlength="1" size="2"></label>
+      <label>M.C <input name="mc" inputmode="decimal" size="5"></label>
+      <label>P2O5 <input name="p2o5" inputmode="decimal" size="5"></label>
+      <label>F <input name="f_ppm" inputmode="decimal" size="5"></label>
+      <label>Cl <input name="cl" inputmode="decimal" size="5"></label>
+      <label>B.D <input name="bd" inputmode="decimal" size="5"></label>
+      <label>Ca <input name="ca" inputmode="decimal" size="5"></label>
+      <label>{% translate "ملاحظة" %} <input name="sample_note" size="12"></label>
+    </div>
+  </section>
+  <section class="dcp-card">
+    <h2 class="dcp-card__title">{% translate "البجزات" %}</h2>
+    <table class="pk">
+      <thead><tr><th>{% translate "رقم البجزة" %}</th><th>{% translate "الوزن كجم" %}</th><th>{% translate "الباتش" %}</th></tr></thead>
+      <tbody>
+      {% for _ in blank_rows %}
+        <tr>
+          <td><input name="row_number" inputmode="numeric" size="6"></td>
+          <td><input name="row_weight" inputmode="decimal" size="6" placeholder="1000"></td>
+          <td><input name="row_batch" size="10"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "حفظ" %}</button>
+  </section>
+</form>
+{% endif %}
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "آخر البجزات" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "البجزة" %}</th><th>C</th><th class="num">{% translate "كجم" %}</th><th>{% translate "الباتش" %}</th><th>{% translate "الوردية" %}</th></tr></thead>
+    <tbody>
+    {% for bag in bags %}
+      <tr><td>{{ bag.number }}</td><td>{{ bag.c_number }}</td><td class="num">{{ bag.weight_kg }}</td><td>{{ bag.batch_no }}</td><td>{{ bag.report.code }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5">{% translate "مفيش بجزات مسجلة لسه." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

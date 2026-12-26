@@ -1,0 +1,38 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "الوردية" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{% translate "الوردية" %}</h1>
+    <p class="dcp-sub">{{ today|date:"d/m/Y" }} · {{ shift.slot_label }} · {{ shift.group }}</p>
+  </div>
+</div>
+{% if report %}
+<div class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "سجل الوردية" %} {{ report.code }}</h2>
+  <p>{{ report.bags_count }} {% translate "بجزة" %} · {{ report.tons }} {% translate "طن" %}</p>
+  <a class="dcp-btn dcp-btn--primary" href="{% url 'gcc:production' plant.code %}">{% translate "إدخال الإنتاج" %}</a>
+</div>
+{% else %}
+<form method="post" class="dcp-card">
+  {% csrf_token %}
+  <p>{% translate "مفيش سجل للوردية دي لسه." %}</p>
+  <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "افتح سجل الوردية" %}</button>
+</form>
+{% endif %}
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "آخر الورديات" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "التاريخ" %}</th><th>{% translate "الوردية" %}</th><th class="num">{% translate "بجزات" %}</th></tr></thead>
+    <tbody>
+    {% for row in recent %}
+      <tr><td>{{ row.date|date:"d/m/Y" }}</td><td>{{ row.code }}</td><td class="num">{{ row.bags_count }}</td></tr>
+    {% empty %}
+      <tr><td colspan="3">{% translate "مفيش ورديات مسجلة لسه." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

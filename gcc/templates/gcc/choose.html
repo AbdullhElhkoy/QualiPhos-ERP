@@ -1,0 +1,24 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "اختيار المصنع" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC</p>
+    <h1 class="dcp-h1">{% translate "اختيار المصنع" %}</h1>
+    <p class="dcp-sub">{% translate "اختار المصنع اللي هتشتغل عليه. الاختيار بيتحفظ، وتقدر تغيّره في أي وقت." %}</p>
+  </div>
+</div>
+{% if plants %}
+<div class="dcp-tiles dcp-tiles--entries">
+  {% for item in plants %}
+  <a class="dcp-tile" href="{% url 'gcc:home' item.code %}">
+    <h2 class="dcp-tile__title">{{ item.name }}</h2>
+    <p class="dcp-tile__hint">{{ item.code }}{% if remembered == item.code %} · {% translate "آخر اختيار" %}{% endif %}</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="dcp-empty">{% translate "مفيش مصانع مفعّلة لسه." %}</p>
+{% endif %}
+{% endblock %}
