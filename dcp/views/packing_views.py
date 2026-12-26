@@ -561,9 +561,9 @@ def packing_sacks_data(request):
         "batches": _batch_codes(),
         "batches_local": _batch_codes("local"),
         "batches_export": _batch_codes("export"),
-        "edit_note": "التعديل في بيانات الشكاير لرئيس القسم أو المدير بس، ولمدة 3 أيام من تاريخ الإنتاج."
+        "edit_note": _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس، ولمدة 3 أيام من تاريخ الإنتاج.")
         if can_manage(request.user)
-        else "التعديل في بيانات الشكاير لرئيس القسم أو المدير بس.",
+        else _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس."),
         "edit_days": SACKS_DATA_EDIT_DAYS,
     })
 
@@ -825,7 +825,7 @@ def _batch_boxes():
     return [
         {
             "kind": PackingBatch.BATCH_KIND_LOCAL,
-            "title": "محلي",
+            "title": _t("محلي"),
             "rows": _batch_rows(PackingBatch.BATCH_KIND_LOCAL),
             "box": PackingBoxNumbers.load(PackingBatch.BATCH_KIND_LOCAL),
             "closed": False,
