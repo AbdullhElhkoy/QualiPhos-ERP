@@ -534,7 +534,11 @@ def sales_export_list(request):
     blocked = _sales_guard(request)
     if blocked:
         return blocked
-    rows = list(SalesNotification.objects.filter(kind="export").prefetch_related("items", "instalments"))
+    rows = list(
+        SalesNotification.objects.filter(kind="export")
+        .prefetch_related("items", "instalments")
+        .order_by("-date", "-pk")
+    )
     for row in rows:
         row.edit_locked = _notice_has_loading(row)
     return render(request, "dcp/sales_export_list.html", {
@@ -548,7 +552,11 @@ def sales_local_list(request):
     blocked = _sales_guard(request)
     if blocked:
         return blocked
-    rows = list(SalesNotification.objects.filter(kind="local").prefetch_related("items", "instalments"))
+    rows = list(
+        SalesNotification.objects.filter(kind="local")
+        .prefetch_related("items", "instalments")
+        .order_by("-date", "-pk")
+    )
     for row in rows:
         row.edit_locked = _notice_has_loading(row)
     return render(request, "dcp/sales_local_list.html", {
