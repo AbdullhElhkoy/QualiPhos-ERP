@@ -1,37 +1,80 @@
 {% extends "gcc/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "اختيار المصنع" %}{% endblock %}
+{% block title %}{% translate "الرئيسية" %}{% endblock %}
+{% block extrahead %}
+<style>
+  .gcc-choice { max-inline-size: 640px; margin-inline: auto; }
+  .gcc-choice__grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-block-start: 18px;
+  }
+  .gcc-choice__card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center; text-decoration: none; color: inherit;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 22px 14px; min-block-size: 128px;
+    box-shadow: var(--sh-1);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .gcc-choice__card:hover { transform: translateY(-2px); box-shadow: var(--sh-2); border-color: var(--line-strong); }
+  .gcc-choice__icon {
+    display: grid; place-items: center; inline-size: 46px; block-size: 46px;
+    border-radius: 14px; background: var(--primary-tint); color: var(--green-800);
+  }
+  .gcc-choice__icon svg { inline-size: 24px; block-size: 24px; }
+  .gcc-choice__name { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+  .gcc-choice__code { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+
+  /* النسخة 2: الكارت أفقي والأيقونة على الطرف */
+  .gcc-choice--v2 .gcc-choice__card {
+    flex-direction: row; justify-content: flex-start; gap: 12px;
+    text-align: start; min-block-size: 92px; padding: 18px 16px;
+    border-radius: 14px;
+  }
+  .gcc-choice--v2 .gcc-choice__icon { inline-size: 40px; block-size: 40px; border-radius: 10px; }
+  .gcc-choice--v2 .gcc-choice__name { font-size: 15px; }
+  .gcc-choice--v2 .gcc-choice__body { display: grid; gap: 2px; min-inline-size: 0; }
+</style>
+{% endblock %}
 {% block content %}
-<div class="dcp-head">
-  <div>
-    <p class="dcp-eyebrow">GCC · {% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
-    <h1 class="dcp-h1">{% translate "اختيار المصنع" %}</h1>
-    <p class="dcp-sub">{% translate "اختار المصنع اللي هتشتغل عليه. الاختيار بيتحفظ، وتقدر تغيّره في أي وقت." %}</p>
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">GCC · {% translate "المستخدم" %}: {{ user.get_full_name|default:user.username }}</p>
+  <h1 class="dcp-h1">{% translate "الرئيسية" %}</h1>
+</div></div>
+
+<div class="gcc-choice gcc-choice--v{{ variant }}">
+  <div class="gcc-choice__grid">
+    {% for item in plants %}
+      {% if item.is_dcp %}
+      <a class="gcc-choice__card" href="{% url 'dcp:home' %}">
+        <span class="gcc-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5 12 4.5l8 5V20H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-5.5h6V20" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>
+        <span class="gcc-choice__body">
+          <span class="gcc-choice__name">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</span>
+        </span>
+      </a>
+      {% elif item.is_active %}
+      <a class="gcc-choice__card" href="{% url 'gcc:home' item.code %}">
+        <span class="gcc-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l5 2v9M17 20V8l4 2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+        <span class="gcc-choice__body">
+          <span class="gcc-choice__name">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</span>
+        </span>
+      </a>
+      {% else %}
+      <span class="gcc-choice__card gcc-choice__card--off" aria-disabled="true">
+        <span class="gcc-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V10l4-2v12M7 20V6l5-2v16M12 20V9l5 2v9M17 20V8l4 2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+        <span class="gcc-choice__body">
+          <span class="gcc-choice__name">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</span>
+        </span>
+      </span>
+      {% endif %}
+    {% endfor %}
+
+    <a class="gcc-choice__card" href="{% url 'gcc:users' %}">
+      <span class="gcc-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6S14 16 14.6 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.6 14.6c2.3-.3 4.3 1.2 4.9 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <span class="gcc-choice__body">
+        <span class="gcc-choice__name">{% translate "المستخدمين" %}</span>
+      </span>
+    </a>
   </div>
 </div>
-<div class="dcp-tiles dcp-tiles--entries">
-  {% for item in plants %}
-    {% if item.is_dcp %}
-    <a class="dcp-tile" href="{% url 'dcp:home' %}">
-      <h2 class="dcp-tile__title">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</h2>
-      <p class="dcp-tile__hint">{{ item.code }} · {% translate "النظام الحالي" %}</p>
-    </a>
-    {% elif item.is_active %}
-    <a class="dcp-tile" href="{% url 'gcc:home' item.code %}">
-      <h2 class="dcp-tile__title">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</h2>
-      <p class="dcp-tile__hint">{{ item.code }}{% if remembered == item.code %} · {% translate "آخر اختيار" %}{% endif %}</p>
-    </a>
-    {% else %}
-    <div class="dcp-tile dcp-tile--off">
-      <h2 class="dcp-tile__title">{% if ui_lang == "ar" %}{{ item.name_ar }}{% else %}{{ item.code }}{% endif %}</h2>
-      <p class="dcp-tile__hint">{{ item.code }} · {% translate "قيد التجهيز" %}</p>
-    </div>
-    {% endif %}
-  {% endfor %}
-</div>
-<section class="dcp-card">
-  <h2 class="dcp-card__title">{% translate "المستخدمين" %}</h2>
-  <p class="dcp-sub">{% translate "المستخدمين بره المصانع — حساب واحد بيشتغل في أي مصنع." %}</p>
-  <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:users' %}">{% translate "قايمة المستخدمين" %}</a>
-</section>
 {% endblock %}

@@ -80,7 +80,7 @@ class PlantIsolationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "كلوريد الكالسيوم المحبب 1")
         self.assertContains(response, "كلوريد الكالسيوم المحبب 2")          # ظاهر في القايمة
-        self.assertContains(response, "قيد التجهيز")     # بس مش لينك
+        self.assertContains(response, 'aria-disabled="true"')  # بس مش لينك
         self.assertNotContains(response, reverse("gcc:home", args=["GCC2"]))
         self.assertContains(response, reverse("gcc:home", args=["GCC1"]))
 

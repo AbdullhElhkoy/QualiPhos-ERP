@@ -43,6 +43,7 @@ def choose(request):
         return redirect("gcc:home", plant_code=active[0].code)
     return render(request, "gcc/choose.html", {
         "plants": plants, "remembered": remembered, "active_count": len(active),
+        "variant": "2" if request.GET.get("v") == "2" else "1",
     })
 
 
