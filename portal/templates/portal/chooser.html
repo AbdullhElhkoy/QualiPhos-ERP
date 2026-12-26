@@ -23,10 +23,12 @@
   }
   .pf-choice__icon svg { inline-size: 24px; block-size: 24px; }
   .pf-choice__name { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+  /* نفس عرض بلوك نص بانر DCP، فالتاريخ والعنوان يقفوا في نفس المكان بالظبط */
+  .pf-hero .dcp-hero__text { min-inline-size: min(440px, 100%); }
 </style>
 {% endblock %}
 {% block content %}
-<section class="dcp-hero">
+<section class="dcp-hero pf-hero">
   <div class="dcp-hero__photo" aria-hidden="true"></div>
   <div class="dcp-hero__wave" aria-hidden="true"></div>
   <div class="dcp-hero__inner">
