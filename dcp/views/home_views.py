@@ -191,8 +191,9 @@ def test_data(request):
             if result.get("seeded"):
                 messages.success(
                     request,
-                    f"بيانات الاختبار اتزرعت: {result['reports']} وردية، "
-                    f"{result['groups']} عينة، {result['bags']} بجزة.",
+                    _t("بيانات الاختبار اتزرعت: {reports} وردية، {groups} عينة، {bags} بجزة.").format(
+                        reports=result["reports"], groups=result["groups"], bags=result["bags"],
+                    ),
                 )
             else:
                 messages.info(request, result.get("message") or _t("مفيش تغيير."))
@@ -200,8 +201,9 @@ def test_data(request):
             result = testdata.clear()
             messages.success(
                 request,
-                f"بيانات الاختبار اتمسحت: {result['bags']} بجزة و{result['groups']} عينة "
-                f"و{result['reports']} وردية.",
+                _t("بيانات الاختبار اتمسحت: {bags} بجزة و{groups} عينة و{reports} وردية.").format(
+                    bags=result["bags"], groups=result["groups"], reports=result["reports"],
+                ),
             )
         return redirect("dcp:test_data")
 

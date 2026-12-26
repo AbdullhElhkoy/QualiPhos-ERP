@@ -951,8 +951,10 @@ def packing_batches_local(request):
                     more = f" وغيرهم ({total} طن)" if total > len(used) else ""
                     messages.error(
                         request,
-                        f"الباتش {stem} مستخدم في {total} طن: {numbers}{more} — مش هينشال. "
-                        "غيّر باتش الأطنان دي الأول من بيانات الوردية أو بيانات الشكاير.",
+                        _t("الباتش {stem} مستخدم في {total} طن: {numbers}{more} — مش هينشال. "
+                           "غيّر باتش الأطنان دي الأول من بيانات الوردية أو بيانات الشكاير.").format(
+                            stem=stem, total=total, numbers=numbers, more=more,
+                        ),
                     )
                 else:
                     for batch in batches:

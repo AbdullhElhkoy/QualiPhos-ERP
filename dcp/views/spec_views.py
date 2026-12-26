@@ -101,8 +101,8 @@ def spec_bags(request):
         )
         messages.success(
             request,
-            ("حد جديد اتسجل" if created else "حد بنفس تاريخ السريان اتحدّث")
-            + f" — {PROPERTY_LABELS[prop]} من {effective_from}.",
+            (_t("حد جديد اتسجل") if created else _t("حد بنفس تاريخ السريان اتحدّث"))
+            + _t(" — {prop} من {frm}.").format(prop=PROPERTY_LABELS[prop], frm=effective_from),
         )
         return redirect("dcp:spec_bags")
 
@@ -163,7 +163,7 @@ def reasons(request):
             _obj, created = Reason.objects.update_or_create(
                 kind=kind, code=code, defaults={"label": label, "is_active": True}
             )
-            messages.success(request, "السبب اتسجل." if created else "السبب اتحدّث.")
+            messages.success(request, _t("السبب اتسجل.") if created else _t("السبب اتحدّث."))
         return redirect("dcp:reasons")
 
     return render(request, "dcp/reasons.html", {

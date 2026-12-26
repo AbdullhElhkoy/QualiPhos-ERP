@@ -3906,3 +3906,51 @@ msgstr "Missing: the customer name"
 
 msgid "ناقص: بادئة الباتش ورقمه"
 msgstr "Missing: the batch prefix and its number"
+
+msgid "حد جديد اتسجل"
+msgstr "A new limit was recorded"
+
+msgid "حد بنفس تاريخ السريان اتحدّث"
+msgstr "A limit with the same effective date was updated"
+
+msgid " — {prop} من {frm}."
+msgstr " — {prop} from {frm}."
+
+msgid "السبب اتسجل."
+msgstr "The reason was recorded."
+
+msgid "السبب اتحدّث."
+msgstr "The reason was updated."
+
+msgid "مفيش حاجة اتحفظت — مفيش تحاليل في أي صف. اكتب السايلو والتحاليل (M.C، P2O5، F، Cl، Ca) في الصف الأول على الأقل، وبعدها اضغط التصنيف."
+msgstr "Nothing was saved — no analyses in any row. Write the silo and the analyses (M.C, P2O5, F, Cl, Ca) in the first row at least, then press classify."
+
+msgid "اتحفظت {s} عينة و{t} بجزة على الوردية {code} — {cycle}. دلوقتي صنّف كل بجزة."
+msgstr "Saved {s} samples and {t} bags on shift {code} — {cycle}. Now classify every bag."
+
+msgid "بيانات الاختبار اتزرعت: {reports} وردية، {groups} عينة، {bags} بجزة."
+msgstr "Test data seeded: {reports} shifts, {groups} samples, {bags} bags."
+
+msgid "بيانات الاختبار اتمسحت: {bags} بجزة و{groups} عينة و{reports} وردية."
+msgstr "Test data cleared: {bags} bags, {groups} samples and {reports} shifts."
+
+msgid "التسليم اتسجل: {n} طن"
+msgstr "Delivery recorded: {n} tons"
+
+msgid "التسليم اتسجل: {n} طن شكاير"
+msgstr "Delivery recorded: {n} tons of sacks"
+
+msgid " على الوردية {code}."
+msgstr " on shift {code}."
+
+msgid "اتسجلت قائمة بجزات تصدير — إخطار {n} · PI {pi} · {c} حاوية."
+msgstr "Export bag list recorded — notice {n} · PI {pi} · {c} containers."
+
+msgid "اتسجلت قائمة شكاير تصدير — إخطار {n} · PI {pi} · {c} حاوية."
+msgstr "Export sack list recorded — notice {n} · PI {pi} · {c} containers."
+
+msgid "اتسجل تحميل بالك — إخطار {n} · PI {pi} · {c} طن."
+msgstr "Bulk loading recorded — notice {n} · PI {pi} · {c} tons."
+
+msgid "الباتش {stem} مستخدم في {total} طن: {numbers}{more} — مش هينشال. غيّر باتش الأطنان دي الأول من بيانات الوردية أو بيانات الشكاير."
+msgstr "Batch {stem} is used on {total} tons: {numbers}{more} — it will not be removed. Change the batch of those tons first from the shift data or the sack data."

@@ -405,8 +405,8 @@ def delivery_bags_entry(request):
                 DeliveryLine.objects.create(delivery=delivery, bag=bag)
         messages.success(
             request,
-            f"التسليم اتسجل: {len(bags)} طن"
-            + (f" على الوردية {report.code}." if report is not None else "."),
+            _t("التسليم اتسجل: {n} طن").format(n=len(bags))
+            + (_t(" على الوردية {code}.").format(code=report.code) if report is not None else "."),
         )
         return redirect(page)
 
@@ -479,8 +479,8 @@ def delivery_sacks_entry(request):
                 DeliveryLine.objects.create(delivery=delivery, sack_group=group)
         messages.success(
             request,
-            f"التسليم اتسجل: {len(groups)} طن شكاير"
-            + (f" على الوردية {report.code}." if report is not None else "."),
+            _t("التسليم اتسجل: {n} طن شكاير").format(n=len(groups))
+            + (_t(" على الوردية {code}.").format(code=report.code) if report is not None else "."),
         )
         return redirect(page)
 

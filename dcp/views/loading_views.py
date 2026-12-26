@@ -134,8 +134,10 @@ def loading_bags_export(request):
                 )
         messages.success(
             request,
-            f"اتسجلت قائمة بجزات تصدير — إخطار {notification.number} · PI {instalment.pi} · "
-            f"{len(containers) + sum(1 for row in containers if row['container_no_2'])} حاوية.",
+            _t("اتسجلت قائمة بجزات تصدير — إخطار {n} · PI {pi} · {c} حاوية.").format(
+                n=notification.number, pi=instalment.pi,
+                c=len(containers) + sum(1 for row in containers if row["container_no_2"]),
+            ),
         )
         return redirect(page)
 
@@ -312,8 +314,10 @@ def loading_sacks_export(request):
                 )
         messages.success(
             request,
-            f"اتسجلت قائمة شكاير تصدير — إخطار {notification.number} · PI {instalment.pi} · "
-            f"{len(containers) + sum(1 for row in containers if row['container_no_2'])} حاوية.",
+            _t("اتسجلت قائمة شكاير تصدير — إخطار {n} · PI {pi} · {c} حاوية.").format(
+                n=notification.number, pi=instalment.pi,
+                c=len(containers) + sum(1 for row in containers if row["container_no_2"]),
+            ),
         )
         return redirect(page)
 
@@ -807,8 +811,9 @@ def loading_bulk(request):
                 LoadingLine.objects.create(loading=record, bag=bag)
         messages.success(
             request,
-            f"اتسجل تحميل بالك — إخطار {notification.number} · PI {instalment.pi}"
-            f" · {len(chosen)} طن.",
+            _t("اتسجل تحميل بالك — إخطار {n} · PI {pi} · {c} طن.").format(
+                n=notification.number, pi=instalment.pi, c=len(chosen),
+            ),
         )
         return redirect(page)
 

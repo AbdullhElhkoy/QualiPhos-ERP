@@ -87,8 +87,8 @@ def production_grid(request):
         if not detailed:
             messages.error(
                 request,
-                "مفيش حاجة اتحفظت — مفيش تحاليل في أي صف. اكتب السايلو والتحاليل "
-                "(M.C، P2O5، F، Cl، Ca) في الصف الأول على الأقل، وبعدها اضغط التصنيف.",
+                _t("مفيش حاجة اتحفظت — مفيش تحاليل في أي صف. اكتب السايلو والتحاليل "
+                   "(M.C، P2O5، F، Cl، Ca) في الصف الأول على الأقل، وبعدها اضغط التصنيف."),
             )
             return render(request, "dcp/production.html", {
                 "rows": rows,
@@ -148,8 +148,9 @@ def production_grid(request):
             return redirect("dcp:production")
         messages.success(
             request,
-            f"اتحفظت {len(saved)} عينة و{total} بجزة على الوردية {report.code} — {cycle_text}. "
-            "دلوقتي صنّف كل بجزة.",
+            _t("اتحفظت {s} عينة و{t} بجزة على الوردية {code} — {cycle}. دلوقتي صنّف كل بجزة.").format(
+                s=len(saved), t=total, code=report.code, cycle=cycle_text,
+            ),
         )
         return redirect("dcp:production_classify")
 
