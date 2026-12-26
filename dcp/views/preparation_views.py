@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -176,7 +177,7 @@ def preparation_section(request, section):
     section = (section or "").replace("-", "_")
     info = PREP_SECTIONS.get(section)
     if info is None:
-        messages.error(request, "القسم ده مش موجود.")
+        messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:preparation")
     page = reverse("dcp:preparation_section", args=[section])
 
@@ -288,7 +289,7 @@ def preparation_section(request, section):
                 prepared_rows.append({"bag": bag, "sacks": sacks_count, "batch": batch_no})
 
         if problems:
-            messages.error(request, "ما اتحفظش — " + " · ".join(problems))
+            messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
             return redirect(page)
 
         with transaction.atomic():
@@ -311,15 +312,17 @@ def preparation_section(request, section):
         if notification is not None:
             messages.success(
                 request,
-                f"اتجهّز {what} على {notification.kind_label} {notification.number}"
+                _t("اتجهّز {what} على {kind} {number}").format(
+                    what=what, kind=notification.kind_label, number=notification.number,
+                )
                 + (f" · PI {instalment.pi}" if instalment is not None and instalment.pi else "") + ".",
             )
         else:
             batches = sorted({row["batch"] for row in prepared_rows if row["batch"]})
             messages.success(
                 request,
-                f"اتجهّز {what} — {info['name']}"
-                + (f" · باتش {' · '.join(batches)}" if batches else "") + ".",
+                _t("اتجهّز {what} — {name}").format(what=what, name=info["name"])
+                + (f" · {_t('باتش')} {' · '.join(batches)}" if batches else "") + ".",
             )
         return redirect(page)
 
