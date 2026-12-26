@@ -1,0 +1,481 @@
+{
+ "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+ "disposition": "attachment; filename=\"dcp-return-store-20261225.xlsx\"",
+ "kind": "xlsx",
+ "path": "/records/return-store/export.xlsx",
+ "status": 200,
+ "workbook": {
+  "book": [
+   {
+    "freeze": "A4",
+    "heights": {},
+    "max_column": 10,
+    "max_row": 4,
+    "merges": [],
+    "rows": [
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "001E448D",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 13.0,
+       "v": "QualiPhos ERP — مرتجع من المخزن"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A-1 — 25/12/2026 — الشيفت الحالي"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "#"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "النوع"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "رقم الطن"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "رقم C"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الباتش"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "عدد الشكاير"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الكمية (طن)"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الوردية"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "اليوم"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "الوقت"
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 1
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "بجزة"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 2
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 12
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "OV W 1126"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "—"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "—"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A-1"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "10:00"
+      }
+     ]
+    ],
+    "rtl": true,
+    "title": "مرتجع من المخزن",
+    "widths": {
+     "A": 8.0,
+     "B": 8.0,
+     "C": 11.0,
+     "D": 8.0,
+     "E": 12.0,
+     "F": 14.0,
+     "G": 14.0,
+     "H": 10.0,
+     "I": 13.0,
+     "J": 8.0
+    }
+   }
+  ],
+  "sheets": [
+   "مرتجع من المخزن"
+  ]
+ }
+}

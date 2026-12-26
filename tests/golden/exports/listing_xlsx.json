@@ -1,0 +1,3385 @@
+{
+ "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+ "disposition": "attachment; filename=\"dcp-listing.xlsx\"",
+ "kind": "xlsx",
+ "path": "/listing/export.xlsx",
+ "status": 200,
+ "workbook": {
+  "book": [
+   {
+    "freeze": "A2",
+    "heights": {},
+    "max_column": 19,
+    "max_row": 15,
+    "merges": [],
+    "rows": [
+     [
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "PRO DATE"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Product"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "PRO"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Shift"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "PACKING"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "PALLET NUMBER"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "M.C%"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "P2O5%"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "F ppm"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Cl %"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "B.D"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Ca %"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "التصنيف"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "السبب الفيزيائي"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "R-C"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "W-C"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "ملاحظة كيميائية"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "ملاحظات أخرى"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "تعديلات الملاحظة والتحاليل"
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "24/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "C"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "C-1-10 9"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 3.2
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 38.5
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1800
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1.2
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1.15
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 26
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00F9C9C9",
+       "nf": "General",
+       "sz": null,
+       "v": "R"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "M.C+P2O5"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "24/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "C"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 9
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00F9C9C9",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "R"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "IM"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "P2O5"
+      },
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "A-1-10 1+2+3+4"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 2.1
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 40.2
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1500
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 0.4
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 26.5
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00D9F2D0",
+       "nf": "General",
+       "sz": null,
+       "v": "G"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "عينة الصبح"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "ملاحظة مفتوحة للعينة"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "تم التعديل من خلال رئيس القسم — 25/12/2026 10:00 AM | تم التعديل لـ MC من خلال رئيس القسم — 25/12/2026 10:00 AM"
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 1
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00D9F2D0",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "G"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 2
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00D9F2D0",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "G"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 3
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00D9F2D0",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "G"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 4
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00D9F2D0",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "G"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "A-1-11 5+6"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 2.4
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 40.8
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1700
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 0.6
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1.05
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 26.2
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00FDF0B5",
+       "nf": "General",
+       "sz": null,
+       "v": "Y"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "M.C"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 5
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00FDF0B5",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Y"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "أولى"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 6
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00FDF0B5",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Y"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "B"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "ثانية"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "A-1-11 7+8"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 2.4
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 40.8
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1700
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 0.6
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 1.05
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": 26.2
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00FDF0B5",
+       "nf": "General",
+       "sz": null,
+       "v": "Y"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": "M.C"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": null,
+       "fill": "00EAF1DE",
+       "nf": "General",
+       "sz": null,
+       "v": null
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "B"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "ثانية"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 7
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00FDF0B5",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "Y"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "25/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "B"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "ثانية"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 8
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00D9F2D0",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "G"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "23/12/2026"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "DCP"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "D"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "ثالثة"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "BAGS"
+      },
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": 10
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00FFFFFF",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "W"
+      },
+      null,
+      null,
+      null,
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "من غير عينة"
+      },
+      null,
+      null
+     ]
+    ],
+    "rtl": false,
+    "title": "البيانات المسجلة",
+    "widths": {
+     "A": 12.0,
+     "B": 9.0,
+     "C": 7.0,
+     "D": 9.0,
+     "E": 10.0,
+     "F": 26.0,
+     "G": 9.0,
+     "H": 9.0,
+     "I": 9.0,
+     "J": 8.0,
+     "K": 8.0,
+     "L": 8.0,
+     "M": 8.0,
+     "N": 12.0,
+     "O": 9.0,
+     "P": 9.0,
+     "Q": 18.0,
+     "R": 20.0,
+     "S": 40.0
+    }
+   }
+  ],
+  "sheets": [
+   "البيانات المسجلة"
+  ]
+ }
+}

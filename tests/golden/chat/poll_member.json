@@ -1,0 +1,24 @@
+{
+ "body": {
+  "messages": [
+   {
+    "author": "أدمن النظام",
+    "id": 1,
+    "initial": "أ",
+    "mine": true,
+    "text": "صباح الخير",
+    "time": "8:00 AM"
+   },
+   {
+    "author": "أخصائي أ",
+    "id": 2,
+    "initial": "أ",
+    "mine": false,
+    "text": "صباح النور",
+    "time": "9:00 AM"
+   }
+  ]
+ },
+ "content_type": "application/json",
+ "status": 200
+}

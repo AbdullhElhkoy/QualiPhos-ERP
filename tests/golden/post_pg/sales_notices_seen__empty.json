@@ -1,0 +1,56 @@
+{
+ "body": "{\"ok\": true, \"closed\": 0}",
+ "db": {
+  "accounts.User": {
+   "added": [],
+   "changed": [
+    {
+     "after": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أدمن النظام",
+      "id": 1,
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": true,
+      "last_login": "2026-12-25T08:00:00+00:00",
+      "last_name": "",
+      "password": "<password-hash>",
+      "role": "admin",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "admin"
+     },
+     "before": {
+      "can_enter_notices": false,
+      "date_joined": "2026-12-25T08:00:00+00:00",
+      "email": "",
+      "first_name": "أدمن النظام",
+      "id": 1,
+      "is_active": true,
+      "is_staff": true,
+      "is_superuser": true,
+      "last_login": null,
+      "last_name": "",
+      "password": "<password-hash>",
+      "role": "admin",
+      "shift_group": "A",
+      "theme": "light",
+      "username": "admin"
+     },
+     "id": 1
+    }
+   ],
+   "removed": []
+  }
+ },
+ "html_sha256": "9938ae009037b919e2902a836b50446c6a61a3b5fe80e6223d99b62eb545abc2",
+ "messages": [],
+ "mode": "empty",
+ "path": "/sales/notices/seen/",
+ "redirect_chain": [],
+ "role": "admin",
+ "scenario": "sales_notices_seen__empty",
+ "status": 200
+}

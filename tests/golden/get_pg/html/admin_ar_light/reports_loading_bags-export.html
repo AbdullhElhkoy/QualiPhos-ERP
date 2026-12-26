@@ -1,0 +1,465 @@
+<!doctype html>
+
+
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بجزات تصدير · QualiPhos ERP</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
+<link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
+<link rel="stylesheet" href="/static/dcp/dcp.css?v=20261223d">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#07160f">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/branding/evergrow/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QualiPhos ERP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+  .pk-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  /* نفس شكل شيت التصنيف: خط 16، الجدول بعرض الصفحة، وكل خانة مربع بإطار. */
+  table.pk { border-collapse: collapse; font-size: 16px; inline-size: 100%; table-layout: fixed; }
+  table.pk th, table.pk td { border: 1px solid var(--line); padding: 0; text-align: center; overflow: hidden; }
+  table.pk thead th { background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 700; white-space: normal; line-height: 1.2; padding: 5px 2px; }
+  table.pk td { block-size: 32px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  table.pk td.pk-fixed { color: var(--ink-2); }
+  table.pk input, table.pk select { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  table.pk td.pk-edit { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong, #cbd5e1); }
+  /* خانة الباتش بتفتح حدودها وقت الفتح عشان اللستة تبان كاملة. */
+  table.pk td:focus-within { overflow: visible; }
+  table.pk td.pk-edit:focus-within { box-shadow: inset 0 0 0 2px var(--navy-600); background: var(--navy-50, #eef2fb); }
+  table.pk td.num { direction: ltr; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; font-size: 14.5px; padding: 3px 1px; }
+  table.pk td.pk-rowno { background: var(--surface-2); color: var(--ink-3, #6b7280); font-size: 12.5px; font-weight: 700; direction: ltr; }
+  table.pk td.pk-cell { font-size: 13px; padding: 3px 3px; white-space: nowrap; }
+  /* عمود حالة الطن: النص بيطول (تم التسليم + التاريخ + الوردية) فبيلف بدل ما يتقص */
+  table.pk td.pk-status { white-space: normal; line-height: 1.3; font-size: 12px; padding: 2px 4px; }
+  table.pk col.c-status { inline-size: 24%; }
+  table.pk col.c-batch { inline-size: 16%; }
+  table.pk col.c-reason { inline-size: 13%; }
+  table.pk tr.pk-saved td { background: var(--surface-2); }
+  table.pk tr.pk-saved td.pk-rowno { background: var(--surface-3, #eef0f5); }
+  table.pk input { inline-size: 100%; min-inline-size: 0; block-size: 100%; border: 0; background: transparent; font: inherit; font-size: 14.5px; padding: 4px 2px; color: var(--ink); text-align: center; }
+  table.pk input.pk-code { direction: ltr; font-weight: 700; }
+  table.pk input.pk-ton { direction: ltr; font-variant-numeric: tabular-nums; font-weight: 700; }
+  table.pk input:focus { outline: 2px solid var(--navy-600); outline-offset: -2px; background: var(--navy-50, #eef2fb); }
+  table.pk select { inline-size: 100%; min-inline-size: 0; block-size: 100%; border: 0; background: transparent; font: inherit; font-size: 14.5px; padding: 4px 2px; color: var(--ink); text-align: center; text-align-last: center; appearance: none; }
+  table.pk select:focus { outline: 2px solid var(--navy-600); outline-offset: -2px; background: var(--navy-50, #eef2fb); }
+  table.pk td.pk-class { font-weight: 800; }
+  table.pk td.pk-class.is-G { background: #d9f2d0; color: #1f6b1f; }
+  table.pk td.pk-class.is-Y { background: #fdf0b5; color: #7a5b06; }
+  table.pk td.pk-class.is-GY { background: linear-gradient(90deg, #d9f2d0 0 50%, #fdf0b5 50% 100%); color: #4a5a1c; }
+  table.pk td.pk-class.is-B { background: #d7e6fb; color: #1e448d; }
+  table.pk td.pk-class.is-W { background: #ffffff; color: #334155; box-shadow: inset 0 0 0 1px #cbd5e1; }
+  table.pk td.pk-class.is-R { background: #f9c9c9; color: #a30000; }
+  table.pk td.pk-status.is-taken { color: #a30000; font-weight: 700; }
+  table.pk td.pk-status.is-free { color: #1f6b1f; }
+  .pk-default { display: flex; align-items: center; gap: 8px; margin-block: 0 10px; }
+  .pk-default label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .pk-default input { inline-size: 96px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; font-size: 15px; text-align: center; direction: ltr; font-weight: 700; background: var(--surface); color: var(--ink); }
+  .pk-default input:focus { outline: 2px solid var(--navy-600); outline-offset: -1px; background: var(--navy-50, #eef2fb); }
+  .pk-hint { font-size: 12.5px; color: var(--ink-3, #6b7280); margin-block: 8px 12px; }
+  @media (max-width: 720px) {
+    table.pk { font-size: 14px; }
+    table.pk thead th { font-size: 10px; padding: 4px 1px; }
+    table.pk td { block-size: 30px; }
+    table.pk td.num, table.pk input, table.pk select { font-size: 13px; }
+    table.pk input, table.pk select { block-size: 30px; line-height: 1.1; padding: 0 1px; font-size: 13px; }
+    table.pk td.num { white-space: normal; font-size: 12px; padding: 2px 0; }
+    table.pk td, table.pk thead th { padding-inline: 0; }
+    table.pk select.pk-batch, table.pk td.pk-batch, table.pk td.num.pk-batch { font-size: 12px; }
+    table.pk thead th { font-size: 9.5px; }
+    table.pk colgroup col { inline-size: auto !important; }
+    table.pk col.c-status { inline-size: 28% !important; }
+    table.pk col.c-ton { inline-size: 12% !important; }
+    table.pk td.pc-batch, table.pk td.pk-cell { white-space: normal; word-break: break-all; font-size: 10.5px; }
+    table.pk td.pk-edit { box-shadow: inset 0 0 0 1px #9db1c7; }
+    table.pk td.pk-cell { font-size: 11.5px; }
+    table.pk td.pk-rowno { font-size: 11px; }
+    table.pk col.c-rowno { inline-size: 5% !important; }
+    table.pk col.c-ton { inline-size: 10% !important; }
+    table.pk col.c-code { inline-size: 9% !important; }
+    /* عمود الباتش على الموبايل: الكود الكامل (OV W 11126) لازم يبان من غير قص. */
+    table.pk col.c-batch { inline-size: 22% !important; }
+    table.pk col.c-date { inline-size: 15% !important; }
+    table.pk col.c-class { inline-size: 12% !important; }
+    table.pk col.c-reason { inline-size: 11% !important; }
+    table.pk col.c-status { inline-size: 28% !important; }
+    /* نفس قاعدة شيت التصنيف: الشيت نفسه هو اللي بيتزحلق، فرأس الجدول بيفضل ثابت. */
+    .pk-wrap { max-block-size: calc(100vh - 130px); max-block-size: calc(100dvh - 130px); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    table.pk thead th { position: sticky; top: 0; z-index: 3; box-shadow: 0 1px 0 var(--line-strong, #cbd5e1); }
+  }
+</style>
+<script>
+// أي خانة فيها إدخال بتتفعّل بالضغط على الخانة كلها (مش لازم تضرب على المربع الصغير).
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('table.pk td, table.pc td').forEach(function (td) {
+    var field = td.querySelector('input, select');
+    if (!field) return;
+    td.addEventListener('click', function (event) {
+      if (event.target === field) return;
+      field.focus();
+      if (field.select && field.tagName === 'INPUT' && field.type === 'text') field.select();
+    });
+  });
+});
+</script>
+
+<style>
+  .rl-sum { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-block: 4px 14px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .rl-sum b { color: var(--ink); font-size: 15px; }
+  .rl-slip { margin-block-end: 16px; }
+  .rl-slip__strip { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 10px 12px; border-block-end: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+  .rl-slip__strip b { color: var(--ink); font-size: 15px; }
+  .rl-sect { margin-block: 12px 6px; font-size: 13px; font-weight: 800; color: #1e448d; }
+  .rl-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+</style>
+
+</head>
+<body class="dcp">
+<header class="dcp-top">
+  <div class="dcp-top__inner">
+    <div class="dcp-top__lead">
+    
+    <button type="button" class="dcp-back" aria-label="رجوع"
+            onclick="if (history.length > 1) { history.back(); } else { location.href='/'; }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    
+    <a class="dcp-brand" href="/">
+      <img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW">
+      <span class="dcp-brand__name">QualiPhos ERP</span>
+    </a>
+    </div>
+    
+    <form class="dcp-search" method="get" action="/listing/" role="search">
+      <input type="search" name="number" inputmode="numeric" autocomplete="off"
+             placeholder="بحث في النظام..." aria-label="بحث في النظام">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </form>
+    <a class="dcp-bell dcp-chat-link" href="/chat/" aria-label="الشات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span class="dcp-bell__badge">1</span>
+    </a>
+    <a class="dcp-bell" href="/activity/" aria-label="سجل النشاط">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </a>
+    <form class="dcp-lang" method="post" action="/i18n/setlang/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+      <input type="hidden" name="next" value="/reports/loadings/bags-export/">
+      <button type="submit" name="language" value="en" aria-pressed="false">EN</button>
+      <button type="submit" name="language" value="ar" aria-pressed="true">عربي</button>
+    </form>
+    <div class="dcp-user">
+      <a class="dcp-avatar" href="/account/password/" title="تغيير كلمة السر">
+        <span aria-hidden="true">أ</span>
+      </a>
+      <a class="dcp-user__name" href="/account/password/" title="تغيير كلمة السر">أدمن النظام</a>
+      <button type="button" class="dcp-theme" id="theme-toggle"
+              aria-label="تبديل الثيم" title="تبديل الثيم"
+              data-theme-url="/theme/">
+        <svg class="dcp-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="dcp-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="dcp-user__out" href="/logout/">خروج</a>
+    </div>
+    
+  </div>
+  
+<style>
+/* شريط التنقل: تابات زي الكمبيوتر + مسار الصفحة + أزرار رجوع/تقدم/لأعلى/تحديث */
+.dcp-nav { display: flex; flex-direction: column; gap: 6px; padding: 7px 10px 9px; border-top: 1px solid var(--line); background: var(--surface); }
+.dcp-nav__path { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.dcp-nav__btns { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dcp-nav__btns button { inline-size: 28px; block-size: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; }
+.dcp-nav__btns button:hover:not([disabled]) { background: var(--surface); color: var(--ink); }
+.dcp-nav__btns button[disabled] { opacity: .4; cursor: default; }
+.dcp-nav__btns svg { inline-size: 15px; block-size: 15px; }
+.dcp-crumbs { display: flex; align-items: center; gap: 4px; min-inline-size: 0; flex: 1 1 auto; overflow: hidden; font-size: 15px; font-weight: 600; }
+.dcp-crumb { color: var(--ink-3, #6b7280); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 260px; padding: 2px 4px; border-radius: 6px; }
+.dcp-crumb:hover { color: var(--ink); background: var(--surface-2); text-decoration: none; }
+.dcp-crumb.is-here { color: var(--ink); font-weight: 700; flex: 0 0 auto; max-inline-size: none; }
+.dcp-crumb__sep { color: var(--muted); flex: 0 0 auto; font-size: 15px; }
+@media (max-width: 640px) {
+  .dcp-nav { padding: 6px 8px 8px; gap: 5px; }
+  /* المسار على الموبايل: خط أكبر، ولو مش داخل سطر واحد بيلف على سطرين — من غير قص */
+  .dcp-crumbs { font-size: 14px; flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+  .dcp-crumb { max-inline-size: none; flex: 0 0 auto; }
+  .dcp-crumb.is-here { max-inline-size: none; }
+  .dcp-crumb__sep { font-size: 14px; }
+  .dcp-nav__btns button { inline-size: 28px; block-size: 28px; }
+}
+</style>
+<nav class="dcp-nav" id="dcp-nav"
+     data-up="/"
+     aria-label="شريط التنقل">
+  <div class="dcp-nav__path">
+    <div class="dcp-nav__btns">
+      <button type="button" data-back title="رجوع" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-fwd title="تقدم" aria-label="تقدم">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-up-btn title="لأعلى مستوى" aria-label="لأعلى مستوى">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-refresh title="تحديث" aria-label="تحديث">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4.5V10h-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="dcp-crumbs">
+      
+        
+        <a class="dcp-crumb" href="/">مصنع DCP</a>
+      
+        <span class="dcp-crumb__sep">›</span>
+        <span class="dcp-crumb is-here">bags-export</span>
+      
+    </div>
+  </div>
+</nav>
+<script>
+// أزرار الشريط: رجوع/تقدم/لأعلى/تحديث. المسار فوق بيفضل زي ما هو.
+(function () {
+  var bar = document.getElementById('dcp-nav');
+  if (!bar) return;
+  var back = bar.querySelector('[data-back]');
+  var fwd = bar.querySelector('[data-fwd]');
+  var refresh = bar.querySelector('[data-refresh]');
+  var upBtn = bar.querySelector('[data-up-btn]');
+  if (back) back.addEventListener('click', function () { history.back(); });
+  if (fwd) fwd.addEventListener('click', function () { history.forward(); });
+  if (refresh) refresh.addEventListener('click', function () { location.reload(); });
+  var up = bar.getAttribute('data-up');
+  if (upBtn && up) upBtn.addEventListener('click', function () { location.href = up; });
+})();
+</script>
+
+</header>
+
+<main class="dcp-main">
+  
+  
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">مصنع DCP · التقارير · تقرير التحميلات</p>
+    <h1 class="dcp-h1">بجزات تصدير</h1>
+    <p class="dcp-sub">25/12/2026 · وردية <b>A</b> — أولى</p>
+  </div>
+</div>
+
+<div class="shift-topbar dcp-noprint">
+  <a class="dcp-btn dcp-btn--ghost" href="/reports/loadings/">تقرير التحميلات</a>
+  <a class="dcp-btn dcp-btn--ghost" href="/reports/">التقارير</a>
+</div>
+
+
+  
+  <div class="rl-sum">
+    <span>عدد القوائم <b>1</b></span>
+    <span>الحاويات <b>3</b></span>
+    <span>البجزات <b>1</b></span>
+    <span>Net WT <b>40000</b></span>
+  </div>
+  
+  <section class="dcp-card rl-slip">
+    <div class="rl-slip__strip">
+      <span>الإخطار <b>1</b></span>
+      <span>PI <b>G115</b></span>
+      <span>العميل <b>شركة أكمي</b></span>
+      <span>الدولة <b>السعودية</b></span>
+      <span>QC Specialist <b>أخصائي أ</b></span>
+      <span>QC Chemist <b>كميائي أ</b></span>
+    </div>
+
+    <div class="rl-sect">البجزات المتجهّزة على الدفعة</div>
+    <div class="pk-wrap">
+      <table class="pk dv-sheet">
+        <colgroup><col class="c-rowno"><col><col><col><col><col></colgroup>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>رقم البجزة</th>
+            <th>رقم C</th>
+            <th>الوزن (طن)</th>
+            <th>باتش التعبئة</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td class="pk-rowno">1</td>
+            <td class="pk-cell">1</td>
+            <td class="pk-cell">12</td>
+            <td class="pk-cell num">1</td>
+            <td class="pk-cell">OV W 1126</td>
+            <td class="pk-cell">—</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rl-sect">الحاويات</div>
+    <div class="pk-wrap">
+      <table class="pk dv-sheet">
+        <colgroup><col class="c-rowno"><col><col><col><col></colgroup>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>كونتينر 1</th>
+            <th>كونتينر 2</th>
+            <th>Gross WT</th>
+            <th>Net WT</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td class="pk-rowno">1</td>
+            <td class="pk-cell">CONT-1</td>
+            <td class="pk-cell">—</td>
+            <td class="pk-cell num">21000</td>
+            <td class="pk-cell num">20000</td>
+          </tr>
+          
+          <tr>
+            <td class="pk-rowno">2</td>
+            <td class="pk-cell">CONT-2</td>
+            <td class="pk-cell">CONT-3</td>
+            <td class="pk-cell num">21000</td>
+            <td class="pk-cell num">20000</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+  
+
+
+
+</main>
+
+
+
+
+<footer class="dcp-foot">
+  <span>QualiPhos ERP · مصنع DCP · إيفرجرو</span>
+  <span>EV-QC-P-10-F-31 · EV-QC-P-10-F-08 · C-1-10</span>
+</footer>
+
+<script>
+// تبديل الثيم: بيتبدّل في الصفحة على طول، وبيتحفظ على المستخدم.
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function paint(theme) {
+    root.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07160f' : '#ffffff');
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    paint(next);
+    var body = new FormData();
+    body.append('theme', next);
+    fetch(btn.dataset.themeUrl, {
+      method: 'POST',
+      body: body,
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
+      credentials: 'same-origin'
+    }).catch(function () {
+      var form = document.createElement('form');
+      form.method = 'post';
+      form.action = btn.dataset.themeUrl;
+      var input = document.createElement('input');
+      input.type = 'hidden'; input.name = 'theme'; input.value = next;
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
+    });
+  });
+})();
+</script>
+<style>
+  /* وميض الرقم اللي اتفتح من سجل النشاط: ١٠ ثواني وبعدها يهدى لوحده */
+  @keyframes dcp-focus-flash {
+    0%, 100% { background-image: none; }
+    50% { background-image: linear-gradient(color-mix(in srgb, var(--primary) 42%, transparent), color-mix(in srgb, var(--primary) 42%, transparent)); }
+  }
+  tr.is-focus > td { animation: dcp-focus-flash 1.1s ease-in-out 9; }
+  .is-focus { scroll-margin-block: 40vh; }
+</style>
+<script>
+// القفز للرقم اللي جاي من سجل النشاط ووميضه ١٠ ثواني
+(function () {
+  // بندوّر على أقرب حاوية بتتزحلق (شيت الطن مثلًا) ونوسّط الصف جواها،
+  // عشان الصفحة نفسها ما تنطش والهيدر يفضل مكانه.
+  function scrollerOf(el) {
+    var node = el.parentElement;
+    while (node && node !== document.body) {
+      var style = window.getComputedStyle(node);
+      var scrollable = /(auto|scroll)/.test(style.overflowY) || /(auto|scroll)/.test(style.overflow);
+      if (scrollable && node.scrollHeight > node.clientHeight + 4) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function jump() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id) return;
+    // focus-batch-<key>: المرتجع الجماعي كله بيتعلّم مرة واحدة
+    var targets = [];
+    if (id.indexOf('focus-batch-') === 0) {
+      var key = id.slice('focus-batch-'.length);
+      targets = Array.prototype.slice.call(
+        document.querySelectorAll('tr[data-batch="' + key.replace(/"/g, '') + '"]')
+      );
+    } else {
+      var el = document.getElementById(id);
+      if (el) targets = [el];
+    }
+    if (!targets.length) return;
+    // بنشيل الـ# من الرابط بعد ما مسكناه، عشان المتصفح ما يعملش قفزة تانية لوحده
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    var first = targets[0];
+    var box = scrollerOf(first);
+    if (box) {
+      var boxRect = box.getBoundingClientRect();
+      var elRect = first.getBoundingClientRect();
+      box.scrollTop += (elRect.top - boxRect.top) - (box.clientHeight / 2) + (elRect.height / 2);
+    } else {
+      first.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+    targets.forEach(function (node) { node.classList.add('is-focus'); });
+    setTimeout(function () {
+      targets.forEach(function (node) { node.classList.remove('is-focus'); });
+    }, 10000);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', jump);
+  } else {
+    jump();
+  }
+})();
+</script>
+<script>
+// تسجيل الـservice worker: بيخزّن الملفات الثابتة بس، وصفحة «لا يوجد اتصال».
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
+

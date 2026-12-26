@@ -1,0 +1,459 @@
+"""records_views: moved verbatim out of dcp/views.py."""
+
+from datetime import date
+from urllib.parse import urlencode
+from decimal import Decimal
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _t
+from dcp import pdf, rotation
+from dcp import exports
+from dcp.models import CustomerReturn, Delivery, ExportBagsLoading, Preparation, SackGroup, WarehouseReturn, PREPARATION_SECTIONS, SHIFT_CHOICES, Bag, DcpReport, trim_decimal
+from .common_views import _day_shift, _as_date
+from .production_views import _classify_rows
+from .loading_views import LOADING_SECTION_LIST
+
+
+RECORD_FILTER_VIEWS = [
+    ("A", "A"),
+    ("B", "B"),
+    ("C", "C"),
+    ("D", "D"),
+    ("current", _t("الشيفت الحالي")),
+    ("day", _t("اليوم كله")),
+]
+
+
+
+def _records_filter(request):
+    """اختيار العرض اللي جاي من الفلتر، والافتراضي الشيفت الحالي النهاردة."""
+    today = timezone.localdate()
+    now_shift = rotation.shift_at(timezone.now())
+
+    view = (request.GET.get("view") or "current").strip()
+    if view not in dict(RECORD_FILTER_VIEWS):
+        view = "current"
+
+    def _as_date(name, default):
+        raw = (request.GET.get(name) or "").strip()
+        try:
+            return date.fromisoformat(raw)
+        except ValueError:
+            return default
+
+    day_value = _as_date("date", today)
+    date_from = _as_date("from", today)
+    date_to = _as_date("to", today)
+    if date_to < date_from:
+        date_from, date_to = date_to, date_from
+
+    use_range = (request.GET.get("range") or "").strip() in ("1", "on", "true")
+
+    if use_range:
+        params = {"view": view, "range": "1",
+                  "from": date_from.isoformat(), "to": date_to.isoformat()}
+        matches = Q(report__date__gte=date_from, report__date__lte=date_to)
+        mode = "range"
+        label = _t("من") + f" {date_from:%d/%m/%Y} " + _t("إلى") + f" {date_to:%d/%m/%Y}"
+    elif view == "current":
+        day_value = now_shift["date"]
+        params = {"view": "current", "date": day_value.isoformat()}
+        matches = Q(report__date=day_value, report__shift_no=now_shift["slot"],
+                    report__shift_group=now_shift["group"])
+        mode = "shift"
+        label = (f"{now_shift['group']}-{now_shift['slot']} · {day_value:%d/%m/%Y} · "
+                 + _t("الشيفت الحالي"))
+    elif view == "day":
+        params = {"view": "day", "date": day_value.isoformat()}
+        matches = Q(report__date=day_value)
+        mode = "day"
+        label = f"{day_value:%d/%m/%Y} · " + _t("اليوم كله")
+    else:  # A / B / C / D — مجموعة الوردية في اليوم المختار
+        params = {"view": view, "date": day_value.isoformat()}
+        matches = Q(report__date=day_value, report__shift_group=view)
+        mode = "shift"
+        label = f"{view} · {day_value:%d/%m/%Y}"
+
+    return {
+        "view": view,
+        "mode": mode,
+        "date": day_value,
+        "from": date_from,
+        "to": date_to,
+        "range_on": use_range,
+        "group": view if view in ("A", "B", "C", "D") else "",
+        "matches": matches,
+        "qs": urlencode(params),
+        "label": label,
+        "today": today,
+    }
+
+
+
+RECORD_SECTION_LIST = [
+    ("production", "إنتاج البجزات"),
+    ("sacks", "تعبئة الشكاير"),
+    ("delivery", "التسليم للمخزن"),
+    ("return-store", "مرتجع من المخزن"),
+    ("return-customers", "مرتجع من العملاء"),
+    ("preparation", "التجهيز"),
+    ("loading", "التحميل"),
+]
+
+
+
+def _clock(moment):
+    """وقت الحركة في جداول البيانات المسجلة — 24 ساعة عشان يبان كامل على الموبايل."""
+    return timezone.localtime(moment).strftime("%H:%M") if moment else "—"
+
+
+
+RECORD_TAIL_COLUMNS = ["الوردية", "اليوم", "الوقت"]
+
+
+
+def _record_tail(when, report):
+    """آخر تلات خانات في كل صف: الوردية، اليوم، والوقت آخر حاجة خالص."""
+    shift = report.code if report is not None else "—"
+    if report is not None and report.date:
+        day = report.date.strftime("%d/%m/%Y")
+    elif when:
+        day = timezone.localtime(when).strftime("%d/%m/%Y")
+    else:
+        day = "—"
+    return [shift, day, _clock(when)]
+
+
+
+def _records_rows(section, flt):
+    """صفوف القسم المسجلة حسب الفلتر: (العناوين، الصفوف، ملاحظة الفاضي).
+
+    كل صف: [#، بيانات القسم…] وبعده الوردية واليوم، والوقت آخر عمود خالص.
+    الوردية واليوم بيظهروا في كل العروض — حتى لو الفلتر يوم كامل أو فترة أيام.
+    """
+
+    if section == "production":
+        columns = ["#", _t("رقم البجزة"), _t("رقم C"), _t("السايلو"), _t("الوزن (طن)"), _t("التصنيف")]
+        rows = []
+        bags = Bag.objects.filter(flt["matches"]).select_related("cycle", "report").order_by("report__date", "number")
+        for index, bag in enumerate(bags, 1):
+            rows.append([
+                index,
+                bag.number,
+                bag.cycle.number if bag.cycle_id else "—",
+                bag.silo or "—",
+                trim_decimal(Decimal(bag.weight_kg or 0) / Decimal("1000")),
+                bag.classification or "—",
+            ] + _record_tail(bag.created_at, bag.report))
+        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش بجزات مسجلة في الوردية دي.")
+
+    if section == "sacks":
+        columns = ["#", _t("رقم البجزة"), _t("السايلو"), _t("رقم C"),
+                   _t("عدد الشكاير"), _t("وزن الشيكارة كجم"), _t("باتش التعبئة"), _t("التصنيف")]
+        rows = []
+        groups = SackGroup.objects.filter(flt["matches"]).select_related(
+            "source_bag", "source_bag__cycle", "report").order_by("opened_at")
+        for index, group in enumerate(groups, 1):
+            source = group.source_bag
+            rows.append([
+                index,
+                source.number if source else "—",
+                source.silo if source else "—",
+                source.cycle.number if source and source.cycle_id else "—",
+                group.sacks_count,
+                trim_decimal(group.weight_per_sack_kg),
+                group.packing_batch or "—",
+                group.classification or "—",
+            ] + _record_tail(group.opened_at, group.report if group.report_id else None))
+        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تعبئة شكاير مسجلة في الوردية دي.")
+
+    if section == "delivery":
+        columns = ["#", _t("جهة التسليم"), _t("اللي اتسلّم"), _t("رقم البجزة"),
+                   _t("السايلو"), _t("رقم C"), _t("العميل"), _t("الكنسة كجم")]
+        rows = []
+        deliveries = Delivery.objects.filter(flt["matches"]).select_related("report").prefetch_related(
+            "lines__bag__cycle", "lines__sack_group__source_bag__cycle").order_by("delivered_at")
+        index = 0
+        for delivery in deliveries:
+            report = delivery.report if delivery.report_id else None
+            lines = list(delivery.lines.all())
+            if not lines:
+                index += 1
+                rows.append([
+                    index, delivery.destination_label, "—", "—", "—", "—",
+                    delivery.customer.name if delivery.customer_id else "—",
+                    trim_decimal(delivery.broom_kg),
+                ] + _record_tail(delivery.delivered_at, report))
+                continue
+            for line in lines:
+                index += 1
+                if line.bag_id:
+                    bag = line.bag
+                    kind = _t("بجزة")
+                elif line.sack_group_id:
+                    bag = line.sack_group.source_bag
+                    kind = _t("شكاير")
+                else:
+                    bag = None
+                    kind = "—"
+                rows.append([
+                    index,
+                    delivery.destination_label,
+                    kind,
+                    bag.number if bag else "—",
+                    bag.silo if bag else "—",
+                    bag.cycle.number if bag and bag.cycle_id else "—",
+                    delivery.customer.name if delivery.customer_id else "—",
+                    trim_decimal(delivery.broom_kg),
+                ] + _record_tail(delivery.delivered_at, report))
+        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تسليم مسجل في الوردية دي.")
+
+    if section == "return-store":
+        columns = ["#", _t("النوع"), _t("رقم الطن"), _t("رقم C"), _t("الباتش"), _t("عدد الشكاير"), _t("الكمية (طن)")]
+        rows = []
+        returns = WarehouseReturn.objects.filter(flt["matches"]).select_related("report").order_by("returned_at")
+        for index, item in enumerate(returns, 1):
+            rows.append([
+                index,
+                item.get_kind_display(),
+                item.ton_number,
+                item.c_number or "—",
+                item.batch or "—",
+                item.sacks_count or "—",
+                item.tons if item.kind == "sack" else "—",
+            ] + _record_tail(item.returned_at, item.report if item.report_id else None))
+        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش مرتجع من المخزن في الوردية دي.")
+
+    if section == "return-customers":
+        columns = ["#", _t("العميل"), _t("تاريخ المرتجع"), _t("الكمية (طن)"), _t("اتصرف"), _t("الباقي"), _t("ملاحظة")]
+        rows = []
+        returns = CustomerReturn.objects.filter(flt["matches"]).select_related("report").order_by("created_at")
+        for index, item in enumerate(returns, 1):
+            rows.append([
+                index,
+                item.customer_name,
+                item.returned_on.strftime("%d/%m/%Y") if item.returned_on else "—",
+                trim_decimal(item.tons),
+                trim_decimal(item.disposed_tons),
+                trim_decimal(item.remaining_tons),
+                item.note or "—",
+            ] + _record_tail(item.created_at, item.report if item.report_id else None))
+        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش مرتجع من العملاء في الوردية دي.")
+
+    if section == "preparation":
+        columns = ["#", _t("رقم البجزة"), _t("السايلو"), _t("رقم C"),
+                   _t("القسم"), _t("الإخطار"), _t("PI"), _t("باتش التعبئة"), _t("عدد الشكاير")]
+        rows = []
+        preps = Preparation.objects.filter(flt["matches"]).select_related(
+            "bag", "bag__cycle", "notification", "instalment", "report").order_by("prepared_at")
+        for index, prep in enumerate(preps, 1):
+            rows.append([
+                index,
+                prep.bag.number if prep.bag_id else "—",
+                prep.bag.silo if prep.bag_id else "—",
+                prep.bag.cycle.number if prep.bag_id and prep.bag.cycle_id else "—",
+                dict(PREPARATION_SECTIONS).get(prep.section, prep.section or "—"),
+                prep.notification.number if prep.notification_id else "—",
+                prep.instalment.pi if prep.instalment_id else "—",
+                prep.packing_batch or "—",
+                prep.sacks_count or "—",
+            ] + _record_tail(prep.prepared_at, prep.report if prep.report_id else None))
+        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تجهيز مسجل في الوردية دي.")
+
+    return [], [], _t("القسم ده لسه بيتحدد.")
+
+
+
+@login_required(login_url="dcp:login")
+def records_hub(request):
+    """البيانات المسجلة: نفس سبعة أقسام الإدخال، وكل قسم بيعرض اللي اتسجل فيه."""
+    return render(request, "dcp/records_hub.html", {
+        "sections": RECORD_SECTION_LIST,
+        "day": _day_shift(),
+        "flt": _records_filter(request),
+        "filter_action": reverse("dcp:records"),
+        "filter_views": RECORD_FILTER_VIEWS,
+        "shift_choices": SHIFT_CHOICES,
+    })
+
+
+
+def _records_report_q(flt):
+    """فلتر الورديات من فلتر الأقسام: نفس الشروط من غير بادئة «report__»."""
+    report_q = Q()
+    for child in flt["matches"].children:
+        if isinstance(child, tuple):
+            report_q &= Q(**{child[0].replace("report__", "", 1): child[1]})
+    return report_q
+
+
+
+def _records_export(request, section, kind):
+    """تصدير قسم من البيانات المسجلة — إكسل أو PDF — بنفس الفلتر اللي على الشاشة."""
+    name = dict(RECORD_SECTION_LIST).get(section)
+    if name is None:
+        raise Http404("لا يوجد شيء هنا.")
+    flt = _records_filter(request)
+    stamp = timezone.localdate().strftime("%Y%m%d")
+    base = f"dcp-{section}-{stamp}"
+
+    if section == "production":
+        reports = list(
+            DcpReport.objects.filter(_records_report_q(flt)).order_by("date", "shift_group", "shift_no")
+        )
+        if kind == "pdf":
+            content = pdf.bags_pdf(reports, title=name)
+            content_type = "application/pdf"
+            filename = base + ".pdf"
+        else:
+            content = exports.bags_workbook(reports, title=name)
+            content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            filename = base + ".xlsx"
+    else:
+        columns, rows, _empty = _records_rows(section, flt)
+        subtitle = flt["label"].replace(" · ", " — ")
+        if kind == "pdf":
+            content = pdf.table_pdf(name, columns, rows, subtitle=subtitle)
+            content_type = "application/pdf"
+            filename = base + ".pdf"
+        else:
+            content = exports.records_workbook(name, columns, rows, subtitle=subtitle)
+            content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            filename = base + ".xlsx"
+
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+
+@login_required(login_url="dcp:login")
+def records_section_xlsx(request, section):
+    return _records_export(request, section, "xlsx")
+
+
+
+@login_required(login_url="dcp:login")
+def records_section_pdf(request, section):
+    return _records_export(request, section, "pdf")
+
+
+
+@login_required(login_url="dcp:login")
+def records_section(request, section):
+    """قسم من البيانات المسجلة: اللي اتسجل في اليوم والوردية، للقراءة بس."""
+    name = dict(RECORD_SECTION_LIST).get(section)
+    if name is None:
+        messages.error(request, "القسم ده مش موجود.")
+        return redirect("dcp:records")
+    flt = _records_filter(request)
+    if section == "loading":
+        return render(request, "dcp/records_loading_hub.html", {
+            "sections": LOADING_SECTION_LIST,
+            "day": _day_shift(),
+            "flt": flt,
+            "filter_action": reverse("dcp:records_section", kwargs={"section": "loading"}),
+            "filter_views": RECORD_FILTER_VIEWS,
+            "shift_choices": SHIFT_CHOICES,
+        })
+    if section == "production":
+        # إنتاج البجزات: نفس جدول شاشة الإدخال بالظبط (نفس الصفوف والأعمدة
+        # والشكل)، بس للعرض من غير تعديل.
+        blocks = []
+        # فلتر الأقسام مبني على «report__…» (البجزات والشكاير)، وهنا الفلتر
+        # على الورديات نفسها، فبنشيل البادئة.
+        report_q = Q()
+        for child in flt["matches"].children:
+            if isinstance(child, tuple):
+                report_q &= Q(**{child[0].replace("report__", "", 1): child[1]})
+        reports = DcpReport.objects.filter(report_q).order_by("date", "shift_group", "shift_no")
+        for report in reports:
+            _bags, grid_rows, orphans = _classify_rows(report, False, False)
+            if not grid_rows and not orphans:
+                continue
+            blocks.append({"report": report, "rows": grid_rows, "orphans": orphans})
+        return render(request, "dcp/records_production.html", {
+            "section_name": name,
+            "section": section,
+            "day": _day_shift(),
+            "flt": flt,
+            "filter_action": reverse("dcp:records_section", kwargs={"section": section}),
+            "filter_views": RECORD_FILTER_VIEWS,
+            "shift_choices": SHIFT_CHOICES,
+            "blocks": blocks,
+            "empty_note": _t("مفيش بجزات مسجلة في الوردية دي."),
+            "export_xlsx": reverse("dcp:records_section_xlsx", kwargs={"section": section}),
+            "export_pdf": reverse("dcp:records_section_pdf", kwargs={"section": section}),
+        })
+
+    columns, rows, empty = _records_rows(section, flt)
+    return render(request, "dcp/records_section.html", {
+        "section_name": name,
+        "section": section,
+        "day": _day_shift(),
+        "flt": flt,
+        "filter_action": reverse("dcp:records_section", kwargs={"section": section}),
+        "filter_views": RECORD_FILTER_VIEWS,
+        "shift_choices": SHIFT_CHOICES,
+        "columns": columns,
+        "rows": rows,
+        "empty_note": empty,
+        "sheet_min": 74 * max(len(columns), 6),
+        "export_xlsx": reverse("dcp:records_section_xlsx", kwargs={"section": section}),
+        "export_pdf": reverse("dcp:records_section_pdf", kwargs={"section": section}),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def records_loading_section(request, section):
+    """قسم من أقسام قائمة التحميل في البيانات المسجلة."""
+    name = dict(LOADING_SECTION_LIST).get(section)
+    if name is None:
+        messages.error(request, "القسم ده مش موجود.")
+        return redirect("dcp:records_section", section="loading")
+    day = _day_shift()
+    flt = _records_filter(request)
+    columns, rows = [], []
+    empty = _t("القسم ده لسه بيتحدد — بياناته هتيجي مع قسم الإدخال بتاعه.")
+    if section == "bags-export":
+        columns = ["#", _t("الوقت"), _t("الإخطار"), "PI", _t("الحاويات"), "QC Specialist", "QC Chemist"]
+        if flt["mode"] != "shift":
+            columns.insert(1, _t("التاريخ"))
+        slips = ExportBagsLoading.objects.filter(flt["matches"], section="bags_export").select_related(
+            "notification", "instalment"
+        ).prefetch_related("containers")
+        for index, slip in enumerate(slips.order_by("created_at"), 1):
+            row = [
+                index,
+                _clock(slip.created_at),
+                slip.notification.number,
+                slip.instalment.pi or "—",
+                slip.containers_total,
+                slip.qc_specialist_name or "—",
+                slip.qc_chemist_name or "—",
+            ]
+            if flt["mode"] != "shift":
+                row.insert(1, slip.date.strftime("%d/%m/%Y") if slip.date else "—")
+            rows.append(row)
+        empty = _t("مفيش تحميل بجزات تصدير مسجل في الوردية دي.")
+    return render(request, "dcp/records_section.html", {
+        "section_name": name,
+        "section": section,
+        "day": day,
+        "flt": flt,
+        "filter_action": reverse("dcp:records_loading_section", kwargs={"section": section}),
+        "filter_views": RECORD_FILTER_VIEWS,
+        "shift_choices": SHIFT_CHOICES,
+        "columns": columns,
+        "rows": rows,
+        "empty_note": empty,
+        "sheet_min": 74 * max(len(columns), 6),
+        "loading_section": section,
+    })
+

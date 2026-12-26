@@ -1,0 +1,68 @@
+{
+ "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+ "disposition": "attachment; filename=\"dcp-loading-20261225.xlsx\"",
+ "kind": "xlsx",
+ "path": "/records/loading/export.xlsx",
+ "status": 200,
+ "workbook": {
+  "book": [
+   {
+    "freeze": "A4",
+    "heights": {},
+    "max_column": 1,
+    "max_row": 2,
+    "merges": [],
+    "rows": [
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "001E448D",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 13.0,
+       "v": "QualiPhos ERP — التحميل"
+      }
+     ],
+     [
+      {
+       "align": [
+        null,
+        null,
+        false
+       ],
+       "b": false,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "Values must be of type <class 'str'>",
+       "fill": "00000000",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "A-1 — 25/12/2026 — الشيفت الحالي"
+      }
+     ]
+    ],
+    "rtl": true,
+    "title": "التحميل",
+    "widths": {}
+   }
+  ],
+  "sheets": [
+   "التحميل"
+  ]
+ }
+}

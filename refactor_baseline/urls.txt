@@ -1,0 +1,109 @@
+# route	name	view	kwargs
+setlang/	set_language	django.views.i18n.set_language	
+manifest.json	pwa_manifest	dcp.pwa.manifest	
+sw.js	pwa_service_worker	dcp.pwa.service_worker	
+.well-known/assetlinks.json	pwa_assetlinks	dcp.pwa.assetlinks	
+login/	dcp:login	dcp.views.dcp_login	
+logout/	dcp:logout	dcp.views.dcp_logout	
+	dcp:home	dcp.views.home	
+theme/	dcp:set_theme	dcp.views.set_theme	
+reports/	dcp:reports	dcp.views.reports_hub	
+reports/loadings/<slug:section>/	dcp:reports_loading_section	dcp.views.reports_loading_section	
+reports/<slug:section>/	dcp:reports_section	dcp.views.reports_section	
+limits/	dcp:limits	dcp.views.limits	
+spec/	dcp:spec	dcp.views.spec	
+spec/bags/	dcp:spec_bags	dcp.views.spec_bags	
+spec/sheet.png	dcp:spec_sheet	dcp.views.spec_sheet	
+reasons/	dcp:reasons	dcp.views.reasons	
+cnumber/	dcp:cnumber_settings	dcp.views.cnumber_settings	
+records/	dcp:records	dcp.views.records_hub	
+records/loading/	dcp:records_loading	dcp.views.records_section	section='loading'
+records/loading/<slug:section>/	dcp:records_loading_section	dcp.views.records_loading_section	
+records/<slug:section>/	dcp:records_section	dcp.views.records_section	
+records/<slug:section>/export.xlsx	dcp:records_section_xlsx	dcp.views.records_section_xlsx	
+records/<slug:section>/export.pdf	dcp:records_section_pdf	dcp.views.records_section_pdf	
+entry/	dcp:entries	dcp.views.entries_page	
+entry/loading/	dcp:loading	dcp.views.loading_hub	
+entry/loading/bags-export/	dcp:loading_bags_export	dcp.views.loading_bags_export	
+entry/loading/sacks-export/	dcp:loading_sacks_export	dcp.views.loading_sacks_export	
+entry/loading/sacks-local/	dcp:loading_sacks_local	dcp.views.loading_sacks_local	
+entry/loading/bags-local/	dcp:loading_bags_local	dcp.views.loading_bags_local	
+entry/loading/bulk/	dcp:loading_bulk	dcp.views.loading_bulk	
+entry/loading/<slug:section>/	dcp:loading_section	dcp.views.loading_section	
+entry/preparation/	dcp:preparation	dcp.views.preparation_entry	
+entry/preparation/<slug:section>/	dcp:preparation_section	dcp.views.preparation_section	
+entry/bags/	dcp:all_bags	dcp.views.all_bags	
+entry/bags/export/	dcp:all_bags_export	dcp.views.all_bags_export	
+entry/bags/export.pdf	dcp:all_bags_export_pdf	dcp.views.all_bags_export_pdf	
+entry/production/	dcp:production	dcp.views.production_grid	
+entry/church-production/	dcp:church_production	dcp.views.church_production	
+entry/church-production/production/	dcp:church_production_new	dcp.views.church_production_new	
+entry/church-production/conversion/	dcp:church_industrial_conversion	dcp.views.church_industrial_conversion	
+entry/church-production/issue/	dcp:church_industrial_issue	dcp.views.church_industrial_issue	
+entry/church-production/acid/	dcp:church_acid_issue	dcp.views.church_acid_issue	
+entry/church-production/waste-store/	dcp:church_waste_store	dcp.views.church_waste_store	
+entry/church-production/waste-production/	dcp:church_waste_production	dcp.views.church_waste_production	
+entry/production/classify/	dcp:production_classify	dcp.views.production_classify	
+entry/production/classify.xlsx	dcp:classify_xlsx	dcp.views.classify_xlsx	
+entry/production/classify.pdf	dcp:classify_pdf	dcp.views.classify_pdf	
+entry/warehouse/	dcp:store_warehouse	dcp.views.store_warehouse	
+entry/delivery/	dcp:delivery	dcp.views.delivery_hub	
+entry/delivery/bags/	dcp:delivery_bags	dcp.views.delivery_bags_entry	
+entry/delivery/bags/edit/	dcp:delivery_bags_edit	dcp.views.delivery_bags_edit	
+entry/delivery/bags/done/	dcp:delivery_bags_done	dcp.views.delivery_bags_done	
+entry/delivery/sacks/	dcp:delivery_sacks	dcp.views.delivery_sacks_entry	
+entry/delivery/sacks/edit/	dcp:delivery_sacks_edit	dcp.views.delivery_sacks_edit	
+entry/delivery/sacks/done/	dcp:delivery_sacks_done	dcp.views.delivery_sacks_done	
+entry/sacks/	dcp:sacks	dcp.views.sacks_entry	
+spec/packing/	dcp:packing_spec	dcp.views.packing_spec	
+packing/classify/	dcp:packing_classify	dcp.views.packing_classify	
+packing/shift/	dcp:packing_shift	dcp.views.packing_shift	
+packing/batches/	dcp:packing_batches	dcp.views.packing_batches	
+packing/batches/local/	dcp:packing_batches_local	dcp.views.packing_batches_local	
+packing/batches/export/	dcp:packing_batches_export	dcp.views.packing_batches_export	
+packing/shift/export.xlsx	dcp:packing_shift_xlsx	dcp.views.packing_shift_xlsx	
+packing/shift/export.pdf	dcp:packing_shift_pdf	dcp.views.packing_shift_pdf	
+packing/sacks-data/	dcp:packing_sacks_data	dcp.views.packing_sacks_data	
+packing/sacks-data/export.xlsx	dcp:packing_sacks_xlsx	dcp.views.packing_sacks_xlsx	
+packing/sacks-data/export.pdf	dcp:packing_sacks_pdf	dcp.views.packing_sacks_pdf	
+entry/return-store/	dcp:return_store	dcp.views.return_hub	
+entry/return-store/bags/	dcp:return_store_bags	dcp.views.return_store_section	section='bags'
+entry/return-store/bags/confirm/	dcp:return_confirm_bags	dcp.views.return_confirm	section='bags'
+entry/return-store/bags/apply/	dcp:return_apply_bags	dcp.views.return_apply	section='bags'
+entry/return-store/sacks/	dcp:return_store_sacks	dcp.views.return_store_section	section='sacks'
+entry/return-store/sacks/confirm/	dcp:return_confirm_sacks	dcp.views.return_confirm	section='sacks'
+entry/return-store/sacks/apply/	dcp:return_apply_sacks	dcp.views.return_apply	section='sacks'
+entry/return-store/done/	dcp:return_done	dcp.views.return_done	
+entry/return-customers/	dcp:return_customers	dcp.views.customer_returns	
+entry/return-customers/<int:pk>/dispose/	dcp:customer_return_dispose	dcp.views.customer_return_dispose	
+entry/return-customers/<int:pk>/edit/	dcp:customer_return_edit	dcp.views.customer_return_edit	
+entry/return-customers/<int:pk>/delete/	dcp:customer_return_delete	dcp.views.customer_return_delete	
+entry/return-customers/dispose/<int:pk>/delete/	dcp:customer_return_disposal_delete	dcp.views.customer_return_disposal_delete	
+lists/	dcp:lists	dcp.views.lists_view	
+sales-orders/	dcp:sales_orders	dcp.views.sales_home	
+sales/	dcp:sales_home	dcp.views.sales_home	
+sales/export/	dcp:sales_export	dcp.views.sales_export_list	
+sales/export/new/	dcp:sales_export_new	dcp.views.sales_new	kind='export'
+sales/local/	dcp:sales_local	dcp.views.sales_local_list	
+sales/local/new/	dcp:sales_local_new	dcp.views.sales_new	kind='local'
+activity/	dcp:activity_feed	dcp.views.activity_feed	
+chat/	dcp:chat	dcp.views.chat_home	
+chat/new/	dcp:chat_new	dcp.views.chat_new	
+chat/<int:pk>/	dcp:chat_room	dcp.views.chat_room	
+chat/<int:pk>/poll/	dcp:chat_poll	dcp.views.chat_poll	
+sales/notices/seen/	dcp:sales_notices_seen	dcp.views.sales_notices_seen	
+sales/notice-open/	dcp:sales_notice_open	dcp.views.sales_notice_open	
+sales/<int:pk>/	dcp:sales_view	dcp.views.sales_view	
+sales/<int:pk>/edit/	dcp:sales_edit	dcp.views.sales_edit	
+sales/<int:pk>/print/	dcp:sales_print	dcp.views.sales_print	
+entry/<slug:slug>/	dcp:entry	dcp.views.entry_screen	
+listing/	dcp:listing	dcp.views.listing_view	
+listing/export.xlsx	dcp:listing_xlsx	dcp.views.listing_xlsx	
+listing/print/	dcp:listing_print	dcp.views.listing_print	
+setup/	accounts:setup	accounts.views.setup	
+users/	accounts:users	accounts.views.users	
+users/new/	accounts:user_new	accounts.views.user_new	
+users/<int:user_id>/edit/	accounts:edit_user	accounts.views.edit_user	
+users/<int:user_id>/password/	accounts:set_password	accounts.views.set_password	
+users/<int:user_id>/toggle/	accounts:toggle_user	accounts.views.toggle_user	
+account/password/	accounts:own_password	accounts.views.own_password	
