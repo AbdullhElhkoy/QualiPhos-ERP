@@ -23,6 +23,11 @@
   <div class="dcp-top__inner">
     <div class="dcp-top__lead">
     
+    <button type="button" class="dcp-back" aria-label="رجوع"
+            onclick="if (history.length > 1) { history.back(); } else { location.href='/'; }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    
     <a class="dcp-brand" href="/">
       <img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW">
       <span class="dcp-brand__name">QualiPhos ERP</span>
@@ -43,9 +48,10 @@
     </a>
     <form class="dcp-lang" method="post" action="/i18n/setlang/">
       <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-      <input type="hidden" name="next" value="/">
-      <button type="submit" name="language" value="en" aria-pressed="false">EN</button>
-      <button type="submit" name="language" value="ar" aria-pressed="true">عربي</button>
+      <input type="hidden" name="next" value="/dcp/">
+      
+      <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+      
     </form>
     <div class="dcp-user">
       <a class="dcp-avatar" href="/account/password/" title="تغيير كلمة السر">
@@ -111,7 +117,7 @@
         <a class="dcp-crumb" href="/">مصنع DCP</a>
       
         <span class="dcp-crumb__sep">›</span>
-        <span class="dcp-crumb is-here">الرئيسية</span>
+        <span class="dcp-crumb is-here">dcp</span>
       
     </div>
   </div>

@@ -194,10 +194,10 @@ table.dcp-table tfoot td { font-weight: 700; background: var(--surface-2); }
 /* مفتاح اللغة — نفس فكرة cfx-lang في الـERP */
 .dcp-lang { display: inline-flex; gap: 0; margin-inline-end: 10px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
 .dcp-lang button {
-  border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 11.5px;
-  padding: 5px 11px; cursor: pointer;
+  border: 0; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 11.5px;
+  padding: 5px 11px; cursor: pointer; min-inline-size: 46px; text-align: center;
 }
-.dcp-lang button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+.dcp-lang button:hover { color: var(--primary); }
 
 /* الشعار أعلى الصفحة الرئيسية — زي هيدر الـERP */
 .dcp-logo-band {
@@ -550,7 +550,7 @@ html[data-theme="dark"] .dcp-back { color: var(--navy-600); }
 /* مفتاح اللغة */
 html[data-theme="dark"] .dcp-lang { border-color: var(--line-strong); }
 html[data-theme="dark"] .dcp-lang button { background: var(--surface-2); color: var(--ink-2); }
-html[data-theme="dark"] .dcp-lang button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
+html[data-theme="dark"] .dcp-lang button:hover { color: var(--primary); }
 
 /* الحقول: خانة أغمق من الكارت، وتقويم التاريخ بلون الليل */
 html[data-theme="dark"] .dcp-field input,

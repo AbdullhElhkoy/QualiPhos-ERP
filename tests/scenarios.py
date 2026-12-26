@@ -51,7 +51,9 @@ GET_PATHS = [
     ("pwa_assetlinks", "/.well-known/assetlinks.json"),
     ("login", "/login/"),
     ("logout", "/logout/"),
-    ("home", "/"),
+    # "/" is the plant chooser now; DCP's own home sits behind its card.
+    ("chooser", "/"),
+    ("dcp_home", "/dcp/"),
     ("theme", "/theme/"),
     ("reports", "/reports/"),
     *[(f"reports_{name}", f"/reports/{name}/") for name in REPORT_SECTIONS],

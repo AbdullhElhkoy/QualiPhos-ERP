@@ -47,10 +47,14 @@ class UrlListTests(SimpleTestCase):
             "dcp:sales_notices_seen",
             "dcp:sales_notice_open",
         }
+        # ``dcp:home`` still exists in dcp/urls.py and still reverses to "/",
+        # but "/" is the plant chooser now, so no scenario path reaches it.
+        # Exempt until the user decides whether dcp:home moves to /dcp/.
+        unreachable = {"dcp:home"}
         # GCC is a separate app with its own tests (gcc/tests); its pages are
         # not part of the DCP scenario matrix.
         missing = sorted(
-            name for name in (url_names() - covered - post_only)
+            name for name in (url_names() - covered - post_only - unreachable)
             if not name.startswith("gcc:")
         )
         self.assertEqual(missing, [], "named URLs with no GET scenario")
