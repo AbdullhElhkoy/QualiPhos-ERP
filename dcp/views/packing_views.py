@@ -121,7 +121,7 @@ def sacks_entry(request):
             messages.error(request, text)
             return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
         if not to_create and not to_update:
-            messages.error(request, "مفيش صفوف فيها رقم بجزة.")
+            messages.error(request, _t("مفيش صفوف فيها رقم بجزة."))
             return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
 
         blocked = _shift_guard(
@@ -144,9 +144,9 @@ def sacks_entry(request):
                         group.save(update_fields=["packing_batch"])
                         changed += 1
             if changed:
-                messages.success(request, f"اتعدّل: {changed} طن متعبّى على الوردية {report.code}.")
+                messages.success(request, _t("اتعدّل: {a1} طن متعبّى على الوردية {a2}.").format(a1=changed, a2=report.code))
             elif not to_create:
-                messages.info(request, "مفيش تغيير في التعبئة.")
+                messages.info(request, _t("مفيش تغيير في التعبئة."))
 
         if not to_create:
             return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
@@ -167,7 +167,7 @@ def sacks_entry(request):
                     created_by=request.user,
                     report=report,
                 )
-        messages.success(request, f"اتحفظ: {len(to_create)} طن اتعبّى على الوردية {report.code}.")
+        messages.success(request, _t("اتحفظ: {a1} طن اتعبّى على الوردية {a2}.").format(a1=len(to_create), a2=report.code))
         return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
 
     saved = list(
@@ -278,7 +278,7 @@ def packing_spec(request):
         spec.extra_rules = (request.POST.get("extra_rules") or "").strip()
         spec.updated_by = request.user
         spec.save()
-        messages.success(request, "مواصفة تعبئة الشكاير اتحفظت.")
+        messages.success(request, _t("مواصفة تعبئة الشكاير اتحفظت."))
         return redirect("dcp:packing_spec")
     return render(request, "dcp/packing_spec.html", {
         "spec": spec,
@@ -667,7 +667,7 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
                     problems.append(f"الطن {target.number}: {why}")
 
     if problems:
-        messages.error(request, "مفيش حاجة اتحفظت — " + " · ".join(problems[:6]))
+        messages.error(request, _t("مفيش حاجة اتحفظت — ") + " · ".join(problems[:6]))
         return redirect(f"{reverse(back)}?page={request.POST.get('page', 1)}")
 
     blocked = _shift_guard(request, [target for _group, target, _batch in changes])
@@ -689,9 +689,9 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
                     fields += ["source_bag", "classification"]
                 if fields:
                     group.save(update_fields=fields)
-        messages.success(request, f"اتحفظ: {len(changes)} صف.")
+        messages.success(request, _t("اتحفظ: {a1} صف.").format(a1=len(changes)))
     else:
-        messages.info(request, "مفيش تغييرات.")
+        messages.info(request, _t("مفيش تغييرات."))
     return redirect(f"{reverse(back)}?page={request.POST.get('page', 1)}")
 
 
@@ -700,7 +700,7 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
 def lists_view(request):
     """قوايم التحميل: العملاء والدول — رئيس القسم أو المدير."""
     if not can_manage(request.user):
-        messages.error(request, "قوايم التحميل لرئيس القسم أو المدير.")
+        messages.error(request, _t("قوايم التحميل لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 
     if request.method == "POST":
@@ -710,21 +710,21 @@ def lists_view(request):
             code = (request.POST.get("customer_code") or "").strip()
             country_id = request.POST.get("customer_country") or ""
             if not name:
-                messages.error(request, "ناقص: اسم العميل")
+                messages.error(request, _t("ناقص: اسم العميل"))
             else:
                 Customer.objects.get_or_create(
                     name=name,
                     defaults={"code": code,
                               "country": Country.objects.filter(pk=country_id).first() if country_id else None},
                 )
-                messages.success(request, f"العميل {name} اتضاف.")
+                messages.success(request, _t("العميل {a1} اتضاف.").format(a1=name))
         elif action == "country":
             name = (request.POST.get("country_name") or "").strip()
             if not name:
-                messages.error(request, "ناقص: اسم الدولة")
+                messages.error(request, _t("ناقص: اسم الدولة"))
             else:
                 Country.objects.get_or_create(name=name)
-                messages.success(request, f"الدولة {name} اتضافت.")
+                messages.success(request, _t("الدولة {a1} اتضافت.").format(a1=name))
         return redirect("dcp:lists")
 
     return render(request, "dcp/lists.html", {
@@ -846,7 +846,7 @@ def _batch_boxes():
 def packing_batches(request):
     """باتشات الشكائر: صفحة فيها خانتين — محلي وتصدير — وكل واحدة بتفتح صفحتها."""
     if not can_manage(request.user):
-        messages.error(request, "باتشات الشكائر لرئيس القسم أو المدير.")
+        messages.error(request, _t("باتشات الشكائر لرئيس القسم أو المدير."))
         return redirect("dcp:home")
     local_rows = _batch_rows(PackingBatch.BATCH_KIND_LOCAL)
     return render(request, "dcp/packing_batches_home.html", {
@@ -861,7 +861,7 @@ def packing_batches(request):
 def packing_batches_export(request):
     """خانة التصدير: باتشات بتتقرا من إخطارات التصدير — عرض بس، مفيش كتابة."""
     if not can_manage(request.user):
-        messages.error(request, "باتشات الشكائر لرئيس القسم أو المدير.")
+        messages.error(request, _t("باتشات الشكائر لرئيس القسم أو المدير."))
         return redirect("dcp:home")
     return render(request, "dcp/packing_batches_export.html", {
         "rows": _export_batch_rows(),
@@ -874,7 +874,7 @@ def packing_batches_local(request):
     """خانة المحلي: لستة الباتشات اللي شيت التعبئة بيختار منها — إضافة وتعديل."""
 
     if not can_manage(request.user):
-        messages.error(request, "باتشات الشكائر لرئيس القسم أو المدير.")
+        messages.error(request, _t("باتشات الشكائر لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 
     kinds = dict(PackingBatch.BATCH_KIND_CHOICES)
@@ -891,8 +891,7 @@ def packing_batches_local(request):
             and action in ("batch", "box_numbers", "stem_edit", "stem_delete")
         ):
             messages.error(
-                request, "خانة التصدير بتتقرا من الإخطارات — مفيش إضافة ولا تعديل فيها."
-            )
+                request, _t("خانة التصدير بتتقرا من الإخطارات — مفيش إضافة ولا تعديل فيها."))
             return redirect("dcp:packing_batches_local")
         posted = [
             (request.POST.get("number_1") or "").strip(),
@@ -900,19 +899,19 @@ def packing_batches_local(request):
         ]
         if action == "box_numbers" and box is not None:
             if any(n and not n.isdigit() for n in posted):
-                messages.error(request, "أرقام الخانة أرقام بس.")
+                messages.error(request, _t("أرقام الخانة أرقام بس."))
             else:
                 box.number_1, box.number_2 = posted
                 box.save(update_fields=["number_1", "number_2", "updated_at"])
-                messages.success(request, f"أرقام {kinds.get(kind, '')} اتحفظت: {' '.join(box.numbers()) or '—'}")
+                messages.success(request, _t("أرقام {a1} اتحفظت: {a2}").format(a1=kinds.get(kind, ''), a2=' '.join(box.numbers()) or '—'))
         elif action == "batch":
             numbers = [n for n in posted if n]
             if not name or not numbers:
-                messages.error(request, "ناقص: بادئة الباتش ورقمه")
+                messages.error(request, _t("ناقص: بادئة الباتش ورقمه"))
             elif not kind:
-                messages.error(request, "النوع مش محدد.")
+                messages.error(request, _t("النوع مش محدد."))
             elif any(not n.isdigit() for n in numbers):
-                messages.error(request, "أرقام الخانة أرقام بس.")
+                messages.error(request, _t("أرقام الخانة أرقام بس."))
             else:
                 # أرقام الخانة بتفضل مكانها، فكل اسم بعد كده بياخدها زي ما هي.
                 box.number_1, box.number_2 = posted
@@ -929,16 +928,15 @@ def packing_batches_local(request):
                     added.append(batch.code)
                 if added:
                     messages.success(
-                        request,
-                        f"اتضاف في {kinds.get(kind, '')}: {' · '.join(added)}",
+                        request, _t("اتضاف في {a1}: {a2}").format(a1=kinds.get(kind, ''), a2=' · '.join(added)),
                     )
                 if skipped:
-                    messages.error(request, f"موجود في اللستة أصلاً: {' · '.join(skipped)}")
+                    messages.error(request, _t("موجود في اللستة أصلاً: {a1}").format(a1=' · '.join(skipped)))
         elif action == "stem_delete":
             stem = (request.POST.get("stem") or "").strip()
             batches = list(PackingBatch.objects.filter(kind=kind, name=stem)) if stem else []
             if not batches:
-                messages.error(request, "الباتش مش موجود.")
+                messages.error(request, _t("الباتش مش موجود."))
             else:
                 codes = [batch.code for batch in batches]
                 # الباتش مربوط بأطنان متعبّية بالنص — بنرفض الحذف بدل ما نسيب صفوف معلّقة.
@@ -959,31 +957,31 @@ def packing_batches_local(request):
                 else:
                     for batch in batches:
                         batch.delete()
-                    messages.success(request, f"الباتش {stem} اتشال من اللستة ({' · '.join(codes)}).")
+                    messages.success(request, _t("الباتش {a1} اتشال من اللستة ({a2}).").format(a1=stem, a2=' · '.join(codes)))
         elif action == "stem_edit":
             old_stem = (request.POST.get("stem") or "").strip()
             new_stem = (request.POST.get("new_stem") or "").strip()
             batches = list(PackingBatch.objects.filter(kind=kind, name=old_stem)) if old_stem else []
             if not batches:
-                messages.error(request, "الباتش مش موجود.")
+                messages.error(request, _t("الباتش مش موجود."))
             elif not new_stem:
-                messages.error(request, "اكتب اسم الباتش.")
+                messages.error(request, _t("اكتب اسم الباتش."))
             else:
                 taken = [
                     batch.code for batch in batches
                     if PackingBatch.code_taken(f"{new_stem}{batch.number}", exclude_pk=batch.pk)
                 ]
                 if taken:
-                    messages.error(request, f"موجود في اللستة أصلاً: {' · '.join(taken)}")
+                    messages.error(request, _t("موجود في اللستة أصلاً: {a1}").format(a1=' · '.join(taken)))
                 elif new_stem == old_stem:
-                    messages.info(request, "مفيش تغيير.")
+                    messages.info(request, _t("مفيش تغيير."))
                 else:
                     codes = []
                     for batch in batches:
                         batch.name = new_stem
                         batch.save(update_fields=["name"])
                         codes.append(batch.code)
-                    messages.success(request, f"الباتش {old_stem} بقى {new_stem}: {' · '.join(codes)}")
+                    messages.success(request, _t("الباتش {a1} بقى {a2}: {a3}").format(a1=old_stem, a2=new_stem, a3=' · '.join(codes)))
         return redirect("dcp:packing_batches_local")
 
     return render(request, "dcp/packing_batches_local.html", {
