@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _t
 from dcp import rotation
 from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport
 
@@ -368,7 +369,7 @@ def store_warehouse(request):
 
     balance_rows = [
         {
-            "label": "بجزات الكنسة",
+            "label": _t("بجزات الكنسة"),
             "source": "مفيش تسجيل لدخول بجزات كنسة المخزن",
             "in_total": 0, "out_total": 0, "balance": 0,
         },
