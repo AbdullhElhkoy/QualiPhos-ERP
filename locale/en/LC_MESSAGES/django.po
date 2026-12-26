@@ -3684,3 +3684,33 @@ msgstr "Prepared {what} against {kind} {number}"
 
 msgid "اتجهّز {what} — {name}"
 msgstr "Prepared {what} — {name}"
+
+msgid "اتسجل إنتاج {a1} بجزة كنسه على وردية {a2}-{a3}."
+msgstr "Recorded {a1} broom bags produced on shift {a2}-{a3}."
+
+msgid "اتسجل تدوير {a1} بجزة كنسه → {a2} بجزة صناعى على وردية {a3}-{a4}."
+msgstr "Recorded converting {a1} broom bags → {a2} industrial bags on shift {a3}-{a4}."
+
+msgid "اتسلّم {a1} بجزة صناعى للمخزن على وردية {a2}-{a3}."
+msgstr "Delivered {a1} industrial bags to the warehouse on shift {a2}-{a3}."
+
+msgid "اتصرف {a1} بجزة لمصنع حمض الفسفوريك من {a2} على وردية {a3}-{a4}."
+msgstr "Issued {a1} bags to the phosphoric acid plant from {a2} on shift {a3}-{a4}."
+
+msgid "اختار المصدر اللي البجزات هتتصرف منه."
+msgstr "Choose the source the bags are issued from."
+
+msgid "الكمية أرقام بس، وأكبر من صفر."
+msgstr "The quantity must be numbers only and greater than zero."
+
+msgid "كمية الكنسه الداخلة وكمية الصناعى الناتجة أرقام بس، وأكبر من صفر."
+msgstr "The broom quantity in and the industrial quantity out must be numbers only and greater than zero."
+
+msgid "مينفعش: المتاح من {a1} {a2} بجزة بس، والكمية المطلوبة {a3}."
+msgstr "Not possible: only {a2} bags are available from {a1}, and the requested quantity is {a3}."
+
+msgid "مينفعش: المتاح من بجزات الصناعى {a1} بجزة بس، والكمية المطلوبة {a2}."
+msgstr "Not possible: only {a1} bags are available from the industrial bags, and the requested quantity is {a2}."
+
+msgid "مينفعش: المتاح من بجزات الكنسه {a1} بجزة بس، والكمية المطلوبة للتدوير {a2}."
+msgstr "Not possible: only {a1} bags are available from the broom bags, and the quantity requested for conversion is {a2}."
