@@ -63,6 +63,11 @@ class Plant(models.Model):
 
     code = models.SlugField(_("الكود"), max_length=20, unique=True)
     name_ar = models.CharField(_("الاسم العربي"), max_length=80)
+    name_en = models.CharField(_("الاسم الإنجليزي"), max_length=80, blank=True)
+    allowed_roles = models.CharField(
+        _("الأدوار المسموحة"), max_length=200, blank=True,
+        help_text=_("أكواد الأدوار مفصولة بفاصلة. فاضي = كل المستخدمين."),
+    )
     is_dcp = models.BooleanField(_("مصنع DCP"), default=False)
     is_active = models.BooleanField(_("مفعّل"), default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -82,6 +87,20 @@ class Plant(models.Model):
     @property
     def is_ready(self):
         return self.is_active
+
+    @property
+    def roles_list(self):
+        """أكواد الأدوار المسموحة — فاضية معناها الكل."""
+        return [part.strip() for part in (self.allowed_roles or "").split(",") if part.strip()]
+
+    def allows(self, user):
+        """هل المستخدم ده يدخل المصنع؟"""
+        if not getattr(user, "is_authenticated", False):
+            return False
+        roles = self.roles_list
+        if not roles or getattr(user, "is_superuser", False):
+            return True
+        return getattr(user, "role", "") in roles
 
 
 class PlantScopedModel(models.Model):
@@ -481,3 +500,213 @@ class CustomerReturn(PlantScopedModel):
         ordering = ["-date", "-id"]
         verbose_name = _("مرتجع عميل")
         verbose_name_plural = _("مرتجعات العملاء")
+
+
+# --------------------------------------------------------------------------
+# إخطارات المبيعات (sales notices)
+# --------------------------------------------------------------------------
+
+SALES_UNITS = [("TO", "طن"), ("KG", "كجم"), ("BAG", "شيكارة")]
+SALES_UNIT_LABELS = dict(SALES_UNITS)
+
+SALES_PALLETS = [("pallets", "رص على بالات"), ("sacks", "رص على شكاير")]
+SALES_PALLET_LABELS = dict(SALES_PALLETS)
+
+
+def trim_decimal(value):
+    """80.00 → «80» و 80.50 → «80.5»."""
+    text = f"{Decimal(value or 0):.2f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
+class SalesNotice(PlantScopedModel):
+    """إخطار مبيعات في المصنع: تصدير أو عميل محلي.
+
+    الرقم مسلسل لوحده لكل نوع داخل المصنع، والنوع والرقم هما الهوية.
+    """
+
+    KIND_EXPORT = "export"
+    KIND_LOCAL = "local"
+    KIND_CHOICES = [(KIND_EXPORT, _("تصدير")), (KIND_LOCAL, _("محلي"))]
+    KIND_LABELS = dict(KIND_CHOICES)
+
+    kind = models.CharField(_("النوع"), max_length=10, choices=KIND_CHOICES)
+    number = models.PositiveIntegerField(_("اخطار رقم"))
+    date = models.DateField(_("التاريخ"), default=timezone.localdate)
+    country = models.CharField(_("الدولة"), max_length=60, blank=True)
+    pi = models.CharField(_("PI"), max_length=40, blank=True)
+    purchase_request = models.CharField(_("طلب شراء"), max_length=60, blank=True)
+    customer_name = models.CharField(_("اسم العميل"), max_length=120)
+    customer_code = models.CharField(_("كود العميل"), max_length=30, blank=True)
+    sales_order = models.CharField(_("امر بيع"), max_length=40, blank=True)
+    packing_code = models.CharField(_("كود التعبئة"), max_length=30, blank=True)
+    packing_desc = models.CharField(_("وصف كود التعبئة"), max_length=160, blank=True)
+    sticker = models.BooleanField(_("الاستيكر"), default=False)
+    sticker_url = models.CharField(_("رابط الاستيكر"), max_length=300, blank=True)
+    pallets = models.CharField(_("البالتات"), max_length=20, blank=True)
+    container_cap = models.CharField(_("سعة الحاوية"), max_length=30, blank=True)
+    sacks = models.CharField(_("الشكاير"), max_length=60, blank=True)
+    bags = models.CharField(_("الباجزات"), max_length=60, blank=True)
+    notes = models.CharField(_("ملاحظات"), max_length=200, blank=True)
+    batch_no = models.CharField(_("Batch No"), max_length=40, blank=True)
+    pro_date = models.CharField(_("Pro Date"), max_length=20, blank=True)
+    exp_date = models.CharField(_("Exp Date"), max_length=20, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_sales_notices", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date", "-number"]
+        unique_together = (("plant", "kind", "number"),)
+        verbose_name = _("إخطار مبيعات")
+        verbose_name_plural = _("إخطارات المبيعات")
+
+    def __str__(self):
+        return f"{self.plant.code} · {self.kind_label} {self.number}"
+
+    @property
+    def kind_label(self):
+        return self.KIND_LABELS.get(self.kind, self.kind)
+
+    @property
+    def total_quantity(self):
+        total = sum((line.quantity for line in self.instalments.all()), Decimal("0"))
+        if total:
+            return total
+        return sum((line.quantity for line in self.items.all()), Decimal("0"))
+
+    @property
+    def quantity_label(self):
+        total = self.total_quantity
+        if not total:
+            return ""
+        first = self.items.first()
+        unit = SALES_UNIT_LABELS.get(first.unit, first.unit) if first else ""
+        return f"{trim_decimal(total)} {unit}".strip()
+
+    @property
+    def pi_label(self):
+        return " · ".join(line.pi for line in self.instalments.all() if line.pi)
+
+    @property
+    def pallets_label(self):
+        return SALES_PALLET_LABELS.get(self.pallets, "")
+
+
+class SalesNoticeItem(PlantScopedModel):
+    """سطر صنف في الإخطار."""
+
+    notice = models.ForeignKey(
+        SalesNotice, on_delete=models.CASCADE, related_name="items", verbose_name=_("الإخطار")
+    )
+    code = models.CharField(_("كود الصنف"), max_length=30, blank=True)
+    name = models.CharField(_("اسم الصنف"), max_length=120)
+    quantity = models.DecimalField(
+        _("الكمية"), max_digits=12, decimal_places=2, default=Decimal("0")
+    )
+    unit = models.CharField(_("الوحدة"), max_length=10, default="TO", choices=SALES_UNITS)
+    note = models.CharField(_("ملاحظات"), max_length=160, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+        verbose_name = _("سطر صنف")
+        verbose_name_plural = _("سطور الأصناف")
+
+    def __str__(self):
+        return f"{self.name} — {trim_decimal(self.quantity)}"
+
+
+class SalesInstalment(PlantScopedModel):
+    """دفعة في الإخطار: PI وباتش وكمية وحاوية وتواريخ لوحدها."""
+
+    notice = models.ForeignKey(
+        SalesNotice, on_delete=models.CASCADE, related_name="instalments", verbose_name=_("الإخطار")
+    )
+    pi = models.CharField(_("PI"), max_length=40, blank=True)
+    batch_no = models.CharField(_("الباتش"), max_length=40, blank=True)
+    quantity = models.DecimalField(
+        _("الكمية (طن)"), max_digits=12, decimal_places=2, default=Decimal("0")
+    )
+    bags = models.CharField(_("الباجزات"), max_length=60, blank=True)
+    sacks = models.CharField(_("الشكاير"), max_length=60, blank=True)
+    pallets = models.CharField(_("البالتات"), max_length=20, blank=True)
+    container_cap = models.CharField(_("سعة الحاوية"), max_length=30, blank=True)
+    pro_date = models.CharField(_("Pro Date"), max_length=20, blank=True)
+    exp_date = models.CharField(_("Exp Date"), max_length=20, blank=True)
+    note = models.CharField(_("ملاحظات"), max_length=160, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+        verbose_name = _("دفعة")
+        verbose_name_plural = _("الدفعات")
+
+    def __str__(self):
+        return f"{self.pi or '—'} · {self.batch_no or '—'}"
+
+    @property
+    def quantity_label(self):
+        return trim_decimal(self.quantity)
+
+    @property
+    def pallets_label(self):
+        return SALES_PALLET_LABELS.get(self.pallets, "")
+
+
+class SalesChange(PlantScopedModel):
+    """إشعار تغيير في الإخطارات — بيوصل لكل مستخدمي المصنع."""
+
+    KIND_ADD = "add"
+    KIND_EDIT = "edit"
+    KIND_CHOICES = [(KIND_ADD, _("اضافة")), (KIND_EDIT, _("تعديل"))]
+
+    kind = models.CharField(_("نوع التغيير"), max_length=10, choices=KIND_CHOICES)
+    notice = models.ForeignKey(
+        SalesNotice, null=True, blank=True, on_delete=models.CASCADE,
+        related_name="changes", verbose_name=_("الإخطار"),
+    )
+    title = models.CharField(_("العنوان"), max_length=160)
+    customer = models.CharField(_("العميل"), max_length=120, blank=True)
+    item_summary = models.CharField(_("الصنف والكمية"), max_length=160, blank=True)
+    change_summary = models.CharField(_("اللي اتغير"), max_length=400, blank=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_sales_changes", verbose_name=_("اللي عمل التغيير"),
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = _("إشعار مبيعات")
+        verbose_name_plural = _("إشعارات المبيعات")
+
+    def __str__(self):
+        return f"{self.get_kind_display()} — {self.title}"
+
+    @property
+    def actor_label(self):
+        if not self.actor:
+            return ""
+        return self.actor.get_full_name() or self.actor.username
+
+
+class SalesChangeSeen(models.Model):
+    """قفل الإشعار لمستخدم واحد."""
+
+    change = models.ForeignKey(
+        SalesChange, on_delete=models.CASCADE, related_name="seen_by", verbose_name=_("الإشعار")
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="gcc_sales_seen", verbose_name=_("المستخدم"),
+    )
+    seen_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = (("change", "user"),)
+        verbose_name = _("إشعار مقروء")
+        verbose_name_plural = _("إشعارات مقروءة")

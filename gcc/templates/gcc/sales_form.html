@@ -1,0 +1,114 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% if is_edit %}{% translate "تعديل إخطار" %}{% else %}{% translate "إخطار جديد" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{% if is_edit %}{% translate "تعديل" %} {{ kind_label }} {{ form.number }}{% else %}{% translate "إخطار" %} {{ kind_label }} {% translate "جديد" %}{% endif %}</h1>
+  </div>
+  <div class="dcp-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:sales_list' plant.code kind %}">{% translate "رجوع" %}</a>
+  </div>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <section class="dcp-card">
+    <h2 class="dcp-card__title">{% translate "راس الإخطار" %}</h2>
+    <div class="dcp-form-row">
+      <label>{% translate "اخطار رقم" %} <input name="number" inputmode="numeric" size="6" value="{{ form.number }}" required></label>
+      <label>{% translate "التاريخ" %} <input name="date" type="date" value="{{ form.date }}" required></label>
+      {% if kind == "export" %}<label>{% translate "الدولة" %} <input name="country" size="10" value="{{ form.country }}"></label>{% endif %}
+      <label>{% translate "طلب شراء" %} <input name="purchase_request" size="10" value="{{ form.purchase_request }}"></label>
+      <label>{% translate "اسم العميل" %} <input name="customer_name" size="16" value="{{ form.customer_name }}" required></label>
+    </div>
+    <div class="dcp-form-row">
+      <label>{% translate "كود العميل" %} <input name="customer_code" size="8" value="{{ form.customer_code }}"></label>
+      <label>{% translate "امر بيع" %} <input name="sales_order" size="10" value="{{ form.sales_order }}"></label>
+      <label>{% translate "كود التعبئة" %} <input name="packing_code" size="8" value="{{ form.packing_code }}"></label>
+      <label>{% translate "وصف كود التعبئة" %} <input name="packing_desc" size="16" value="{{ form.packing_desc }}"></label>
+      <label>{% translate "البالتات" %}
+        <select name="pallets">
+          <option value="">—</option>
+          {% for value, label in pallets %}
+            <option value="{{ value }}" {% if form.pallets == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="dcp-form-row">
+      <label>{% translate "الاستيكر" %}
+        <select name="sticker">
+          <option value="0" {% if not form.sticker %}selected{% endif %}>{% translate "لا يوجد" %}</option>
+          <option value="1" {% if form.sticker %}selected{% endif %}>{% translate "يوجد" %}</option>
+        </select>
+      </label>
+      <label>{% translate "رابط الاستيكر" %} <input name="sticker_url" size="24" value="{{ form.sticker_url }}"></label>
+      <label>{% translate "ملاحظات" %} <input name="notes" size="24" value="{{ form.notes }}"></label>
+    </div>
+  </section>
+  <section class="dcp-card">
+    <h2 class="dcp-card__title">{% translate "الأصناف" %}</h2>
+    <table class="pk">
+      <thead><tr>
+        <th>{% translate "كود الصنف" %}</th><th>{% translate "الكمية" %}</th>
+        <th>{% translate "الوحدة" %}</th><th>{% translate "ملاحظات" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in form.items %}
+        <tr>
+          <td><input name="item_code" size="10" value="{{ row.code }}"></td>
+          <td><input name="item_qty" inputmode="decimal" size="6" value="{{ row.quantity }}"></td>
+          <td>
+            <select name="item_unit">
+              {% for value, label in units %}
+                <option value="{{ value }}" {% if row.unit == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><input name="item_note" size="14" value="{{ row.note }}"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="dcp-card">
+    <h2 class="dcp-card__title">{% translate "الدفعات" %}</h2>
+    <table class="pk">
+      <thead><tr>
+        <th>PI</th><th>{% translate "الباتش" %}</th><th>{% translate "الكمية (طن)" %}</th>
+        <th>{% translate "الباجزات" %}</th><th>{% translate "الشكاير" %}</th>
+        <th>{% translate "البالتات" %}</th>{% if kind == "export" %}<th>{% translate "سعة الحاوية" %}</th>{% endif %}
+        <th>Pro Date</th><th>Exp Date</th><th>{% translate "ملاحظات" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in form.instalments %}
+        <tr>
+          <td><input name="inst_pi" size="6" value="{{ row.pi }}"></td>
+          <td><input name="inst_batch" size="6" value="{{ row.batch_no }}"></td>
+          <td><input name="inst_qty" inputmode="decimal" size="6" value="{{ row.quantity }}"></td>
+          <td><input name="inst_bags" size="6" value="{{ row.bags }}"></td>
+          <td><input name="inst_sacks" size="6" value="{{ row.sacks }}"></td>
+          <td>
+            <select name="inst_pallets">
+              <option value="">—</option>
+              {% for value, label in pallets %}
+                <option value="{{ value }}" {% if row.pallets == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          {% if kind == "export" %}<td><input name="inst_container" size="5" value="{{ row.container_cap }}"></td>{% endif %}
+          <td><input name="inst_pro" size="6" value="{{ row.pro_date }}"></td>
+          <td><input name="inst_exp" size="6" value="{{ row.exp_date }}"></td>
+          <td><input name="inst_note" size="8" value="{{ row.note }}"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="dcp-sub">{% translate "الحد الأقصى 10 دفعات، والباتش مطلوب في كل دفعة." %}</p>
+  </section>
+  <div class="dcp-actions">
+    <button class="dcp-btn" type="submit">{% translate "حفظ" %}</button>
+  </div>
+</form>
+{% endblock %}

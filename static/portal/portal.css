@@ -1,0 +1,62 @@
+/* محتوى بوابة المصانع — تصميم صاحبه (qualiphos-home) بمقاساته وألوانه،
+   تحت شريط التطبيق نفسه. كل القواعد محصورة في .qp-home عشان متلمسش الشريط. */
+
+@font-face{font-family:'Plex Arabic';src:url('../fonts/plex-arabic-400.woff2') format('woff2');font-weight:400;font-display:swap;}
+@font-face{font-family:'Plex Arabic';src:url('../fonts/plex-arabic-500.woff2') format('woff2');font-weight:500;font-display:swap;}
+@font-face{font-family:'Plex Arabic';src:url('../fonts/plex-arabic-600.woff2') format('woff2');font-weight:600;font-display:swap;}
+@font-face{font-family:'Plex Arabic';src:url('../fonts/plex-arabic-700.woff2') format('woff2');font-weight:700;font-display:swap;}
+@font-face{font-family:'Plex Arabic Latin';src:url('../fonts/plex-latin-400.woff2') format('woff2');font-weight:400;font-display:swap;}
+@font-face{font-family:'Plex Arabic Latin';src:url('../fonts/plex-latin-600.woff2') format('woff2');font-weight:600;font-display:swap;}
+
+/* الصفحة كلها بلون التصميم، والمحتوى بعرض 1120 زي ما رسم */
+body:has(.qp-home){
+  --qp-bg:#f4faf7;--qp-surf:#fff;--qp-ink:#0b3d2e;--qp-mute:#52685f;
+  --qp-brand:#0f5c40;--qp-leaf:#8fc13e;--qp-soft:#dcf5e4;
+  background:var(--qp-bg);
+}
+html[data-theme="dark"] body:has(.qp-home){
+  --qp-bg:#07140f;--qp-surf:#0e2119;--qp-ink:#e8f5ee;--qp-mute:#a6bdb2;
+  --qp-brand:#8fd5ae;--qp-soft:#163a2a;
+}
+body:has(.qp-home) .dcp-main{padding:0;max-inline-size:none}
+.qp-home{
+  font-family:"Plex Arabic","Plex Arabic Latin",system-ui,sans-serif;
+  background:var(--qp-bg);color:var(--qp-ink);
+  padding:14px 16px 32px;
+}
+.qp-home .inner{max-inline-size:1120px;margin-inline:auto}
+.qp-home *{box-sizing:border-box}
+.qp-home .who{color:var(--qp-mute);font-size:.9rem;margin:0 0 12px}
+.qp-home .hero{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:24px;min-height:260px;border-radius:22px;overflow:hidden;padding:24px;color:#fff;background:#0a4a33 url('/static/branding/evergrow/hero-factory.png') center/cover no-repeat}
+.qp-home .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to left,#0a4a33 45%,#0a4a3300 80%)}
+.qp-home .hero>*{position:relative;z-index:1}
+@media(min-width:701px){
+  .qp-home .hero{direction:rtl;justify-content:flex-start;min-height:300px;background:#0a4a33 url('/static/branding/evergrow/hero-factory.png') left center/62% 100% no-repeat}
+  .qp-home .hero::before{background:linear-gradient(to right,#0a4a3300 38%,#0a4a33 60%)}
+  .qp-home .hero img{order:-1}
+  .qp-home .hero div{flex:none;width:44%;margin:0}
+  .qp-home .hero div>*{unicode-bidi:plaintext}
+}
+.qp-home .hero div{text-align:center;max-width:520px}
+.qp-home .date{display:inline-block;border:1px solid #ffffff55;border-radius:99px;padding:4px 16px;font-size:.85rem}
+.qp-home h1{font-size:clamp(1.5rem,4vw,2.4rem);margin:12px 0 6px;color:#fff;font-weight:700}
+.qp-home .hero p{margin:0;font-size:1rem}
+.qp-home .hero img{width:150px;height:150px;border-radius:50%;object-fit:cover;background:#fff;border:6px solid #ffffffaa}
+.qp-home .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:22px}
+.qp-home .card{display:flex;align-items:center;gap:18px;padding:24px;background:var(--qp-surf);border-radius:16px;border-bottom:6px solid var(--qp-brand);text-decoration:none;color:inherit;box-shadow:0 4px 18px #0f5c401a}
+.qp-home .card:hover{border-bottom-color:var(--qp-leaf)}
+.qp-home .ic{flex:none;width:76px;height:76px;border-radius:50%;background:var(--qp-soft);display:grid;place-items:center}
+.qp-home .ic svg{width:44px;height:44px;fill:var(--qp-brand)}
+.qp-home .card b{display:block;font-size:1.7rem}
+.qp-home .card b.adm{font-size:1.2rem}
+.qp-home small{color:var(--qp-mute);font-size:.95rem}
+.qp-home a:focus-visible{outline:3px solid var(--qp-leaf);outline-offset:2px}
+@media(max-width:700px){
+  .qp-home{padding:12px 12px 24px;border-radius:14px}
+  .qp-home .grid{grid-template-columns:1fr}
+  .qp-home .hero img{display:none}
+  .qp-home .hero,.qp-home [dir=ltr] .hero{justify-content:center;min-height:210px}
+  .qp-home .hero::before,.qp-home [dir=ltr] .hero::before{background:#0a4a33d9}
+}
+/* تذييل DCP مكتوب عليه «مصنع DCP» — مش مكانه في بوابة الموقع */
+body:has(.qp-home) .dcp-foot{display:none}

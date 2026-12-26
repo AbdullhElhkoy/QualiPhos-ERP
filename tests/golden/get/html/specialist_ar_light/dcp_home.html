@@ -23,6 +23,11 @@
   <div class="dcp-top__inner">
     <div class="dcp-top__lead">
     
+    <button type="button" class="dcp-back" aria-label="رجوع"
+            onclick="if (history.length > 1) { history.back(); } else { location.href='/'; }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    
     <a class="dcp-brand" href="/">
       <img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW">
       <span class="dcp-brand__name">QualiPhos ERP</span>
@@ -36,22 +41,23 @@
     </form>
     <a class="dcp-bell dcp-chat-link" href="/chat/" aria-label="الشات">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span class="dcp-bell__badge">1</span>
+      
     </a>
     <a class="dcp-bell" href="/activity/" aria-label="سجل النشاط">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </a>
     <form class="dcp-lang" method="post" action="/i18n/setlang/">
       <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-      <input type="hidden" name="next" value="/">
-      <button type="submit" name="language" value="en" aria-pressed="false">EN</button>
-      <button type="submit" name="language" value="ar" aria-pressed="true">عربي</button>
+      <input type="hidden" name="next" value="/dcp/">
+      
+      <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+      
     </form>
     <div class="dcp-user">
       <a class="dcp-avatar" href="/account/password/" title="تغيير كلمة السر">
         <span aria-hidden="true">أ</span>
       </a>
-      <a class="dcp-user__name" href="/account/password/" title="تغيير كلمة السر">أدمن النظام</a>
+      <a class="dcp-user__name" href="/account/password/" title="تغيير كلمة السر">أخصائي أ</a>
       <button type="button" class="dcp-theme" id="theme-toggle"
               aria-label="تبديل الثيم" title="تبديل الثيم"
               data-theme-url="/theme/">
@@ -111,7 +117,7 @@
         <a class="dcp-crumb" href="/">مصنع DCP</a>
       
         <span class="dcp-crumb__sep">›</span>
-        <span class="dcp-crumb is-here">الرئيسية</span>
+        <span class="dcp-crumb is-here">dcp</span>
       
     </div>
   </div>
@@ -215,68 +221,100 @@
   </a>
 
   
-  <a class="dcp-card-tile" href="/reasons/">
+  <div class="dcp-card-tile dcp-card-tile--locked">
     <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M4.5 5.5h15M4.5 12h15M4.5 18.5h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
     </span>
     <span class="dcp-card-tile__body">
-      <span class="dcp-card-tile__title">الأسباب <span class="dcp-card-tile__pill">6</span></span>
-      <span class="dcp-card-tile__hint">أسباب R-C و W-C، والأسباب الفيزيائية والإشراف</span>
+      <span class="dcp-card-tile__title">الأسباب</span>
+      <span class="dcp-card-tile__hint">لرئيس القسم والمدير</span>
     </span>
-    <svg class="dcp-card-tile__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-
-  <a class="dcp-card-tile" href="/packing/batches/">
+  </div>
+  <div class="dcp-card-tile dcp-card-tile--locked">
     <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M4.5 7.5h15v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 7.5V5.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M4.5 12.5h15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-    </span>
-    <span class="dcp-card-tile__body">
-      <span class="dcp-card-tile__title">باتشات الشكائر</span>
-      <span class="dcp-card-tile__hint">لستة الباتشات اللي شيت التعبئة بيختار منها — إضافة وتعديل.</span>
-    </span>
-    <svg class="dcp-card-tile__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-
-  <a class="dcp-card-tile" href="/cnumber/">
-    <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12.3-4.6M19 12a7 7 0 0 1-12.3 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17.6 3.6v4h-4M6.4 20.4v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
-    <span class="dcp-card-tile__body">
-      <span class="dcp-card-tile__title">ترقيم رقم C <span class="dcp-card-tile__pill">12C</span></span>
-      <span class="dcp-card-tile__hint">الرقم الحالي، ورقم البداية، وكل كام طن يزيد</span>
-    </span>
-    <svg class="dcp-card-tile__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-
-  
-  <a class="dcp-card-tile" href="/users/">
-    <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.5 5.4a3.4 3.4 0 0 1 0 6.2M18 14.9c2 .8 3.2 2.6 3.2 5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
     </span>
     <span class="dcp-card-tile__body">
       <span class="dcp-card-tile__title">المستخدمين</span>
-      <span class="dcp-card-tile__hint">المستخدمين والأدوار وصلاحيات المدير والإشراف</span>
+      <span class="dcp-card-tile__hint">لرئيس القسم والمدير</span>
     </span>
-    <svg class="dcp-card-tile__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-  
-
-  <a class="dcp-card-tile" href="/sales-orders/">
+  </div>
+  <div class="dcp-card-tile dcp-card-tile--locked">
     <span class="dcp-card-tile__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
     </span>
     <span class="dcp-card-tile__body">
       <span class="dcp-card-tile__title">إخطارات المبيعات</span>
-      <span class="dcp-card-tile__hint">إخطارات التصدير والعملاء المحليين</span>
+      <span class="dcp-card-tile__hint">لرئيس القسم والمدير</span>
     </span>
-    <svg class="dcp-card-tile__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
+  </div>
   
 </nav>
 
 
 </main>
 
+
+<div class="sales-notice" id="sales-notice"
+     data-ids="1"
+     data-seen-url="/sales/notices/seen/"
+     data-csrf="<CSRF>">
+  <div class="sales-notice__card" role="dialog" aria-modal="true" aria-labelledby="sales-notice-title">
+    <div class="sales-notice__top">
+      <span class="sales-notice__tag">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        إشعارات جديدة
+      </span>
+      <span class="sales-notice__count">1 تغيير</span>
+    </div>
+    <h2 class="sales-notice__title" id="sales-notice-title">التغييرات اللي حصلت وانت مش فاتح</h2>
+    <div class="sales-notice__list">
+      
+      <div class="sales-notice__item">
+        <div class="sales-notice__item-top">
+          <span class="sales-notice__item-title"><span class="sales-notice__kind sales-notice__kind--add">اضافة</span>إخطار تصدير 1</span>
+          <span class="sales-notice__time">8:00 AM</span>
+        </div>
+        <div class="sales-notice__body">شركة أكمي · 80 طن</div>
+        <div class="sales-notice__body">إضافة إخطار</div>
+        <div class="sales-notice__who">بواسطة مشرف إخطارات</div>
+      </div>
+      
+    </div>
+    <div class="sales-notice__foot">
+      <button class="dcp-btn dcp-btn--primary" type="button" id="sales-notice-ok" disabled>تم</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('sales-notice');
+  if (!box) return;
+  var ok = document.getElementById('sales-notice-ok');
+  var left = 20;
+  function paint() {
+    ok.textContent = left > 0 ? 'تم (' + left + ')' : 'تم';
+    ok.disabled = left > 0;
+  }
+  paint();
+  var timer = setInterval(function () {
+    left -= 1;
+    paint();
+    if (left <= 0) { clearInterval(timer); }
+  }, 1000);
+  ok.addEventListener('click', function () {
+    if (left > 0) return;
+    var body = new FormData();
+    body.append('ids', box.dataset.ids);
+    fetch(box.dataset.seenUrl, {
+      method: 'POST',
+      body: body,
+      headers: { 'X-CSRFToken': box.dataset.csrf, 'X-Requested-With': 'fetch' },
+      credentials: 'same-origin'
+    }).catch(function () {}).then(function () { box.remove(); });
+  });
+})();
+</script>
 
 
 

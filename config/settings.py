@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "accounts",
     "dcp",
     "gcc",
+    "portal",
 ]
 
 MIDDLEWARE = [

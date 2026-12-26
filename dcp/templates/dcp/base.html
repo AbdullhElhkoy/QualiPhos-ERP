@@ -49,8 +49,11 @@
     <form class="dcp-lang" method="post" action="{% url 'set_language' %}">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" name="language" value="en" aria-pressed="{% if ui_lang == 'en' %}true{% else %}false{% endif %}">EN</button>
-      <button type="submit" name="language" value="ar" aria-pressed="{% if ui_lang == 'ar' %}true{% else %}false{% endif %}">{% translate "عربي" %}</button>
+      {% if ui_lang == "en" %}
+      <button type="submit" name="language" value="ar" lang="ar" title="التبديل إلى العربية" aria-label="التبديل إلى العربية">عربي</button>
+      {% else %}
+      <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+      {% endif %}
     </form>
     <div class="dcp-user">
       <a class="dcp-avatar" href="{% url 'accounts:own_password' %}" title="{% translate "تغيير كلمة السر" %}">

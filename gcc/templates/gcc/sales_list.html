@@ -1,0 +1,48 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{{ kind_label }}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{% translate "إخطارات" %} {{ kind_label }}</h1>
+    <p class="dcp-sub">{{ rows|length }} {% translate "إخطار" %}</p>
+  </div>
+  <div class="dcp-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:sales_home' plant.code %}">{% translate "الإخطارات" %}</a>
+    {% if can_write %}
+      <a class="dcp-btn" href="{% url 'gcc:sales_new' plant.code kind %}">{% translate "جديد" %}</a>
+    {% endif %}
+  </div>
+</div>
+<section class="dcp-card">
+  <table class="pk">
+    <thead><tr>
+      <th>{% translate "اخطار رقم" %}</th><th>{% translate "التاريخ" %}</th>
+      <th>{% translate "اسم العميل" %}</th><th>{% translate "PI" %}</th>
+      <th>{% translate "الباتش" %}</th><th class="num">{% translate "الكمية" %}</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td><a href="{% url 'gcc:sales_view' plant.code row.pk %}">{{ row.number }}</a></td>
+        <td>{{ row.date|date:"d/m/Y" }}</td>
+        <td>{{ row.customer_name }}</td>
+        <td>{{ row.pi_label|default:"—" }}</td>
+        <td>{{ row.batch_no|default:"—" }}</td>
+        <td class="num">{{ row.quantity_label|default:"—" }}</td>
+        <td class="num">
+          <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:sales_print' plant.code row.pk %}">{% translate "طباعة" %}</a>
+          {% if can_write %}
+            <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:sales_edit' plant.code row.pk %}">{% translate "تعديل" %}</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">{% translate "مفيش إخطارات مسجلة لسه." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

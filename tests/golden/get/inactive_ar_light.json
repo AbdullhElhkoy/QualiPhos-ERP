@@ -135,6 +135,14 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "chooser": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "church_acid_issue": {
   "content_type": "text/html",
   "cookies": [],
@@ -244,6 +252,14 @@
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/entry/return-customers/1/edit/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "dcp_home": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/dcp/",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
@@ -364,14 +380,6 @@
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/entry/sacks/",
-  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "status": 302
- },
- "home": {
-  "content_type": "text/html",
-  "cookies": [],
-  "length": 0,
-  "location": "/login/?next=/",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },

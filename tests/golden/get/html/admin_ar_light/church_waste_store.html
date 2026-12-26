@@ -158,8 +158,9 @@
     <form class="dcp-lang" method="post" action="/i18n/setlang/">
       <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
       <input type="hidden" name="next" value="/entry/church-production/waste-store/">
-      <button type="submit" name="language" value="en" aria-pressed="false">EN</button>
-      <button type="submit" name="language" value="ar" aria-pressed="true">عربي</button>
+      
+      <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+      
     </form>
     <div class="dcp-user">
       <a class="dcp-avatar" href="/account/password/" title="تغيير كلمة السر">
