@@ -58,8 +58,8 @@ DCP = PlantEntry(
 # المستخدمين: مش مصنع، بس كارت في نفس الصفحة، وللأدمن بس.
 USERS = PlantEntry(
     code="users",
-    name_ar="المستخدمين",
-    name_en="Users",
+    name_ar="إدارة المستخدمين والصلاحيات",
+    name_en="User management and permissions",
     prefix="/users/",
     home="accounts:users",
     roles=("admin",),
