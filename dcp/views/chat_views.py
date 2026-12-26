@@ -173,7 +173,15 @@ def _activity_stream(limit=240):
         add(notice.created_at, "sales", notice.actor, "عدّل", notice.title,
             notice.change_summary or notice.customer, "")
 
-    items.sort(key=lambda item: item["when"], reverse=True)
+    # الوقت الأول، وبعده مفتاح تاني ثابت — من غير كسر تعادل الصفوف اللي
+    # ليها نفس الوقت بتطلع بترتيب الجهة، وصفحة الـ30 صف بتختلف من محرك للتاني.
+    items.sort(
+        key=lambda item: (
+            item["when"], item["section"], item["actor_label"],
+            item["verb"], item["object_text"], item["detail"],
+        ),
+        reverse=True,
+    )
     return items[:limit]
 
 
