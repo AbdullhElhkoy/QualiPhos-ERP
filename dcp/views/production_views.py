@@ -323,14 +323,14 @@ def _save_all_bags(request):
 def all_bags(request):
     """كل البجزات: شيت واحد بكل بجزات المصنع، بنفس شكل «بجزات الوردية».
 
-    من غير فلتر: كل اللي اتسجل من الأحدث للأقدم. صف العينة الممثلة فوق
+    من غير فلتر: كل اللي اتسجل من الأقدم للأحدث. صف العينة الممثلة فوق
     بجزاتها بتحاليلها ونتيجتها وملاحظتها الكيميائية، وكل بجزة صف لوحدها
     بعلاماتها وارتفاعها وملاحظاتها. الاتجاه واحد: العينة ← البجزات.
     """
     if request.method == "POST":
         return _save_all_bags(request)
 
-    qs = Bag.objects.select_related("report", "cycle", "group").order_by("-created_at", "-number")
+    qs = Bag.objects.select_related("report", "cycle", "group").order_by("created_at", "number")
     totals = qs.aggregate(count=Count("id"), kg=Sum("weight_kg"))
     page = Paginator(qs, ALL_BAGS_PER_PAGE).get_page(request.GET.get("page"))
     page_bags = list(page.object_list)
