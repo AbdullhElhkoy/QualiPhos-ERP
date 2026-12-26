@@ -14,7 +14,7 @@
 <div class="dcp-tiles dcp-tiles--entries">
   {% for section in sections %}
   <a class="dcp-tile" href="{% url 'dcp:preparation_section' section.key %}">
-    <h2 class="dcp-tile__title">{{ section.name }}</h2>
+    <h2 class="dcp-tile__title">{{ section.label }}</h2>
     <p class="dcp-tile__hint">{{ section.count }} {% translate "طن متجهّز" %}</p>
   </a>
   {% endfor %}

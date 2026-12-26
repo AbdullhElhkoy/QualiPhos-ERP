@@ -168,9 +168,9 @@ def reasons(request):
 
     return render(request, "dcp/reasons.html", {
         "groups": [
-            ("أسباب الأحمر (R-C)", Reason.objects.filter(kind=Reason.KIND_R).order_by("code")),
-            ("أسباب الأبيض (W-C)", Reason.objects.filter(kind=Reason.KIND_W).order_by("code")),
-            ("أسباب فيزيائية", Reason.objects.filter(kind=Reason.KIND_PHYS).order_by("code")),
+            (_t("أسباب الأحمر (R-C)"), Reason.objects.filter(kind=Reason.KIND_R).order_by("code")),
+            (_t("أسباب الأبيض (W-C)"), Reason.objects.filter(kind=Reason.KIND_W).order_by("code")),
+            (_t("أسباب فيزيائية"), Reason.objects.filter(kind=Reason.KIND_PHYS).order_by("code")),
         ],
         "kind_choices": Reason.KIND_CHOICES,
         "can_manage": can_manage(request.user),

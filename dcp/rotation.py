@@ -145,10 +145,10 @@ def window_text(user, report):
     يقول «اتقفلت» وهو لسه بيعدّل عادي.
     """
     if getattr(user, "can_manage", False):
-        return "التعديل متاح لحسابك في أي وقت."
+        return gettext("التعديل متاح لحسابك في أي وقت.")
     deadline = deadline_for(user, report)
     if deadline is None:
-        return "الوقت مش معروف."
+        return gettext("الوقت مش معروف.")
     local = timezone.localtime(deadline)
     now = timezone.now()
     if now > deadline:

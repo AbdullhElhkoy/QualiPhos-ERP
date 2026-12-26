@@ -525,7 +525,7 @@ def sales_home(request):
         "export_count": SalesNotification.objects.filter(kind="export").count(),
         "local_count": SalesNotification.objects.filter(kind="local").count(),
         "can_edit_notice": _sales_edit_perm(request.user),
-        "kinds": SALES_KINDS,
+        "kinds": [(key, _t(label)) for key, label in SALES_KINDS],
     })
 
 

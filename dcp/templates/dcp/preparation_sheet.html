@@ -1,6 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
-{% block title %}{{ info.name }}{% endblock %}
+{% block title %}{{ info.label }}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
 {% include "dcp/_dv_style.html" %}
@@ -40,7 +40,7 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
-    <h1 class="dcp-h1">{{ info.name }}</h1>
+    <h1 class="dcp-h1">{{ info.label }}</h1>
     {% if info.notice %}
     <p class="dcp-sub">{% translate "رقم الإخطار ورقم الـ PI فوق مرة واحدة، والأرقام تحت في الشيت. كل الأرقام اللي هتتحفظ في المرة دي على نفس الدفعة." %}</p>
     {% else %}
@@ -123,7 +123,7 @@
       </tbody>
     </table>
   </div>
-  <p class="pk-hint">{{ info.hint }}</p>
+  <p class="pk-hint">{{ info.hint_label }}</p>
   <div class="dcp-actions">
     <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "احفظ التجهيز" %}</button>
   </div>

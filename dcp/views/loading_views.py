@@ -28,7 +28,7 @@ LOADING_SECTION_LIST = [
 @login_required(login_url="dcp:login")
 def loading_hub(request):
     """قائمة التحميل: الستة أقسام، كل واحد صفحة لوحده."""
-    return render(request, "dcp/loading_hub.html", {"sections": LOADING_SECTION_LIST})
+    return render(request, "dcp/loading_hub.html", {"sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST]})
 
 
 
@@ -193,7 +193,7 @@ def loading_bags_export(request):
             "instalments": lines_out,
         }
     return render(request, "dcp/loading_bags_export.html", {
-        "section_name": dict(LOADING_SECTION_LIST)["bags-export"],
+        "section_name": _t(dict(LOADING_SECTION_LIST)["bags-export"]),
         "notice_json": json.dumps(notices, ensure_ascii=False),
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
         "specialist_name": _person_name(request.user),
@@ -374,7 +374,7 @@ def loading_sacks_export(request):
             "instalments": lines_out,
         }
     return render(request, "dcp/loading_sacks_export.html", {
-        "section_name": dict(LOADING_SECTION_LIST)["sacks-export"],
+        "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-export"]),
         "notice_json": json.dumps(notices, ensure_ascii=False),
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
         "specialist_name": _person_name(request.user),
@@ -525,7 +525,7 @@ def loading_sacks_local(request):
 
     prepared, totals = _local_prepared("sacks_local")
     return render(request, "dcp/loading_sacks_local.html", {
-        "section_name": dict(LOADING_SECTION_LIST)["sacks-local"],
+        "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-local"]),
         "customers": Customer.objects.filter(is_active=True).order_by("name"),
         "kinds": LOCAL_LOADING_KINDS,
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
@@ -687,7 +687,7 @@ def loading_bags_local(request):
         for bag in _loading_eligible_bags()
     ]
     return render(request, "dcp/loading_bags_local.html", {
-        "section_name": dict(LOADING_SECTION_LIST)["bags-local"],
+        "section_name": _t(dict(LOADING_SECTION_LIST)["bags-local"]),
         "customers": Customer.objects.filter(is_active=True).order_by("name"),
         "kinds": LOCAL_LOADING_KINDS,
         "eligible_json": json.dumps(eligible_rows, ensure_ascii=False),
@@ -829,7 +829,7 @@ def loading_bulk(request):
         for bag in _loading_eligible_bags()
     ]
     return render(request, "dcp/loading_bulk.html", {
-        "section_name": dict(LOADING_SECTION_LIST)["bulk-export"],
+        "section_name": _t(dict(LOADING_SECTION_LIST)["bulk-export"]),
         "notices": _export_notice_options(),
         "eligible_json": json.dumps(eligible_rows, ensure_ascii=False),
         "eligible_count": len(eligible_rows),
@@ -844,7 +844,7 @@ def loading_bulk(request):
 @login_required(login_url="dcp:login")
 def loading_section(request, section):
     """قسم تحميل: العنوان بس، لحد ما حقوله تتحدد."""
-    name = dict(LOADING_SECTION_LIST).get(section)
+    name = _t(dict(LOADING_SECTION_LIST).get(section) or "")
     if name is None:
         messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:loading")

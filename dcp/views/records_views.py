@@ -10,7 +10,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext as _t
+from django.utils.translation import gettext as _t, gettext_lazy as _l
 from dcp import pdf, rotation
 from dcp import exports
 from dcp.models import CustomerReturn, Delivery, ExportBagsLoading, Preparation, SackGroup, WarehouseReturn, PREPARATION_SECTIONS, SHIFT_CHOICES, Bag, DcpReport, trim_decimal
@@ -24,8 +24,8 @@ RECORD_FILTER_VIEWS = [
     ("B", "B"),
     ("C", "C"),
     ("D", "D"),
-    ("current", _t("الشيفت الحالي")),
-    ("day", _t("اليوم كله")),
+    ("current", _l("الشيفت الحالي")),
+    ("day", _l("اليوم كله")),
 ]
 
 
@@ -273,7 +273,7 @@ def _records_rows(section, flt):
 def records_hub(request):
     """البيانات المسجلة: نفس سبعة أقسام الإدخال، وكل قسم بيعرض اللي اتسجل فيه."""
     return render(request, "dcp/records_hub.html", {
-        "sections": RECORD_SECTION_LIST,
+        "sections": [(key, _t(label)) for key, label in RECORD_SECTION_LIST],
         "day": _day_shift(),
         "flt": _records_filter(request),
         "filter_action": reverse("dcp:records"),
@@ -354,7 +354,7 @@ def records_section(request, section):
     flt = _records_filter(request)
     if section == "loading":
         return render(request, "dcp/records_loading_hub.html", {
-            "sections": LOADING_SECTION_LIST,
+            "sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST],
             "day": _day_shift(),
             "flt": flt,
             "filter_action": reverse("dcp:records_section", kwargs={"section": "loading"}),
@@ -378,7 +378,7 @@ def records_section(request, section):
                 continue
             blocks.append({"report": report, "rows": grid_rows, "orphans": orphans})
         return render(request, "dcp/records_production.html", {
-            "section_name": name,
+            "section_name": _t(name),
             "section": section,
             "day": _day_shift(),
             "flt": flt,
@@ -393,7 +393,7 @@ def records_section(request, section):
 
     columns, rows, empty = _records_rows(section, flt)
     return render(request, "dcp/records_section.html", {
-        "section_name": name,
+        "section_name": _t(name),
         "section": section,
         "day": _day_shift(),
         "flt": flt,
@@ -413,7 +413,7 @@ def records_section(request, section):
 @login_required(login_url="dcp:login")
 def records_loading_section(request, section):
     """قسم من أقسام قائمة التحميل في البيانات المسجلة."""
-    name = dict(LOADING_SECTION_LIST).get(section)
+    name = _t(dict(LOADING_SECTION_LIST).get(section) or "")
     if name is None:
         messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:records_section", section="loading")
@@ -443,7 +443,7 @@ def records_loading_section(request, section):
             rows.append(row)
         empty = _t("مفيش تحميل بجزات تصدير مسجل في الوردية دي.")
     return render(request, "dcp/records_section.html", {
-        "section_name": name,
+        "section_name": _t(name),
         "section": section,
         "day": day,
         "flt": flt,

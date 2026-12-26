@@ -282,7 +282,6 @@
 
 
 
-
 <div class="shift-topbar dcp-noprint">
   
 
@@ -295,12 +294,16 @@
      href="/entry/bags/">كل البجزات</a>
 </nav>
 
+  
   <div class="dcp-actions shift-topbar__acts pc-acts">
     <a class="pc-x" href="/entry/production/classify.xlsx?report=1" title="تصدير إكسل" aria-label="تصدير إكسل">XLS</a>
     <a class="pc-x" href="/entry/production/classify.pdf?report=1" title="تصدير PDF" aria-label="تصدير PDF">PDF</a>
     <button class="dcp-btn dcp-btn--primary pc-save" type="submit" form="pc-form" >حفظ</button>
   </div>
+  
 </div>
+
+
 <form id="pc-form" method="post">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
   <input type="hidden" name="report" value="1">

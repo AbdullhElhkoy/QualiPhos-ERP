@@ -139,8 +139,8 @@ SALES_UNITS = [
 
 
 SALES_PALLETS = [
-    ("pallets", "رص على بالات"),
-    ("sacks", "رص على شكاير"),
+    ("pallets", _("رص على بالات")),
+    ("sacks", _("رص على شكاير")),
 ]
 
 

@@ -185,12 +185,12 @@ def _delivery_list_rows(kind, report=None, limit=200):
         if kind == "bag":
             bag = line.bag
             tons = trim_decimal(Decimal(bag.weight_kg or 1000) / Decimal("1000"))
-            qty, qty2 = f"{tons} طن", ""
+            qty, qty2 = f"{tons} {_t('طن')}", ""
         else:
             group = line.sack_group
             bag = group.source_bag
-            qty = f"{group.sacks_count} شيكارة"
-            qty2 = f"{sacks_tons(group.sacks_count, group.weight_per_sack_kg)} طن"
+            qty = f"{group.sacks_count} {_t('شيكارة')}"
+            qty2 = f"{sacks_tons(group.sacks_count, group.weight_per_sack_kg)} {_t('طن')}"
         moment = timezone.localtime(delivery.delivered_at) if timezone.is_aware(
             delivery.delivered_at
         ) else delivery.delivered_at

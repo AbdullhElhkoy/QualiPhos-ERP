@@ -7,6 +7,7 @@
 from collections import OrderedDict
 from decimal import Decimal, InvalidOperation
 
+from django.utils.translation import gettext as _t
 from dcp.models import CLASS_LABELS, Bag, DcpReport, NoteEdit, PROPERTY_LABELS
 
 
@@ -209,7 +210,7 @@ def build(filters):
                 bag.physical_cause.code if bag.physical_cause_id else "",
                 bag.rc_codes or (bag.rc_reason.code if bag.rc_reason_id else ""),
                 bag.wc_codes or (bag.wc_reason.code if bag.wc_reason_id else ""),
-                "من غير عينة",
+                _t("من غير عينة"),
                 "",
                 "",
             ],
@@ -222,7 +223,7 @@ def build(filters):
     bags_count = sum(1 for r in rows if r["kind"] == "bag")
     samples_count = sum(1 for r in rows if r["kind"] == "sample")
     return {
-        "headers": HEADERS,
+        "headers": [_t(header) for header in HEADERS],
         "rows": rows,
         "bags_count": bags_count,
         "samples_count": samples_count,
