@@ -25,17 +25,17 @@ def _activity_stream(limit=240):
     items = []
 
     section_labels = {
-        "production": "الإنتاج", "packing": "التعبئة", "delivery": "التسليم",
-        "sales": "إخطارات المبيعات", "accounts": "المستخدمين", "other": "النظام",
+        "production": _t("الإنتاج"), "packing": _t("التعبئة"), "delivery": _t("التسليم"),
+        "sales": _t("إخطارات المبيعات"), "accounts": _t("المستخدمين"), "other": _t("النظام"),
     }
 
     def add(when, section, actor, verb, object_text, detail="", url=""):
         label = ""
         if actor is not None and getattr(actor, "is_authenticated", False):
             label = actor.get_full_name() or actor.username
-        label = label or "النظام"
+        label = label or _t("النظام")
         items.append({
-            "when": when, "section": section, "section_label": section_labels.get(section, "النظام"),
+            "when": when, "section": section, "section_label": section_labels.get(section, _t("النظام")),
             "actor_label": label, "initial": label.strip()[:1],
             "verb": verb, "object_text": object_text, "detail": detail, "url": url,
         })
@@ -44,9 +44,9 @@ def _activity_stream(limit=240):
         count = report.bags.count()
         if not count:
             continue
-        add(report.created_at, "production", report.created_by, "أنتج",
-            f"{trim_decimal(report.tons)} طن بجزات",
-            f"{report.date:%d/%m/%Y} · {report.shift_label} · {report.code} · {count} بجزة",
+        add(report.created_at, "production", report.created_by, _t("أنتج"),
+            f"{trim_decimal(report.tons)} {_t('طن بجزات')}",
+            f"{report.date:%d/%m/%Y} · {report.shift_label} · {report.code} · {count} {_t('بجزة')}",
             reverse("dcp:reports"))
 
     for prep in Preparation.objects.select_related(
@@ -55,10 +55,10 @@ def _activity_stream(limit=240):
         section_label = _t(dict(PREPARATION_SECTIONS).get(prep.section, ""))
         where = _prep_where(prep)
         if prep.sacks_count:
-            what = f"{sacks_tons(prep.sacks_count)} طن شكاير"
+            what = f"{sacks_tons(prep.sacks_count)} {_t('طن شكاير')}"
         else:
-            what = "طن بجزات"
-        detail = f"بجزة {prep.bag.label}"
+            what = _t("طن بجزات")
+        detail = f"{_t('بجزة')} {prep.bag.label}"
         if section_label:
             detail = f"{section_label} · {detail}"
         if where:
@@ -66,11 +66,11 @@ def _activity_stream(limit=240):
         target = reverse("dcp:preparation")
         if prep.section:
             target = reverse("dcp:preparation_section", args=[prep.section])
-        add(prep.prepared_at, "packing", prep.created_by, "جهّز", what, detail, target)
+        add(prep.prepared_at, "packing", prep.created_by, _t("جهّز"), what, detail, target)
 
     for loading in Loading.objects.select_related("created_by", "customer").order_by("-loaded_at")[:20]:
-        add(loading.loaded_at, "delivery", loading.created_by, "حمّل",
-            f"{loading.bags_count} بجزة",
+        add(loading.loaded_at, "delivery", loading.created_by, _t("حمّل"),
+            f"{loading.bags_count} {_t('بجزة')}",
             f"{loading.customer} · {loading.get_loading_type_display()}",
             reverse("dcp:records_loading"))
 
@@ -88,11 +88,11 @@ def _activity_stream(limit=240):
         ) / Decimal("1000")
         sack_tons_text = trim_decimal(sack_tons)
         if bags and sack_lines:
-            what = f"{bags} بجزة و{sack_tons_text} طن شكاير"
+            what = f"{bags} {_t('بجزة و')} و{sack_tons_text} {_t('طن شكاير')}"
         elif bags:
-            what = f"{bags} بجزة"
+            what = f"{bags} {_t('بجزة')}"
         else:
-            what = f"{sack_tons_text} طن شكاير"
+            what = f"{sack_tons_text} {_t('طن شكاير')}"
         detail = delivery.destination_label
         if delivery.customer:
             detail = f"{detail} · {delivery.customer}"
@@ -107,7 +107,7 @@ def _activity_stream(limit=240):
             target, anchor = reverse("dcp:delivery"), ""
         if delivery.report_id:
             target += f"?report={delivery.report_id}"
-        add(delivery.delivered_at, "delivery", delivery.created_by, "سلّم", what, detail,
+        add(delivery.delivered_at, "delivery", delivery.created_by, _t("سلّم"), what, detail,
             f"{target}#{anchor}" if anchor else target)
 
     # المرتجع الجماعي بيظهر حركة واحدة بعدد الأطنان، والفردي بيفضل سطر لوحده.
@@ -122,14 +122,14 @@ def _activity_stream(limit=240):
             target += f"?report={first.report_id}"
         if first.batch_key:
             total = sum((_return_tons(record) for record in records), Decimal("0"))
-            add(first.returned_at, "delivery", first.created_by, "رجّع",
+            add(first.returned_at, "delivery", first.created_by, _t("رجّع"),
                 _t("{tons} طن · {count} سطر").format(tons=_tons_text(total), count=len(records)),
                 _t("مرتجع من المخزن") + " · " + _t("مرتجع جماعي"),
                 f"{target}&batch={first.batch_key}#focus-batch-{first.batch_key}")
         else:
-            add(first.returned_at, "delivery", first.created_by, "رجّع",
+            add(first.returned_at, "delivery", first.created_by, _t("رجّع"),
                 return_what(first),
-                f"{_t('مرتجع من المخزن')} · التسليم كان {first.delivery_at:%Y-%m-%d %H:%M}",
+                f"{_t('مرتجع من المخزن')} · {_t('التسليم كان')} {first.delivery_at:%Y-%m-%d %H:%M}",
                 f"{target}#focus-return-{first.pk}")
 
     for record in CustomerReturn.objects.select_related(
@@ -138,13 +138,13 @@ def _activity_stream(limit=240):
         link = reverse("dcp:return_customers") + f"#focus-cr-{record.pk}"
         what = _t("{tons} طن · كمية بدون أرقام").format(tons=trim_decimal(record.tons))
         who = _t("مرتجع من العملاء") + f" · {record.customer_name}"
-        add(record.created_at, "delivery", record.created_by, "رجّع", what, who, link)
+        add(record.created_at, "delivery", record.created_by, _t("رجّع"), what, who, link)
         if record.edited_at is not None:
-            add(record.edited_at, "delivery", record.edited_by, "عدّل",
+            add(record.edited_at, "delivery", record.edited_by, _t("عدّل"),
                 _t("{tons} طن · كمية بدون أرقام").format(tons=trim_decimal(record.tons)),
                 who + " · " + _t("تعديل مرتجع عميل"), link)
         if record.deleted_at is not None:
-            add(record.deleted_at, "delivery", record.deleted_by, "مسح",
+            add(record.deleted_at, "delivery", record.deleted_by, _t("مسح"),
                 _t("{tons} طن · كمية بدون أرقام").format(tons=trim_decimal(record.tons)),
                 who + " · " + _t("مسح مرتجع عميل"), link)
 
@@ -156,21 +156,21 @@ def _activity_stream(limit=240):
             _t("مرتجع من العملاء")
             + f" · {disposal.customer_return.customer_name} · {disposal.get_kind_display()}"
         )
-        add(disposal.created_at, "delivery", disposal.created_by, "تصرف",
+        add(disposal.created_at, "delivery", disposal.created_by, _t("تصرف"),
             _t("{tons} طن").format(tons=trim_decimal(disposal.tons)), who, link)
         if disposal.deleted_at is not None:
-            add(disposal.deleted_at, "delivery", disposal.deleted_by, "مسح",
+            add(disposal.deleted_at, "delivery", disposal.deleted_by, _t("مسح"),
                 _t("تصرف {tons} طن").format(tons=trim_decimal(disposal.tons)),
                 who + " · " + _t("مسح تصرف"), link)
 
     for notification in SalesNotification.objects.select_related("created_by").order_by("-created_at")[:30]:
-        add(notification.created_at, "sales", notification.created_by, "أضاف",
-            f"{notification.kind_label} رقم {notification.number}",
+        add(notification.created_at, "sales", notification.created_by, _t("أضاف"),
+            f"{_t(notification.kind_label)} {_t('رقم')} {notification.number}",
             f"{notification.customer_name} · {notification.quantity_label}",
             reverse("dcp:sales_print", args=[notification.pk]))
 
     for notice in SalesNotice.objects.select_related("actor").filter(kind="edit").order_by("-created_at")[:30]:
-        add(notice.created_at, "sales", notice.actor, "عدّل", notice.title,
+        add(notice.created_at, "sales", notice.actor, _t("عدّل"), notice.title,
             notice.change_summary or notice.customer, "")
 
     # الوقت الأول، وبعده مفتاح تاني ثابت — من غير كسر تعادل الصفوف اللي
@@ -267,9 +267,9 @@ def chat_room(request, pk):
         title = other.get_full_name() or other.username if other else room.title
         subtitle = other.role_label if other else ""
     elif room.kind == ChatRoom.KIND_GENERAL:
-        subtitle = f"{get_user_model().objects.filter(is_active=True).count()} عضو"
+        subtitle = f"{get_user_model().objects.filter(is_active=True).count()} {_t('عضو')}"
     else:
-        subtitle = f"أعضاء وردية {room.shift_group} بس"
+        subtitle = f"{_t('أعضاء وردية')} {room.shift_group} {_t('بس')}"
 
     return render(request, "dcp/chat_room.html", {
         "room": room,
