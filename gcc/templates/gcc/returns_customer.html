@@ -1,0 +1,27 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "مرتجع عميل" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+  <h1 class="dcp-h1">{% translate "مرتجع عميل" %}</h1>
+</div></div>
+<form method="post" class="dcp-card">
+  {% csrf_token %}
+  <label>{% translate "العميل" %} <input name="customer" size="16"></label>
+  <label>{% translate "الطنانة" %} <input name="tons" inputmode="decimal" size="8"></label>
+  <label>{% translate "ملاحظة" %} <input name="note" size="14"></label>
+  <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "تسجيل" %}</button>
+</form>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "آخر مرتجعات العملاء" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "التاريخ" %}</th><th>{% translate "العميل" %}</th><th class="num">{% translate "طن" %}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.date|date:"d/m/Y" }}</td><td>{{ row.customer_name }}</td><td class="num">{{ row.tons }}</td></tr>
+    {% empty %}<tr><td colspan="3">{% translate "مفيش مرتجعات لسه." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

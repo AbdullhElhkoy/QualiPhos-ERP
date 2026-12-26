@@ -14,6 +14,18 @@
     <h2 class="dcp-tile__title">{% translate "الوردية" %}</h2>
     <p class="dcp-tile__hint">{% translate "فتح سجل الوردية" %}</p>
   </a>
+  <a class="dcp-tile" href="{% url 'gcc:reports' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "التقارير" %}</h2>
+    <p class="dcp-tile__hint">{% translate "ملخص الورديات وتصدير إكسل" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:returns_store' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "مرتجع للمخزن" %}</h2>
+    <p class="dcp-tile__hint">{% translate "ترجيع طن من المخزن" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:returns_customer' plant.code %}">
+    <h2 class="dcp-tile__title">{% translate "مرتجع عميل" %}</h2>
+    <p class="dcp-tile__hint">{% translate "كمية راجعة من عميل" %}</p>
+  </a>
   <a class="dcp-tile" href="{% url 'gcc:production' plant.code %}">
     <h2 class="dcp-tile__title">{% translate "إدخال الإنتاج" %}</h2>
     <p class="dcp-tile__hint">{{ bags_count }} {% translate "بجزة" %} · {{ tons }} {% translate "طن" %}</p>

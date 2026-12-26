@@ -438,3 +438,46 @@ class LoadingLine(PlantScopedModel):
     class Meta:
         verbose_name = _("سطر تحميل")
         verbose_name_plural = _("سطور التحميل")
+
+
+class WarehouseReturn(PlantScopedModel):
+    """A ton sent back from the store: it leaves the warehouse again.
+
+    Creating one deletes the bag's store delivery line, so the balance drops by
+    the same amount it rose when the ton was delivered.
+    """
+
+    bag = models.ForeignKey(
+        Bag, on_delete=models.CASCADE, related_name="warehouse_returns", verbose_name=_("البجزة")
+    )
+    returned_at = models.DateTimeField(_("وقت المرتجع"), default=timezone.now)
+    note = models.CharField(_("ملاحظة"), max_length=200, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_warehouse_returns", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-returned_at"]
+        verbose_name = _("مرتجع للمخزن")
+        verbose_name_plural = _("مرتجعات المخزن")
+
+
+class CustomerReturn(PlantScopedModel):
+    """Product a customer sent back, as a quantity."""
+
+    customer_name = models.CharField(_("اسم العميل"), max_length=120)
+    date = models.DateField(_("التاريخ"), default=timezone.localdate)
+    tons = models.DecimalField(_("الطنانة"), max_digits=12, decimal_places=3, default=Decimal("0"))
+    note = models.CharField(_("ملاحظة"), max_length=200, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="gcc_customer_returns", verbose_name=_("اللي سجّل"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        verbose_name = _("مرتجع عميل")
+        verbose_name_plural = _("مرتجعات العملاء")

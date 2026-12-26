@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -360,3 +361,121 @@ def users(request):
         "rows": User.objects.order_by("username"),
         "plants": models.Plant.objects.all(),
     })
+
+
+@login_required(login_url="dcp:login")
+def returns_store(request, plant_code):
+    """A ton back from the store: the delivery line goes, the balance drops."""
+    plant = _plant_or_404(request)
+    if request.method == "POST":
+        raw = (request.POST.get("bag") or "").strip()
+        bag = models.Bag.objects.filter(number=int(raw)).first() if raw.isdigit() else None
+        problems = []
+        if bag is None:
+            problems.append(_t("رقم البجزة مش موجود في المصنع ده."))
+        else:
+            line = bag.delivery_lines.filter(
+                delivery__destination=models.Delivery.DESTINATION_STORE).first()
+            if line is None:
+                problems.append(_t("البجزة دي مش في المخزن."))
+            elif models.LoadingLine.objects.filter(bag=bag).exists():
+                problems.append(_t("الطن اتحمّل — ما ينفعش يترجع."))
+            elif models.WarehouseReturn.objects.filter(bag=bag).exists():
+                problems.append(_t("الطن ده اترجع قبل كده."))
+        if not problems:
+            with transaction.atomic():
+                delivery = line.delivery
+                line.delete()
+                if not delivery.lines.exists():
+                    delivery.delete()
+                models.WarehouseReturn.objects.create(
+                    bag=bag, note=(request.POST.get("note") or "").strip()[:200],
+                    created_by=request.user,
+                )
+            messages.success(request, _t("اترجّع الطن {n} من المخزن.").format(n=bag.number))
+            return redirect("gcc:returns_store", plant_code=plant.code)
+        for problem in problems:
+            messages.error(request, problem)
+
+    ctx = _base(request, plant)
+    ctx["rows"] = list(models.WarehouseReturn.objects.all()[:30])
+    return render(request, "gcc/returns_store.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def returns_customer(request, plant_code):
+    """Product a customer sent back, recorded as a quantity."""
+    plant = _plant_or_404(request)
+    if request.method == "POST":
+        customer = (request.POST.get("customer") or "").strip()
+        tons = _decimal(request.POST.get("tons"))
+        problems = []
+        if not customer:
+            problems.append(_t("اسم العميل مطلوب."))
+        if tons is None or tons <= 0:
+            problems.append(_t("الطنانة لازم تكون رقم أكبر من صفر."))
+        if not problems:
+            models.CustomerReturn.objects.create(
+                customer_name=customer[:120], tons=tons,
+                note=(request.POST.get("note") or "").strip()[:200],
+                created_by=request.user,
+            )
+            messages.success(request, _t("اتسجل مرتجع عميل {name}.").format(name=customer))
+            return redirect("gcc:returns_customer", plant_code=plant.code)
+        for problem in problems:
+            messages.error(request, problem)
+
+    ctx = _base(request, plant)
+    ctx["rows"] = list(models.CustomerReturn.objects.all()[:30])
+    return render(request, "gcc/returns_customer.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def reports(request, plant_code):
+    """Production, store and loading totals per shift."""
+    plant = _plant_or_404(request)
+    rows = []
+    for report in models.ShiftReport.objects.all()[:20]:
+        bags = report.bags.count()
+        tons = report.tons
+        delivered = sum(
+            (line.bag.tons for line in models.DeliveryLine.objects.filter(
+                bag__report=report, delivery__destination=models.Delivery.DESTINATION_STORE)),
+            Decimal("0"),
+        )
+        loaded = sum(
+            (line.bag.tons for line in models.LoadingLine.objects.filter(bag__report=report)),
+            Decimal("0"),
+        )
+        rows.append({"report": report, "bags": bags, "tons": tons,
+                     "delivered": delivered, "loaded": loaded})
+    ctx = _base(request, plant)
+    ctx["rows"] = rows
+    return render(request, "gcc/reports.html", ctx)
+
+
+@login_required(login_url="dcp:login")
+def reports_pdf(request, plant_code):
+    """The same report as a printable PDF."""
+    from gcc import pdf as gcc_pdf
+
+    plant = _plant_or_404(request)
+    content = gcc_pdf.shift_pdf(plant)
+    response = HttpResponse(content, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="gcc-{plant.code}-shifts.pdf"'
+    return response
+
+
+@login_required(login_url="dcp:login")
+def reports_xlsx(request, plant_code):
+    """The shift report as an Excel file."""
+    from gcc import exports as gcc_exports
+
+    plant = _plant_or_404(request)
+    content = gcc_exports.shift_workbook(plant)
+    response = HttpResponse(
+        content,
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="gcc-{plant.code}-shifts.xlsx"'
+    return response
