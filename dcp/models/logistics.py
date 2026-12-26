@@ -139,9 +139,9 @@ class Customer(models.Model):
 
 
 PREPARATION_SECTIONS = [
-    ("bags_export", _("بجزات التصدير")),
-    ("sacks_export", _("شكاير التصدير")),
-    ("sacks_local", _("شكاير المحلي")),
+    ("bags_export", "بجزات التصدير"),
+    ("sacks_export", "شكاير التصدير"),
+    ("sacks_local", "شكاير المحلي"),
 ]
 
 
