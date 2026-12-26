@@ -1,0 +1,67 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{{ notice.kind_label }} {{ notice.number }}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{{ notice.kind_label }} {% translate "رقم" %} {{ notice.number }}</h1>
+    <p class="dcp-sub">{{ notice.date|date:"d/m/Y" }} · {{ notice.customer_name }} · {{ notice.quantity_label|default:"—" }}</p>
+  </div>
+  <div class="dcp-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:sales_list' plant.code notice.kind %}">{% translate "رجوع" %}</a>
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'gcc:sales_print' plant.code notice.pk %}">{% translate "طباعة" %}</a>
+    {% if can_write %}<a class="dcp-btn" href="{% url 'gcc:sales_edit' plant.code notice.pk %}">{% translate "تعديل" %}</a>{% endif %}
+  </div>
+</div>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "بيانات الإخطار" %}</h2>
+  <table class="pk">
+    <tbody>
+      <tr><th>{% translate "الدولة" %}</th><td>{{ notice.country|default:"—" }}</td>
+          <th>{% translate "طلب شراء" %}</th><td>{{ notice.purchase_request|default:"—" }}</td></tr>
+      <tr><th>{% translate "كود العميل" %}</th><td>{{ notice.customer_code|default:"—" }}</td>
+          <th>{% translate "امر بيع" %}</th><td>{{ notice.sales_order|default:"—" }}</td></tr>
+      <tr><th>{% translate "كود التعبئة" %}</th><td>{{ notice.packing_code|default:"—" }}</td>
+          <th>{% translate "وصف كود التعبئة" %}</th><td>{{ notice.packing_desc|default:"—" }}</td></tr>
+      <tr><th>{% translate "الاستيكر" %}</th><td>{% if notice.sticker %}{{ notice.sticker_url }}{% else %}{% translate "لا يوجد" %}{% endif %}</td>
+          <th>{% translate "البالتات" %}</th><td>{{ notice.pallets_label|default:"—" }}</td></tr>
+      <tr><th>{% translate "سعة الحاوية" %}</th><td>{{ notice.container_cap|default:"—" }}</td>
+          <th>{% translate "ملاحظات" %}</th><td>{{ notice.notes|default:"—" }}</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "الأصناف" %}</h2>
+  <table class="pk">
+    <thead><tr><th>{% translate "كود الصنف" %}</th><th>{% translate "اسم الصنف" %}</th>
+      <th class="num">{% translate "الكمية" %}</th><th>{% translate "الوحدة" %}</th><th>{% translate "ملاحظات" %}</th></tr></thead>
+    <tbody>
+    {% for line in items %}
+      <tr><td>{{ line.code|default:"—" }}</td><td>{{ line.name }}</td>
+          <td class="num">{{ line.quantity|floatformat:"-2" }}</td>
+          <td>{{ line.get_unit_display }}</td>
+          <td>{{ line.note|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="5">{% translate "مفيش أصناف." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "الدفعات" %}</h2>
+  <table class="pk">
+    <thead><tr><th>PI</th><th>{% translate "الباتش" %}</th><th class="num">{% translate "الكمية (طن)" %}</th>
+      <th>{% translate "الباجزات" %}</th><th>{% translate "الشكاير" %}</th><th>{% translate "البالتات" %}</th>
+      <th>{% translate "سعة الحاوية" %}</th><th>Pro Date</th><th>Exp Date</th><th>{% translate "ملاحظات" %}</th></tr></thead>
+    <tbody>
+    {% for line in instalments %}
+      <tr><td>{{ line.pi|default:"—" }}</td><td>{{ line.batch_no|default:"—" }}</td>
+          <td class="num">{{ line.quantity_label }}</td>
+          <td>{{ line.bags|default:"—" }}</td><td>{{ line.sacks|default:"—" }}</td>
+          <td>{{ line.pallets_label|default:"—" }}</td><td>{{ line.container_cap|default:"—" }}</td>
+          <td>{{ line.pro_date|default:"—" }}</td><td>{{ line.exp_date|default:"—" }}</td>
+          <td>{{ line.note|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="10">{% translate "مفيش دفعات." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

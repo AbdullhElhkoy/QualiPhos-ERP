@@ -1,0 +1,60 @@
+{% extends "gcc/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "الإخطارات" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">GCC · {{ plant.code }}</p>
+    <h1 class="dcp-h1">{% translate "الإخطارات" %}</h1>
+    <p class="dcp-sub">{% translate "إخطارات التصدير والمحلي، والأصناف والدفعات بتاعتها." %}</p>
+  </div>
+</div>
+{% if changes %}
+<section class="dcp-card">
+  <div class="dcp-card__head">
+    <h2 class="dcp-card__title">{% translate "إشعارات جديدة" %}</h2>
+    <form method="post" action="{% url 'gcc:sales_changes_seen' plant.code %}">
+      {% csrf_token %}
+      <button class="dcp-btn dcp-btn--ghost" type="submit">{% translate "تم الاطلاع" %}</button>
+    </form>
+  </div>
+  <table class="pk">
+    <thead><tr>
+      <th>{% translate "النوع" %}</th><th>{% translate "العنوان" %}</th>
+      <th>{% translate "العميل" %}</th><th>{% translate "الصنف والكمية" %}</th>
+      <th>{% translate "اللي اتغير" %}</th><th>{% translate "اللي عمل التغيير" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for change in changes %}
+      <tr>
+        <td>{{ change.get_kind_display }}</td>
+        <td>{% if change.notice %}<a href="{% url 'gcc:sales_view' plant.code change.notice.pk %}">{{ change.title }}</a>{% else %}{{ change.title }}{% endif %}</td>
+        <td>{{ change.customer|default:"—" }}</td>
+        <td>{{ change.item_summary|default:"—" }}</td>
+        <td>{{ change.change_summary|default:"—" }}</td>
+        <td>{{ change.actor_label|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+<div class="dcp-tiles dcp-tiles--entries">
+  <a class="dcp-tile" href="{% url 'gcc:sales_list' plant.code 'export' %}">
+    <h2 class="dcp-tile__title">{% translate "إخطارات التصدير" %}</h2>
+    <p class="dcp-tile__hint">{{ export_count }} {% translate "إخطار" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:sales_list' plant.code 'local' %}">
+    <h2 class="dcp-tile__title">{% translate "إخطارات المحلي" %}</h2>
+    <p class="dcp-tile__hint">{{ local_count }} {% translate "إخطار" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:sales_new' plant.code 'export' %}">
+    <h2 class="dcp-tile__title">{% translate "تصدير جديد" %}</h2>
+    <p class="dcp-tile__hint">{% translate "تسجيل إخطار تصدير" %}</p>
+  </a>
+  <a class="dcp-tile" href="{% url 'gcc:sales_new' plant.code 'local' %}">
+    <h2 class="dcp-tile__title">{% translate "محلي جديد" %}</h2>
+    <p class="dcp-tile__hint">{% translate "تسجيل إخطار محلي" %}</p>
+  </a>
+</div>
+{% endblock %}

@@ -12,21 +12,11 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 
 from gcc import models, shifts
+from gcc.common import base_context, plant_or_404
 
 
-def _plant_or_404(request):
-    plant = getattr(request, "gcc_plant", None)
-    if plant is None:
-        raise models.PlantNotSet("مفيش مصنع في الرابط.")
-    return plant
-
-
-def _base(request, plant):
-    return {
-        "plant": plant,
-        "plants": models.Plant.objects.filter(is_active=True),
-        "shift": shifts.current_shift(),
-    }
+_plant_or_404 = plant_or_404
+_base = base_context
 
 
 @login_required(login_url="dcp:login")
