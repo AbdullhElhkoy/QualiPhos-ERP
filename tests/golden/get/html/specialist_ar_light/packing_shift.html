@@ -297,12 +297,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var kinds = window.DCP_BATCH_KINDS || {};
 
   function optKind(opt) {
+    // النوع من مفتاح ثابت على الـoptgroup (export/local) — مش من النص المعروض،
+    // عشان الفلترة تفضل شغالة لما الواجهة تتقلب إنجليزي.
     var group = opt.parentElement;
     if (!group || group.tagName !== 'OPTGROUP') return '';
-    var label = group.label || '';
-    if (label.indexOf('تصدير') >= 0) return 'export';
-    if (label.indexOf('محلي') >= 0) return 'local';
-    return '';
+    return group.dataset.kind || '';
   }
 
   function apply(kind) {
