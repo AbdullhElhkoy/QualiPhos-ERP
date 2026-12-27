@@ -1,0 +1,38 @@
+{% load i18n %}
+{# جدول أرضية الإنتاج: كل بجزة في سطر — رقمها ورقم الـC وتصنيفها وحالتها. #}
+<section class="dcp-card cb-box">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "أرضية الإنتاج" %}</h2></div>
+    <span class="cb-box__count">{{ floor_rows|length }} {% translate "بجزة" %}</span>
+  </div>
+  {% if floor_rows %}
+  <div class="dcp-table-wrap">
+    <table class="dcp-table floor-bags">
+      <colgroup><col class="c-bag"><col class="c-cn"><col class="c-cls"><col class="c-st"></colgroup>
+      <thead><tr>
+        <th>{% translate "البجزة" %}</th>
+        <th>{% translate "رقم C" %}</th>
+        <th>{% translate "التصنيف" %}</th>
+        <th>{% translate "الحالة" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in floor_rows %}
+        <tr>
+          <td class="cb-cell num">{{ row.number }}</td>
+          <td class="cb-cell num">{{ row.c_number }}C</td>
+          <td class="cb-cell">{{ row.classification|default:"—" }}</td>
+          <td class="cb-cell wrap">
+            {% if row.state == "available" %}{% translate "متاحة — لسه على الأرضية" %}
+            {% elif row.state == "packed" %}{% translate "اتعبّت شكاير" %}
+            {% elif row.state == "delivered" %}{% translate "اتسلّمت للمخزن" %}
+            {% else %}{% translate "اتصرفت لمصنع حمض الفسفوريك" %}{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="pk-hint">{% translate "مفيش بجزات على أرضية الإنتاج." %}</p>
+  {% endif %}
+</section>

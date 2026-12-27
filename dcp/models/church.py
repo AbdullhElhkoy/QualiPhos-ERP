@@ -48,6 +48,9 @@ CHURCH_ACID_SOURCES = [
     ("store_waste", _("هادر المخزن")),
     ("broom", _("رصيد الكنسة")),
     ("industrial", _("رصيد الصناعى")),
+    # بجزات اتعملت ولسه ما اتسلّمتش ولا اتعبّت شكاير. الصرف منها بيتسجل برقم C
+    # وأرقام البجزات، عشان «1» لوحدها مش بتفرّق بين 12C و13C.
+    ("floor", _("أرضية الإنتاج")),
 ]
 
 
@@ -145,6 +148,10 @@ class ChurchAcidIssue(models.Model):
         _("المصدر"), max_length=14, choices=CHURCH_ACID_SOURCES, default="industrial",
     )
     quantity = models.PositiveIntegerField(_("الكمية"))
+    # بيتسجلوا لما المصدر يكون أرضية الإنتاج: رقم الـC وأرقام البجزات المصروفة
+    # (بأرقامها، مفصولة بفاصلة)، عشان البجزة تتعرّف برقمها مع رقم الـC.
+    c_number = models.CharField(_("رقم C"), max_length=8, blank=True)
+    bag_numbers = models.CharField(_("أرقام البجزات"), max_length=400, blank=True)
     note = models.CharField(_("ملاحظات"), max_length=160, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,

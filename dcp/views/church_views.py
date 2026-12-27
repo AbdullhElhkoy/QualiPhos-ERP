@@ -1,5 +1,7 @@
 """church_views: moved verbatim out of dcp/views.py."""
 
+import re
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
@@ -70,9 +72,87 @@ def _church_totals():
         "broom_available": production_total - broom_in - acid_broom,
         "industrial_available": industrial_out - store_delivered - acid_industrial,
         "store_waste_available": store_waste_in - acid_store_waste,
-        "floor_available": floor_in - acid_floor,
+        # أرضية الإنتاج بتتحسب عدد بجزات مش وزن: كل بجزة اتعملت ولسه ما اتسلّمتش
+        # ولا اتعبّت شكاير، على رقم الـC.
+        "floor_available": sum(len(numbers) for numbers in _floor_bags().values()),
     }
 
+
+
+def _floor_bags():
+    """بجزات أرضية الإنتاج: اتعملت ولسه ما اتسلّمتش ولا اتعبّت شكاير، على رقم الـC.
+
+    البجزة بتتعرّف برقمها مع رقم الـC — «1» لوحدها مش بتفرّق بين 12C و13C.
+    اللي اتسلّم كله أو اتعبّى شكاير بالكامل مش على الأرضية، واللي اتصرف منها
+    قبل كده بيتشال من المتاح.
+    """
+    delivered = set(
+        DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True)
+    )
+    packed_kg = {}
+    for row in SackGroup.objects.values("source_bag", "sacks_count", "weight_per_sack_kg"):
+        packed_kg[row["source_bag"]] = packed_kg.get(row["source_bag"], 0) + (
+            row["sacks_count"] * row["weight_per_sack_kg"]
+        )
+    issued = {}
+    for issue in ChurchAcidIssue.objects.filter(source="floor"):
+        for part in (issue.bag_numbers or "").split(","):
+            part = part.strip()
+            if part.isdigit():
+                issued.setdefault(str(issue.c_number or ""), set()).add(int(part))
+
+    floor = {}
+    for bag in Bag.objects.all().only("pk", "number", "c_number", "weight_kg"):
+        if bag.pk in delivered:
+            continue
+        if packed_kg.get(bag.pk, 0) >= (bag.weight_kg or 1000):
+            continue
+        code = str(bag.c_number or "")
+        if not code or bag.number in issued.get(code, set()):
+            continue
+        floor.setdefault(code, set()).add(bag.number)
+    return floor
+
+
+def _floor_bag_rows():
+    """كل بجزة اتعملت: رقمها، رقم الـC، تصنيفها، وحالتها على أرضية الإنتاج.
+
+    الحالات: متاحة (لسه على الأرضية)، اتعبّت شكاير، اتسلّمت للمخزن، اتصرفت
+    لمصنع حمض الفسفوريك.
+    """
+    delivered = set(DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True))
+    packed_kg = {}
+    for row in SackGroup.objects.values("source_bag", "sacks_count", "weight_per_sack_kg"):
+        packed_kg[row["source_bag"]] = packed_kg.get(row["source_bag"], 0) + (
+            row["sacks_count"] * row["weight_per_sack_kg"]
+        )
+    issued = set()
+    for issue in ChurchAcidIssue.objects.filter(source="floor"):
+        code = str(issue.c_number or "")
+        for part in (issue.bag_numbers or "").split(","):
+            part = part.strip()
+            if part.isdigit():
+                issued.add((code, int(part)))
+
+    rows = []
+    for bag in Bag.objects.all().only("pk", "number", "c_number", "weight_kg", "classification"):
+        code = str(bag.c_number or "")
+        if bag.pk in delivered:
+            state = "delivered"
+        elif packed_kg.get(bag.pk, 0) >= (bag.weight_kg or 1000):
+            state = "packed"
+        elif (code, bag.number) in issued:
+            state = "issued"
+        else:
+            state = "available"
+        rows.append({
+            "number": bag.number,
+            "c_number": code,
+            "classification": bag.classification,
+            "state": state,
+        })
+    rows.sort(key=lambda row: (int(row["c_number"]) if row["c_number"].isdigit() else 0, row["number"]))
+    return rows
 
 
 def _church_balance(source, totals=None):
@@ -253,6 +333,11 @@ def church_acid_issue(request):
         for value, label in CHURCH_ACID_SOURCES
         if value != "store_waste"
     ]
+    floor = _floor_bags()
+    floor_c_numbers = sorted(
+        ((code, len(numbers)) for code, numbers in floor.items()),
+        key=lambda item: int(item[0]) if item[0].isdigit() else 0,
+    )
 
     if request.method == "POST":
         source = (request.POST.get("source") or "").strip()
@@ -260,9 +345,38 @@ def church_acid_issue(request):
         if source not in sources:
             messages.error(request, _t("اختار المصدر اللي البجزات هتتصرف منه."))
             return redirect("dcp:church_acid_issue")
-        if quantity is None:
+        if source != "floor" and quantity is None:
             messages.error(request, _t("الكمية أرقام بس، وأكبر من صفر."))
             return redirect("dcp:church_acid_issue")
+        if source == "floor":
+            c_number = (request.POST.get("c_number") or "").strip()
+            raw = (request.POST.get("bag_numbers") or "").strip()
+            numbers = [part for part in re.split(r"[,\s،]+", raw) if part]
+            if not numbers:
+                messages.error(request, _t("اكتب أرقام البجزات اللي اتصرفت من أرضية الإنتاج."))
+                return redirect("dcp:church_acid_issue")
+            if c_number not in floor:
+                messages.error(request, _t("اختار رقم C اللي عليه بجزات على أرضية الإنتاج."))
+                return redirect("dcp:church_acid_issue")
+            seen, bad = [], []
+            for part in numbers:
+                if not part.isdigit() or int(part) not in floor[c_number] or int(part) in seen:
+                    bad.append(part)
+                else:
+                    seen.append(int(part))
+            if bad:
+                messages.error(
+                    request,
+                    _t("البجزات دي مش على أرضية الإنتاج تحت {a1}C: {a2}.").format(
+                        a1=c_number, a2="، ".join(bad[:8]),
+                    ),
+                )
+                return redirect("dcp:church_acid_issue")
+            quantity = len(seen)
+            bag_numbers = ",".join(str(number) for number in sorted(seen))
+        else:
+            c_number = ""
+            bag_numbers = ""
         available = _church_balance(source, totals)
         if quantity > available:
             messages.error(
@@ -276,6 +390,8 @@ def church_acid_issue(request):
             shift_group=current["group"],
             source=source,
             quantity=quantity,
+            c_number=c_number,
+            bag_numbers=bag_numbers,
             note=(request.POST.get("note") or "").strip()[:160],
             created_by=request.user,
         )
@@ -296,6 +412,8 @@ def church_acid_issue(request):
         "all_rows": all_rows,
         "sources": CHURCH_ACID_SOURCES,
         "source_options": source_options,
+        "floor_c_numbers": floor_c_numbers,
+        "floor_rows": _floor_bag_rows(),
         "shift_total": sum(row.quantity for row in shift_rows),
         "all_total": sum(row.quantity for row in all_rows),
         **totals,
