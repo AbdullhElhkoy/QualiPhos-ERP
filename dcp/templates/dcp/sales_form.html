@@ -146,7 +146,7 @@
 
       <section>
         <div class="r"><h2>{% translate "بيانات الإخطار والعميل" %}</h2></div>
-        <div class="fg">
+        <div class="fg">{% if kind != "export" %}<label class="mspan">{% translate "اسم العميل" %}<input id="customer_name" name="customer_name" value="{{ form.customer_name }}" required></label>{% else %}
           <label>{% translate "إخطار رقم" %}<input id="number" name="number" value="{{ form.number }}" inputmode="numeric" required></label>
           <label>{% translate "التاريخ" %}<input id="date" name="date" type="date" value="{{ form.date }}" required></label>
           <label>{% translate "القطاع (ثابت)" %}<input readonly value="DCP" tabindex="-1"></label>
@@ -156,9 +156,10 @@
           {% if kind == "export" %}
           <label>{% translate "الدولة" %}<input id="country" name="country" value="{{ form.country }}"></label>
           {% endif %}
-          <label>{% translate "طلب شراء" %}<input id="purchase_request" name="purchase_request" value="{{ form.purchase_request }}"></label>
-        </div>
-      </section>
+          <label>{% translate "طلب شراء" %}<input id="purchase_request" name="purchase_request" value="{{ form.purchase_request }}"></label>{% endif %}
+        </div>{% if kind != "export" %}
+        <p class="m" style="margin:10px 0 0">{% translate "رقم الإخطار بيتحدد تلقائيًا، والتاريخ تاريخ اليوم." %}</p>{% endif %}
+      </section>{% if kind == "export" %}
 
       <section>
         <div class="r">
@@ -257,7 +258,7 @@
       <section>
         <h2><label for="notes" style="font:inherit;display:block">{% translate "ملاحظات" %}</label></h2>
         <textarea id="notes" name="notes">{{ form.notes }}</textarea>
-      </section>
+      </section>{% endif %}
 
     </main>
 
@@ -265,19 +266,19 @@
       <section class="g">
         <h2 style="margin:0">{% translate "ملخص الإخطار" %}</h2>
         <div class="m">EV-MS-P-14-F-07</div>
-        <div class="r"><span>{% translate "إجمالي الأصناف" %}</span><b data-tot="items">0 {% translate "طن" %}</b></div>
-        <div class="r"><span>{% translate "إجمالي الدفعات" %}</span><b data-tot="inst">0 {% translate "طن" %}</b></div>
+        {% if kind == "export" %}<div class="r"><span>{% translate "إجمالي الأصناف" %}</span><b data-tot="items">0 {% translate "طن" %}</b></div>
+        <div class="r"><span>{% translate "إجمالي الدفعات" %}</span><b data-tot="inst">0 {% translate "طن" %}</b></div>{% endif %}
         <button class="s" type="submit">{% if is_edit %}{% translate "حفظ التعديل" %}{% else %}{% translate "حفظ الإخطار" %}{% endif %}</button>
         <a class="btn" href="{% if kind == 'export' %}{% url 'dcp:sales_export' %}{% else %}{% url 'dcp:sales_local' %}{% endif %}">{% translate "رجوع" %}</a>
       </section>
     </aside>
   </form>
 
-  <div class="bar">
+  <div class="bar">{% if kind == "export" %}
     <div>
       <div class="m">{% translate "إجمالي الدفعات" %}</div>
       <b data-tot="inst">0 {% translate "طن" %}</b>
-    </div>
+    </div>{% endif %}
     <button class="s" type="submit" form="notice-form">{% if is_edit %}{% translate "حفظ التعديل" %}{% else %}{% translate "حفظ الإخطار" %}{% endif %}</button>
   </div>
 
