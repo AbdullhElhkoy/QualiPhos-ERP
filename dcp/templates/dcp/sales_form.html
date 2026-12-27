@@ -146,7 +146,7 @@
 
       <section>
         <div class="r"><h2>{% translate "بيانات الإخطار والعميل" %}</h2></div>
-        <div class="fg">{% if kind != "export" %}<label class="mspan">{% translate "اسم العميل" %}<input id="customer_name" name="customer_name" value="{{ form.customer_name }}" required></label>{% else %}
+        <div class="fg">{% if kind != "export" %}<label class="mspan">{% translate "اسم العميل" %}<input id="customer_name" name="customer_name" value="{{ form.customer_name }}" required></label><label class="mspan">{% translate "الصنف" %}<input id="item_name" name="item_name" value="{% translate item_name %}" readonly tabindex="-1" required></label>{% else %}
           <label>{% translate "إخطار رقم" %}<input id="number" name="number" value="{{ form.number }}" inputmode="numeric" required></label>
           <label>{% translate "التاريخ" %}<input id="date" name="date" type="date" value="{{ form.date }}" required></label>
           <label>{% translate "القطاع (ثابت)" %}<input readonly value="DCP" tabindex="-1"></label>

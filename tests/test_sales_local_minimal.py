@@ -36,7 +36,9 @@ class LocalNoticeMinimalTests(TestCase):
         self.assertEqual(notice.customer_name, "شركة النيل")
         self.assertEqual(notice.number, 2)
         self.assertEqual(notice.date, timezone.localdate())
-        self.assertEqual(notice.items.count(), 0)
+        # الصنف ثابت على إخطار DCP المحلي: سطر واحد بالمنتج، من غير كمية.
+        self.assertEqual(notice.items.count(), 1)
+        self.assertEqual(notice.items.first().name, "ثنائي فوسفات الكالسيوم")
         self.assertEqual(notice.instalments.count(), 0)
 
     def test_every_new_local_notice_takes_the_next_number(self):
@@ -56,7 +58,10 @@ class LocalNoticeMinimalTests(TestCase):
         return set(re.findall(r'name="([^"]+)"', form))
 
     def test_local_form_has_one_field_and_no_items_or_instalments(self):
-        self.assertEqual(self._form_fields("/sales/local/new/"), {"csrfmiddlewaretoken", "customer_name"})
+        self.assertEqual(
+            self._form_fields("/sales/local/new/"),
+            {"csrfmiddlewaretoken", "customer_name", "item_name"},
+        )
 
     def test_export_form_is_untouched(self):
         fields = self._form_fields("/sales/export/new/")
