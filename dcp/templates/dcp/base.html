@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{% translate "الرئيسية" %}{% endblock %} · QualiPhos ERP</title>
+<title>{% block title %}{% translate "الرئيسية" %}{% endblock %} · {% block site_suffix %}QualiPhos ERP{% endblock %}</title>
 <link rel="icon" type="image/png" sizes="32x32" href="{% static 'branding/evergrow/favicon-32.png' %}">
 <link rel="stylesheet" href="{% static 'design/chemflow.css' %}?v=20261223d">
 <link rel="stylesheet" href="{% static 'dcp/dcp.css' %}?v=20261223d">
@@ -28,9 +28,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     {% endif %}
-    <a class="dcp-brand" href="{% url 'dcp:home' %}">
+    <a class="dcp-brand" href="{% block brand_href %}{% url 'dcp:home' %}{% endblock %}">
       <img src="{% static 'branding/evergrow/evergrow-logo.svg' %}" alt="EVERGROW">
-      <span class="dcp-brand__name">QualiPhos ERP</span>
+      <span class="dcp-brand__name">{% block brand_name %}QualiPhos ERP{% endblock %}</span>
     </a>
     </div>
     {% if user.is_authenticated %}
@@ -87,8 +87,8 @@
 {% include "dcp/_sales_notice.html" %}
 
 <footer class="dcp-foot">
-  <span>{% translate "QualiPhos ERP · مصنع DCP · إيفرجرو" %}</span>
-  <span>EV-QC-P-10-F-31 · EV-QC-P-10-F-08 · C-1-10</span>
+  {% block footer %}<span>{% translate "QualiPhos ERP · مصنع DCP · إيفرجرو" %}</span>
+  <span>EV-QC-P-10-F-31 · EV-QC-P-10-F-08 · C-1-10</span>{% endblock %}
 </footer>
 {% block scripts %}{% endblock %}
 <script>

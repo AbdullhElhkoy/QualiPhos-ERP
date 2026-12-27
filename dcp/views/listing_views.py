@@ -11,7 +11,7 @@ from dcp.exports import listing_workbook
 def listing_view(request):
     """البيانات المسجلة — قايمة مسطحة بشكل شيت المستخدم، للعرض بس."""
     filters = listing.filters_from(request)
-    data = listing.build(filters)
+    data = listing.build_all_plants(filters, request.user)
     return render(request, "dcp/listing.html", {
         "data": data,
         "filters": filters,
@@ -24,7 +24,7 @@ def listing_view(request):
 @login_required(login_url="dcp:login")
 def listing_xlsx(request):
     filters = listing.filters_from(request)
-    data = listing.build(filters)
+    data = listing.build_all_plants(filters, request.user)
     content = listing_workbook(data, filters)
     response = HttpResponse(
         content,
@@ -38,6 +38,6 @@ def listing_xlsx(request):
 @login_required(login_url="dcp:login")
 def listing_print(request):
     filters = listing.filters_from(request)
-    data = listing.build(filters)
+    data = listing.build_all_plants(filters, request.user)
     return render(request, "dcp/listing_print.html", {"data": data, "filters": filters})
 
