@@ -29,7 +29,7 @@
       {% endfor %}
     </div>
     <div class="cb-export">
-      <a href="{% url 'portal:stock_export' 'floor-bags' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'floor-bags' 'xlsx' %}">{% translate "إكسيل" %}</a>
       <a href="{% url 'portal:stock_export' 'floor-bags' 'pdf' %}">PDF</a>
     </div>
     {% else %}
@@ -54,7 +54,7 @@
       </table>
     </div>
     <div class="cb-export">
-      <a href="{% url 'portal:stock_export' 'floor-sacks' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'floor-sacks' 'xlsx' %}">{% translate "إكسيل" %}</a>
       <a href="{% url 'portal:stock_export' 'floor-sacks' 'pdf' %}">PDF</a>
     </div>
     {% else %}
@@ -79,7 +79,7 @@
       {% endfor %}
     </div>
     <div class="cb-export">
-      <a href="{% url 'portal:stock_export' 'store-bags' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'store-bags' 'xlsx' %}">{% translate "إكسيل" %}</a>
       <a href="{% url 'portal:stock_export' 'store-bags' 'pdf' %}">PDF</a>
     </div>
     {% else %}
@@ -104,7 +104,7 @@
       </table>
     </div>
     <div class="cb-export">
-      <a href="{% url 'portal:stock_export' 'store-sacks' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'store-sacks' 'xlsx' %}">{% translate "إكسيل" %}</a>
       <a href="{% url 'portal:stock_export' 'store-sacks' 'pdf' %}">PDF</a>
     </div>
     {% else %}
@@ -274,7 +274,7 @@
   </div>
   <p class="pk-hint">{% translate "قوائم التحميل المحلي: العميل والعربية والأوزان. أرقام البجزات مش متسجلة على القائمة، فمش بتتعرض هنا." %}</p>
   <div class="cb-export">
-    <a href="{% url 'portal:stock_export' 'local' 'xlsx' %}">إكسيل</a>
+    <a href="{% url 'portal:stock_export' 'local' 'xlsx' %}">{% translate "إكسيل" %}</a>
     <a href="{% url 'portal:stock_export' 'local' 'pdf' %}">PDF</a>
   </div>
   {% else %}

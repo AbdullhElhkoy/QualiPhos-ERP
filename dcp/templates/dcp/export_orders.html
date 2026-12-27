@@ -65,7 +65,7 @@
     </table>
   </div>
   <div class="cb-export">
-    <a href="{% url 'portal:stock_export' 'orders' 'xlsx' %}{% if orders_q %}?q={{ orders_q|urlencode }}{% endif %}{% if orders_state != 'all' %}{% if orders_q %}&amp;{% else %}?{% endif %}state={{ orders_state }}{% endif %}">إكسيل</a>
+    <a href="{% url 'portal:stock_export' 'orders' 'xlsx' %}{% if orders_q %}?q={{ orders_q|urlencode }}{% endif %}{% if orders_state != 'all' %}{% if orders_q %}&amp;{% else %}?{% endif %}state={{ orders_state }}{% endif %}">{% translate "إكسيل" %}</a>
     <a href="{% url 'portal:stock_export' 'orders' 'pdf' %}{% if orders_q %}?q={{ orders_q|urlencode }}{% endif %}{% if orders_state != 'all' %}{% if orders_q %}&amp;{% else %}?{% endif %}state={{ orders_state }}{% endif %}">PDF</a>
   </div>
   <p class="pk-hint" style="margin-block-start:10px;">
@@ -83,7 +83,7 @@
     <span class="cb-box__count">{{ order_detail|length }} {% translate "دفعة" %}</span>
   </div>
   <div class="cb-export">
-    <a href="{% url 'portal:stock_export' 'order-detail' 'xlsx' %}?q={{ orders_q|urlencode }}">إكسيل</a>
+    <a href="{% url 'portal:stock_export' 'order-detail' 'xlsx' %}?q={{ orders_q|urlencode }}">{% translate "إكسيل" %}</a>
     <a href="{% url 'portal:stock_export' 'order-detail' 'pdf' %}?q={{ orders_q|urlencode }}">PDF</a>
   </div>
   {% for batch in order_detail %}

@@ -30,7 +30,7 @@
     </table>
   </div>
   <div class="cb-export">
-    <a href="{% url 'portal:stock_export' section 'xlsx' %}?key={{ key|urlencode }}">إكسيل</a>
+    <a href="{% url 'portal:stock_export' section 'xlsx' %}?key={{ key|urlencode }}">{% translate "إكسيل" %}</a>
     <a href="{% url 'portal:stock_export' section 'pdf' %}?key={{ key|urlencode }}">PDF</a>
   </div>
   {% else %}
