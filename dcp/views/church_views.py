@@ -1,6 +1,7 @@
 """church_views: moved verbatim out of dcp/views.py."""
 
 import re
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,7 +10,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _t
 from dcp import rotation
-from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport
+from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport, LoadingLine, Preparation, SalesInstalment
 
 
 @login_required(login_url="dcp:login")
@@ -464,6 +465,108 @@ def church_acid_issue(request):
 
 
 
+def _stock_breakdown():
+    """تفصيل أرصدة أرضية الإنتاج والمخزن: بجزات بالتصنيف، وشكاير بالباتش.
+
+    أرضية الإنتاج = البجزة اتعملت ولسه ما اتسلّمتش للمخزن ولا اتعّبت شكاير
+    ولا اتصرفت لمصنع الحمض. الشكاير على الأرضية = مجموعات لسه ما اتسلّمتش.
+    المخزن = اللي اتسلّم ولسه فيه. المرتجع بيلغي سطر التسليم نفسه فمش بيتخصم
+    هنا تاني. اللي رصيده صفر مش بيتعرض.
+    """
+    delivered_bag_ids = set(
+        DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True)
+    )
+    packed_bag_ids = set(SackGroup.objects.values_list("source_bag_id", flat=True))
+    issued_floor = set()
+    for issue in ChurchAcidIssue.objects.filter(source="floor"):
+        for part in (issue.bag_numbers or "").split(","):
+            part = part.strip()
+            if part.isdigit():
+                issued_floor.add((str(issue.c_number or ""), int(part)))
+
+    floor_bags, store_bags = {}, {}
+    for bag in Bag.objects.all().only("pk", "number", "c_number", "classification"):
+        cls = (bag.classification or "—").strip() or "—"
+        on_floor = (
+            bag.pk not in delivered_bag_ids
+            and bag.pk not in packed_bag_ids
+            and (str(bag.c_number or ""), bag.number) not in issued_floor
+        )
+        if on_floor:
+            floor_bags[cls] = floor_bags.get(cls, 0) + 1
+        if bag.pk in delivered_bag_ids:
+            store_bags[cls] = store_bags.get(cls, 0) + 1
+
+    delivered_sack_groups = set(
+        DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
+    )
+    floor_sacks, store_sacks = {}, {}
+    for group in SackGroup.objects.all().only("pk", "packing_batch", "sacks_count"):
+        key = (group.packing_batch or "—").strip() or "—"
+        count = group.sacks_count or 0
+        if group.pk in delivered_sack_groups:
+            store_sacks[key] = store_sacks.get(key, 0) + count
+        else:
+            floor_sacks[key] = floor_sacks.get(key, 0) + count
+
+    def rows(pairs):
+        return [
+            {"label": label, "count": count}
+            for label, count in sorted(pairs.items(), key=lambda item: (-item[1], item[0]))
+            if count > 0
+        ]
+
+    return {
+        "floor_bags": rows(floor_bags),
+        "floor_bags_total": sum(floor_bags.values()),
+        "store_bags": rows(store_bags),
+        "store_bags_total": sum(store_bags.values()),
+        "floor_sacks": rows(floor_sacks),
+        "floor_sacks_total": sum(floor_sacks.values()),
+        "store_sacks": rows(store_sacks),
+        "store_sacks_total": sum(store_sacks.values()),
+    }
+
+
+def _order_rows():
+    """الطلبيات: صف لكل دفعة (باتش) في إخطارات التصدير.
+
+    الكمية الكلية من الدفعة، والمتجهّز من أوزان البجزات المتجهزة عليها،
+    والمحمّل من نفس البجزات لو اتحمّلت. التحميل مش مربوط بالإخطار، فالربط
+    بيتم من البجزة → التجهيز → الدفعة.
+    """
+    loaded_bag_ids = set(LoadingLine.objects.values_list("bag_id", flat=True))
+    rows = []
+    instalments = (
+        SalesInstalment.objects.select_related("notification")
+        .filter(notification__kind="export")
+        .order_by("notification__number", "position")
+    )
+    for inst in instalments:
+        total = inst.quantity or Decimal("0")
+        prepared = Decimal("0")
+        loaded = Decimal("0")
+        for prep in Preparation.objects.filter(instalment=inst).select_related("bag"):
+            tons = (prep.bag.weight_kg or Decimal("0")) / Decimal("1000")
+            prepared += tons
+            if prep.bag_id in loaded_bag_ids:
+                loaded += tons
+        prepared = min(prepared, total)
+        loaded = min(loaded, total)
+        rows.append({
+            "label": f"{inst.notification.kind_label} {inst.notification.number} — {inst.notification.customer_name}",
+            "pi": inst.pi,
+            "batch": inst.batch_no or "—",
+            "total": total,
+            "prepared": prepared,
+            "prepare_left": total - prepared,
+            "loaded": loaded,
+            "load_left": total - loaded,
+            "done": total > 0 and (total - loaded) <= 0,
+        })
+    return rows
+
+
 @login_required(login_url="dcp:login")
 def store_warehouse(request):
     """المخزن على مستوى المصنع: أرصدة المخزن وسجل اللي دخل واللي خرج — للعرض بس.
@@ -473,6 +576,7 @@ def store_warehouse(request):
     فالرصيد مش بيتخصم منه مرتين — المرتجع بيظهر في سجل الخارج بس.
     """
     current = rotation.shift_at(timezone.now())
+    church = _church_totals()
 
     lines = list(
         DeliveryLine.objects.select_related("bag", "sack_group", "delivery")
@@ -527,9 +631,10 @@ def store_warehouse(request):
 
     balance_rows = [
         {
-            "label": _t("بجزات الكنسة"),
-            "source": _t("مفيش تسجيل لدخول بجزات كنسة المخزن"),
-            "in_total": 0, "out_total": 0, "balance": 0,
+            "label": _t("بجزات الكنسة (رصيد الكنيسة)"),
+            "source": _t("إنتاج الكنسة ناقص التدوير وناقص الصرف لمصنع الحمض — رصيد الكنيسة مش حركة مخزن"),
+            "in_total": church["production_total"], "out_total": church["broom_in_total"] + church["acid_broom_total"],
+            "balance": church["broom_available"],
         },
         {
             "label": _t("بجزات الصناعى"),
@@ -547,8 +652,14 @@ def store_warehouse(request):
             "in_total": len(bag_lines), "out_total": 0, "balance": len(bag_lines),
         },
     ]
+    breakdown = _stock_breakdown()
+    order_rows = _order_rows()
     return render(request, "dcp/store_warehouse.html", {
         "shift": current,
+        "breakdown": breakdown,
+        "order_rows": order_rows,
+        "orders_done": [row for row in order_rows if row["done"]],
+        "orders_open": [row for row in order_rows if not row["done"]],
         "balance_rows": balance_rows,
         "total_in": sum(row["in_total"] for row in balance_rows),
         "total_out": sum(row["out_total"] for row in balance_rows),
