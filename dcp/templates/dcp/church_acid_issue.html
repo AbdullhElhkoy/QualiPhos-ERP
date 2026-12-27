@@ -9,12 +9,11 @@
     <a class="cb-back" href="{% url 'dcp:church_production' %}">{% translate "بجزات الكنسه والصناعى" %} ←</a>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
     <h1 class="dcp-h1">{% translate "صرف البجزات لمصنع حمض الفسفوريك" %}</h1>
-    <p class="dcp-sub">{% translate "كل تسجيل: المصدر اللي البجزات بتتصرف منه (هادر المخزن، رصيد الكنسة، أو رصيد الصناعى) والكمية — على الوردية والتاريخ." %}</p>
+    <p class="dcp-sub">{% translate "كل تسجيل: المصدر اللي البجزات بتتصرف منه (رصيد الكنسة أو رصيد الصناعى) والكمية — على الوردية والتاريخ." %}</p>
   </div>
 </div>
 
 <div class="cb-avail">
-  <span class="cb-avail__item">{% translate "المتاح من هادر المخزن" %}: <b>{{ store_waste_available }}</b></span>
   <span class="cb-avail__item">{% translate "المتاح من بجزات الكنسه" %}: <b>{{ broom_available }}</b></span>
   <span class="cb-avail__item">{% translate "المتاح من بجزات الصناعى" %}: <b>{{ industrial_available }}</b></span>
   <span class="cb-avail__item">{% translate "إجمالي المصروف للمصنع" %}: <b>{{ acid_total }}</b></span>
