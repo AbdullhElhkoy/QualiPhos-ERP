@@ -125,7 +125,7 @@
   .cb-bal table.dcp-table th, .cb-bal table.dcp-table td { white-space: normal; line-height: 1.4; }
   .cb-bal table.dcp-table td.num, .cb-bal table.dcp-table th.num { white-space: nowrap; }
 </style>
-
+<style>/* الحقول المخفية لازم تختفي فعلًا: .dcp-field عنده display:grid */[data-floor-only][hidden],[data-qty-field][hidden]{display:none !important}[dir="ltr"] .cb-dest{inline-size:240px}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:16%}.floor-bags col.c-cls{inline-size:14%}.floor-bags col.c-st{inline-size:58%}@media (max-width:560px){.floor-bags th,.floor-bags td{font-size:11.5px}.floor-bags .cb-cell{white-space:normal;text-overflow:clip;line-height:1.35}.floor-bags col.c-bag{inline-size:13%}.floor-bags col.c-cn{inline-size:17%}.floor-bags col.c-cls{inline-size:13%}.floor-bags col.c-st{inline-size:57%}}</style>
 </head>
 <body class="dcp">
 <header class="dcp-top">
@@ -279,10 +279,21 @@
       <label for="cb-source">المصدر</label>
       <select id="cb-source" name="source" required>
         <option value="" selected>اختار المصدر</option>
-        <option value="broom">رصيد الكنسة · المتاح: -10</option><option value="industrial">رصيد الصناعى · المتاح: 15</option>
+        <option value="broom">رصيد الكنسة · المتاح: -10</option><option value="industrial">رصيد الصناعى · المتاح: 15</option><option value="floor">أرضية الإنتاج · المتاح: 8</option>
       </select>
     </div>
-    <div class="dcp-field cb-qty">
+    <div class="dcp-field cb-cnum" data-floor-only hidden>
+      <label for="cb-cnum">رقم C</label>
+      <select id="cb-cnum" name="c_number">
+        <option value="">اختار رقم C</option>
+        <option value="10">10C · المتاح: 1 بجزة</option><option value="11">11C · المتاح: 1 بجزة</option><option value="12">12C · المتاح: 6 بجزة</option>
+      </select>
+    </div>
+    <div class="dcp-field cb-bagnums" data-floor-only hidden>
+      <label for="cb-bagnums">أرقام البجزات المصروفة</label>
+      <input id="cb-bagnums" name="bag_numbers" autocomplete="off" placeholder="مثال: 1، 2، 3">
+    </div>
+    <div class="dcp-field cb-qty" data-qty-field>
       <label for="cb-quantity">الكمية</label>
       <input id="cb-quantity" name="quantity" inputmode="numeric" autocomplete="off" required>
     </div>
@@ -292,10 +303,162 @@
     </div>
     <button class="dcp-btn dcp-btn--primary" type="submit">حفظ</button>
   </div>
+  <p class="pk-hint" data-floor-only hidden>
+    أرضية الإنتاج: بجزات اتعملت ولسه ما اتسلّمتش ولا اتعبّت شكاير. الصرف منها بيتسجل برقم C وأرقام البجزات، والكمية بتتحسب منهم.
+  </p>
   <p class="pk-hint">
     التاريخ: <b>25/12/2026</b> · الوردية: <b>A-1</b>
   </p>
 </form>
+
+<script>
+// أرضية الإنتاج: رقم C وأرقام البجزات، والكمية بتتحسب منهم — فخانة الكمية بتتقفل.
+(function () {
+  var select = document.getElementById('cb-source');
+  if (!select) return;
+  var floorOnly = document.querySelectorAll('[data-floor-only]');
+  var qtyField = document.querySelector('[data-qty-field]');
+  var qtyInput = document.getElementById('cb-quantity');
+  function sync() {
+    var isFloor = select.value === 'floor';
+    floorOnly.forEach(function (el) { el.hidden = !isFloor; });
+    if (qtyField) qtyField.hidden = isFloor;
+    if (qtyInput) {
+      qtyInput.required = !isFloor;
+      qtyInput.disabled = isFloor;
+      if (isFloor) qtyInput.value = '';
+    }
+  }
+  select.addEventListener('change', sync);
+  sync();
+})();
+</script>
+
+
+
+<section class="dcp-card cb-box">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">أرضية الإنتاج</h2></div>
+    <span class="cb-box__count">10 بجزة</span>
+  </div>
+  
+  <div class="dcp-table-wrap">
+    <table class="dcp-table floor-bags">
+      <colgroup><col class="c-bag"><col class="c-cn"><col class="c-cls"><col class="c-st"></colgroup>
+      <thead><tr>
+        <th>البجزة</th>
+        <th>رقم C</th>
+        <th>التصنيف</th>
+        <th>الحالة</th>
+      </tr></thead>
+      <tbody>
+      
+        <tr>
+          <td class="cb-cell num">10</td>
+          <td class="cb-cell num">10C</td>
+          <td class="cb-cell">W</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">9</td>
+          <td class="cb-cell num">11C</td>
+          <td class="cb-cell">R</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">1</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">G</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">2</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">G</td>
+          <td class="cb-cell wrap">
+            اتسلّمت للمخزن
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">3</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">G</td>
+          <td class="cb-cell wrap">
+            اتعبّت شكاير
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">4</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">G</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">5</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">Y</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">6</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">Y</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">7</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">Y</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td class="cb-cell num">8</td>
+          <td class="cb-cell num">12C</td>
+          <td class="cb-cell">G</td>
+          <td class="cb-cell wrap">
+            متاحة — لسه على الأرضية
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+  </div>
+  
+</section>
+
 
 <div class="cb-boxes">
   <section class="dcp-card cb-box cols-acid">

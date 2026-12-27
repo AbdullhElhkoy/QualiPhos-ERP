@@ -1,7 +1,7 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "صرف البجزات لمصنع حمض الفسفوريك" %}{% endblock %}
-{% block extrahead %}{% include "dcp/_church_style.html" %}{% endblock %}
+{% block extrahead %}{% include "dcp/_church_style.html" %}<style>/* الحقول المخفية لازم تختفي فعلًا: .dcp-field عنده display:grid */[data-floor-only][hidden],[data-qty-field][hidden]{display:none !important}[dir="ltr"] .cb-dest{inline-size:240px}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:16%}.floor-bags col.c-cls{inline-size:14%}.floor-bags col.c-st{inline-size:58%}@media (max-width:560px){.floor-bags th,.floor-bags td{font-size:11.5px}.floor-bags .cb-cell{white-space:normal;text-overflow:clip;line-height:1.35}.floor-bags col.c-bag{inline-size:13%}.floor-bags col.c-cn{inline-size:17%}.floor-bags col.c-cls{inline-size:13%}.floor-bags col.c-st{inline-size:57%}}</style>{% endblock %}
 {% block content %}
 
 <div class="dcp-head">
@@ -29,7 +29,18 @@
         {% for value, label in source_options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
       </select>
     </div>
-    <div class="dcp-field cb-qty">
+    <div class="dcp-field cb-cnum" data-floor-only hidden>
+      <label for="cb-cnum">{% translate "رقم C" %}</label>
+      <select id="cb-cnum" name="c_number">
+        <option value="">{% translate "اختار رقم C" %}</option>
+        {% for code, count in floor_c_numbers %}<option value="{{ code }}">{{ code }}C · {% translate "المتاح:" %} {{ count }} {% translate "بجزة" %}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="dcp-field cb-bagnums" data-floor-only hidden>
+      <label for="cb-bagnums">{% translate "أرقام البجزات المصروفة" %}</label>
+      <input id="cb-bagnums" name="bag_numbers" autocomplete="off" placeholder="{% translate 'مثال: 1، 2، 3' %}">
+    </div>
+    <div class="dcp-field cb-qty" data-qty-field>
       <label for="cb-quantity">{% translate "الكمية" %}</label>
       <input id="cb-quantity" name="quantity" inputmode="numeric" autocomplete="off" required>
     </div>
@@ -39,10 +50,38 @@
     </div>
     <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "حفظ" %}</button>
   </div>
+  <p class="pk-hint" data-floor-only hidden>
+    {% translate "أرضية الإنتاج: بجزات اتعملت ولسه ما اتسلّمتش ولا اتعبّت شكاير. الصرف منها بيتسجل برقم C وأرقام البجزات، والكمية بتتحسب منهم." %}
+  </p>
   <p class="pk-hint">
     {% translate "التاريخ" %}: <b>{{ shift.date|date:"d/m/Y" }}</b> · {% translate "الوردية" %}: <b>{{ shift.group }}-{{ shift.slot }}</b>
   </p>
 </form>
+
+<script>
+// أرضية الإنتاج: رقم C وأرقام البجزات، والكمية بتتحسب منهم — فخانة الكمية بتتقفل.
+(function () {
+  var select = document.getElementById('cb-source');
+  if (!select) return;
+  var floorOnly = document.querySelectorAll('[data-floor-only]');
+  var qtyField = document.querySelector('[data-qty-field]');
+  var qtyInput = document.getElementById('cb-quantity');
+  function sync() {
+    var isFloor = select.value === 'floor';
+    floorOnly.forEach(function (el) { el.hidden = !isFloor; });
+    if (qtyField) qtyField.hidden = isFloor;
+    if (qtyInput) {
+      qtyInput.required = !isFloor;
+      qtyInput.disabled = isFloor;
+      if (isFloor) qtyInput.value = '';
+    }
+  }
+  select.addEventListener('change', sync);
+  sync();
+})();
+</script>
+
+{% include "dcp/_floor_bags_table.html" %}
 
 <div class="cb-boxes">
   <section class="dcp-card cb-box cols-acid">
