@@ -50,7 +50,7 @@ PAGES = {
     "loading_bags_local": (_l("التحميل"), "/entry/loading/", _l("بجزات محلي")),
     "loading_bulk": (_l("التحميل"), "/entry/loading/", _l("بالك تصدير")),
     "preparation": (_l("إدخال البيانات"), "/entry/", _l("التجهيز")),
-    "store_warehouse": ("", "", _l("المخزن")),
+    "store_warehouse": ("", "", _l("الأرصدة والمخزون")),
     "delivery": (_l("إدخال البيانات"), "/entry/", _l("التسليم")),
     "delivery_bags": (_l("إدخال البيانات"), "/entry/delivery/", _l("تسليم البجزات")),
     "delivery_bags_edit": (_l("إدخال البيانات"), "/entry/delivery/bags/", _l("تعديل تسليم البجزات")),

@@ -1,13 +1,13 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "المخزن" %}{% endblock %}
+{% block title %}{% translate "الأرصدة والمخزون" %}{% endblock %}
 {% block extrahead %}{% include "dcp/_church_style.html" %}{% endblock %}
 {% block content %}
 
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
-    <h1 class="dcp-h1">{% translate "المخزن" %}</h1>
+    <h1 class="dcp-h1">{% translate "الأرصدة والمخزون" %}</h1>
     <p class="dcp-sub">{% translate "أرصدة المخزن وسجل اللي دخل واللي خرج — للعرض." %}</p>
   </div>
 </div>
