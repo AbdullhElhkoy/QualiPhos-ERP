@@ -1,4 +1,4 @@
-"""صفحة الأرصدة والمخزون: تفصيل أرضية الإنتاج والمخزن ومربعات الطلبيات وتحميلات المحلى."""
+"""الأرصدة والمخزون: صفحة مربعات، وكل مربع بيفتح صفحة القسم اللي يخصه."""
 
 from decimal import Decimal
 
@@ -8,8 +8,8 @@ from dcp.models import Bag, DeliveryLine, LocalLoading, SackGroup, SalesInstalme
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
 
-ORDER_LABELS = ["كل الطلبيات", "لم تبدأ", "قيد التجهيز", "جاهزة للتحميل", "قيد التحميل",
-                "تم التحميل", "بحث عن طلبية"]
+TILE_KEYS = ["floor-bags", "floor-sacks", "store-bags", "store-sacks",
+             "balances", "entries", "exits", "orders", "local"]
 
 
 class StockPageTests(TestCase):
@@ -22,61 +22,64 @@ class StockPageTests(TestCase):
     def setUp(self):
         reset_sequences()
 
-    def _html(self):
-        return client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").content.decode()
+    def _client(self):
+        return client_for(self.fx["users"]["admin"])
 
-    def test_page_has_the_floor_warehouse_and_orders_sections(self):
-        html = self._html()
-        for title in ("أرضية الإنتاج — بجزات حسب التصنيف", "أرضية الإنتاج — شكاير حسب الباتش",
-                      "المخزن — بجزات حسب التصنيف", "المخزن — شكاير حسب الباتش",
-                      "متابعة طلبيات التصدير", "تحميلات المحلى"):
-            self.assertIn(title, html)
-        for label in ORDER_LABELS:
-            self.assertIn(label, html)
-
-    def test_orders_section_is_the_boxes_only_with_no_table_under_them(self):
-        html = self._html()
+    def test_page_is_a_grid_of_nine_boxes_each_opening_its_own_page(self):
+        html = self._client().get("/entry/warehouse/").content.decode()
+        self.assertIn("الأرصدة والمخزون", html)
+        for key in TILE_KEYS:
+            if key == "orders":
+                self.assertIn('href="/orders/"', html)
+            else:
+                self.assertIn(f'href="/stock/{key}/"', html)
+        # مفيش جداول على الصفحة نفسها: كل حاجة جوه المربعات
         self.assertNotIn("اسم الطلبية", html)
-        self.assertNotIn("المتبقي من التحميل", html)
+        self.assertNotIn("<table", html)
 
-    def test_each_order_box_links_to_the_orders_page_with_its_state(self):
-        html = self._html()
-        for key in ("all", "not_started", "preparing", "ready", "loading", "loaded"):
-            self.assertIn(f'/orders/?state={key}', html)
-        self.assertIn('href="/orders/"', html)
-
-    def test_floor_bags_exclude_delivered_and_packed(self):
+    def test_tiles_carry_the_same_numbers_as_the_sections(self):
+        view = self._client().get("/entry/warehouse/").context
+        tiles = {tile["key"]: tile for tile in view["tiles"]}
         delivered = set(DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True))
         packed = set(SackGroup.objects.values_list("source_bag_id", flat=True))
-        on_floor = Bag.objects.exclude(pk__in=delivered | packed).count()
-        view = client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").context
-        self.assertEqual(view["breakdown"]["floor_bags_total"], on_floor)
+        floor = Bag.objects.exclude(pk__in=delivered | packed).count()
+        self.assertEqual(tiles["floor-bags"]["count"], f"{floor} بجزة")
+        self.assertEqual(tiles["store-bags"]["count"], f"{Bag.objects.filter(pk__in=delivered).count()} بجزة")
+        self.assertEqual(tiles["orders"]["count"],
+                         f"{SalesInstalment.objects.filter(notification__kind='export').count()} طلبية")
+        self.assertEqual(tiles["local"]["count"], f"{LocalLoading.objects.count()} قائمة")
 
-    def test_boxes_carry_the_count_and_the_tons_of_their_own_orders(self):
-        view = client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").context
-        boxes = {box["key"]: box for box in view["order_boxes"]}
-        self.assertEqual(list(boxes), ["all", "not_started", "preparing", "ready", "loading", "loaded"])
-        instalments = SalesInstalment.objects.filter(notification__kind="export")
-        self.assertEqual(boxes["all"]["count"], instalments.count())
-        self.assertEqual(
-            boxes["all"]["tons"],
-            sum((inst.quantity for inst in instalments), Decimal("0")),
-        )
-        self.assertEqual(
-            sum(boxes[key]["count"] for key in boxes if key != "all"),
-            boxes["all"]["count"],
-        )
+    def test_every_section_page_opens_and_shows_its_own_content(self):
+        titles = {
+            "floor-bags": "أرضية الإنتاج — بجزات حسب التصنيف",
+            "floor-sacks": "أرضية الإنتاج — شكاير حسب الباتش",
+            "store-bags": "المخزن — بجزات حسب التصنيف",
+            "store-sacks": "المخزن — شكاير حسب الباتش",
+            "balances": "أرصدة المخزن",
+            "entries": "اللي دخل المخزن",
+            "exits": "اللي خرج من المخزن",
+            "local": "تحميلات المحلى",
+        }
+        for key, title in titles.items():
+            response = self._client().get(f"/stock/{key}/")
+            self.assertEqual(response.status_code, 200, key)
+            self.assertEqual(response.context["title"], title, key)
+            self.assertIn(title, response.content.decode(), key)
 
-    def test_local_loading_box_shows_the_list_with_its_weights(self):
-        view = client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").context
-        rows = view["local_rows"]
-        self.assertEqual(len(rows), LocalLoading.objects.count())
-        row = rows[0]
-        self.assertEqual(row["customer"], "عميل محلي")
-        self.assertEqual(row["car"], "ABC-123")
-        self.assertEqual(row["broom"], Decimal("20000.00"))
-        self.assertEqual(row["pallets"], Decimal("10000.00"))
-        self.assertEqual(row["gross"], Decimal("31500.00"))
-        self.assertEqual(row["net"], Decimal("30000.00"))
+    def test_floor_bags_section_lists_the_available_bags_with_class_filter(self):
+        view = self._client().get("/stock/floor-bags/").context
+        self.assertEqual(list(view["columns"]),
+                         ["رقم البجزة", "C", "التصنيف", "تاريخ الإنتاج", "الوردية",
+                          "الوزن (كجم)", "السايلو", "الباتش"])
+        self.assertTrue(view["rows"])
+        cls = view["classes"][0]["label"]
+        filtered = self._client().get("/stock/floor-bags/", {"cls": cls}).context
+        self.assertEqual(filtered["rows"], [row for row in view["rows"] if row[2] == cls])
+
+    def test_local_section_keeps_its_weights(self):
+        view = self._client().get("/stock/local/").context
+        self.assertEqual(len(view["local_rows"]), LocalLoading.objects.count())
         self.assertEqual(view["local_net_tons"], Decimal("30"))
-        self.assertIn("تحميلات المحلى", self._html())
+
+    def test_unknown_section_is_404(self):
+        self.assertEqual(self._client().get("/stock/nope/").status_code, 404)

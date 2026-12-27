@@ -742,17 +742,14 @@ def _orders_context(request):
     }
 
 
-@login_required(login_url="dcp:login")
-def store_warehouse(request):
-    """المخزن على مستوى المصنع: أرصدة المخزن وسجل اللي دخل واللي خرج — للعرض بس.
+def _warehouse_log():
+    """سطور الداخل والخارج وأرقام أرصدة المخزن — مصدر واحد للصفحة وللتصدير.
 
-    الداخل: سطور التسليم للمخزن (بجزات وشكاير) + تسليم البجزات الصناعى من
-    موديول البجزات. الخارج: مرتجع من المخزن. المرتجع بيلغي سطر التسليم نفسه،
-    فالرصيد مش بيتخصم منه مرتين — المرتجع بيظهر في سجل الخارج بس.
+    الداخل: سطور التسليم للمخزن (بجزات وشكاير) + تسليم البجزات الصناعى.
+    الخارج: مرتجع من المخزن. المرتجع بيلغي سطر التسليم نفسه، فالرصيد مش
+    بيتخصم منه مرتين — المرتجع بيظهر في سجل الخارج بس.
     """
-    current = rotation.shift_at(timezone.now())
     church = _church_totals()
-
     lines = list(
         DeliveryLine.objects.select_related("bag", "sack_group", "delivery")
         .filter(delivery__destination="STORE")
@@ -763,7 +760,6 @@ def store_warehouse(request):
 
     church_deliveries = list(ChurchIndustrialIssue.objects.all())
     industrial_in = sum(row.quantity for row in church_deliveries)
-
     returns = list(WarehouseReturn.objects.select_related("bag", "sack_group", "created_by")[:300])
 
     entries = []
@@ -805,25 +801,124 @@ def store_warehouse(request):
     exits.sort(key=lambda row: row["when"], reverse=True)
 
     balance_rows = _balance_rows(church, industrial_in, sacks_in, len(bag_lines))
-    breakdown = _stock_breakdown()
-    orders = _orders_context(request)
-    local_rows = _local_rows()
-    return render(request, "dcp/store_warehouse.html", {
-        "shift": current,
-        "breakdown": breakdown,
-        "order_boxes": orders["order_boxes"],
-        "local_rows": local_rows,
-        # أوزان التحميل المحلي بالكيلو، فالإجمالي بيتقري بالطن في العنوان.
-        "local_net_tons": sum((row["net"] for row in local_rows), Decimal("0")) / Decimal("1000"),
+    return {
+        "entries": entries,
+        "exits": exits,
         "balance_rows": balance_rows,
         "total_in": sum(row["in_total"] for row in balance_rows),
         "total_out": sum(row["out_total"] for row in balance_rows),
         "total_balance": sum(row["balance"] for row in balance_rows),
-        "entries": entries,
-        "exits": exits,
-        "bags_recorded": Bag.objects.count(),
-        "sack_groups_recorded": SackGroup.objects.count(),
-        "returns_count": len(returns),
+    }
+
+
+STOCK_SECTION_TITLES = {
+    "floor-bags": "أرضية الإنتاج — بجزات حسب التصنيف",
+    "floor-sacks": "أرضية الإنتاج — شكاير حسب الباتش",
+    "store-bags": "المخزن — بجزات حسب التصنيف",
+    "store-sacks": "المخزن — شكاير حسب الباتش",
+    "balances": "أرصدة المخزن",
+    "entries": "اللي دخل المخزن",
+    "exits": "اللي خرج من المخزن",
+    "local": "تحميلات المحلى",
+}
+
+
+@login_required(login_url="dcp:login")
+def stock_section(request, section):
+    """صفحة قسم واحد من الأرصدة والمخزون: كل اللي يخصه في مكان واحد — للعرض بس."""
+    if section not in STOCK_SECTION_TITLES:
+        raise Http404("قسم مش موجود")
+    title = _t(STOCK_SECTION_TITLES[section])
+    breakdown = _stock_breakdown()
+    context = {
+        "shift": rotation.shift_at(timezone.now()),
+        "title": title,
+        "section": section,
+        "kind": section.split("-")[-1],
+    }
+    if section in ("floor-bags", "store-bags"):
+        bags = _bag_availability()[0 if section == "floor-bags" else 1]
+        chosen = (request.GET.get("cls") or "").strip()
+        rows = [row for row in bags if not chosen or row["classification"] == chosen]
+        context.update({
+            "classes": _grouped(bags, "classification"),
+            "chosen_class": chosen,
+            "columns": BAG_COLUMNS,
+            "rows": [
+                [row["number"], row["c_number"], row["classification"],
+                 row["date"].strftime("%d/%m/%Y") if row["date"] else "", row["shift"],
+                 trim_decimal(row["weight_kg"]), row["silo"], row["batch"]]
+                for row in rows
+            ],
+        })
+    elif section in ("floor-sacks", "store-sacks"):
+        sacks = _sack_availability()[0 if section == "floor-sacks" else 1]
+        counts = {}
+        for row in sacks:
+            counts[row["batch"]] = counts.get(row["batch"], 0) + row["count"]
+        context.update({
+            "sack_batches": [
+                {"label": label, "count": count}
+                for label, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+                if count > 0
+            ],
+            "sacks_total": sum(counts.values()),
+        })
+    elif section == "balances":
+        context.update(_warehouse_log())
+    elif section == "entries":
+        context["entries"] = _warehouse_log()["entries"]
+    elif section == "exits":
+        context["exits"] = _warehouse_log()["exits"]
+    else:
+        local_rows = _local_rows()
+        context.update({
+            "local_rows": local_rows,
+            "local_net_tons": sum((row["net"] for row in local_rows), Decimal("0")) / Decimal("1000"),
+        })
+    return render(request, "dcp/stock_section.html", context)
+
+
+@login_required(login_url="dcp:login")
+def store_warehouse(request):
+    """الأرصدة والمخزون: مربعات، وكل مربع بيفتح صفحة القسم اللي يخصه — للعرض بس."""
+    breakdown = _stock_breakdown()
+    log = _warehouse_log()
+    orders = _orders_context(request)
+    local_rows = _local_rows()
+    local_net_tons = sum((row["net"] for row in local_rows), Decimal("0")) / Decimal("1000")
+    tiles = [
+        {"key": "floor-bags", "title": _t("أرضية الإنتاج — بجزات"),
+         "hint": _t("البجزات اللي اتعملت ولسه ما اتسلّمتش للمخزن، حسب التصنيف."),
+         "count": f"{breakdown['floor_bags_total']} {_t('بجزة')}"},
+        {"key": "floor-sacks", "title": _t("أرضية الإنتاج — شكاير"),
+         "hint": _t("مجموعات الشكاير اللي على الأرضية، حسب الباتش."),
+         "count": f"{breakdown['floor_sacks_total']} {_t('شيكارة')}"},
+        {"key": "store-bags", "title": _t("المخزن — بجزات"),
+         "hint": _t("البجزات المسلَّمة واللي لسه في المخزن، حسب التصنيف."),
+         "count": f"{breakdown['store_bags_total']} {_t('بجزة')}"},
+        {"key": "store-sacks", "title": _t("المخزن — شكاير"),
+         "hint": _t("مجموعات الشكاير اللي في المخزن، حسب الباتش."),
+         "count": f"{breakdown['store_sacks_total']} {_t('شيكارة')}"},
+        {"key": "balances", "title": _t("أرصدة المخزن"),
+         "hint": _t("الكنسة والصناعى والشكاير وبجزات المصنع: داخل وخارج ورصيد."),
+         "count": f"{log['total_balance']} {_t('رصيد')}"},
+        {"key": "entries", "title": _t("اللي دخل المخزن"),
+         "hint": _t("كل تسجيل دخل المخزن: بجزات وشكاير وبجزات صناعى."),
+         "count": f"{len(log['entries'])} {_t('تسجيل')}"},
+        {"key": "exits", "title": _t("اللي خرج من المخزن"),
+         "hint": _t("المرتجعات اللي خرجت من المخزن."),
+         "count": f"{len(log['exits'])} {_t('تسجيل')}"},
+        {"key": "orders", "title": _t("متابعة طلبيات التصدير"),
+         "hint": _t("سبع حالات للطلبيات، والبحث عن طلبية برقمها."),
+         "count": f"{orders['order_boxes'][0]['count']} {_t('طلبية')}"},
+        {"key": "local", "title": _t("تحميلات المحلى"),
+         "hint": _t("قوائم التحميل المحلي بالعميل والعربية والأوزان."),
+         "count": f"{len(local_rows)} {_t('قائمة')}"},
+    ]
+    return render(request, "dcp/store_warehouse.html", {
+        "shift": rotation.shift_at(timezone.now()),
+        "tiles": tiles,
     })
 
 
@@ -894,7 +989,7 @@ def _stock_detail(section, key):
     floor_sacks, store_sacks = _sack_availability()
     if section in ("floor-bags", "store-bags"):
         bags = floor_bags if section == "floor-bags" else store_bags
-        mine = [row for row in bags if row["classification"] == key]
+        mine = [row for row in bags if not key or row["classification"] == key]
         rows = [
             [row["number"], row["c_number"], row["classification"],
              row["date"].strftime("%d/%m/%Y") if row["date"] else "", row["shift"],
@@ -902,7 +997,8 @@ def _stock_detail(section, key):
             for row in mine
         ]
         where = "أرضية الإنتاج" if section == "floor-bags" else "المخزن"
-        return f"{_t(where)} — {_t('بجزات')} {key}", BAG_COLUMNS, rows
+        label = f"{_t(where)} — {_t('بجزات')}" + (f" {key}" if key else "")
+        return label, BAG_COLUMNS, rows
     sacks = floor_sacks if section == "floor-sacks" else store_sacks
     mine = [row for row in sacks if row["batch"] == key]
     rows = [
@@ -948,6 +1044,15 @@ def _stock_export_table(table, request):
     if table == "store-sacks":
         return "المخزن — شكاير حسب الباتش", ("الباتش", "عدد الشكاير"), [
             [row["label"], row["count"]] for row in breakdown["store_sacks"]
+        ]
+    if table in ("entries", "exits"):
+        log = _warehouse_log()
+        rows = log["entries"] if table == "entries" else log["exits"]
+        columns = ("#", "النوع", "الكمية", "التاريخ", "المرجع")
+        title = "اللي دخل المخزن" if table == "entries" else "اللي خرج من المخزن"
+        return title, columns, [
+            [index, row["kind"], row["quantity"], row["date"].strftime("%d/%m/%Y"), row["reference"]]
+            for index, row in enumerate(rows, start=1)
         ]
     if table == "balances":
         church = _church_totals()

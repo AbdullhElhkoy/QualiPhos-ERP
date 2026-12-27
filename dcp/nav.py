@@ -51,6 +51,7 @@ PAGES = {
     "loading_bulk": (_l("التحميل"), "/entry/loading/", _l("بالك تصدير")),
     "preparation": (_l("إدخال البيانات"), "/entry/", _l("التجهيز")),
     "store_warehouse": ("", "", _l("الأرصدة والمخزون")),
+    "stock_section": (_l("الأرصدة والمخزون"), "/entry/warehouse/", ""),
     "export_orders": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("متابعة طلبيات التصدير")),
     "stock_detail": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("تفصيل")),
     "delivery": (_l("إدخال البيانات"), "/entry/", _l("التسليم")),
@@ -127,6 +128,18 @@ def _plant_for(match):
     return registry.get((match.kwargs or {}).get("plant_code", ""))
 
 
+STOCK_SECTION_NAMES = {
+    "floor-bags": _l("أرضية الإنتاج — بجزات"),
+    "floor-sacks": _l("أرضية الإنتاج — شكاير"),
+    "store-bags": _l("المخزن — بجزات"),
+    "store-sacks": _l("المخزن — شكاير"),
+    "balances": _l("أرصدة المخزن"),
+    "entries": _l("اللي دخل المخزن"),
+    "exits": _l("اللي خرج من المخزن"),
+    "local": _l("تحميلات المحلى"),
+}
+
+
 def crumbs(request):
     """مسار الصفحة: من الجذر لحد الصفحة الحالية، وجوّه المصنع اسمه بعد الرئيسية."""
     match = getattr(request, "resolver_match", None)
@@ -135,6 +148,9 @@ def crumbs(request):
 
     name = match.url_name or ""
     info = PAGES.get(name)
+    if name in ("stock_section", "stock_detail"):
+        section = (match.kwargs or {}).get("section", "")
+        info = (info[0], info[1], STOCK_SECTION_NAMES.get(section, _l("قسم")))
     # الأقسام اللي بتتفتح من نفس الصفحة (/records/<section>/): اسم القسم من اللينك
     if info and info[2] == "قسم":
         slug = (match.kwargs or {}).get("section", "")

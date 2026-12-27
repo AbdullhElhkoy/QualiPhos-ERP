@@ -32,10 +32,10 @@ class StockLinksAndExportsTests(TestCase):
         packed = set(SackGroup.objects.values_list("source_bag_id", flat=True))
         return Bag.objects.exclude(pk__in=delivered | packed)
 
-    def test_classification_cards_link_to_the_detail_table(self):
-        html = self._client().get("/entry/warehouse/").content.decode()
+    def test_classification_cards_filter_the_section_table(self):
+        html = self._client().get("/stock/floor-bags/").content.decode()
         for cls in self._floor_bags().values_list("classification", flat=True).distinct():
-            self.assertIn(f'href="/stock/floor-bags/{cls}/"', html)
+            self.assertIn(f'href="?cls={cls}"', html)
 
     def test_floor_bag_detail_lists_the_available_bags_with_date_and_shift(self):
         cls = self._floor_bags().values_list("classification", flat=True).distinct()[0]
@@ -54,7 +54,7 @@ class StockLinksAndExportsTests(TestCase):
         group = SackGroup.objects.exclude(
             pk__in=DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
         ).first()
-        html = self._client().get("/entry/warehouse/").content.decode()
+        html = self._client().get("/stock/floor-sacks/").content.decode()
         self.assertIn(f'href="/stock/floor-sacks/{quote(group.packing_batch)}/"', html)
         view = self._client().get(f"/stock/floor-sacks/{quote(group.packing_batch)}/").context
         self.assertTrue(view["rows"])
@@ -62,7 +62,7 @@ class StockLinksAndExportsTests(TestCase):
 
     def test_every_number_table_exports_to_excel_and_pdf(self):
         for table in ("floor-bags", "floor-sacks", "store-bags", "store-sacks",
-                      "balances", "local", "orders"):
+                      "balances", "local", "orders", "entries", "exits"):
             xlsx = self._client().get(f"/stock/export/{table}/xlsx/")
             self.assertEqual(xlsx.status_code, 200, table)
             self.assertEqual(xlsx["Content-Type"], XLSX, table)
