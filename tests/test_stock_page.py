@@ -1,12 +1,15 @@
-"""صفحة الأرصدة والمخزون: تفصيل أرضية الإنتاج والمخزن وجدول الطلبيات."""
+"""صفحة الأرصدة والمخزون: تفصيل أرضية الإنتاج والمخزن ومربعات الطلبيات وتحميلات المحلى."""
 
 from decimal import Decimal
 
 from django.test import TestCase
 
-from dcp.models import Bag, DeliveryLine, Preparation, SackGroup, SalesInstalment
+from dcp.models import Bag, DeliveryLine, LocalLoading, SackGroup, SalesInstalment
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
+
+ORDER_LABELS = ["كل الطلبيات", "لم تبدأ", "قيد التجهيز", "جاهزة للتحميل", "قيد التحميل",
+                "تم التحميل", "بحث عن طلبية"]
 
 
 class StockPageTests(TestCase):
@@ -26,8 +29,21 @@ class StockPageTests(TestCase):
         html = self._html()
         for title in ("أرضية الإنتاج — بجزات حسب التصنيف", "أرضية الإنتاج — شكاير حسب الباتش",
                       "المخزن — بجزات حسب التصنيف", "المخزن — شكاير حسب الباتش",
-                      "الطلبيات", "طلبيات تم تحميلها بالكامل"):
+                      "متابعة طلبيات التصدير", "تحميلات المحلى"):
             self.assertIn(title, html)
+        for label in ORDER_LABELS:
+            self.assertIn(label, html)
+
+    def test_orders_section_is_the_boxes_only_with_no_table_under_them(self):
+        html = self._html()
+        self.assertNotIn("اسم الطلبية", html)
+        self.assertNotIn("المتبقي من التحميل", html)
+
+    def test_each_order_box_links_to_the_orders_page_with_its_state(self):
+        html = self._html()
+        for key in ("all", "not_started", "preparing", "ready", "loading", "loaded"):
+            self.assertIn(f'/orders/?state={key}', html)
+        self.assertIn('href="/orders/"', html)
 
     def test_floor_bags_exclude_delivered_and_packed(self):
         delivered = set(DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True))
@@ -36,19 +52,31 @@ class StockPageTests(TestCase):
         view = client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").context
         self.assertEqual(view["breakdown"]["floor_bags_total"], on_floor)
 
-    def test_orders_rows_follow_export_instalments_and_do_the_math(self):
+    def test_boxes_carry_the_count_and_the_tons_of_their_own_orders(self):
         view = client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").context
-        rows = view["order_rows"]
-        instalments = SalesInstalment.objects.filter(notification__kind="export").count()
-        self.assertEqual(len(rows), instalments)
-        for row in rows:
-            self.assertEqual(row["total"], row["prepared"] + row["prepare_left"])
-            self.assertEqual(row["total"], row["loaded"] + row["load_left"])
-            self.assertGreaterEqual(row["prepared"], Decimal("0"))
+        boxes = {box["key"]: box for box in view["order_boxes"]}
+        self.assertEqual(list(boxes), ["all", "not_started", "preparing", "ready", "loading", "loaded"])
+        instalments = SalesInstalment.objects.filter(notification__kind="export")
+        self.assertEqual(boxes["all"]["count"], instalments.count())
+        self.assertEqual(
+            boxes["all"]["tons"],
+            sum((inst.quantity for inst in instalments), Decimal("0")),
+        )
+        self.assertEqual(
+            sum(boxes[key]["count"] for key in boxes if key != "all"),
+            boxes["all"]["count"],
+        )
 
-    def test_fully_loaded_box_starts_empty_and_fills_when_nothing_is_left(self):
+    def test_local_loading_box_shows_the_list_with_its_weights(self):
         view = client_for(self.fx["users"]["admin"]).get("/entry/warehouse/").context
-        self.assertEqual(view["orders_done"], [])
-        row = view["order_rows"][0]
-        row["done"] = row["total"] > 0 and (row["total"] - row["loaded"]) <= 0
-        self.assertFalse(row["done"])
+        rows = view["local_rows"]
+        self.assertEqual(len(rows), LocalLoading.objects.count())
+        row = rows[0]
+        self.assertEqual(row["customer"], "عميل محلي")
+        self.assertEqual(row["car"], "ABC-123")
+        self.assertEqual(row["broom"], Decimal("20000.00"))
+        self.assertEqual(row["pallets"], Decimal("10000.00"))
+        self.assertEqual(row["gross"], Decimal("31500.00"))
+        self.assertEqual(row["net"], Decimal("30000.00"))
+        self.assertEqual(view["local_net_tons"], Decimal("30"))
+        self.assertIn("تحميلات المحلى", self._html())

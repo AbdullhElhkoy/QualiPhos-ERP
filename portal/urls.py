@@ -12,6 +12,8 @@ urlpatterns = [
     # شاشات DCP زي ما هي، بس مكانها بقى ورا كارت DCP.
     path("dcp/", dcp_views.home, name="dcp_home"),
     path("search/", listing_views.search_view, name="search"),
+    # متابعة طلبيات التصدير — المسار هنا لأن dcp/urls.py مش بيتلمس.
+    path("orders/", dcp_views.export_orders, name="export_orders"),
     # حذف إخطار عميل محلي — المسار هنا لأن dcp/urls.py مش بيتلمس.
     path(
         "sales/local/<int:pk>/delete/",

@@ -1,0 +1,172 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "متابعة طلبيات التصدير" %}{% endblock %}
+{% block extrahead %}{% include "dcp/_church_style.html" %}{% endblock %}
+{% block content %}
+
+<a class="cb-back" href="{% url 'dcp:store_warehouse' %}">← {% translate "الأرصدة والمخزون" %}</a>
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
+    <h1 class="dcp-h1">{% translate "متابعة طلبيات التصدير" %}</h1>
+    <p class="dcp-sub">{% translate "طلبيات التصدير على حالتها. اضغط أي مربع تشوف طلبياته، أو اكتب رقم الطلبية في مربع البحث." %}</p>
+  </div>
+</div>
+
+<section class="dcp-card cb-bal">
+  <div class="cb-states">
+    {% for box in order_boxes %}
+    <a class="cb-state{% if box.key == orders_state %} is-on{% endif %}" href="?state={{ box.key }}{% if orders_q %}&amp;q={{ orders_q|urlencode }}{% endif %}">
+      <span class="cb-state__label">{{ box.label }}</span>
+      <span class="cb-state__count">{{ box.count }} <small>{% translate "طلبية" %}</small></span>
+      <span class="cb-state__tons">{{ box.tons|floatformat:"-2" }} {% translate "طن" %}</span>
+    </a>
+    {% endfor %}
+    <form class="cb-state cb-state--search" method="get" role="search">
+      <label class="cb-state__label" for="order-q">{% translate "بحث عن طلبية" %}</label>
+      <input id="order-q" type="search" name="q" value="{{ orders_q }}" placeholder="{% translate 'رقم الإخطار أو اسم العميل أو الباتش' %}">
+      <input type="hidden" name="state" value="{{ orders_state }}">
+      <button class="cb-state__go" type="submit">{% translate "بحث" %}</button>
+    </form>
+  </div>
+</section>
+
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "الطلبيات" %}</h2></div>
+    <span class="cb-box__count">{{ orders_visible|length }} {% translate "طلبية" %}</span>
+  </div>
+  {% if orders_visible %}
+  <div class="dcp-table-wrap">
+    <table class="dcp-table">
+      <thead><tr>
+        <th>{% translate "اسم الطلبية" %}</th>
+        <th>{% translate "الباتش" %}</th>
+        <th class="num">{% translate "الكمية الكلية" %}</th>
+        <th class="num">{% translate "ما تم تجهيزه" %}</th>
+        <th class="num">{% translate "المتبقي من التجهيز" %}</th>
+        <th class="num">{% translate "ما تم تحميله" %}</th>
+        <th class="num">{% translate "المتبقي من التحميل" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in orders_visible %}
+        <tr>
+          <td>{{ row.label }}{% if row.pi %}<span class="cb-src">PI {{ row.pi }}</span>{% endif %}</td>
+          <td>{{ row.batch }}</td>
+          <td class="num">{{ row.total|floatformat:"-2" }}</td>
+          <td class="num">{{ row.prepared|floatformat:"-2" }}</td>
+          <td class="num">{{ row.prepare_left|floatformat:"-2" }}</td>
+          <td class="num">{{ row.loaded|floatformat:"-2" }}</td>
+          <td class="num">{{ row.load_left|floatformat:"-2" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="pk-hint" style="margin-block-start:10px;">
+    {% translate "الكميات بالطن. المتجهّز من أوزان البجزات المتجهزة على الدفعة، والمحمّل من نفس البجزات لو اتحمّلت — التحميل مش مربوط بالإخطار، فالربط من البجزة نفسها." %}
+  </p>
+  {% else %}
+  <p class="dcp-empty">{% if orders_q %}{% translate "مفيش طلبيات مطابقة للبحث." %}{% else %}{% translate "مفيش طلبيات في الحالة دي." %}{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if order_detail %}
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "تفصيل الطلبية" %}</h2></div>
+    <span class="cb-box__count">{{ order_detail|length }} {% translate "دفعة" %}</span>
+  </div>
+  {% for batch in order_detail %}
+  <div class="cb-order">
+    <p class="cb-order__head">
+      <b>{{ batch.label }}</b>{% if batch.pi %}<span class="cb-src">PI {{ batch.pi }}</span>{% endif %}
+      <span class="cb-order__nums">
+        {% translate "الباتش" %}: <b>{{ batch.batch }}</b> ·
+        {% translate "الكمية الكلية" %}: <b>{{ batch.total|floatformat:"-2" }}</b> {% translate "طن" %} ·
+        {% translate "ما تم تجهيزه" %}: <b>{{ batch.prepared|floatformat:"-2" }}</b> ·
+        {% translate "ما تم تحميله" %}: <b>{{ batch.loaded|floatformat:"-2" }}</b>
+      </span>
+    </p>
+    <div class="cb-boxes">
+      <section class="dcp-card cb-box">
+        <div class="dcp-card__head">
+          <div><h3 class="dcp-card__title">{% translate "التجهيز" %}</h3></div>
+          <span class="cb-box__count">{{ batch.prep_lines|length }} {% translate "بجزة" %} · {{ batch.prep_tons|floatformat:"-2" }} {% translate "طن" %}</span>
+        </div>
+        {% if batch.prep_lines %}
+        <div class="dcp-table-wrap">
+          <table class="dcp-table">
+            <thead><tr>
+              <th>{% translate "رقم البجزة" %}</th>
+              <th>{% translate "C" %}</th>
+              <th>{% translate "التصنيف" %}</th>
+              <th class="num">{% translate "الوزن (طن)" %}</th>
+              <th>{% translate "التاريخ" %}</th>
+              <th>{% translate "الوقت" %}</th>
+              <th>{% translate "اللي سجّله" %}</th>
+            </tr></thead>
+            <tbody>
+              {% for line in batch.prep_lines %}
+              <tr>
+                <td>{{ line.number }}</td>
+                <td>{{ line.c_number }}</td>
+                <td>{{ line.classification }}</td>
+                <td class="num">{{ line.tons|floatformat:"-2" }}</td>
+                <td>{{ line.when|date:"d/m/y" }}</td>
+                <td>{{ line.when|date:"H:i" }}</td>
+                <td>{{ line.who }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="dcp-empty">{% translate "مفيش بجزات اتجهزت على الدفعة دي." %}</p>
+        {% endif %}
+      </section>
+
+      <section class="dcp-card cb-box">
+        <div class="dcp-card__head">
+          <div><h3 class="dcp-card__title">{% translate "التحميل" %}</h3></div>
+          <span class="cb-box__count">{{ batch.load_lines|length }} {% translate "بجزة" %} · {{ batch.load_tons|floatformat:"-2" }} {% translate "طن" %}</span>
+        </div>
+        {% if batch.load_lines %}
+        <div class="dcp-table-wrap">
+          <table class="dcp-table">
+            <thead><tr>
+              <th>{% translate "رقم البجزة" %}</th>
+              <th>{% translate "التصنيف" %}</th>
+              <th class="num">{% translate "الوزن (طن)" %}</th>
+              <th>{% translate "التاريخ" %}</th>
+              <th>{% translate "الوقت" %}</th>
+              <th>{% translate "اللي سجّله" %}</th>
+              <th>{% translate "الحاوية" %}</th>
+            </tr></thead>
+            <tbody>
+              {% for line in batch.load_lines %}
+              <tr>
+                <td>{{ line.number }}</td>
+                <td>{{ line.classification }}</td>
+                <td class="num">{{ line.tons|floatformat:"-2" }}</td>
+                <td>{{ line.when|date:"d/m/y" }}</td>
+                <td>{{ line.when|date:"H:i" }}</td>
+                <td>{{ line.who }}</td>
+                <td>{{ line.container }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="dcp-empty">{% translate "مفيش بجزات اتحمّلت من الدفعة دي." %}</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% endblock %}

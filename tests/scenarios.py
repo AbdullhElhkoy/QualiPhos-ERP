@@ -67,6 +67,7 @@ GET_PATHS = [
     ("records", "/records/"),
     # البحث: المصانع كلها مع بعض في نتيجة واحدة
     ("search", "/search/"),
+    ("export_orders", "/orders/"),
     ("records_loading", "/records/loading/"),
     *[(f"records_loading_{name}", f"/records/loading/{name}/") for name in LOADING_SECTIONS],
     *[(f"records_{name}", f"/records/{name}/") for name in RECORD_SECTIONS],

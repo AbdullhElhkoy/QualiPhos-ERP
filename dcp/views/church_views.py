@@ -10,7 +10,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _t
 from dcp import rotation
-from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport, LoadingLine, Preparation, SalesInstalment
+from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport, LocalLoading, LoadingLine, Preparation, SalesInstalment
 
 
 @login_required(login_url="dcp:login")
@@ -553,7 +553,20 @@ def _order_rows():
                 loaded += tons
         prepared = min(prepared, total)
         loaded = min(loaded, total)
+        # الحالة من الأرقام الأربعة، وأول شرط ينطبق هو الحالة:
+        # اتحمّلت كلها ← قيد التحميل ← جاهزة للتحميل ← قيد التجهيز ← لم تبدأ.
+        if total > 0 and loaded >= total:
+            state = "loaded"
+        elif loaded > 0 and loaded < total:
+            state = "loading"
+        elif total > 0 and prepared >= total and loaded == 0:
+            state = "ready"
+        elif prepared > 0:
+            state = "preparing"
+        else:
+            state = "not_started"
         rows.append({
+            "instalment_id": inst.pk,
             "label": f"{inst.notification.kind_label} {inst.notification.number} — {inst.notification.customer_name}",
             "pi": inst.pi,
             "batch": inst.batch_no or "—",
@@ -562,9 +575,128 @@ def _order_rows():
             "prepare_left": total - prepared,
             "loaded": loaded,
             "load_left": total - loaded,
+            "state": state,
             "done": total > 0 and (total - loaded) <= 0,
         })
     return rows
+
+
+
+def _person_label(user):
+    """اللي سجّل الحركة: اسم الحساب اللي دخلها."""
+    if user is None:
+        return "—"
+    name = (user.get_full_name() or "").strip() or user.username
+    role = getattr(user, "role_label", "") or ""
+    return f"{name} · {role}" if role else name
+
+
+def _order_detail(rows):
+    """تفصيل الطلبية: لكل دفعة البجزات اللي اتجهزت واللي اتحمّلت.
+
+    رقم البجزة وتصنيفها ووزنها، ووقت التجهيز ومين سجّله، ووقت التحميل ومين
+    سجّله. التحميل بيتقرا من البجزة نفسها (نفس أساس عمود «ما تم تحميله»)،
+    لأن سطر التحميل مش مربوط بالإخطار ولا بالدفعة.
+    """
+    detail = []
+    for row in rows:
+        preps = list(
+            Preparation.objects.filter(instalment_id=row["instalment_id"])
+            .select_related("bag", "created_by")
+            .order_by("prepared_at")
+        )
+        bag_ids = [prep.bag_id for prep in preps]
+        loading_lines = {
+            line.bag_id: line
+            for line in LoadingLine.objects.filter(bag_id__in=bag_ids)
+            .select_related("loading", "loading__created_by", "loading__customer")
+        }
+        prep_lines, load_lines = [], []
+        for prep in preps:
+            bag = prep.bag
+            tons = (bag.weight_kg or Decimal("0")) / Decimal("1000")
+            common = {
+                "number": bag.number,
+                "c_number": bag.c_number or "",
+                "classification": (bag.classification or "").strip() or "—",
+                "tons": tons,
+            }
+            prep_lines.append({
+                **common,
+                "when": prep.prepared_at,
+                "who": _person_label(prep.created_by),
+                "packing_batch": prep.packing_batch or "",
+            })
+            line = loading_lines.get(prep.bag_id)
+            if line is not None:
+                load_lines.append({
+                    **common,
+                    "when": line.loading.loaded_at,
+                    "who": _person_label(line.loading.created_by),
+                    "container": line.loading.container_no or "",
+                    "customer": line.loading.customer.name if line.loading.customer_id else "",
+                })
+        detail.append({
+            **{key: row[key] for key in (
+                "label", "pi", "batch", "total", "prepared", "prepare_left", "loaded", "load_left", "state",
+            )},
+            "prep_lines": prep_lines,
+            "load_lines": load_lines,
+            "prep_tons": sum((line["tons"] for line in prep_lines), Decimal("0")),
+            "load_tons": sum((line["tons"] for line in load_lines), Decimal("0")),
+        })
+    return detail
+
+
+def _orders_context(request):
+    """حالة الطلبيات: الأرقام والمربعات، وفلتر الحالة والبحث، وتفصيل الطلبية."""
+    order_rows = _order_rows()
+    order_states = [
+        ("all", _t("كل الطلبيات")),
+        ("not_started", _t("لم تبدأ")),
+        ("preparing", _t("قيد التجهيز")),
+        ("ready", _t("جاهزة للتحميل")),
+        ("loading", _t("قيد التحميل")),
+        ("loaded", _t("تم التحميل")),
+    ]
+    state_keys = [key for key, _label in order_states]
+    orders_state = request.GET.get("state") or "all"
+    if orders_state not in state_keys:
+        orders_state = "all"
+    orders_q = (request.GET.get("q") or "").strip()
+    orders_visible = [
+        row for row in order_rows
+        if orders_state == "all" or row["state"] == orders_state
+    ]
+    if orders_q:
+        needle = orders_q.casefold()
+        orders_visible = [
+            row for row in orders_visible
+            if needle in row["label"].casefold()
+            or needle in str(row["batch"]).casefold()
+            or needle in (row["pi"] or "").casefold()
+        ]
+    order_detail = _order_detail(orders_visible) if orders_q else []
+    order_boxes = [
+        {
+            "key": key,
+            "label": label,
+            "count": sum(1 for row in order_rows if key == "all" or row["state"] == key),
+            "tons": sum(
+                (row["total"] for row in order_rows if key == "all" or row["state"] == key),
+                Decimal("0"),
+            ),
+        }
+        for key, label in order_states
+    ]
+    return {
+        "order_rows": order_rows,
+        "order_boxes": order_boxes,
+        "orders_state": orders_state,
+        "orders_q": orders_q,
+        "orders_visible": orders_visible,
+        "order_detail": order_detail,
+    }
 
 
 @login_required(login_url="dcp:login")
@@ -653,13 +785,33 @@ def store_warehouse(request):
         },
     ]
     breakdown = _stock_breakdown()
-    order_rows = _order_rows()
+    orders = _orders_context(request)
+    local_rows = []
+    for local in (
+        LocalLoading.objects.select_related("customer", "created_by")
+        .prefetch_related("rows")
+        .order_by("-created_at")[:200]
+    ):
+        rows = list(local.rows.all())
+        local_rows.append({
+            "date": local.date,
+            "customer": local.customer_name or (local.customer.name if local.customer_id else "—"),
+            "car": local.car_number,
+            "section": local.get_section_display(),
+            "broom": sum((row.net_wt for row in rows if row.loading_type == "فرش"), Decimal("0")),
+            "pallets": sum((row.net_wt for row in rows if row.loading_type == "بالتات"), Decimal("0")),
+            "gross": sum((row.gross_wt for row in rows), Decimal("0")),
+            "net": sum((row.net_wt for row in rows), Decimal("0")),
+            "who": _person_label(local.created_by),
+            "chemist": local.qc_chemist_name,
+        })
     return render(request, "dcp/store_warehouse.html", {
         "shift": current,
         "breakdown": breakdown,
-        "order_rows": order_rows,
-        "orders_done": [row for row in order_rows if row["done"]],
-        "orders_open": [row for row in order_rows if not row["done"]],
+        "order_boxes": orders["order_boxes"],
+        "local_rows": local_rows,
+        # أوزان التحميل المحلي بالكيلو، فالإجمالي بيتقري بالطن في العنوان.
+        "local_net_tons": sum((row["net"] for row in local_rows), Decimal("0")) / Decimal("1000"),
         "balance_rows": balance_rows,
         "total_in": sum(row["in_total"] for row in balance_rows),
         "total_out": sum(row["out_total"] for row in balance_rows),
@@ -669,6 +821,22 @@ def store_warehouse(request):
         "bags_recorded": Bag.objects.count(),
         "sack_groups_recorded": SackGroup.objects.count(),
         "returns_count": len(returns),
+    })
+
+
+
+@login_required(login_url="dcp:login")
+def export_orders(request):
+    """متابعة طلبيات التصدير: مربعات الحالات والبحث عن طلبية برقمها — للعرض بس.
+
+    الجدول مش على صفحة الأرصدة، هو هنا: المربعات بتختار الحالة، ومربع البحث
+    بيكتب فيه رقم الطلبية فيجيب دفعاتها وتفصيل كل دفعة.
+    """
+    current = rotation.shift_at(timezone.now())
+    orders = _orders_context(request)
+    return render(request, "dcp/export_orders.html", {
+        "shift": current,
+        **orders,
     })
 
 
