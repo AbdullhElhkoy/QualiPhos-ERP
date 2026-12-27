@@ -172,9 +172,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 35568,
+  "length": 36743,
   "location": "",
-  "sha256": "8c31086b19523780121626bc9d7dd7fc25877b4c73f217d55aaf2102975f605b",
+  "sha256": "53be48c91670e3dde3c052e4ff65be7b9c9e31b463a1abd59bf26d5039aaf01f",
   "status": 200
  },
  "church_industrial_conversion": {
@@ -182,9 +182,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 27015,
+  "length": 28190,
   "location": "",
-  "sha256": "e238f34568a96ba61d24e30289a68f158b01ead24e55ee4938d616dd3009bde8",
+  "sha256": "08fb97969245540d5cf67470669e5bff1aeb67026dbf0f7c8dfa3cfca1933566",
   "status": 200
  },
  "church_industrial_issue": {
@@ -192,9 +192,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26555,
+  "length": 27730,
   "location": "",
-  "sha256": "bad527b49f52ad2a302599fd7e011b796d384b613223be92894367ebabddf7c7",
+  "sha256": "ad2b94c26ee63cfe7b214bcac65b99c7f671e39ec71c83e0723e1f0530e5f153",
   "status": 200
  },
  "church_production": {
@@ -202,9 +202,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 27007,
+  "length": 28182,
   "location": "",
-  "sha256": "db794622a39a19c8b19a6e5ea9fe5f0c6fc4b32759de8ac843f48e65e3e14bdb",
+  "sha256": "559251f79fd1db98f23198804b95801e3ccd920e47a51e11e52f40db48fc2d76",
   "status": 200
  },
  "church_production_new": {
@@ -212,9 +212,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26401,
+  "length": 27576,
   "location": "",
-  "sha256": "a828efbbc5de6f51453c8998c58945c5f66e66cc21fa3131d8bb0c6a546620c6",
+  "sha256": "62401d0ebda0fd430c4620e558bf5f8b4e12fddbcb06bf531b504242d4f21e3c",
   "status": 200
  },
  "church_waste_production": {
@@ -222,9 +222,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 23353,
+  "length": 24528,
   "location": "",
-  "sha256": "fab05e0284860f98e8e4d97da191c000f8c89fc14eb14cb1bbd445b577fa8ef8",
+  "sha256": "0bbbeda7768a19cf4d3c908387bedcd7ef43926d6b32cc3e22147109d89eb0bb",
   "status": 200
  },
  "church_waste_store": {
@@ -232,9 +232,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 23333,
+  "length": 24508,
   "location": "",
-  "sha256": "61725c2fc562ac57d534ca59cea6f270a0b793ed613b3c3e051319f523afdb71",
+  "sha256": "62cc0fb0942b6ef1be549cb7f3915647147c20f56283d2863bab0d5318d4afa1",
   "status": 200
  },
  "classify_pdf": {
@@ -462,9 +462,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26895,
+  "length": 28373,
   "location": "",
-  "sha256": "1f8fe56aeb47ee6a200d3548a879a7d649e25ed41f7c9d5aed573c5a6bcba8d1",
+  "sha256": "f074ff7409d15f60283e81cf1f2837effebb7e8c09c06cf3a3724a8130338396",
   "status": 200
  },
  "limits": {
@@ -1469,14 +1469,32 @@
   "sha256": null,
   "status": 200
  },
+ "stock_detail": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 25605,
+  "location": "",
+  "sha256": "616d4bd597b8678cddb098cd9d4b10a22a8b57cc1d2d58bf3fb07bb9e7deaf56",
+  "status": 200
+ },
+ "stock_export": {
+  "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cookies": [],
+  "length": 5377,
+  "location": "",
+  "sha256": null,
+  "status": 200
+ },
  "store_warehouse": {
   "content_type": "text/html",
   "cookies": [
    "csrftoken"
   ],
-  "length": 33377,
+  "length": 35596,
   "location": "",
-  "sha256": "97899643cc75748d7eae313848dacd3334670c36d58c1563a41fc030d01cc742",
+  "sha256": "b8f32855869c8b66fa1d9460b8f3e943e3115cf0fef37f345155e469eaa03a41",
   "status": 200
  },
  "theme": {

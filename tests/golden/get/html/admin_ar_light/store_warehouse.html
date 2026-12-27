@@ -146,10 +146,20 @@
   .cb-order__head b { color: var(--ink); }
   .cb-order__nums { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
   .cb-order__nums b { color: var(--ink-2); }
-  .cb-order .cb-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: 0; }
-  @media (max-width: 900px) { .cb-order .cb-boxes { grid-template-columns: minmax(0, 1fr); } }
+  .cb-order .cb-boxes { grid-template-columns: minmax(0, 1fr); margin-block-start: 0; }
   /* تحميلات المحلى: عمود العميل ياخد الباقي */
   .cb-local table.dcp-table { table-layout: auto; inline-size: 100%; }
+  /* بطاقات التصنيفات: كل تصنيف بطاقة بعدده، والضغط يفتح جدول أرقامه */
+  .cb-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-block-start: 4px; }
+  .cb-class { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; }
+  .cb-class:hover { border-color: var(--primary-line); background: var(--primary-tint); }
+  .cb-class__label { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+  .cb-class__count { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cb-export { display: flex; gap: 8px; margin-block-start: 8px; }
+  .cb-export a { font-size: 12px; font-weight: 800; padding: 4px 10px; border: 1px solid var(--primary-line); border-radius: var(--r-sm); background: var(--primary-tint); color: var(--ink); text-decoration: none; }
+  .cb-export a:hover { background: var(--primary); color: var(--primary-ink); }
+  .cb-row-link { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .cb-row-link:hover { text-decoration: underline; }
 </style>
 
 </head>
@@ -299,21 +309,32 @@
       <span class="cb-box__count">7 بجزة</span>
     </div>
     
-    <div class="dcp-table-wrap">
-      <table class="dcp-table">
-        <thead><tr><th>التصنيف</th><th class="num">عدد البجزات</th></tr></thead>
-        <tbody>
-          
-          <tr><td>Y</td><td class="num"><b>3</b></td></tr>
-          
-          <tr><td>G</td><td class="num"><b>2</b></td></tr>
-          
-          <tr><td>R</td><td class="num"><b>1</b></td></tr>
-          
-          <tr><td>W</td><td class="num"><b>1</b></td></tr>
-          
-        </tbody>
-      </table>
+<div class="cb-classes">
+      
+      <a class="cb-class" href="/stock/floor-bags/Y/">
+        <span class="cb-class__label">Y</span>
+        <span class="cb-class__count">3</span>
+      </a>
+      
+      <a class="cb-class" href="/stock/floor-bags/G/">
+        <span class="cb-class__label">G</span>
+        <span class="cb-class__count">2</span>
+      </a>
+      
+      <a class="cb-class" href="/stock/floor-bags/R/">
+        <span class="cb-class__label">R</span>
+        <span class="cb-class__count">1</span>
+      </a>
+      
+      <a class="cb-class" href="/stock/floor-bags/W/">
+        <span class="cb-class__label">W</span>
+        <span class="cb-class__count">1</span>
+      </a>
+      
+    </div>
+    <div class="cb-export">
+      <a href="/stock/export/floor-bags/xlsx/">إكسيل</a>
+      <a href="/stock/export/floor-bags/pdf/">PDF</a>
     </div>
     
   </section>
@@ -329,10 +350,14 @@
         <thead><tr><th>الباتش</th><th class="num">عدد الشكاير</th></tr></thead>
         <tbody>
           
-          <tr><td>OV W 0127</td><td class="num"><b>20</b></td></tr>
+          <tr><td><a class="cb-row-link" href="/stock/floor-sacks/OV%20W%200127/">OV W 0127</a></td><td class="num"><b>20</b></td></tr>
           
         </tbody>
       </table>
+    </div>
+    <div class="cb-export">
+      <a href="/stock/export/floor-sacks/xlsx/">إكسيل</a>
+      <a href="/stock/export/floor-sacks/pdf/">PDF</a>
     </div>
     
   </section>
@@ -345,15 +370,17 @@
       <span class="cb-box__count">1 بجزة</span>
     </div>
     
-    <div class="dcp-table-wrap">
-      <table class="dcp-table">
-        <thead><tr><th>التصنيف</th><th class="num">عدد البجزات</th></tr></thead>
-        <tbody>
-          
-          <tr><td>G</td><td class="num"><b>1</b></td></tr>
-          
-        </tbody>
-      </table>
+<div class="cb-classes">
+      
+      <a class="cb-class" href="/stock/store-bags/G/">
+        <span class="cb-class__label">G</span>
+        <span class="cb-class__count">1</span>
+      </a>
+      
+    </div>
+    <div class="cb-export">
+      <a href="/stock/export/store-bags/xlsx/">إكسيل</a>
+      <a href="/stock/export/store-bags/pdf/">PDF</a>
     </div>
     
   </section>
@@ -369,10 +396,14 @@
         <thead><tr><th>الباتش</th><th class="num">عدد الشكاير</th></tr></thead>
         <tbody>
           
-          <tr><td>OV W 1126</td><td class="num"><b>40</b></td></tr>
+          <tr><td><a class="cb-row-link" href="/stock/store-sacks/OV%20W%201126/">OV W 1126</a></td><td class="num"><b>40</b></td></tr>
           
         </tbody>
       </table>
+    </div>
+    <div class="cb-export">
+      <a href="/stock/export/store-sacks/xlsx/">إكسيل</a>
+      <a href="/stock/export/store-sacks/pdf/">PDF</a>
     </div>
     
   </section>
@@ -601,6 +632,10 @@
     </table>
   </div>
   <p class="pk-hint">قوائم التحميل المحلي: العميل والعربية والأوزان. أرقام البجزات مش متسجلة على القائمة، فمش بتتعرض هنا.</p>
+  <div class="cb-export">
+    <a href="/stock/export/local/xlsx/">إكسيل</a>
+    <a href="/stock/export/local/pdf/">PDF</a>
+  </div>
   
 </section>
 

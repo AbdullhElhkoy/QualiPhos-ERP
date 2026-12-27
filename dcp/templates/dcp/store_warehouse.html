@@ -20,15 +20,17 @@
       <span class="cb-box__count">{{ breakdown.floor_bags_total }} {% translate "بجزة" %}</span>
     </div>
     {% if breakdown.floor_bags %}
-    <div class="dcp-table-wrap">
-      <table class="dcp-table">
-        <thead><tr><th>{% translate "التصنيف" %}</th><th class="num">{% translate "عدد البجزات" %}</th></tr></thead>
-        <tbody>
-          {% for row in breakdown.floor_bags %}
-          <tr><td>{{ row.label }}</td><td class="num"><b>{{ row.count }}</b></td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+<div class="cb-classes">
+      {% for row in breakdown.floor_bags %}
+      <a class="cb-class" href="{% url 'portal:stock_detail' 'floor-bags' row.label %}">
+        <span class="cb-class__label">{{ row.label }}</span>
+        <span class="cb-class__count">{{ row.count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="cb-export">
+      <a href="{% url 'portal:stock_export' 'floor-bags' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'floor-bags' 'pdf' %}">PDF</a>
     </div>
     {% else %}
     <p class="dcp-empty">{% translate "مفيش بجزات على أرضية الإنتاج." %}</p>
@@ -46,10 +48,14 @@
         <thead><tr><th>{% translate "الباتش" %}</th><th class="num">{% translate "عدد الشكاير" %}</th></tr></thead>
         <tbody>
           {% for row in breakdown.floor_sacks %}
-          <tr><td>{{ row.label }}</td><td class="num"><b>{{ row.count }}</b></td></tr>
+          <tr><td><a class="cb-row-link" href="{% url 'portal:stock_detail' 'floor-sacks' row.label %}">{{ row.label }}</a></td><td class="num"><b>{{ row.count }}</b></td></tr>
           {% endfor %}
         </tbody>
       </table>
+    </div>
+    <div class="cb-export">
+      <a href="{% url 'portal:stock_export' 'floor-sacks' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'floor-sacks' 'pdf' %}">PDF</a>
     </div>
     {% else %}
     <p class="dcp-empty">{% translate "مفيش شكاير على أرضية الإنتاج." %}</p>
@@ -64,15 +70,17 @@
       <span class="cb-box__count">{{ breakdown.store_bags_total }} {% translate "بجزة" %}</span>
     </div>
     {% if breakdown.store_bags %}
-    <div class="dcp-table-wrap">
-      <table class="dcp-table">
-        <thead><tr><th>{% translate "التصنيف" %}</th><th class="num">{% translate "عدد البجزات" %}</th></tr></thead>
-        <tbody>
-          {% for row in breakdown.store_bags %}
-          <tr><td>{{ row.label }}</td><td class="num"><b>{{ row.count }}</b></td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+<div class="cb-classes">
+      {% for row in breakdown.store_bags %}
+      <a class="cb-class" href="{% url 'portal:stock_detail' 'store-bags' row.label %}">
+        <span class="cb-class__label">{{ row.label }}</span>
+        <span class="cb-class__count">{{ row.count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="cb-export">
+      <a href="{% url 'portal:stock_export' 'store-bags' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'store-bags' 'pdf' %}">PDF</a>
     </div>
     {% else %}
     <p class="dcp-empty">{% translate "مفيش بجزات في المخزن." %}</p>
@@ -90,10 +98,14 @@
         <thead><tr><th>{% translate "الباتش" %}</th><th class="num">{% translate "عدد الشكاير" %}</th></tr></thead>
         <tbody>
           {% for row in breakdown.store_sacks %}
-          <tr><td>{{ row.label }}</td><td class="num"><b>{{ row.count }}</b></td></tr>
+          <tr><td><a class="cb-row-link" href="{% url 'portal:stock_detail' 'store-sacks' row.label %}">{{ row.label }}</a></td><td class="num"><b>{{ row.count }}</b></td></tr>
           {% endfor %}
         </tbody>
       </table>
+    </div>
+    <div class="cb-export">
+      <a href="{% url 'portal:stock_export' 'store-sacks' 'xlsx' %}">إكسيل</a>
+      <a href="{% url 'portal:stock_export' 'store-sacks' 'pdf' %}">PDF</a>
     </div>
     {% else %}
     <p class="dcp-empty">{% translate "مفيش شكاير في المخزن." %}</p>
@@ -261,6 +273,10 @@
     </table>
   </div>
   <p class="pk-hint">{% translate "قوائم التحميل المحلي: العميل والعربية والأوزان. أرقام البجزات مش متسجلة على القائمة، فمش بتتعرض هنا." %}</p>
+  <div class="cb-export">
+    <a href="{% url 'portal:stock_export' 'local' 'xlsx' %}">إكسيل</a>
+    <a href="{% url 'portal:stock_export' 'local' 'pdf' %}">PDF</a>
+  </div>
   {% else %}
   <p class="dcp-empty">{% translate "مفيش قوائم تحميل محلي متسجلة." %}</p>
   {% endif %}

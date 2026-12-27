@@ -51,6 +51,8 @@ PAGES = {
     "loading_bulk": (_l("التحميل"), "/entry/loading/", _l("بالك تصدير")),
     "preparation": (_l("إدخال البيانات"), "/entry/", _l("التجهيز")),
     "store_warehouse": ("", "", _l("الأرصدة والمخزون")),
+    "export_orders": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("متابعة طلبيات التصدير")),
+    "stock_detail": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("تفصيل")),
     "delivery": (_l("إدخال البيانات"), "/entry/", _l("التسليم")),
     "delivery_bags": (_l("إدخال البيانات"), "/entry/delivery/", _l("تسليم البجزات")),
     "delivery_bags_edit": (_l("إدخال البيانات"), "/entry/delivery/bags/", _l("تعديل تسليم البجزات")),

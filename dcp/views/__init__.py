@@ -112,6 +112,8 @@ from .church_views import (
     church_acid_issue,
     store_warehouse,
     export_orders,
+    stock_detail,
+    stock_export,
     church_waste_store,
     church_waste_production,
 )
@@ -516,6 +518,8 @@ __all__ = [
     "church_acid_issue",
     "store_warehouse",
     "export_orders",
+    "stock_detail",
+    "stock_export",
     "church_waste_store",
     "church_waste_production",
     "date",

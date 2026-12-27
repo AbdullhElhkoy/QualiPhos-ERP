@@ -14,6 +14,9 @@ urlpatterns = [
     path("search/", listing_views.search_view, name="search"),
     # متابعة طلبيات التصدير — المسار هنا لأن dcp/urls.py مش بيتلمس.
     path("orders/", dcp_views.export_orders, name="export_orders"),
+    # تصدير جداول الأرصدة والطلبيات، وتفصيل قسم من الأرصدة.
+    path("stock/export/<slug:table>/<slug:fmt>/", dcp_views.stock_export, name="stock_export"),
+    path("stock/<slug:section>/<str:key>/", dcp_views.stock_detail, name="stock_detail"),
     # حذف إخطار عميل محلي — المسار هنا لأن dcp/urls.py مش بيتلمس.
     path(
         "sales/local/<int:pk>/delete/",

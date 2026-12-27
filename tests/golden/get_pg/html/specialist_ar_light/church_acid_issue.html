@@ -146,10 +146,20 @@
   .cb-order__head b { color: var(--ink); }
   .cb-order__nums { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
   .cb-order__nums b { color: var(--ink-2); }
-  .cb-order .cb-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: 0; }
-  @media (max-width: 900px) { .cb-order .cb-boxes { grid-template-columns: minmax(0, 1fr); } }
+  .cb-order .cb-boxes { grid-template-columns: minmax(0, 1fr); margin-block-start: 0; }
   /* تحميلات المحلى: عمود العميل ياخد الباقي */
   .cb-local table.dcp-table { table-layout: auto; inline-size: 100%; }
+  /* بطاقات التصنيفات: كل تصنيف بطاقة بعدده، والضغط يفتح جدول أرقامه */
+  .cb-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-block-start: 4px; }
+  .cb-class { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; }
+  .cb-class:hover { border-color: var(--primary-line); background: var(--primary-tint); }
+  .cb-class__label { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+  .cb-class__count { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cb-export { display: flex; gap: 8px; margin-block-start: 8px; }
+  .cb-export a { font-size: 12px; font-weight: 800; padding: 4px 10px; border: 1px solid var(--primary-line); border-radius: var(--r-sm); background: var(--primary-tint); color: var(--ink); text-decoration: none; }
+  .cb-export a:hover { background: var(--primary); color: var(--primary-ink); }
+  .cb-row-link { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .cb-row-link:hover { text-decoration: underline; }
 </style>
 <style>/* الحقول المخفية لازم تختفي فعلًا: .dcp-field عنده display:grid */[data-floor-only][hidden],[data-qty-field][hidden]{display:none !important}[dir="ltr"] .cb-dest{inline-size:240px}.floor-bags col.c-pick{inline-size:8%}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:15%}.floor-bags col.c-cls{inline-size:13%}.floor-bags col.c-st{inline-size:52%}.cb-pick__bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px 10px}.cb-pick__hint{font-size:12px;color:var(--muted)}.floor-bags td.pick{text-align:center}.floor-bags td.pick input{inline-size:18px;block-size:18px;accent-color:var(--green-600,#3f8f4a)}@media (max-width:560px){.floor-bags th,.floor-bags td{font-size:11.5px}.floor-bags .cb-cell{white-space:normal;text-overflow:clip;line-height:1.35}.floor-bags col.c-pick{inline-size:10%}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:16%}.floor-bags col.c-cls{inline-size:12%}.floor-bags col.c-st{inline-size:50%}}</style>
 </head>
