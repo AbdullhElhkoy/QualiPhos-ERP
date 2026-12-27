@@ -125,7 +125,7 @@
   .cb-bal table.dcp-table th, .cb-bal table.dcp-table td { white-space: normal; line-height: 1.4; }
   .cb-bal table.dcp-table td.num, .cb-bal table.dcp-table th.num { white-space: nowrap; }
 </style>
-<style>/* الحقول المخفية لازم تختفي فعلًا: .dcp-field عنده display:grid */[data-floor-only][hidden],[data-qty-field][hidden]{display:none !important}[dir="ltr"] .cb-dest{inline-size:240px}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:16%}.floor-bags col.c-cls{inline-size:14%}.floor-bags col.c-st{inline-size:58%}@media (max-width:560px){.floor-bags th,.floor-bags td{font-size:11.5px}.floor-bags .cb-cell{white-space:normal;text-overflow:clip;line-height:1.35}.floor-bags col.c-bag{inline-size:13%}.floor-bags col.c-cn{inline-size:17%}.floor-bags col.c-cls{inline-size:13%}.floor-bags col.c-st{inline-size:57%}}</style>
+<style>/* الحقول المخفية لازم تختفي فعلًا: .dcp-field عنده display:grid */[data-floor-only][hidden],[data-qty-field][hidden]{display:none !important}[dir="ltr"] .cb-dest{inline-size:240px}.floor-bags col.c-pick{inline-size:8%}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:15%}.floor-bags col.c-cls{inline-size:13%}.floor-bags col.c-st{inline-size:52%}.cb-pick__bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px 10px}.cb-pick__hint{font-size:12px;color:var(--muted)}.floor-bags td.pick{text-align:center}.floor-bags td.pick input{inline-size:18px;block-size:18px;accent-color:var(--green-600,#3f8f4a)}@media (max-width:560px){.floor-bags th,.floor-bags td{font-size:11.5px}.floor-bags .cb-cell{white-space:normal;text-overflow:clip;line-height:1.35}.floor-bags col.c-pick{inline-size:10%}.floor-bags col.c-bag{inline-size:12%}.floor-bags col.c-cn{inline-size:16%}.floor-bags col.c-cls{inline-size:12%}.floor-bags col.c-st{inline-size:50%}}</style>
 </head>
 <body class="dcp">
 <header class="dcp-top">
@@ -345,120 +345,175 @@
     <span class="cb-box__count">10 بجزة</span>
   </div>
   
-  <div class="dcp-table-wrap">
-    <table class="dcp-table floor-bags">
-      <colgroup><col class="c-bag"><col class="c-cn"><col class="c-cls"><col class="c-st"></colgroup>
-      <thead><tr>
-        <th>البجزة</th>
-        <th>رقم C</th>
-        <th>التصنيف</th>
-        <th>الحالة</th>
-      </tr></thead>
-      <tbody>
-      
-        <tr>
-          <td class="cb-cell num">10</td>
-          <td class="cb-cell num">10C</td>
-          <td class="cb-cell">W</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">9</td>
-          <td class="cb-cell num">11C</td>
-          <td class="cb-cell">R</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">1</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">G</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">2</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">G</td>
-          <td class="cb-cell wrap">
-            اتسلّمت للمخزن
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">3</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">G</td>
-          <td class="cb-cell wrap">
-            اتعبّت شكاير
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">4</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">G</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">5</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">Y</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">6</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">Y</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">7</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">Y</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-        <tr>
-          <td class="cb-cell num">8</td>
-          <td class="cb-cell num">12C</td>
-          <td class="cb-cell">G</td>
-          <td class="cb-cell wrap">
-            متاحة — لسه على الأرضية
-            
-          </td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
+  <form method="post" class="cb-pick">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+    <input type="hidden" name="source" value="floor">
+    <div class="cb-pick__bar">
+      <button type="submit" class="dcp-btn">صرف المحدد</button>
+      <span class="cb-pick__hint">علّم على البجزات المتاحة اللي هتتصرف، وبعدين اضغط صرف المحدد.</span>
+    </div>
+    <div class="dcp-table-wrap">
+      <table class="dcp-table floor-bags">
+        <colgroup><col class="c-pick"><col class="c-bag"><col class="c-cn"><col class="c-cls"><col class="c-st"></colgroup>
+        <thead><tr>
+          <th>اختيار</th>
+          <th>البجزة</th>
+          <th>رقم C</th>
+          <th>التصنيف</th>
+          <th>الحالة</th>
+        </tr></thead>
+        <tbody>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="10:10" aria-label="10 · 10C">
+              
+            </td>
+            <td class="cb-cell num">10</td>
+            <td class="cb-cell num">10C</td>
+            <td class="cb-cell">W</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="11:9" aria-label="9 · 11C">
+              
+            </td>
+            <td class="cb-cell num">9</td>
+            <td class="cb-cell num">11C</td>
+            <td class="cb-cell">R</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="12:1" aria-label="1 · 12C">
+              
+            </td>
+            <td class="cb-cell num">1</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">G</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              —
+            </td>
+            <td class="cb-cell num">2</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">G</td>
+            <td class="cb-cell wrap">
+              اتسلّمت للمخزن
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              —
+            </td>
+            <td class="cb-cell num">3</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">G</td>
+            <td class="cb-cell wrap">
+              اتعبّت شكاير
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="12:4" aria-label="4 · 12C">
+              
+            </td>
+            <td class="cb-cell num">4</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">G</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="12:5" aria-label="5 · 12C">
+              
+            </td>
+            <td class="cb-cell num">5</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">Y</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="12:6" aria-label="6 · 12C">
+              
+            </td>
+            <td class="cb-cell num">6</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">Y</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="12:7" aria-label="7 · 12C">
+              
+            </td>
+            <td class="cb-cell num">7</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">Y</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="cb-cell pick">
+              
+              <input type="checkbox" name="bag" value="12:8" aria-label="8 · 12C">
+              
+            </td>
+            <td class="cb-cell num">8</td>
+            <td class="cb-cell num">12C</td>
+            <td class="cb-cell">G</td>
+            <td class="cb-cell wrap">
+              متاحة — لسه على الأرضية
+              
+            </td>
+          </tr>
+        
+        </tbody>
+      </table>
+    </div>
+  </form>
   
 </section>
 

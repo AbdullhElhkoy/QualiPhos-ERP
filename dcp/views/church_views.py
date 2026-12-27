@@ -150,6 +150,7 @@ def _floor_bag_rows():
             "c_number": code,
             "classification": bag.classification,
             "state": state,
+            "key": f"{code}:{bag.number}",
         })
     rows.sort(key=lambda row: (int(row["c_number"]) if row["c_number"].isdigit() else 0, row["number"]))
     return rows
@@ -344,6 +345,48 @@ def church_acid_issue(request):
         quantity = _church_quantity(request.POST.get("quantity"))
         if source not in sources:
             messages.error(request, _t("اختار المصدر اللي البجزات هتتصرف منه."))
+            return redirect("dcp:church_acid_issue")
+        # الصرف بالمربعات: كل بجزة متاحة ليها مربع، والمختار بيتصرف زي ما هو.
+        # رقم C وأرقام البجزات بييجوا من الصفوف نفسها، والكتابة اليدوية لسه شغالة.
+        ticked = request.POST.getlist("bag")
+        if source == "floor" and ticked:
+            by_c, bad = {}, []
+            for key in ticked:
+                code, _sep, number = key.partition(":")
+                if not number.isdigit() or int(number) not in floor.get(code, set()):
+                    bad.append(f"{code}C {number}".strip())
+                else:
+                    by_c.setdefault(code, set()).add(int(number))
+            if bad:
+                messages.error(
+                    request,
+                    _t("البجزات دي مش على أرضية الإنتاج دلوقتي: {a1}.").format(a1="، ".join(bad[:8])),
+                )
+                return redirect("dcp:church_acid_issue")
+            note = (request.POST.get("note") or "").strip()[:160]
+            for code, numbers in sorted(
+                by_c.items(), key=lambda item: int(item[0]) if item[0].isdigit() else 0
+            ):
+                picked = sorted(numbers)
+                ChurchAcidIssue.objects.create(
+                    date=current["date"],
+                    report=report,
+                    shift_no=current["slot"],
+                    shift_group=current["group"],
+                    source="floor",
+                    quantity=len(picked),
+                    c_number=code,
+                    bag_numbers=",".join(str(number) for number in picked),
+                    note=note,
+                    created_by=request.user,
+                )
+            total = sum(len(numbers) for numbers in by_c.values())
+            messages.success(
+                request,
+                _t("اتصرف {a1} بجزة لمصنع حمض الفسفوريك من أرضية الإنتاج على وردية {a2}-{a3}.").format(
+                    a1=total, a2=current["group"], a3=current["slot"],
+                ),
+            )
             return redirect("dcp:church_acid_issue")
         if source != "floor" and quantity is None:
             messages.error(request, _t("الكمية أرقام بس، وأكبر من صفر."))
