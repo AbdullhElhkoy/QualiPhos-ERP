@@ -239,39 +239,58 @@ def _sales_snapshot(notification):
 
 
 
+def _sales_next_local_number():
+    """رقم الإخطار المحلي بيتحدد لوحده: أكبر رقم مسجّل + 1."""
+    last = (
+        SalesNotification.objects.filter(kind="local")
+        .order_by("-number")
+        .values_list("number", flat=True)
+        .first()
+    )
+    return (last or 0) + 1
+
+
 def _sales_apply(request, kind, notification=None):
     """حفظ الإخطار من البوست. بيرجع (الإخطار، قايمة أخطاء)."""
     values = _sales_form_values(request, kind, notification)
     errors = []
+    # الإخطار المحلي بيتسجل بالاسم بس: الرقم والتاريخ بيتحددوا لوحدهم، ومفيش أصناف ولا دفعات.
+    local = kind == "local"
 
-    number = _dec_or_none(values["number"])
-    if number is None or number < 1 or number != int(number):
-        errors.append("اخطار رقم لازم يكون رقم صحيح.")
-        number = None
-    elif SalesNotification.objects.filter(kind=kind, number=int(number)).exclude(
-        pk=notification.pk if notification else None
-    ).exists():
-        errors.append(f"اخطار رقم {int(number)} متسجل قبل كده في نفس النوع.")
+    if local:
+        number = notification.number if notification is not None else _sales_next_local_number()
+        parsed_date = notification.date if notification is not None else timezone.localdate()
+    else:
+        number = _dec_or_none(values["number"])
+        if number is None or number < 1 or number != int(number):
+            errors.append("اخطار رقم لازم يكون رقم صحيح.")
+            number = None
+        elif SalesNotification.objects.filter(kind=kind, number=int(number)).exclude(
+            pk=notification.pk if notification else None
+        ).exists():
+            errors.append(f"اخطار رقم {int(number)} متسجل قبل كده في نفس النوع.")
 
-    parsed_date = None
-    if values["date"]:
-        try:
-            parsed_date = date.fromisoformat(values["date"])
-        except ValueError:
-            parsed_date = None
-    if parsed_date is None:
-        errors.append("التاريخ مطلوب.")
-        parsed_date = timezone.localdate()
+        parsed_date = None
+        if values["date"]:
+            try:
+                parsed_date = date.fromisoformat(values["date"])
+            except ValueError:
+                parsed_date = None
+        if parsed_date is None:
+            errors.append("التاريخ مطلوب.")
+            parsed_date = timezone.localdate()
 
     if not values["customer_name"]:
         errors.append("اسم العميل مطلوب.")
 
-    items = _sales_items_from_post(request)
-    if not items:
+    items = [] if local else _sales_items_from_post(request)
+    if not local and not items:
         errors.append("لازم سطر صنف واحد على الأقل بكمية.")
 
-    instalments = _sales_instalments_from_post(request)
-    if not instalments:
+    instalments = [] if local else _sales_instalments_from_post(request)
+    if local:
+        pass
+    elif not instalments:
         errors.append("لازم دفعة واحدة على الأقل: PI وباتش وكمية.")
     elif len(instalments) > 10:
         errors.append("الحد الأقصى 10 دفعات في الإخطار الواحد.")
@@ -321,51 +340,53 @@ def _sales_apply(request, kind, notification=None):
         target.created_by = request.user
     target.save()
 
-    # الدفعات بتتحدّث في مكانها لو الـ PI زي ما هو، عشان تجهيز البجزات يفضل مربوظ
-    # بالدفعة. اللي بيتشال هو اللي الـ PI بتاعه مش موجود في الفورم.
-    existing = {}
-    if notification is not None:
-        for line in notification.instalments.all():
-            existing[(line.pi or "").strip().lower()] = line
-    keep = set()
-    for row in instalments:
-        key = (row["pi"] or "").strip().lower()
-        line = existing.get(key)
-        if line is None:
-            SalesInstalment.objects.create(notification=target, **row)
-            continue
-        for field, value in row.items():
-            setattr(line, field, value)
-        line.save()
-        keep.add(line.pk)
-    if notification is not None:
-        notification.instalments.exclude(pk__in=keep).delete()
+    # الإخطار المحلي مالوش دفعات ولا أصناف — بنسيب اللي موجود زي ما هو.
+    if not local:
+        # الدفعات بتتحدّث في مكانها لو الـ PI زي ما هو، عشان تجهيز البجزات يفضل مربوظ
+        # بالدفعة. اللي بيتشال هو اللي الـ PI بتاعه مش موجود في الفورم.
+        existing = {}
+        if notification is not None:
+            for line in notification.instalments.all():
+                existing[(line.pi or "").strip().lower()] = line
+        keep = set()
+        for row in instalments:
+            key = (row["pi"] or "").strip().lower()
+            line = existing.get(key)
+            if line is None:
+                SalesInstalment.objects.create(notification=target, **row)
+                continue
+            for field, value in row.items():
+                setattr(line, field, value)
+            line.save()
+            keep.add(line.pk)
+        if notification is not None:
+            notification.instalments.exclude(pk__in=keep).delete()
 
-    # راس الإخطار بياخد قيم أول دفعة — أي شاشة قديمة بتقرا من الراس تفضل شغالة.
-    first = target.instalments.first()
-    if first is not None:
-        target.pi = first.pi
-        target.batch_no = first.batch_no
-        target.pallets = first.pallets
-        target.container_cap = first.container_cap
-        target.sacks = first.sacks
-        target.bags = first.bags
-        target.pro_date = first.pro_date
-        target.exp_date = first.exp_date
-        target.save(update_fields=["pi", "batch_no", "pallets", "container_cap", "sacks",
-                                   "bags", "pro_date", "exp_date"])
+        # راس الإخطار بياخد قيم أول دفعة — أي شاشة قديمة بتقرا من الراس تفضل شغالة.
+        first = target.instalments.first()
+        if first is not None:
+            target.pi = first.pi
+            target.batch_no = first.batch_no
+            target.pallets = first.pallets
+            target.container_cap = first.container_cap
+            target.sacks = first.sacks
+            target.bags = first.bags
+            target.pro_date = first.pro_date
+            target.exp_date = first.exp_date
+            target.save(update_fields=["pi", "batch_no", "pallets", "container_cap", "sacks",
+                                       "bags", "pro_date", "exp_date"])
 
-    target.items.all().delete()
-    for row in items:
-        SalesNotificationItem.objects.create(
-            notification=target,
-            code=row["code"],
-            name=SALES_ITEM_NAME,
-            quantity=row["quantity"],
-            unit=row["unit"],
-            note=row["note"],
-            position=row["position"],
-        )
+        target.items.all().delete()
+        for row in items:
+            SalesNotificationItem.objects.create(
+                notification=target,
+                code=row["code"],
+                name=SALES_ITEM_NAME,
+                quantity=row["quantity"],
+                unit=row["unit"],
+                note=row["note"],
+                position=row["position"],
+            )
     return target, []
 
 
@@ -665,8 +686,8 @@ def sales_edit(request, pk):
     before = _sales_snapshot(notification)
 
     if request.method == "POST":
-        posted_rows = _sales_instalments_from_post(request)
-        needs = _sales_transfer_needs(notification, posted_rows)
+        posted_rows = [] if notification.kind == "local" else _sales_instalments_from_post(request)
+        needs = [] if notification.kind == "local" else _sales_transfer_needs(notification, posted_rows)
         targets = []
         if needs:
             for other in SalesNotification.objects.exclude(pk=notification.pk).prefetch_related("instalments"):

@@ -263,156 +263,9 @@
 
       <section>
         <div class="r"><h2>بيانات الإخطار والعميل</h2></div>
-        <div class="fg">
-          <label>إخطار رقم<input id="number" name="number" value="" inputmode="numeric" required></label>
-          <label>التاريخ<input id="date" name="date" type="date" value="2026-12-25" required></label>
-          <label>القطاع (ثابت)<input readonly value="DCP" tabindex="-1"></label>
-          <label>أمر بيع<input id="sales_order" name="sales_order" value=""></label>
-          <label>كود العميل<input id="customer_code" name="customer_code" value="" inputmode="numeric"></label>
-          <label class="mspan">اسم العميل<input id="customer_name" name="customer_name" value="" required></label>
-          
-          <label>طلب شراء<input id="purchase_request" name="purchase_request" value=""></label>
+        <div class="fg"><label class="mspan">اسم العميل<input id="customer_name" name="customer_name" value="" required></label>
         </div>
-      </section>
-
-      <section>
-        <div class="r">
-          <h2>الأصناف</h2>
-          <button type="button" id="sales-add-row"><span class="lbl-m">+ صنف</span><span class="lbl-d">+ صف</span></button>
-        </div>
-        <table class="tbl tbl--items" dir="rtl">
-          <thead>
-            <tr>
-              <th style="width:17%">كود الصنف</th>
-              <th style="width:22%">اسم الصنف</th>
-              <th style="width:13%">الكمية</th>
-              <th style="width:7%">الوحدة</th>
-              <th>ملاحظات</th>
-            </tr>
-          </thead>
-          <tbody id="sales-items-body">
-            
-            <tr>
-              <td class="code" data-l="كود الصنف"><input class="sales-item-input" name="item_code" value="400001076" inputmode="numeric" aria-label="كود الصنف"></td>
-              <td class="name">ثنائي فوسفات الكالسيوم</td>
-              <td class="qty" data-l="الكمية (طن)"><input class="sales-item-input" name="item_qty" value="" inputmode="decimal" aria-label="الكمية (طن)"></td>
-              <td class="unit">طن</td>
-              <td class="note" data-l="ملاحظات"><input class="sales-item-input" name="item_note" value="" aria-label="ملاحظات الصنف"></td>
-            </tr>
-            
-            <tr>
-              <td class="code" data-l="كود الصنف"><input class="sales-item-input" name="item_code" value="" inputmode="numeric" aria-label="كود الصنف"></td>
-              <td class="name">ثنائي فوسفات الكالسيوم</td>
-              <td class="qty" data-l="الكمية (طن)"><input class="sales-item-input" name="item_qty" value="" inputmode="decimal" aria-label="الكمية (طن)"></td>
-              <td class="unit">طن</td>
-              <td class="note" data-l="ملاحظات"><input class="sales-item-input" name="item_note" value="" aria-label="ملاحظات الصنف"></td>
-            </tr>
-            
-            <tr>
-              <td class="code" data-l="كود الصنف"><input class="sales-item-input" name="item_code" value="" inputmode="numeric" aria-label="كود الصنف"></td>
-              <td class="name">ثنائي فوسفات الكالسيوم</td>
-              <td class="qty" data-l="الكمية (طن)"><input class="sales-item-input" name="item_qty" value="" inputmode="decimal" aria-label="الكمية (طن)"></td>
-              <td class="unit">طن</td>
-              <td class="note" data-l="ملاحظات"><input class="sales-item-input" name="item_note" value="" aria-label="ملاحظات الصنف"></td>
-            </tr>
-            
-          </tbody>
-        </table>
-      </section>
-
-      <section>
-        <div class="r"><h2>التعبئة والطباعة</h2></div>
-        <div class="fg fg--pack">
-          <label class="pk-code">كود التعبئة<input id="packing_code" name="packing_code" value="" inputmode="numeric"></label>
-          <label class="pk-desc">وصف كود التعبئة<input id="packing_desc" name="packing_desc" value=""></label>
-          
-        </div>
-      </section>
-
-      <section>
-        <div class="r">
-          <h2>الدفعات (PI)</h2>
-          <button type="button" id="sales-add-inst">+ دفعة</button>
-        </div>
-        <table class="tbl tbl--inst" dir="rtl">
-          <thead>
-            <tr>
-              <th style="width:4%">#</th>
-              <th>PI</th>
-              <th>الباتش</th>
-              <th>الكمية (طن)</th>
-              <th>الباجزات</th>
-              <th>الشكاير</th>
-              
-              <th>Pro Date</th>
-              <th>Exp Date</th>
-              <th>البالتات</th>
-            </tr>
-          </thead>
-          <tbody id="sales-inst-body">
-            
-            <tr>
-              <td class="idx" data-n="1"><span class="idx-h">الدفعة <span class="n">1</span></span><span class="idx-n">1</span></td>
-              <td data-l="PI"><input class="sales-item-input" name="inst_pi" value="" maxlength="20" aria-label="PI 1"></td>
-              <td data-l="الباتش"><input class="sales-item-input" name="inst_batch" value="" aria-label="الباتش 1"></td>
-              <td data-l="الكمية (طن)"><input class="sales-item-input" name="inst_qty" value="" inputmode="decimal" aria-label="الكمية (طن) 1"></td>
-              <td data-l="الباجزات"><input class="sales-item-input" name="inst_bags" value="" aria-label="الباجزات 1"></td>
-              <td data-l="الشكاير"><input class="sales-item-input" name="inst_sacks" value="" aria-label="الشكاير 1"></td>
-              
-              <td data-l="Pro Date"><input class="sales-item-input" name="inst_pro" value="" aria-label="Pro Date 1"></td>
-              <td data-l="Exp Date"><input class="sales-item-input" name="inst_exp" value="" aria-label="Exp Date 1"></td>
-              <td class="pallets" data-l="البالتات">
-                <select class="sales-item-input" name="inst_pallets" aria-label="البالتات 1">
-                  <option value="">—</option>
-                  <option value="pallets">رص على بالات</option><option value="sacks">رص على شكاير</option>
-                </select>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="idx" data-n="2"><span class="idx-h">الدفعة <span class="n">2</span></span><span class="idx-n">2</span></td>
-              <td data-l="PI"><input class="sales-item-input" name="inst_pi" value="" maxlength="20" aria-label="PI 2"></td>
-              <td data-l="الباتش"><input class="sales-item-input" name="inst_batch" value="" aria-label="الباتش 2"></td>
-              <td data-l="الكمية (طن)"><input class="sales-item-input" name="inst_qty" value="" inputmode="decimal" aria-label="الكمية (طن) 2"></td>
-              <td data-l="الباجزات"><input class="sales-item-input" name="inst_bags" value="" aria-label="الباجزات 2"></td>
-              <td data-l="الشكاير"><input class="sales-item-input" name="inst_sacks" value="" aria-label="الشكاير 2"></td>
-              
-              <td data-l="Pro Date"><input class="sales-item-input" name="inst_pro" value="" aria-label="Pro Date 2"></td>
-              <td data-l="Exp Date"><input class="sales-item-input" name="inst_exp" value="" aria-label="Exp Date 2"></td>
-              <td class="pallets" data-l="البالتات">
-                <select class="sales-item-input" name="inst_pallets" aria-label="البالتات 2">
-                  <option value="">—</option>
-                  <option value="pallets">رص على بالات</option><option value="sacks">رص على شكاير</option>
-                </select>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="idx" data-n="3"><span class="idx-h">الدفعة <span class="n">3</span></span><span class="idx-n">3</span></td>
-              <td data-l="PI"><input class="sales-item-input" name="inst_pi" value="" maxlength="20" aria-label="PI 3"></td>
-              <td data-l="الباتش"><input class="sales-item-input" name="inst_batch" value="" aria-label="الباتش 3"></td>
-              <td data-l="الكمية (طن)"><input class="sales-item-input" name="inst_qty" value="" inputmode="decimal" aria-label="الكمية (طن) 3"></td>
-              <td data-l="الباجزات"><input class="sales-item-input" name="inst_bags" value="" aria-label="الباجزات 3"></td>
-              <td data-l="الشكاير"><input class="sales-item-input" name="inst_sacks" value="" aria-label="الشكاير 3"></td>
-              
-              <td data-l="Pro Date"><input class="sales-item-input" name="inst_pro" value="" aria-label="Pro Date 3"></td>
-              <td data-l="Exp Date"><input class="sales-item-input" name="inst_exp" value="" aria-label="Exp Date 3"></td>
-              <td class="pallets" data-l="البالتات">
-                <select class="sales-item-input" name="inst_pallets" aria-label="البالتات 3">
-                  <option value="">—</option>
-                  <option value="pallets">رص على بالات</option><option value="sacks">رص على شكاير</option>
-                </select>
-              </td>
-            </tr>
-            
-          </tbody>
-        </table>
-        <div class="m">لحد 10 دفعات في الإخطار.</div>
-      </section>
-
-      <section>
-        <h2><label for="notes" style="font:inherit;display:block">ملاحظات</label></h2>
-        <textarea id="notes" name="notes"></textarea>
+        <p class="m" style="margin:10px 0 0">رقم الإخطار بيتحدد تلقائيًا، والتاريخ تاريخ اليوم.</p>
       </section>
 
     </main>
@@ -421,8 +274,7 @@
       <section class="g">
         <h2 style="margin:0">ملخص الإخطار</h2>
         <div class="m">EV-MS-P-14-F-07</div>
-        <div class="r"><span>إجمالي الأصناف</span><b data-tot="items">0 طن</b></div>
-        <div class="r"><span>إجمالي الدفعات</span><b data-tot="inst">0 طن</b></div>
+        
         <button class="s" type="submit">حفظ الإخطار</button>
         <a class="btn" href="/sales/local/">رجوع</a>
       </section>
@@ -430,10 +282,6 @@
   </form>
 
   <div class="bar">
-    <div>
-      <div class="m">إجمالي الدفعات</div>
-      <b data-tot="inst">0 طن</b>
-    </div>
     <button class="s" type="submit" form="notice-form">حفظ الإخطار</button>
   </div>
 

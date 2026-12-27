@@ -281,12 +281,7 @@ def _explicit():
             "inst_pallets": ["pallets"], "inst_container": ["20"], "inst_pro": ["2026-12"],
             "inst_exp": ["2028-12"], "inst_note": [""]}, "register export notification 2"),
         Scenario("sales_new_local_save", "/sales/local/new/", "data", "notice_user", {
-            "number": "2", "date": "2026-12-25", "customer_name": "عميل محلي",
-            "customer_code": "C-02", "sacks": "200", "notes": "اختبار",
-            "item_code": ["400001076"], "item_qty": ["20"], "item_note": [""],
-            "inst_pi": [""], "inst_batch": ["OV W 1126"], "inst_qty": ["20"], "inst_bags": [""],
-            "inst_sacks": ["200"], "inst_pallets": [""], "inst_container": [""],
-            "inst_pro": [""], "inst_exp": [""], "inst_note": [""]}),
+            "customer_name": "عميل محلي جديد"}),
         Scenario("sales_edit_save", "/sales/1/edit/", "data", "notice_user", {
             "number": "1", "date": "2026-12-25", "country": "السعودية", "pi": "G115",
             "customer_name": "شركة أكمي", "customer_code": "C-01", "pallets": "pallets",
