@@ -71,3 +71,80 @@ class AcidFloorSourceTests(TestCase):
         delivery = Delivery.objects.create(destination="STORE", report=bag.report)
         DeliveryLine.objects.create(delivery=delivery, bag=bag)
         self.assertNotIn(number, _floor_bags().get(code, set()))
+
+
+class FloorTickTests(TestCase):
+    """الصرف بالمربعات: علّم على البجزات المتاحة واضغط صرف المحدد."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def _client(self):
+        return client_for(self.fx["users"]["admin"], language="ar")
+
+    def _floor(self):
+        from dcp.views.church_views import _floor_bags
+        return _floor_bags()
+
+    def _rows(self):
+        from dcp.views.church_views import _floor_bag_rows
+        return _floor_bag_rows()
+
+    def test_only_available_rows_have_a_checkbox(self):
+        html = self._client().get("/entry/church-production/acid/").content.decode("utf-8")
+        available = [row for row in self._rows() if row["state"] == "available"]
+        self.assertTrue(available)
+        for row in available:
+            self.assertIn(f'value="{row["key"]}"', html)
+        for row in self._rows():
+            if row["state"] != "available":
+                self.assertNotIn(f'value="{row["key"]}"', html)
+
+    def test_ticking_one_bag_issues_it_and_takes_it_off_the_floor(self):
+        floor = self._floor()
+        code = sorted(floor)[0]
+        number = sorted(floor[code])[0]
+        before = ChurchAcidIssue.objects.filter(source="floor").count()
+        with frozen_time():
+            response = self._client().post(
+                "/entry/church-production/acid/",
+                {"source": "floor", "bag": [f"{code}:{number}"], "note": ""},
+                follow=True,
+            )
+        self.assertIn("اتصرف", response.content.decode("utf-8"))
+        self.assertEqual(ChurchAcidIssue.objects.filter(source="floor").count(), before + 1)
+        issue = ChurchAcidIssue.objects.filter(source="floor").latest("id")
+        self.assertEqual(issue.c_number, code)
+        self.assertEqual(issue.bag_numbers, str(number))
+        self.assertEqual(issue.quantity, 1)
+        self.assertNotIn(number, self._floor().get(code, set()))
+
+    def test_ticking_two_c_numbers_makes_two_entries(self):
+        floor = self._floor()
+        codes = sorted(floor)
+        self.assertGreaterEqual(len(codes), 2, "محتاج رقمي C على الأرضية في بيانات الاختبار")
+        keys = [f"{codes[0]}:{sorted(floor[codes[0]])[0]}", f"{codes[1]}:{sorted(floor[codes[1]])[0]}"]
+        before = ChurchAcidIssue.objects.filter(source="floor").count()
+        with frozen_time():
+            self._client().post(
+                "/entry/church-production/acid/",
+                {"source": "floor", "bag": keys, "note": ""},
+                follow=True,
+            )
+        self.assertEqual(ChurchAcidIssue.objects.filter(source="floor").count(), before + 2)
+        made = list(ChurchAcidIssue.objects.filter(source="floor").order_by("-id")[:2])
+        self.assertEqual({issue.c_number for issue in made}, {codes[0], codes[1]})
+        self.assertTrue(all(issue.quantity == 1 for issue in made))
+
+    def test_a_tampered_row_is_refused_and_nothing_is_created(self):
+        before = ChurchAcidIssue.objects.filter(source="floor").count()
+        with frozen_time():
+            response = self._client().post(
+                "/entry/church-production/acid/",
+                {"source": "floor", "bag": ["99C:424242"], "note": ""},
+                follow=True,
+            )
+        self.assertIn("مش على أرضية الإنتاج", response.content.decode("utf-8"))
+        self.assertEqual(ChurchAcidIssue.objects.filter(source="floor").count(), before)

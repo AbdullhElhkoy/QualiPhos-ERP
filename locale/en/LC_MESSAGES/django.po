@@ -4146,3 +4146,107 @@ msgstr "S.B data can be edited by the department head or the manager only."
 
 msgid "التعديل في بيانات الشكاير لرئيس القسم أو المدير بس، ولمدة 3 أيام من تاريخ الإنتاج."
 msgstr "S.B data can be edited by the department head or the manager only, within 3 days of the production date."
+
+# -- backfill: strings that were only in the compiled catalog --
+
+msgid "أرضية الإنتاج"
+msgstr "Production floor"
+
+msgid "أرضية الإنتاج: بجزات اتعملت ولسه ما اتسلّمتش ولا اتعبّت شكاير. الصرف منها بيتسجل برقم C وأرقام البجزات، والكمية بتتحسب منهم."
+msgstr "Production floor: bags that were produced and are not yet delivered or packed into sacks. An issue from it records the C number and the bag numbers, and the quantity is worked out from them."
+
+msgid "أرقام البجزات المصروفة"
+msgstr "Bag numbers issued"
+
+msgid "إدارة المستخدمين"
+msgstr "User management"
+
+msgid "إدارة المستخدمين والصلاحيات"
+msgstr "User management and permissions"
+
+msgid "إشعار مبيعات"
+msgstr "Sales notice"
+
+msgid "إشعار مبيعات جديد"
+msgstr "New sales notice"
+
+msgid "إشعارات المبيعات"
+msgstr "Sales notices"
+
+msgid "إضافة الحسابات وتعديلها"
+msgstr "Add and edit accounts"
+
+msgid "اتسلّمت للمخزن"
+msgstr "Delivered to the store"
+
+msgid "اتصرف {a1} بجزة لمصنع حمض الفسفوريك من أرضية الإنتاج على وردية {a2}-{a3}."
+msgstr "{a1} B.B issued to the phosphoric acid plant from the production floor on shift {a2}-{a3}."
+
+msgid "اتصرفت لمصنع حمض الفسفوريك"
+msgstr "Issued to the phosphoric acid plant"
+
+msgid "اتعبّت شكاير"
+msgstr "Packed into sacks"
+
+msgid "اختار المصنع"
+msgstr "Choose the plant"
+
+msgid "اختار رقم C"
+msgstr "Choose the C number"
+
+msgid "اختار رقم C اللي عليه بجزات على أرضية الإنتاج."
+msgstr "Choose a C number that has bags on the production floor."
+
+msgid "اكتب أرقام البجزات اللي اتصرفت من أرضية الإنتاج."
+msgstr "Enter the bag numbers issued from the production floor."
+
+msgid "البجزات دي مش على أرضية الإنتاج تحت {a1}C: {a2}."
+msgstr "These bags are not on the production floor under {a1}C: {a2}."
+
+msgid "البجزات دي مش على أرضية الإنتاج دلوقتي: {a1}."
+msgstr "These bags are not on the production floor now: {a1}."
+
+msgid "المصنع"
+msgstr "Plant"
+
+msgid "تعديل إشعار مبيعات"
+msgstr "Edit sales notice"
+
+msgid "صرف المحدد"
+msgstr "Issue selected"
+
+msgid "طباعة إشعار مبيعات"
+msgstr "Print sales notice"
+
+msgid "علّم على البجزات المتاحة اللي هتتصرف، وبعدين اضغط صرف المحدد."
+msgstr "Tick the available bags you want to issue, then press Issue selected."
+
+msgid "كل البجزات من الأقدم للأحدث"
+msgstr "All B.B from oldest to newest"
+
+msgid "كل تسجيل: المصدر اللي البجزات بتتصرف منه (رصيد الكنسة أو رصيد الصناعى) والكمية — على الوردية والتاريخ."
+msgstr "Each entry: the source the B.B are issued from (the KANSA balance or the industrial balance) and the quantity — on the shift and date."
+
+msgid "لإدارة بيانات الإنتاج والجودة"
+msgstr "Production and quality data management"
+
+msgid "متاحة — لسه على الأرضية"
+msgstr "Available — still on the floor"
+
+msgid "مثال: 1، 2، 3"
+msgstr "e.g. 1, 2, 3"
+
+msgid "مراجعة وتعديل بجزات الوردية"
+msgstr "Reviewing and editing shift batches"
+
+msgid "مرحباً بك في كواليفوس"
+msgstr "Welcome to QualiPhos"
+
+msgid "مفيش بجزات على أرضية الإنتاج."
+msgstr "No bags on the production floor."
+
+msgid "من رصيد الكنسة أو رصيد الصناعى."
+msgstr "From the KANSA balance or the industrial balance."
+
+msgid "نفس شيت «بجزات الوردية»، بس بكل بجزات المصنع من الأقدم للأحدث. صف العينة فوق بجزاتها بتحاليلها ونتيجتها وملاحظتها، وكل بجزة صف لوحدها بعلاماتها وارتفاعها وملاحظاتها، والتعديل هنا نفسه. تعديل الممثلة بينزل على بجزاتها، وتعديل البجزة ما بيلمسش الممثلة."
+msgstr "Same sheet as «Shift batches», but with every bag in the plant from oldest to newest. The sample row sits above its bags with its analyses, its result and its note, and each bag is its own row with its marks, its height and its notes, and editing here works the same. Editing the sample carries down to its bags, and editing a bag does not touch the sample."
