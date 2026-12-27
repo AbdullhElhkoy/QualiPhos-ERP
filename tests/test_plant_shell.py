@@ -66,7 +66,7 @@ class PlantShellTests(TestCase):
 
 
 class CrossPlantSearchTests(TestCase):
-    """البحث في النظام بيجيب كل المصانع في نتيجة واحدة، وعمود المصنع بيوضّح مصدر كل بجزة."""
+    """«البيانات المسجلة» لكل مصنع لوحده، و«البحث» هو اللي بيجمع المصانع."""
 
     @classmethod
     def setUpTestData(cls):
@@ -95,15 +95,24 @@ class CrossPlantSearchTests(TestCase):
         with frozen_time():
             return client.get(path).content.decode("utf-8")
 
-    def test_the_listing_shows_the_plant_of_every_row(self):
+    def test_the_plant_listing_has_only_its_own_rows(self):
         html = self._get("/listing/")
-        self.assertIn("المصنع", html)
+        self.assertIn("البيانات المسجلة", html)
+        self.assertNotIn("GCC1", html)
+        self.assertNotIn("777", html)
+
+    def test_the_plant_listing_has_no_plant_column(self):
+        self.assertNotIn("<th>المصنع</th>", self._get("/listing/"))
+
+    def test_the_search_shows_every_plant_with_its_name(self):
+        html = self._get("/search/")
+        self.assertIn("<th>المصنع</th>", html)
         self.assertIn("GCC1", html)
         self.assertIn("777", html)
 
-    def test_a_plant_the_user_cannot_open_is_not_in_the_results(self):
+    def test_a_plant_the_user_cannot_open_is_not_in_the_search(self):
         self.plant.allowed_roles = "admin"
         self.plant.save(update_fields=["allowed_roles"])
-        html = self._get("/listing/", user="specialist")
+        html = self._get("/search/", user="specialist")
         self.assertNotIn("GCC1", html)
         self.assertNotIn("777", html)
