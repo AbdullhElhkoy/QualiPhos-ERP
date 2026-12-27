@@ -21,10 +21,31 @@ def listing_view(request):
 
 
 
+def _listing_data(request, filters):
+    """«البيانات المسجلة» بتاعة المصنع لوحده، و«البحث» هو اللي بيجمع المصانع."""
+    if request.GET.get("all"):
+        return listing.build_all_plants(filters, request.user)
+    return listing.build(filters)
+
+
+@login_required(login_url="dcp:login")
+def search_view(request):
+    """البحث: كل المصانع اللي المستخدم يقدر يدخلها في نتيجة واحدة، بعمود المصنع."""
+    filters = listing.filters_from(request)
+    data = listing.build_all_plants(filters, request.user)
+    return render(request, "dcp/listing.html", {
+        "data": data,
+        "filters": filters,
+        "is_search": True,
+        "needs_cycle": False,
+        **listing.filter_choices(),
+    })
+
+
 @login_required(login_url="dcp:login")
 def listing_xlsx(request):
     filters = listing.filters_from(request)
-    data = listing.build(filters)
+    data = _listing_data(request, filters)
     content = listing_workbook(data, filters)
     response = HttpResponse(
         content,
@@ -38,6 +59,6 @@ def listing_xlsx(request):
 @login_required(login_url="dcp:login")
 def listing_print(request):
     filters = listing.filters_from(request)
-    data = listing.build(filters)
+    data = _listing_data(request, filters)
     return render(request, "dcp/listing_print.html", {"data": data, "filters": filters})
 

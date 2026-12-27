@@ -231,6 +231,103 @@ def build(filters):
     }
 
 
+PLANT_HEADER = "المصنع"
+
+
+def _gcc_plant_rows(user):
+    """مصانع GCC اللي المستخدم يقدر يدخلها — من سجل المصانع، وبعدها سطر الجدول نفسه."""
+    from gcc import models as gcc_models
+    from portal import plants as registry
+
+    codes = [entry.code for entry in registry.entries(user) if entry.kind == "gcc"]
+    if not codes:
+        return []
+    return list(
+        gcc_models.Plant.objects.filter(code__in=codes, is_active=True).order_by("code")
+    )
+
+
+def _gcc_rows(filters, plant):
+    """بجزات مصنع GCC في نفس شكل صفوف الشيت، وعمود المصنع بيقول مصدرها."""
+    from gcc import models as gcc_models
+
+    token = gcc_models.set_current_plant(plant)
+    try:
+        qs = gcc_models.Bag.objects.select_related("report", "group")
+        if filters.get("date_from"):
+            qs = qs.filter(report__date__gte=filters["date_from"])
+        if filters.get("date_to"):
+            qs = qs.filter(report__date__lte=filters["date_to"])
+        if filters.get("shift_no"):
+            qs = qs.filter(report__shift_no=filters["shift_no"])
+        if filters.get("silo"):
+            qs = qs.filter(silo=filters["silo"])
+        if filters.get("number"):
+            qs = qs.filter(number=filters["number"])
+        qs = qs.order_by("report__date", "report__shift_no", "number")
+
+        rows = []
+        for bag in qs:
+            report = bag.report
+            group = bag.group
+            rows.append({
+                "kind": "bag",
+                "plant": plant.code,
+                "cells": [
+                    plant.code,
+                    _date_text(report.date),
+                    plant.code,
+                    report.shift_group,
+                    _shift_label(report),
+                    PACKING,
+                    str(bag.number),
+                    _num(group.mc) if group else "",
+                    _num(group.p2o5) if group else "",
+                    _num(group.f_ppm) if group else "",
+                    _num(group.cl) if group else "",
+                    _num(group.bd) if group else "",
+                    _num(group.ca) if group else "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                ],
+                "silo": bag.silo,
+                "report": report,
+                "group": group,
+                "bag": bag,
+            })
+    finally:
+        gcc_models.reset_current_plant(token)
+    return rows
+
+
+def build_all_plants(filters, user):
+    """نفس الشيت، بس على كل المصانع اللي المستخدم يقدر يدخلها في نتيجة واحدة.
+
+    عمود «المصنع» أول عمود، فبجزة GCC عمرها ما تتعرض كأنها بجزة DCP.
+    """
+    data = build(filters)
+    rows = [dict(row, cells=["DCP"] + row["cells"]) for row in data["rows"]]
+    bags_count = data["bags_count"]
+    report_keys = {(row.get("plant", "DCP"), row["report"].pk) for row in data["rows"]}
+    for plant in _gcc_plant_rows(user):
+        extra = _gcc_rows(filters, plant)
+        rows.extend(extra)
+        bags_count += len(extra)
+        report_keys |= {(plant.code, row["report"].pk) for row in extra}
+    return {
+        "headers": [_t(PLANT_HEADER)] + data["headers"],
+        "rows": rows,
+        "bags_count": bags_count,
+        "samples_count": data["samples_count"],
+        "reports_count": len(report_keys),
+    }
+
+
 def filter_choices():
     from dcp.models import Cycle, SILO_CHOICES, SHIFT_CHOICES
     return {

@@ -10,8 +10,8 @@
     <p class="dcp-sub">{% translate "كل اللي اتسجل زي ما هو، صف لكل بجزة، وقبل كل مجموعة بجزات صف العينة الممثلة برقم البالتة وأرقام البجزات — بنفس شكل الشيت." %}</p>
   </div>
   <div class="dcp-actions dcp-noprint">
-    <a class="dcp-btn" href="{% url 'dcp:listing_xlsx' %}?{{ request.GET.urlencode }}">{% translate "تصدير Excel" %}</a>
-    <a class="dcp-btn" href="{% url 'dcp:listing_print' %}?{{ request.GET.urlencode }}" target="_blank">{% translate "طباعة / PDF" %}</a>
+    <a class="dcp-btn" href="{% url 'dcp:listing_xlsx' %}?{{ request.GET.urlencode }}{% if is_search %}&all=1{% endif %}">{% translate "تصدير Excel" %}</a>
+    <a class="dcp-btn" href="{% url 'dcp:listing_print' %}?{{ request.GET.urlencode }}{% if is_search %}&all=1{% endif %}" target="_blank">{% translate "طباعة / PDF" %}</a>
   </div>
 </div>
 
