@@ -283,7 +283,12 @@ def _sales_apply(request, kind, notification=None):
     if not values["customer_name"]:
         errors.append("اسم العميل مطلوب.")
 
-    items = [] if local else _sales_items_from_post(request)
+    # الإخطار المحلي صنفه ثابت: منتج مصنع DCP، سطر واحد من غير كمية.
+    items = (
+        [{"code": SALES_ITEM_CODE, "quantity": "0", "unit": "TO", "note": "", "position": 0}]
+        if local
+        else _sales_items_from_post(request)
+    )
     if not local and not items:
         errors.append("لازم سطر صنف واحد على الأقل بكمية.")
 
@@ -376,6 +381,19 @@ def _sales_apply(request, kind, notification=None):
             target.save(update_fields=["pi", "batch_no", "pallets", "container_cap", "sacks",
                                        "bags", "pro_date", "exp_date"])
 
+        target.items.all().delete()
+        for row in items:
+            SalesNotificationItem.objects.create(
+                notification=target,
+                code=row["code"],
+                name=SALES_ITEM_NAME,
+                quantity=row["quantity"],
+                unit=row["unit"],
+                note=row["note"],
+                position=row["position"],
+            )
+    if local:
+        # الصنف الثابت بيتكتب على الإخطار المحلي عشان يفضل معروف في الطباعة والعرض.
         target.items.all().delete()
         for row in items:
             SalesNotificationItem.objects.create(

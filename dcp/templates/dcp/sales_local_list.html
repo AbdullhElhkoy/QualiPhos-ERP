@@ -28,6 +28,7 @@
           <th>{% translate "العميل" %}</th>
           <th>{% translate "اخطار رقم" %}</th>
           <th>{% translate "التاريخ" %}</th>
+          <th>{% translate "الصنف" %}</th>
           <th></th>
         </tr>
       </thead>
@@ -37,6 +38,7 @@
           <td>{{ row.customer_name }}</td>
           <td class="num"><a class="dcp-link" href="{% url 'dcp:sales_view' row.pk %}">{{ row.number }}</a></td>
           <td class="sales-ltr">{{ row.date|en_date }}</td>
+          <td>{% translate "ثنائي فوسفات الكالسيوم" %}</td>
           <td class="sales-row-actions">
             <a class="dcp-btn dcp-btn--sm" href="{% url 'dcp:sales_print' row.pk %}">PDF</a>
             {% if can_edit_notice %}{% if row.edit_locked %}<span class="dcp-chip dcp-chip--sm" title="{% translate "تم التحميل عليه، مينفعش يتعدل" %}">{% translate "مقفول" %}</span>{% else %}<a class="dcp-btn dcp-btn--sm dcp-btn--ghost" href="{% url 'dcp:sales_edit' row.pk %}">{% translate "تعديل" %}</a>{% endif %}{% endif %}
