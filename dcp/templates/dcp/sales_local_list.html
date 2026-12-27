@@ -38,8 +38,8 @@
           <td class="num"><a class="dcp-link" href="{% url 'dcp:sales_view' row.pk %}">{{ row.number }}</a></td>
           <td>{% translate "ثنائي فوسفات الكالسيوم" %}</td>
           <td class="sales-row-actions">
-            <a class="dcp-btn dcp-btn--sm" href="{% url 'dcp:sales_print' row.pk %}">PDF</a>
-            {% if can_edit_notice %}{% if row.edit_locked %}<span class="dcp-chip dcp-chip--sm" title="{% translate "تم التحميل عليه، مينفعش يتعدل" %}">{% translate "مقفول" %}</span>{% else %}<a class="dcp-btn dcp-btn--sm dcp-btn--ghost" href="{% url 'dcp:sales_edit' row.pk %}">{% translate "تعديل" %}</a>{% endif %}{% endif %}
+            {% if can_edit_notice %}{% if row.edit_locked %}<span class="dcp-chip dcp-chip--sm" title="{% translate "تم التحميل عليه، مينفعش يتعدل" %}">{% translate "مقفول" %}</span>{% else %}<a class="dcp-btn dcp-btn--sm dcp-btn--ghost" href="{% url 'dcp:sales_edit' row.pk %}">{% translate "تعديل" %}</a>
+            <form method="post" action="{% url 'portal:sales_local_delete' row.pk %}" onsubmit="return confirm('{% translate "متأكد من حذف الإخطار؟" %}');">{% csrf_token %}<button class="dcp-btn dcp-btn--sm dcp-btn--danger" type="submit">{% translate "حذف" %}</button></form>{% endif %}{% endif %}
           </td>
         </tr>
         {% endfor %}

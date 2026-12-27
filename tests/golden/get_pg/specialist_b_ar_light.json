@@ -1373,6 +1373,16 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "sales_local_delete": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 16433,
+  "location": "",
+  "sha256": "b8ccb424ce1a4536a4d312cd907f8f00277c30a6bcd5aa946858c92034966e6a",
+  "status": 404
+ },
  "sales_local_new": {
   "content_type": "text/html",
   "cookies": [

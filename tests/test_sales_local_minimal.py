@@ -86,3 +86,18 @@ class LocalNoticeMinimalTests(TestCase):
         self.assertEqual(after.number, number)
         self.assertEqual(after.date, date)
         self.assertEqual(after.items.count(), items)
+
+    def test_deleting_a_local_notice_removes_it(self):
+        pk = self.local_notice.pk
+        self._client().post(f"/sales/local/{pk}/delete/", follow=True)
+        self.assertFalse(SalesNotification.objects.filter(pk=pk).exists())
+
+    def test_get_does_not_delete(self):
+        pk = self.local_notice.pk
+        self._client().get(f"/sales/local/{pk}/delete/")
+        self.assertTrue(SalesNotification.objects.filter(pk=pk).exists())
+
+    def test_delete_needs_the_notice_permission(self):
+        pk = self.local_notice.pk
+        client_for(self.fx["users"]["chemist"], language="ar").post(f"/sales/local/{pk}/delete/", follow=True)
+        self.assertTrue(SalesNotification.objects.filter(pk=pk).exists())

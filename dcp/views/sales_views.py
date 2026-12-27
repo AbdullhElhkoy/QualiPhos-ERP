@@ -821,6 +821,24 @@ def sales_print(request, pk):
 
 
 @login_required(login_url="dcp:login")
+def sales_local_delete(request, pk):
+    """مسح إخطار عميل محلي — الأصناف والدفعات بتتمسح معاه."""
+    notification = get_object_or_404(SalesNotification, pk=pk, kind="local")
+    if request.method != "POST":
+        return redirect("dcp:sales_local")
+    if not _sales_edit_perm(request.user):
+        messages.error(request, _t("حذف الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات»."))
+        return redirect("dcp:sales_local")
+    if _notice_has_loading(notification):
+        messages.error(request, _t("الإخطار {a1}: تم التحميل عليه، مينفعش يتمسح.").format(a1=notification.number))
+        return redirect("dcp:sales_local")
+    number, name = notification.number, notification.customer_name
+    notification.delete()
+    messages.success(request, _t("اتحذف إخطار العميل المحلي رقم {a1} — {a2}.").format(a1=number, a2=name))
+    return redirect("dcp:sales_local")
+
+
+@login_required(login_url="dcp:login")
 def sales_notices_seen(request):
     """قفل الإشعارات للمستخدم اللي داس «تم»."""
     if request.method != "POST":

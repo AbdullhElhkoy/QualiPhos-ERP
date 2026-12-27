@@ -1368,10 +1368,20 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 14863,
+  "length": 15119,
   "location": "",
-  "sha256": "3bf850e339ce9c5c622b052636cbed5e828ee8961e5fe992013f11ab6e3f3a0c",
+  "sha256": "59dd389bc8731433fbc9fb3b90e9039405c3f05ffb43a24efdbf962b3ca2ddb5",
   "status": 200
+ },
+ "sales_local_delete": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 13729,
+  "location": "",
+  "sha256": "44dba219b913f62cc58d03df6e39080f15d1cb99ea8dc7101a2913d01137d255",
+  "status": 404
  },
  "sales_local_new": {
   "content_type": "text/html",
