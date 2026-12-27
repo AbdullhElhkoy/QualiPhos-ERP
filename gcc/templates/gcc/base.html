@@ -1,37 +1,7 @@
-{% load static i18n %}<!doctype html>
-<html lang="{{ ui_lang }}" dir="{{ ui_dir }}" data-theme="{{ theme|default:'light' }}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{% translate "الرئيسية" %}{% endblock %} · GCC · QualiPhos ERP</title>
-<link rel="icon" type="image/png" sizes="32x32" href="{% static 'branding/evergrow/favicon-32.png' %}">
-<link rel="stylesheet" href="{% static 'design/chemflow.css' %}?v=20261223d">
-<link rel="stylesheet" href="{% static 'dcp/dcp.css' %}?v=20261223d">
-{% block extrahead %}{% endblock %}
-</head>
-<body class="dcp">
-<header class="dcp-top">
-  <div class="dcp-top__inner">
-    <div class="dcp-top__lead">
-      <a class="dcp-brand" href="{% if plant %}{% url 'gcc:home' plant.code %}{% else %}{% url 'gcc:choose' %}{% endif %}">
-        <img src="{% static 'branding/evergrow/evergrow-logo.svg' %}" alt="EVERGROW">
-        <span class="dcp-brand__name">QualiPhos ERP · GCC</span>
-      </a>
-    </div>
-    <div class="dcp-actions">
-      <a class="dcp-btn dcp-btn--ghost" href="{% url 'portal:chooser' %}">{% translate "تغيير المصنع" %}</a>
-      <a class="dcp-btn dcp-btn--ghost" href="{% url 'portal:dcp_home' %}">DCP</a>
-      <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:logout' %}">{% translate "خروج" %}</a>
-    </div>
-  </div>
-</header>
-<main class="dcp-main">
-{% if messages %}
-<div class="dcp-messages">
-  {% for message in messages %}<p class="dcp-msg dcp-msg--{{ message.tags }}">{{ message }}</p>{% endfor %}
-</div>
-{% endif %}
-{% block content %}{% endblock %}
-</main>
-</body>
-</html>
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{# شل GCC: هو شل التطبيق نفسه (اللوجو، البحث، الإشعارات، الثيم، اللغة، شريط التنقل). #}
+{% block site_suffix %}GCC · QualiPhos ERP{% endblock %}
+{% block brand_href %}{% if plant %}{% url 'gcc:home' plant.code %}{% else %}{% url 'gcc:choose' %}{% endif %}{% endblock %}
+{% block brand_name %}QualiPhos ERP · GCC{% endblock %}
+{% block footer %}<span>QualiPhos ERP · GCC · إيفرجرو</span>{% endblock %}

@@ -6,6 +6,28 @@
 
 from django.utils.translation import gettext_lazy as _l
 
+# شاشات GCC: مسارها «الرئيسية › كود المصنع › اسم الشاشة»، من غير طبقة أقسام.
+GCC_PAGES = {
+    "home": "",
+    "shift": _l("الوردية"),
+    "production": _l("الإنتاج"),
+    "delivery": _l("التسليم"),
+    "packing": _l("تعبئة الشكاير"),
+    "preparation": _l("التجهيز"),
+    "loading": _l("التحميل"),
+    "returns_store": _l("مرتجع للمخزن"),
+    "returns_customer": _l("مرتجع عملاء"),
+    "sales_home": _l("المبيعات"),
+    "sales_list": _l("إشعارات المبيعات"),
+    "sales_new": _l("إشعار مبيعات جديد"),
+    "sales_view": _l("إشعار مبيعات"),
+    "sales_edit": _l("تعديل إشعار مبيعات"),
+    "sales_print": _l("طباعة إشعار مبيعات"),
+    "reports": _l("التقارير"),
+    "users": _l("إدارة المستخدمين والصلاحيات"),
+    "choose": _l("اختار المصنع"),
+}
+
 # اسم الرابط في urls.py → (اسم القسم, لينك القسم, اسم الصفحة)
 PAGES = {
     "home": ("", "", _l("الرئيسية")),
@@ -87,8 +109,23 @@ SECTION_NAMES = {
 }
 
 
+def _plant_for(match):
+    """المصنع اللي إحنا جوّاه من الـnamespace، أو None لو إحنا بره المصانع.
+
+    شاشات DCP كلها في namespace اسمه dcp، وشاشات GCC في gcc ومعاها كود المصنع.
+    """
+    ns = getattr(match, "namespace", "") or ""
+    if ns not in ("dcp", "gcc"):
+        return None
+    from portal import plants as registry  # مستورد هنا عشان مايبقاش import دائري
+
+    if ns == "dcp":
+        return registry.DCP
+    return registry.get((match.kwargs or {}).get("plant_code", ""))
+
+
 def crumbs(request):
-    """مسار الصفحة: من الجذر لحد الصفحة الحالية."""
+    """مسار الصفحة: من الجذر لحد الصفحة الحالية، وجوّه المصنع اسمه بعد الرئيسية."""
     match = getattr(request, "resolver_match", None)
     if match is None or not getattr(request.user, "is_authenticated", False):
         return []
@@ -101,6 +138,22 @@ def crumbs(request):
         info = (info[0], info[1], SECTION_NAMES.get(slug, slug or _l("قسم")))
     # أول جزء في المسار هو البوابة، وكل شاشات المصنع بتبدأ منها
     trail = [(_l("الرئيسية"), "/")]
+
+    plant = _plant_for(match)
+    if plant is not None:
+        trail.append((plant.code, plant.url))
+        if getattr(match, "namespace", "") == "gcc":
+            page = GCC_PAGES.get(name, "")
+            if page:
+                trail.append((page, None))
+            else:
+                # شاشة المصنع الرئيسية: كود المصنع نفسه هو آخر جزء
+                trail[-1] = (plant.code, None)
+            return trail
+        # DCP: الشاشة الرئيسية اسمها DCP أصلاً، فمفيش تكرار للاسم
+        if info and info[2] == plant.code:
+            trail[-1] = (plant.code, None)
+            return trail
 
     if info:
         section, section_url, page = info
