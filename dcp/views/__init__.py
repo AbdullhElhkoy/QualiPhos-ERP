@@ -391,6 +391,7 @@ from .sales_views import (
     sales_edit,
     sales_print,
     sales_notices_seen,
+    sales_local_delete,
 )
 from .spec_views import (
     SpecSheet,
@@ -769,6 +770,7 @@ __all__ = [
     "sales_edit",
     "sales_print",
     "sales_notices_seen",
+    "sales_local_delete",
     "SpecSheet",
     "spec_bags",
     "spec_sheet",

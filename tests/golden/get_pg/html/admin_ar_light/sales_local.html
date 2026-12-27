@@ -186,8 +186,8 @@
           <td class="num"><a class="dcp-link" href="/sales/2/">1</a></td>
           <td>ثنائي فوسفات الكالسيوم</td>
           <td class="sales-row-actions">
-            <a class="dcp-btn dcp-btn--sm" href="/sales/2/print/">PDF</a>
             <a class="dcp-btn dcp-btn--sm dcp-btn--ghost" href="/sales/2/edit/">تعديل</a>
+            <form method="post" action="/sales/local/2/delete/" onsubmit="return confirm('متأكد من حذف الإخطار؟');"><input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>"><button class="dcp-btn dcp-btn--sm dcp-btn--danger" type="submit">حذف</button></form>
           </td>
         </tr>
         

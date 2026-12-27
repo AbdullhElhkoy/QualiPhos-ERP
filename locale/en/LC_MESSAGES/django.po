@@ -4256,3 +4256,15 @@ msgstr "The notice number is set automatically, and the date is today's date."
 
 msgid "كل الحركات اللي اتسجلت على النظام، بالترتيب."
 msgstr "Every change recorded in the system, in order."
+
+msgid "متأكد من حذف الإخطار؟"
+msgstr "Delete this notification?"
+
+msgid "حذف الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات»."
+msgstr "Deleting a notification needs the «enter and edit notifications» permission."
+
+msgid "الإخطار {a1}: تم التحميل عليه، مينفعش يتمسح."
+msgstr "Notification {a1}: it has been loaded, so it cannot be deleted."
+
+msgid "اتحذف إخطار العميل المحلي رقم {a1} — {a2}."
+msgstr "Local customer notification {a1} — {a2} was deleted."

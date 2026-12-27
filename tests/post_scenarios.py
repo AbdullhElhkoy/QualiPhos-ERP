@@ -282,6 +282,7 @@ def _explicit():
             "inst_exp": ["2028-12"], "inst_note": [""]}, "register export notification 2"),
         Scenario("sales_new_local_save", "/sales/local/new/", "data", "notice_user", {
             "customer_name": "عميل محلي جديد"}),
+        Scenario("sales_local_delete", "/sales/local/1/delete/", "data", "notice_user", {}),
         Scenario("sales_edit_save", "/sales/1/edit/", "data", "notice_user", {
             "number": "1", "date": "2026-12-25", "country": "السعودية", "pi": "G115",
             "customer_name": "شركة أكمي", "customer_code": "C-01", "pallets": "pallets",

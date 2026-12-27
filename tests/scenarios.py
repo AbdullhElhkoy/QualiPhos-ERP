@@ -138,6 +138,7 @@ GET_PATHS = [
     ("sales_export_new", "/sales/export/new/"),
     ("sales_local", "/sales/local/"),
     ("sales_local_new", "/sales/local/new/"),
+    ("sales_local_delete", "/sales/local/1/delete/"),
     ("activity_feed", "/activity/"),
     ("chat", "/chat/"),
     ("chat_new", "/chat/new/"),
