@@ -144,6 +144,17 @@
     </span>
   </div>
   {% endif %}
+
+  <a class="dcp-card-tile" href="{% url 'dcp:activity_feed' %}">
+    <span class="dcp-card-tile__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="dcp-card-tile__body">
+      <span class="dcp-card-tile__title">{% translate "سجل النشاط" %}</span>
+      <span class="dcp-card-tile__hint">{% translate "كل الحركات اللي اتسجلت على النظام، بالترتيب." %}</span>
+    </span>
+    <svg class="dcp-card-tile__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
 </nav>
 
 {% endblock %}
