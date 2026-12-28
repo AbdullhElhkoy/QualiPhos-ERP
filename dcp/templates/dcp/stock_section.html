@@ -56,6 +56,120 @@
   {% endif %}
 </section>
 
+{% elif kind == 'kansa' %}
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "رصيد الكنسة" %}</h2></div></div>
+  <div class="cb-avail">
+    {% for label, value in summary %}
+    <span class="cb-avail__item">{{ label }} <b>{{ value }}</b></span>
+    {% endfor %}
+  </div>
+  <p class="pk-hint">{% translate "رصيد الكنسة = إنتاج الكنسة ناقص اللي دخل التدوير وناقص اللي اتصرف لمصنع حمض الفسفوريك. مش حركة مخزن." %}</p>
+</section>
+
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "إنتاج بجزات الكنسة" %}</h2></div>
+    <span class="cb-box__count">{{ kansa_rows|length }} {% translate "تسجيل" %}</span>
+  </div>
+  {% if kansa_rows %}
+  <div class="dcp-table-wrap">
+    <table class="dcp-table">
+      <thead><tr>
+        <th>{% translate "التاريخ" %}</th>
+        <th>{% translate "الوردية" %}</th>
+        <th class="num">{% translate "الكمية" %}</th>
+        <th>{% translate "ملاحظات" %}</th>
+        <th>{% translate "اللي سجّله" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in kansa_rows %}
+        <tr><td>{{ row.date|date:"d/m/y" }}</td><td>{{ row.shift }}</td><td class="num"><b>{{ row.quantity }}</b></td><td>{{ row.note }}</td><td>{{ row.who }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cb-export">
+    <a href="{% url 'portal:stock_export' 'floor-kansa' 'xlsx' %}">{% translate "إكسيل" %}</a>
+    <a href="{% url 'portal:stock_export' 'floor-kansa' 'pdf' %}">PDF</a>
+  </div>
+  {% else %}
+  <p class="dcp-empty">{% translate "مفيش إنتاج كنسة متسجل." %}</p>
+  {% endif %}
+</section>
+
+{% elif kind == 'industrial' %}
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "رصيد الصناعى" %}</h2></div></div>
+  <div class="cb-avail">
+    {% for label, value in summary %}
+    <span class="cb-avail__item">{{ label }} <b>{{ value }}</b></span>
+    {% endfor %}
+  </div>
+  <p class="pk-hint">{% translate "رصيد الصناعى = الصناعى الناتج من التدوير ناقص اللي اتسلّم للمخزن وناقص اللي اتصرف لمصنع حمض الفسفوريك." %}</p>
+</section>
+
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "تدوير الكنسة لصناعى" %}</h2></div>
+    <span class="cb-box__count">{{ conversion_rows|length }} {% translate "تسجيل" %}</span>
+  </div>
+  {% if conversion_rows %}
+  <div class="dcp-table-wrap">
+    <table class="dcp-table">
+      <thead><tr>
+        <th>{% translate "التاريخ" %}</th>
+        <th>{% translate "الوردية" %}</th>
+        <th class="num">{% translate "بجزات الكنسة الداخلة" %}</th>
+        <th class="num">{% translate "بجزات الصناعى الناتجة" %}</th>
+        <th>{% translate "اللي سجّله" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in conversion_rows %}
+        <tr><td>{{ row.date|date:"d/m/y" }}</td><td>{{ row.shift }}</td><td class="num">{{ row.broom }}</td><td class="num"><b>{{ row.industrial }}</b></td><td>{{ row.who }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cb-export">
+    <a href="{% url 'portal:stock_export' 'floor-industrial' 'xlsx' %}">{% translate "إكسيل" %}</a>
+    <a href="{% url 'portal:stock_export' 'floor-industrial' 'pdf' %}">PDF</a>
+  </div>
+  {% else %}
+  <p class="dcp-empty">{% translate "مفيش تدوير متسجل." %}</p>
+  {% endif %}
+</section>
+
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "تسليم الصناعى للمخزن" %}</h2></div>
+    <span class="cb-box__count">{{ issue_rows|length }} {% translate "تسجيل" %}</span>
+  </div>
+  {% if issue_rows %}
+  <div class="dcp-table-wrap">
+    <table class="dcp-table">
+      <thead><tr>
+        <th>{% translate "التاريخ" %}</th>
+        <th>{% translate "الوردية" %}</th>
+        <th class="num">{% translate "الكمية" %}</th>
+        <th>{% translate "اللي سجّله" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in issue_rows %}
+        <tr><td>{{ row.date|date:"d/m/y" }}</td><td>{{ row.shift }}</td><td class="num"><b>{{ row.quantity }}</b></td><td>{{ row.who }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cb-export">
+    <a href="{% url 'portal:stock_export' 'floor-industrial-issues' 'xlsx' %}">{% translate "إكسيل" %}</a>
+    <a href="{% url 'portal:stock_export' 'floor-industrial-issues' 'pdf' %}">PDF</a>
+  </div>
+  {% else %}
+  <p class="dcp-empty">{% translate "مفيش تسليم صناعى متسجل." %}</p>
+  {% endif %}
+</section>
+
 {% elif kind == 'sacks' %}
 <section class="dcp-card cb-bal">
   <div class="dcp-card__head">

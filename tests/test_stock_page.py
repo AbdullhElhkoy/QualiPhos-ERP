@@ -8,8 +8,8 @@ from dcp.models import Bag, DeliveryLine, LocalLoading, SackGroup, SalesInstalme
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
 
-TILE_KEYS = ["floor-bags", "floor-sacks", "store-bags", "store-sacks",
-             "balances", "entries", "exits", "orders", "local"]
+TILE_KEYS = ["floor-bags", "floor-sacks", "floor-kansa", "floor-industrial",
+             "store-bags", "store-sacks", "balances", "entries", "exits", "orders", "local"]
 
 
 class StockPageTests(TestCase):
@@ -53,6 +53,8 @@ class StockPageTests(TestCase):
         titles = {
             "floor-bags": "أرضية الإنتاج — بجزات حسب التصنيف",
             "floor-sacks": "أرضية الإنتاج — شكاير حسب الباتش",
+            "floor-kansa": "أرضية الإنتاج — بجزات الكنسة",
+            "floor-industrial": "أرضية الإنتاج — بجزات الصناعى",
             "store-bags": "المخزن — بجزات حسب التصنيف",
             "store-sacks": "المخزن — شكاير حسب الباتش",
             "balances": "أرصدة المخزن",
@@ -80,6 +82,18 @@ class StockPageTests(TestCase):
         view = self._client().get("/stock/local/").context
         self.assertEqual(len(view["local_rows"]), LocalLoading.objects.count())
         self.assertEqual(view["local_net_tons"], Decimal("30"))
+
+    def test_kansa_and_industrial_pages_carry_their_own_rows(self):
+        from dcp.models import ChurchBagProduction, ChurchIndustrialConversion
+        kansa = self._client().get("/stock/floor-kansa/").context
+        self.assertEqual(len(kansa["kansa_rows"]), ChurchBagProduction.objects.count())
+        self.assertTrue(kansa["kansa_rows"])
+        labels = [label for label, _value in kansa["summary"]]
+        self.assertEqual(labels, ["إنتاج الكنسة", "دخل التدوير", "صرف لمصنع الحمض", "المتاح على الأرضية"])
+        industrial = self._client().get("/stock/floor-industrial/").context
+        self.assertEqual(len(industrial["conversion_rows"]), ChurchIndustrialConversion.objects.count())
+        self.assertTrue(industrial["conversion_rows"])
+        self.assertIn("إنتاج الصناعى", [label for label, _value in industrial["summary"]])
 
     def test_unknown_section_is_404(self):
         self.assertEqual(self._client().get("/stock/nope/").status_code, 404)

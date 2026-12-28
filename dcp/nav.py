@@ -131,6 +131,8 @@ def _plant_for(match):
 STOCK_SECTION_NAMES = {
     "floor-bags": _l("أرضية الإنتاج — بجزات"),
     "floor-sacks": _l("أرضية الإنتاج — شكاير"),
+    "floor-kansa": _l("أرضية الإنتاج — كنسة"),
+    "floor-industrial": _l("أرضية الإنتاج — صناعى"),
     "store-bags": _l("المخزن — بجزات"),
     "store-sacks": _l("المخزن — شكاير"),
     "balances": _l("أرصدة المخزن"),

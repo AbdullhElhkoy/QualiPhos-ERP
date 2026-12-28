@@ -814,6 +814,8 @@ def _warehouse_log():
 STOCK_SECTION_TITLES = {
     "floor-bags": "أرضية الإنتاج — بجزات حسب التصنيف",
     "floor-sacks": "أرضية الإنتاج — شكاير حسب الباتش",
+    "floor-kansa": "أرضية الإنتاج — بجزات الكنسة",
+    "floor-industrial": "أرضية الإنتاج — بجزات الصناعى",
     "store-bags": "المخزن — بجزات حسب التصنيف",
     "store-sacks": "المخزن — شكاير حسب الباتش",
     "balances": "أرصدة المخزن",
@@ -864,6 +866,55 @@ def stock_section(request, section):
             ],
             "sacks_total": sum(counts.values()),
         })
+    elif section == "floor-kansa":
+        church = _church_totals()
+        context.update({
+            "summary": [
+                (_t("إنتاج الكنسة"), church["production_total"]),
+                (_t("دخل التدوير"), church["broom_in_total"]),
+                (_t("صرف لمصنع الحمض"), church["acid_broom_total"]),
+                (_t("المتاح على الأرضية"), church["broom_available"]),
+            ],
+            "kansa_rows": [
+                {
+                    "date": row.date,
+                    "shift": f"{row.shift_group}-{row.shift_no}" if row.shift_group else str(row.shift_no),
+                    "quantity": row.quantity,
+                    "note": row.note,
+                    "who": _person_label(row.created_by),
+                }
+                for row in ChurchBagProduction.objects.select_related("created_by").order_by("-date", "-id")
+            ],
+        })
+    elif section == "floor-industrial":
+        church = _church_totals()
+        context.update({
+            "summary": [
+                (_t("إنتاج الصناعى"), church["industrial_out_total"]),
+                (_t("مسلَّم للمخزن"), church["store_delivered_total"]),
+                (_t("صرف لمصنع الحمض"), church["acid_industrial_total"]),
+                (_t("المتاح على الأرضية"), church["industrial_available"]),
+            ],
+            "conversion_rows": [
+                {
+                    "date": row.date,
+                    "shift": f"{row.shift_group}-{row.shift_no}" if row.shift_group else str(row.shift_no),
+                    "broom": row.broom_quantity,
+                    "industrial": row.industrial_quantity,
+                    "who": _person_label(row.created_by),
+                }
+                for row in ChurchIndustrialConversion.objects.select_related("created_by").order_by("-date", "-id")
+            ],
+            "issue_rows": [
+                {
+                    "date": row.date,
+                    "shift": f"{row.shift_group}-{row.shift_no}" if row.shift_group else str(row.shift_no),
+                    "quantity": row.quantity,
+                    "who": _person_label(row.created_by),
+                }
+                for row in ChurchIndustrialIssue.objects.select_related("created_by").order_by("-date", "-id")
+            ],
+        })
     elif section == "balances":
         context.update(_warehouse_log())
     elif section == "entries":
@@ -894,6 +945,12 @@ def store_warehouse(request):
         {"key": "floor-sacks", "title": _t("أرضية الإنتاج — شكاير"),
          "hint": _t("مجموعات الشكاير اللي على الأرضية، حسب الباتش."),
          "count": f"{breakdown['floor_sacks_total']} {_t('شيكارة')}"},
+        {"key": "floor-kansa", "title": _t("أرضية الإنتاج — كنسة"),
+         "hint": _t("بجزات الكنسة اللي اتعملت، واللي دخل تدوير واللي اتصرف لمصنع الحمض."),
+         "count": f"{_church_totals()['broom_available']} {_t('بجزة')}"},
+        {"key": "floor-industrial", "title": _t("أرضية الإنتاج — صناعى"),
+         "hint": _t("الصناعى الناتج من التدوير، واللي اتسلّم واللي اتصرف."),
+         "count": f"{_church_totals()['industrial_available']} {_t('بجزة')}"},
         {"key": "store-bags", "title": _t("المخزن — بجزات"),
          "hint": _t("البجزات المسلَّمة واللي لسه في المخزن، حسب التصنيف."),
          "count": f"{breakdown['store_bags_total']} {_t('بجزة')}"},
@@ -1044,6 +1101,30 @@ def _stock_export_table(table, request):
     if table == "store-sacks":
         return "المخزن — شكاير حسب الباتش", ("الباتش", "عدد الشكاير"), [
             [row["label"], row["count"]] for row in breakdown["store_sacks"]
+        ]
+    if table == "floor-kansa":
+        rows = ChurchBagProduction.objects.select_related("created_by").order_by("-date", "-id")
+        return "أرضية الإنتاج — بجزات الكنسة", ("التاريخ", "الوردية", "الكمية", "ملاحظات", "اللي سجّله"), [
+            [row.date.strftime("%d/%m/%Y"),
+             f"{row.shift_group}-{row.shift_no}" if row.shift_group else str(row.shift_no),
+             row.quantity, row.note, _person_label(row.created_by)]
+            for row in rows
+        ]
+    if table == "floor-industrial":
+        rows = ChurchIndustrialConversion.objects.select_related("created_by").order_by("-date", "-id")
+        return "أرضية الإنتاج — بجزات الصناعى", ("التاريخ", "الوردية", "بجزات الكنسة الداخلة", "بجزات الصناعى الناتجة", "اللي سجّله"), [
+            [row.date.strftime("%d/%m/%Y"),
+             f"{row.shift_group}-{row.shift_no}" if row.shift_group else str(row.shift_no),
+             row.broom_quantity, row.industrial_quantity, _person_label(row.created_by)]
+            for row in rows
+        ]
+    if table == "floor-industrial-issues":
+        rows = ChurchIndustrialIssue.objects.select_related("created_by").order_by("-date", "-id")
+        return "تسليم البجزات الصناعى للمخزن", ("التاريخ", "الوردية", "الكمية", "اللي سجّله"), [
+            [row.date.strftime("%d/%m/%Y"),
+             f"{row.shift_group}-{row.shift_no}" if row.shift_group else str(row.shift_no),
+             row.quantity, _person_label(row.created_by)]
+            for row in rows
         ]
     if table in ("entries", "exits"):
         log = _warehouse_log()

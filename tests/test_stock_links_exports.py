@@ -62,7 +62,8 @@ class StockLinksAndExportsTests(TestCase):
 
     def test_every_number_table_exports_to_excel_and_pdf(self):
         for table in ("floor-bags", "floor-sacks", "store-bags", "store-sacks",
-                      "balances", "local", "orders", "entries", "exits"):
+                      "balances", "local", "orders", "entries", "exits",
+                      "floor-kansa", "floor-industrial", "floor-industrial-issues"):
             xlsx = self._client().get(f"/stock/export/{table}/xlsx/")
             self.assertEqual(xlsx.status_code, 200, table)
             self.assertEqual(xlsx["Content-Type"], XLSX, table)
