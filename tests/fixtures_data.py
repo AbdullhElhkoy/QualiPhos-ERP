@@ -225,12 +225,12 @@ def build_fixtures():
 
     sack_group = SackGroup.objects.create(
         source_bag=bags[2], sacks_count=40, weight_per_sack_kg=Decimal("25.00"),
-        packing_batch="OV W 1126", classification="G", report=report_now,
+        packing_batch="OV W 1126", pallet_no=1, classification="G", report=report_now,
         note="شكاير الصبح", created_by=shift_head,
     )
     SackGroup.objects.create(
         source_bag=bags[7], sacks_count=20, weight_per_sack_kg=Decimal("25.00"),
-        packing_batch="OV W 0127", classification="Y", report=report_b,
+        packing_batch="OV W 0127", pallet_no=1, classification="Y", report=report_b,
         created_by=shift_head,
     )
 

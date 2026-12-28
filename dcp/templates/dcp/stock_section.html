@@ -191,10 +191,10 @@
   {% if sack_batches %}
   <div class="dcp-table-wrap">
     <table class="dcp-table cb-even">
-      <thead><tr><th>{% translate "الباتش" %}</th><th>{% translate "رقم الشيكارة" %}</th><th class="num">{% translate "الوزن (طن)" %}</th></tr></thead>
+      <thead><tr><th>{% translate "الباتش" %}</th><th>{% translate "الكمية" %}</th></tr></thead>
       <tbody>
         {% for row in sack_batches %}
-        <tr><td><a class="cb-row-link" href="{% url 'portal:stock_detail' section row.label %}">{{ row.label }}</a></td><td>{{ row.sack_label }}</td><td class="num"><b>{{ row.tons }}</b></td></tr>
+        <tr><td><a class="cb-row-link" href="{% url 'portal:stock_detail' section row.label %}">{{ row.label }}</a></td><td><b>{{ row.tons }}</b> {% translate "طن" %} · {{ row.status }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
