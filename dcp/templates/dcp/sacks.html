@@ -72,26 +72,26 @@
           <td class="pk-cell pk-status">{% with note=sack_deliveries|get_key:group.pk %}{% if note %}{% translate "تم التسليم" %} {{ note }}{% else %}{% translate "متعبّى" %}{% endif %}{% endwith %}</td>
         </tr>
         {% endfor %}
-        {% for i in blank_rows %}
-        <tr class="pk-new">
-          <td class="pk-rowno">{{ i|add:1 }}</td>
-          <td><input class="pk-ton" name="row{{ i }}_bag" data-col="bag" inputmode="numeric" autocomplete="off" {% if not can_edit %}disabled{% endif %}></td>
-          <td><input class="pk-code" name="row{{ i }}_code" data-col="code" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" {% if not can_edit %}disabled{% endif %}></td>
+        {% for r in new_rows %}
+        <tr class="pk-new{% if r.error %} is-bad{% endif %}">
+          <td class="pk-rowno">{{ r.index|add:1 }}</td>
+          <td><input class="pk-ton" name="row{{ r.index }}_bag" data-col="bag" inputmode="numeric" autocomplete="off" value="{{ r.bag }}" {% if not can_edit %}disabled{% endif %}></td>
+          <td><input class="pk-code" name="row{{ r.index }}_code" data-col="code" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" value="{{ r.code }}" {% if not can_edit %}disabled{% endif %}></td>
           <td class="pk-batch-cell">
             <div class="bk-pick" data-bk-pick>
-              <input type="hidden" name="row{{ i }}_batch" value="" class="bk-pick-val">
-              <button type="button" class="bk-pick-btn" data-col="batch" aria-haspopup="listbox" aria-expanded="false" {% if not can_edit %}disabled{% endif %}><span class="bk-pick-txt">—</span></button>
+              <input type="hidden" name="row{{ r.index }}_batch" value="{{ r.batch }}" class="bk-pick-val">
+              <button type="button" class="bk-pick-btn" data-col="batch" aria-haspopup="listbox" aria-expanded="false" {% if not can_edit %}disabled{% endif %}><span class="bk-pick-txt">{{ r.batch|default:"—" }}</span></button>
               <div class="bk-pick-menu" role="listbox" hidden>
-                <button type="button" class="bk-pick-opt is-current" data-value="" data-label="—">—</button>
-                {% for b in batches_local %}<button type="button" class="bk-pick-opt" data-kind="local" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
-                {% for b in batches_export %}<button type="button" class="bk-pick-opt" data-kind="export" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
+                <button type="button" class="bk-pick-opt{% if not r.batch %} is-current{% endif %}" data-value="" data-label="—">—</button>
+                {% for b in batches_local %}<button type="button" class="bk-pick-opt{% if b == r.batch %} is-current{% endif %}" data-kind="local" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
+                {% for b in batches_export %}<button type="button" class="bk-pick-opt{% if b == r.batch %} is-current{% endif %}" data-kind="export" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
               </div>
             </div>
           </td>
           <td class="pk-cell pk-date"></td>
           <td class="pk-class pk-cls"></td>
           <td class="pk-cell pk-reason"></td>
-          <td class="pk-cell pk-status"></td>
+          <td class="pk-cell pk-status">{% if r.error %}<span class="pk-err">{{ r.error }}</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -201,6 +201,13 @@
     else if (info.packed) { status.textContent = '{% translate "متعبّى قبل كده" %}'; status.className = 'pk-cell pk-status is-taken'; }
     else { status.textContent = '{% translate "متاح" %}'; status.className = 'pk-cell pk-status is-free'; }
   }
+
+  // صفوف راجعة بعد رفض الحفظ: نكمّل خلاياها من رقم الطن زي ما كانت
+  body.querySelectorAll('tr.pk-new').forEach(function (row) {
+    if (row.classList.contains('is-bad')) return;  // الصف المرفوض بيفضل بخطأه زي ما هو
+    var ton = row.querySelector('input.pk-ton');
+    if (ton && ton.value.trim()) fill(row);
+  });
 
   body.addEventListener('input', function (event) {
     var row = event.target.closest('tr');

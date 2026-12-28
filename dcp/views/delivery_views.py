@@ -10,7 +10,19 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 from dcp import rotation
 from dcp.models import DELIVERY_DESTINATIONS, Delivery, DeliveryLine, SackGroup, Bag, DcpReport, trim_decimal
-from .common_views import _shift_guard, _shift_report, _person_name, sacks_tons, _ton_rows
+from .common_views import stash_post, pop_post, pop_post_rows, _shift_guard, _shift_report, _person_name, sacks_tons, _ton_rows
+
+
+def _row_messages(problems):
+    """رسايل الصفوف من نصوص «الصف N: ...» — مفتاحها رقم الصف من الصفر."""
+    import re
+
+    found = {}
+    for text in problems or []:
+        match = re.match(r"^الصف (\d+):\s*(.*)$", (text or "").strip())
+        if match:
+            found[int(match.group(1)) - 1] = match.group(2)
+    return found
 
 
 @login_required(login_url="dcp:login")
@@ -365,6 +377,7 @@ def delivery_bags_entry(request):
         bags, row_problems, unavailable = _delivery_bags_rows(request.POST)
         if row_problems or unavailable:
             messages.error(request, _delivery_post_problems_text([], row_problems, unavailable))
+            stash_post(request, "delivery", _row_messages(row_problems))
             return redirect(page)
         if not bags:
             messages.error(request, _t("مفيش صفوف فيها رقم طن."))
@@ -418,6 +431,8 @@ def delivery_bags_entry(request):
         ).order_by("-cycle__number", "-report__date", "number")
     )
     return render(request, "dcp/delivery_bags.html", {
+        "posted": pop_post(request, "delivery"),
+        "posted_rows": pop_post_rows(request, "delivery"),
         "report": report,
         "shift": current,
         "saved": saved,
@@ -449,9 +464,11 @@ def delivery_sacks_entry(request):
         groups, row_problems, unavailable = _delivery_sacks_rows(request.POST)
         if row_problems or unavailable:
             messages.error(request, _delivery_post_problems_text([], row_problems, unavailable))
+            stash_post(request, "delivery", _row_messages(row_problems))
             return redirect(page)
         if not groups:
             messages.error(request, _t("مفيش صفوف فيها رقم طن."))
+            stash_post(request, "delivery")
             return redirect(page)
 
         blocked = _shift_guard(request, [group.source_bag for group in groups])
@@ -492,6 +509,8 @@ def delivery_sacks_entry(request):
         ).order_by("-cycle__number", "-report__date", "number")
     )
     return render(request, "dcp/delivery_sacks.html", {
+        "posted": pop_post(request, "delivery"),
+        "posted_rows": pop_post_rows(request, "delivery"),
         "report": report,
         "shift": current,
         "saved": saved,

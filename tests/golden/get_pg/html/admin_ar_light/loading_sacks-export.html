@@ -55,6 +55,11 @@
   table.pk td.pk-class.is-R { background: #f9c9c9; color: #a30000; }
   table.pk td.pk-status.is-taken { color: #a30000; font-weight: 700; }
   table.pk td.pk-status.is-free { color: #1f6b1f; }
+  /* صف اترفض في الحفظ: يتعلّم لوحده والباقي يفضل زي ما هو */
+  table.pk tr.is-bad td { background: #fff4f4; }
+  table.pk tr.is-bad td.pk-rowno { background: #ffe1e1; color: #a30000; font-weight: 800; }
+  table.pk tr.is-bad input { border-color: #d28b8b; }
+  .pk-err { color: #a30000; font-weight: 700; }
   .pk-default { display: flex; align-items: center; gap: 8px; margin-block: 0 10px; }
   .pk-default label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
   .pk-default input { inline-size: 96px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; font-size: 15px; text-align: center; direction: ltr; font-weight: 700; background: var(--surface); color: var(--ink); }
@@ -352,9 +357,9 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="eb-strip-wrap">
       <div class="eb-strip">
         <label class="eb-cell"><span class="eb-cell__k">رقم الإخطار</span>
-          <input id="notice" name="notice" inputmode="numeric" autocomplete="off"></label>
+          <input id="notice" name="notice" inputmode="numeric" autocomplete="off" value=""></label>
         <label class="eb-cell"><span class="eb-cell__k">PI</span>
-          <input id="pi" name="pi" autocomplete="off" maxlength="20"></label>
+          <input id="pi" name="pi" autocomplete="off" maxlength="20" value=""></label>
         <div class="eb-cell"><span class="eb-cell__k">كمية الدفعة</span><b id="pi-qty">—</b></div>
         <div class="eb-cell"><span class="eb-cell__k">الباقي من الدفعة</span><b id="pi-left" class="is-rem">—</b></div>
         <div class="eb-cell"><span class="eb-cell__k">الكمية الكلية للإخطار</span><b id="notice-total">—</b></div>
@@ -413,26 +418,26 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <tr class="eb-new">
           <td class="pk-rowno">1</td>
-          <td><input class="eb-cont" name="row_container" autocomplete="off"></td>
-          <td><input class="eb-cont" name="row_container2" autocomplete="off"></td>
-          <td><input name="row_gross_0" inputmode="decimal" autocomplete="off"></td>
-          <td><input name="row_net_0" inputmode="decimal" autocomplete="off"></td>
+          <td><input class="eb-cont" name="row_container" autocomplete="off" value=""></td>
+          <td><input class="eb-cont" name="row_container2" autocomplete="off" value=""></td>
+          <td><input name="row_gross_0" inputmode="decimal" autocomplete="off" value=""></td>
+          <td><input name="row_net_0" inputmode="decimal" autocomplete="off" value=""></td>
         </tr>
         
         <tr class="eb-new">
           <td class="pk-rowno">2</td>
-          <td><input class="eb-cont" name="row_container" autocomplete="off"></td>
-          <td><input class="eb-cont" name="row_container2" autocomplete="off"></td>
-          <td><input name="row_gross_1" inputmode="decimal" autocomplete="off"></td>
-          <td><input name="row_net_1" inputmode="decimal" autocomplete="off"></td>
+          <td><input class="eb-cont" name="row_container" autocomplete="off" value=""></td>
+          <td><input class="eb-cont" name="row_container2" autocomplete="off" value=""></td>
+          <td><input name="row_gross_1" inputmode="decimal" autocomplete="off" value=""></td>
+          <td><input name="row_net_1" inputmode="decimal" autocomplete="off" value=""></td>
         </tr>
         
         <tr class="eb-new">
           <td class="pk-rowno">3</td>
-          <td><input class="eb-cont" name="row_container" autocomplete="off"></td>
-          <td><input class="eb-cont" name="row_container2" autocomplete="off"></td>
-          <td><input name="row_gross_2" inputmode="decimal" autocomplete="off"></td>
-          <td><input name="row_net_2" inputmode="decimal" autocomplete="off"></td>
+          <td><input class="eb-cont" name="row_container" autocomplete="off" value=""></td>
+          <td><input class="eb-cont" name="row_container2" autocomplete="off" value=""></td>
+          <td><input name="row_gross_2" inputmode="decimal" autocomplete="off" value=""></td>
+          <td><input name="row_net_2" inputmode="decimal" autocomplete="off" value=""></td>
         </tr>
         
       </tbody>

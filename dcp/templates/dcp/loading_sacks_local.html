@@ -66,17 +66,17 @@
       <label class="sl-field"><span>{% translate "اسم العميل" %}</span>
         <select name="customer">
           <option value="">—</option>
-          {% for person in customers %}<option value="{{ person.pk }}">{{ person.name }}</option>{% endfor %}
+          {% for person in customers %}<option value="{{ person.pk }}"{% if form.customer == person.pk|stringformat:"s" %} selected{% endif %}>{{ person.name }}</option>{% endfor %}
         </select></label>
       <label class="sl-field"><span>{% translate "عربية" %}</span>
-        <input name="car_number" autocomplete="off" maxlength="40"></label>
+        <input name="car_number" autocomplete="off" maxlength="40" value="{{ form.car_number }}"></label>
       <label class="sl-field"><span>{% translate "ملاحظات" %}</span>
-        <input name="note" autocomplete="off" maxlength="160"></label>
+        <input name="note" autocomplete="off" maxlength="160" value="{{ form.note }}"></label>
       <div class="sl-field"><span>QC Specialist</span><b>{{ specialist_name }}</b></div>
       <label class="sl-field"><span>QC Chemist</span>
         <select name="qc_chemist">
           <option value="">—</option>
-          {% for person in chemists %}<option value="{{ person.id }}">{{ person.label }}</option>{% endfor %}
+          {% for person in chemists %}<option value="{{ person.id }}"{% if form.qc_chemist == person.id|stringformat:"s" %} selected{% endif %}>{{ person.label }}</option>{% endfor %}
         </select></label>
     </div>
   </section>
@@ -97,7 +97,7 @@
         <tbody>
           {% for row in floor_rows %}
           <tr>
-            <td><input class="sl-pick" type="checkbox" name="floor_pick" value="{{ row.pallet_no }}" aria-label="{% translate 'اختيار' %} {{ row.pallet_no }}"></td>
+            <td><input class="sl-pick" type="checkbox" name="floor_pick" value="{{ row.pallet_no }}"{% if row.picked %} checked{% endif %} aria-label="{% translate 'اختيار' %} {{ row.pallet_no }}"></td>
             <td>{{ row.pallet_no }}</td>
             <td>{{ row.batch|default:"—" }}</td>
             <td>{{ row.classification }}</td>
@@ -134,7 +134,7 @@
             <td class="num">{{ row.prepared_tons }}</td>
             <td class="num">{{ row.loaded_tons }}</td>
             <td class="num">{{ row.available_tons }}</td>
-            <td class="num"><input class="sl-qty" name="pallet_qty" inputmode="decimal" autocomplete="off" placeholder="0"></td>
+            <td class="num"><input class="sl-qty" name="pallet_qty" inputmode="decimal" autocomplete="off" placeholder="0" value="{{ row.posted_qty }}"></td>
           </tr>
           {% endfor %}
         </tbody>

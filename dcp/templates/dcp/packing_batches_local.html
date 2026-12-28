@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
+{% load dcp_forms %}
 {% block title %}{% translate "Sack batches · DOM" %}{% endblock %}
 {% block extrahead %}
 <style>
@@ -77,10 +78,10 @@
     <input type="hidden" name="kind" value="{{ box.kind }}">
     <div class="dcp-addrow">
       <div class="dcp-field dcp-field--num"><label for="number_1_{{ box.kind }}">{% translate "الرقم الأول" %}</label>
-        <input class="dcp-num" id="number_1_{{ box.kind }}" name="number_1" value="{{ box.box.number_1 }}" placeholder="1126" inputmode="numeric" autocomplete="off" {% if box.closed %}disabled{% endif %}
+        <input class="dcp-num" id="number_1_{{ box.kind }}" name="number_1" value="{% pv posted 'number_1' box.box.number_1 %}" placeholder="1126" inputmode="numeric" autocomplete="off" {% if box.closed %}disabled{% endif %}
                oninput="dcpBatchPreview('{{ box.kind }}')" onchange="dcpBatchPreview('{{ box.kind }}')"></div>
       <div class="dcp-field dcp-field--num"><label for="number_2_{{ box.kind }}">{% translate "الرقم التاني" %}</label>
-        <input class="dcp-num" id="number_2_{{ box.kind }}" name="number_2" value="{{ box.box.number_2 }}" placeholder="0127" inputmode="numeric" autocomplete="off" {% if box.closed %}disabled{% endif %}
+        <input class="dcp-num" id="number_2_{{ box.kind }}" name="number_2" value="{% pv posted 'number_2' box.box.number_2 %}" placeholder="0127" inputmode="numeric" autocomplete="off" {% if box.closed %}disabled{% endif %}
                oninput="dcpBatchPreview('{{ box.kind }}')" onchange="dcpBatchPreview('{{ box.kind }}')"></div>
       <div class="dcp-addbtns">
         <button class="dcp-btn dcp-btn--ghost dcp-addbtn" type="submit" name="action" value="box_numbers" {% if box.closed %}disabled{% endif %}>{% translate "حفظ الأرقام" %}</button>
@@ -89,7 +90,7 @@
 
     <div class="dcp-addrow">
       <div class="dcp-field"><label for="batch_name_{{ box.kind }}">{% translate "باتش جديد" %}</label>
-        <input id="batch_name_{{ box.kind }}" name="batch_name" placeholder="{% if box.kind == 'export' %}OV R 1{% else %}OV W 1{% endif %}" autocomplete="off" autocapitalize="off" {% if box.closed %}disabled{% endif %}
+        <input id="batch_name_{{ box.kind }}" name="batch_name" value="{% pv posted 'batch_name' %}" placeholder="{% if box.kind == 'export' %}OV R 1{% else %}OV W 1{% endif %}" autocomplete="off" autocapitalize="off" {% if box.closed %}disabled{% endif %}
                oninput="dcpBatchPreview('{{ box.kind }}')" onchange="dcpBatchPreview('{{ box.kind }}')"></div>
       <div class="dcp-addbtns">
         <button class="dcp-btn dcp-btn--primary dcp-addbtn" type="submit" name="action" value="batch" {% if box.closed %}disabled{% endif %}>{% translate "أضف باتش" %}</button>

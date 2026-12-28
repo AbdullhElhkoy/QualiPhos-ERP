@@ -11,7 +11,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp.models import LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
-from .common_views import _shift_guard, _shift_report, _shift_people, _person_name
+from .common_views import stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 
 
 LOADING_SECTION_LIST = [
@@ -108,6 +108,7 @@ def loading_bags_export(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_bags_export")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -193,6 +194,7 @@ def loading_bags_export(request):
             "instalments": lines_out,
         }
     return render(request, "dcp/loading_bags_export.html", {
+        "posted": pop_post(request, "loading_bags_export"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bags-export"]),
         "notice_json": json.dumps(notices, ensure_ascii=False),
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
@@ -288,6 +290,7 @@ def loading_sacks_export(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_sacks_export")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -374,6 +377,7 @@ def loading_sacks_export(request):
             "instalments": lines_out,
         }
     return render(request, "dcp/loading_sacks_export.html", {
+        "posted": pop_post(request, "loading_sacks_export"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-export"]),
         "notice_json": json.dumps(notices, ensure_ascii=False),
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
@@ -512,6 +516,36 @@ def loading_sacks_local(request):
     """
     page = reverse("dcp:loading_sacks_local")
 
+    floor_rows = _floor_sacks()
+    pallet_rows = _prepared_pallet_batches()
+
+    def _page(form=None):
+        """الصفحة كاملة. لو الحفظ اترفض، الاختيارات والكميات ترجع زي ما هي."""
+        form = form or {}
+        picked = set(form.get("picked") or [])
+        quantities = form.get("qty") or {}
+        for row in floor_rows:
+            row["picked"] = int(row["pallet_no"]) in picked
+        for row in pallet_rows:
+            row["posted_qty"] = quantities.get(row["batch"], "")
+        return render(request, "dcp/loading_sacks_local.html", {
+        "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-local"]),
+        "customers": Customer.objects.filter(is_active=True).order_by("name"),
+        "floor_rows": floor_rows,
+        "pallet_rows": pallet_rows,
+        "floor_tons": trim_decimal(sum((Decimal(str(row["tons"])) for row in floor_rows), Decimal("0"))),
+        "pallet_tons": trim_decimal(sum((Decimal(str(row["available_tons"])) for row in pallet_rows), Decimal("0"))),
+        "specialist_name": _person_name(request.user),
+        "chemists": [
+            {"id": person.pk, "label": f"{_person_name(person)} — {person.role_label}"}
+            for person in _shift_people()
+        ],
+        "form": form,
+        "recent": LocalLoading.objects.filter(section="sacks_local").select_related(
+            "customer", "qc_chemist"
+        ).prefetch_related("rows")[:6],
+        })
+
     if request.method == "POST":
         blocked = _shift_guard(request)
         if blocked:
@@ -529,15 +563,15 @@ def loading_sacks_local(request):
         rows = []
 
         # الفرش: أرقام بالات لسه ما اتجهزتش، وبتتحمّل زي ما هي
-        floor_rows = {row["pallet_no"]: row for row in _floor_sacks()}
+        floor_index = {row["pallet_no"]: row for row in _floor_sacks()}
         for pick in request.POST.getlist("floor_pick"):
             pick = (pick or "").strip()
             if not pick:
                 continue
-            if not pick.isdigit() or int(pick) not in floor_rows:
+            if not pick.isdigit() or int(pick) not in floor_index:
                 problems.append(f"البالة {pick} مش من الشكاير اللي لسه ما اتجهزتش.")
                 continue
-            item = floor_rows[int(pick)]
+            item = floor_index[int(pick)]
             rows.append({
                 "kind": "فرش",
                 "batch": item["batch"],
@@ -589,7 +623,18 @@ def loading_sacks_local(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
-            return redirect(page)
+            quantities = {}
+            for index, batch in enumerate(request.POST.getlist("pallet_batch")):
+                raw = request.POST.getlist("pallet_qty")
+                quantities[(batch or "").strip()] = (raw[index] if index < len(raw) else "").strip()
+            return _page({
+                "customer": customer_id,
+                "qc_chemist": chemist_id,
+                "car_number": (request.POST.get("car_number") or "").strip(),
+                "note": (request.POST.get("note") or "").strip(),
+                "picked": [int(p) for p in request.POST.getlist("floor_pick") if (p or "").strip().isdigit()],
+                "qty": quantities,
+            })
 
         report = _shift_report(timezone.now())[0]
         with transaction.atomic():
@@ -622,25 +667,7 @@ def loading_sacks_local(request):
         )
         return redirect(page)
 
-    floor_rows = _floor_sacks()
-    pallet_rows = _prepared_pallet_batches()
-    return render(request, "dcp/loading_sacks_local.html", {
-        "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-local"]),
-        "customers": Customer.objects.filter(is_active=True).order_by("name"),
-        "floor_rows": floor_rows,
-        "pallet_rows": pallet_rows,
-        "floor_tons": trim_decimal(sum((Decimal(str(row["tons"])) for row in floor_rows), Decimal("0"))),
-        "pallet_tons": trim_decimal(sum((Decimal(str(row["available_tons"])) for row in pallet_rows), Decimal("0"))),
-        "specialist_name": _person_name(request.user),
-        "chemists": [
-            {"id": person.pk, "label": f"{_person_name(person)} — {person.role_label}"}
-            for person in _shift_people()
-        ],
-        "recent": LocalLoading.objects.filter(section="sacks_local").select_related(
-            "customer", "qc_chemist"
-        ).prefetch_related("rows")[:6],
-    })
-
+    return _page()
 
 
 def _export_notice_options():
@@ -745,6 +772,7 @@ def loading_bags_local(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_bags_local")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -787,6 +815,7 @@ def loading_bags_local(request):
         for bag in _loading_eligible_bags()
     ]
     return render(request, "dcp/loading_bags_local.html", {
+        "posted": pop_post(request, "loading_bags_local"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bags-local"]),
         "customers": Customer.objects.filter(is_active=True).order_by("name"),
         "kinds": LOCAL_LOADING_KINDS,
@@ -882,6 +911,7 @@ def loading_bulk(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_bulk")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -929,6 +959,7 @@ def loading_bulk(request):
         for bag in _loading_eligible_bags()
     ]
     return render(request, "dcp/loading_bulk.html", {
+        "posted": pop_post(request, "loading_bulk"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bulk-export"]),
         "notices": _export_notice_options(),
         "eligible_json": json.dumps(eligible_rows, ensure_ascii=False),

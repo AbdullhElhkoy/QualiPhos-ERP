@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
+{% load dcp_forms %}
 {% block title %}{% translate "تسليم الشكائر" %}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
@@ -78,15 +79,15 @@
         </tr>
         {% endfor %}
         {% for i in blank_rows %}
-        <tr class="pk-new">
+        <tr class="pk-new{% if i|stringformat:"s" in posted_rows %} is-bad{% endif %}">
           <td class="pk-rowno">{{ i|add:1 }}</td>
-          <td><input class="pk-ton" name="row{{ i }}_bag" data-col="bag" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row{{ i }}_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row{{ i }}_bag" data-col="bag" inputmode="numeric" autocomplete="off" value="{% pv posted "row"|cat:i|cat:"_bag" %}"></td>
+          <td><input class="pk-code" name="row{{ i }}_code" data-col="code" autocomplete="off" value="{% pv posted "row"|cat:i|cat:"_code" %}"></td>
           <td class="pk-cell pk-batch"></td>
           <td class="pk-cell pk-date"></td>
           <td class="pk-class pk-cls"></td>
           <td class="pk-cell pk-reason"></td>
-          <td class="pk-cell pk-status"></td>
+          <td class="pk-cell pk-status">{% for index, text in posted_rows.items %}{% if index == i|stringformat:"s" %}<span class="pk-err">{{ text }}</span>{% endif %}{% endfor %}</td>
         </tr>
         {% endfor %}
       </tbody>

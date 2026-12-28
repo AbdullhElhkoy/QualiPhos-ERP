@@ -43,7 +43,8 @@
   {% csrf_token %}
   <input type="hidden" name="report" value="{{ report.pk }}">
   <div class="pc-step">{% translate "الخطوة ٢ من ٢ — التصنيف والعلامات" %}</div>
-  {% include "dcp/_classify_table.html" %}
+  {% if saved_errors %}<div class="pg-warn">{% translate "مفيش حاجة اتحفظت. صحّح الخانات اللي تحت وبعدين احفظ تاني." %}</div>{% endif %}
+{% include "dcp/_classify_table.html" %}
 
 </form>
 {% endif %}

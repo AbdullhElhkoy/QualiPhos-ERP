@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections import OrderedDict
 from decimal import Decimal
 from django.contrib import messages
@@ -17,13 +18,41 @@ from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp import exports
 from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesNotification, trim_decimal
-from .common_views import can_manage, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when
+from .common_views import can_manage, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
 from .production_views import ALL_BAGS_PER_PAGE
 from .spec_views import spec
 from .delivery_views import _bag_for_edit, _lock_delivery_tons
 
 
 PACKING_START_ROWS = 3
+
+_ROW_PROBLEM = re.compile(r"^الصف (\d+):\s*(.*)$")
+
+
+def _row_errors(problems):
+    """أخطاء كل صف لوحده، من رسايل «الصف N: ...»."""
+    found = {}
+    for text in problems:
+        match = _ROW_PROBLEM.match((text or "").strip())
+        if match:
+            found.setdefault(int(match.group(1)) - 1, []).append(match.group(2))
+    return found
+
+
+def _posted_sack_rows(request, indexes, problems):
+    """الصفوف اللي كتبها العامل بقيمها، عشان ترجع في الشاشة لو الحفظ اترفض."""
+    default_code = (request.POST.get("default_code") or "").strip()
+    errors = _row_errors(problems)
+    rows = []
+    for index in indexes:
+        rows.append({
+            "index": index,
+            "bag": (request.POST.get(f"row{index}_bag") or "").strip(),
+            "code": (request.POST.get(f"row{index}_code") or "").strip() or default_code,
+            "batch": (request.POST.get(f"row{index}_batch") or "").strip(),
+            "error": " · ".join(errors.get(index, [])),
+        })
+    return rows
 
 
 
@@ -48,6 +77,53 @@ def sacks_entry(request):
         )
     can_edit, cannot_reason = rotation.can_edit(request.user, report)
     window = rotation.window_text(request.user, report)
+
+    saved = list(
+        SackGroup.objects.filter(report=report)
+        .select_related(
+            "source_bag__group", "source_bag__report",
+            "source_bag__rc_reason", "source_bag__wc_reason", "source_bag__physical_cause",
+            "source_bag__group__rc_reason", "source_bag__group__wc_reason",
+        )
+        .order_by("opened_at", "pk")
+    )
+    # الشكاير المتسلّمة بتتكتب في عمود الحالة على الصف المحفوظ، مش «متعبّى» بس.
+    sack_deliveries = {}
+    for line in (
+        DeliveryLine.objects.filter(sack_group__in=saved)
+        .select_related("delivery__report")
+        .order_by("-delivery__delivered_at")
+    ):
+        delivery = line.delivery
+        sack_deliveries[line.sack_group_id] = _delivery_when(delivery) + " · شكاير"
+    bags = list(
+        Bag.objects.select_related(
+            "group", "report", "rc_reason", "wc_reason", "physical_cause",
+            "group__rc_reason", "group__wc_reason",
+        ).order_by("-cycle__number", "-report__date", "number")
+    )
+    def _page(rows=None):
+        """الصفحة كاملة. لو الحفظ اترفض، الصفوف اللي كتبها بترجع بقيمها زي ما هي."""
+        new_rows = rows if rows is not None else [
+            {"index": i, "bag": "", "code": "", "batch": "", "error": ""}
+            for i in range(len(saved), len(saved) + PACKING_START_ROWS)
+        ]
+        return render(request, "dcp/sacks.html", {
+        "report": report,
+        "shift": current,
+        "can_edit": can_edit,
+        "edit_reason": cannot_reason,
+        "window": window,
+        "saved": saved,
+        "batches": _batch_codes(),
+        "batches_local": _batch_codes("local"),
+        "batches_export": _batch_codes("export"),
+        "sack_deliveries": sack_deliveries,
+        "new_rows": new_rows,
+        "blank_rows": [row["index"] for row in new_rows],
+        "empty": not Bag.objects.exists(),
+        "ton_json": json.dumps(_ton_rows(bags), ensure_ascii=False),
+        })
 
     if request.method == "POST":
         if not can_edit:
@@ -119,10 +195,10 @@ def sacks_entry(request):
             if problems:
                 text += " — " + " · ".join(problems[:6])
             messages.error(request, text)
-            return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
+            return _page(_posted_sack_rows(request, indexes, problems))
         if not to_create and not to_update:
             messages.error(request, _t("مفيش صفوف فيها رقم بجزة."))
-            return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
+            return _page(_posted_sack_rows(request, indexes, problems))
 
         blocked = _shift_guard(
             request,
@@ -157,7 +233,7 @@ def sacks_entry(request):
             if (DeliveryLine.objects.filter(bag_id__in=ids).exists()
                     or SackGroup.objects.filter(source_bag_id__in=ids).exists()):
                 messages.error(request, _t("مفيش حاجة اتحفظت. حالة طن اتغيّرت، راجع الشيت وحاول تاني."))
-                return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
+                return _page(_posted_sack_rows(request, indexes, problems))
             for bag, batch in to_create:
                 # رقم البالته: بياخد اللي بعده جوه باتش التعبئة نفسه.
                 last = (
@@ -177,46 +253,7 @@ def sacks_entry(request):
         messages.success(request, _t("اتحفظ: {a1} طن اتعبّى على الوردية {a2}.").format(a1=len(to_create), a2=report.code))
         return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
 
-    saved = list(
-        SackGroup.objects.filter(report=report)
-        .select_related(
-            "source_bag__group", "source_bag__report",
-            "source_bag__rc_reason", "source_bag__wc_reason", "source_bag__physical_cause",
-            "source_bag__group__rc_reason", "source_bag__group__wc_reason",
-        )
-        .order_by("opened_at", "pk")
-    )
-    # الشكاير المتسلّمة بتتكتب في عمود الحالة على الصف المحفوظ، مش «متعبّى» بس.
-    sack_deliveries = {}
-    for line in (
-        DeliveryLine.objects.filter(sack_group__in=saved)
-        .select_related("delivery__report")
-        .order_by("-delivery__delivered_at")
-    ):
-        delivery = line.delivery
-        sack_deliveries[line.sack_group_id] = _delivery_when(delivery) + " · شكاير"
-    bags = list(
-        Bag.objects.select_related(
-            "group", "report", "rc_reason", "wc_reason", "physical_cause",
-            "group__rc_reason", "group__wc_reason",
-        ).order_by("-cycle__number", "-report__date", "number")
-    )
-    return render(request, "dcp/sacks.html", {
-        "report": report,
-        "shift": current,
-        "can_edit": can_edit,
-        "edit_reason": cannot_reason,
-        "window": window,
-        "saved": saved,
-        "batches": _batch_codes(),
-        "batches_local": _batch_codes("local"),
-        "batches_export": _batch_codes("export"),
-        "sack_deliveries": sack_deliveries,
-        "blank_rows": list(range(len(saved), len(saved) + PACKING_START_ROWS)),
-        "empty": not Bag.objects.exists(),
-        "ton_json": json.dumps(_ton_rows(bags), ensure_ascii=False),
-    })
-
+    return _page()
 
 
 def _packing_report(request):
@@ -557,6 +594,7 @@ def packing_sacks_data(request):
         })
     total_sacks = sum(r["sacks"] for r in rows)
     return render(request, "dcp/packing_sacks_data.html", {
+        "posted": pop_post(request, "sacks_data"),
         "rows": rows,
         "page": page,
         "can_edit_any": any(r["can_edit"] for r in rows),
@@ -675,6 +713,7 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
 
     if problems:
         messages.error(request, _t("مفيش حاجة اتحفظت — ") + " · ".join(problems[:6]))
+        stash_post(request, "sacks_data")
         return redirect(f"{reverse(back)}?page={request.POST.get('page', 1)}")
 
     blocked = _shift_guard(request, [target for _group, target, _batch in changes])
@@ -710,6 +749,14 @@ def lists_view(request):
         messages.error(request, _t("قوايم التحميل لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 
+    def _page(posted=None):
+        """الصفحة كاملة. لو الإضافة اترفضت، الخانات ترجع باللي اتكتب فيها."""
+        return render(request, "dcp/lists.html", {
+            "customers": Customer.objects.select_related("country"),
+            "countries": Country.objects.all(),
+            "posted": posted,
+        })
+
     if request.method == "POST":
         action = request.POST.get("action") or ""
         if action == "customer":
@@ -718,6 +765,7 @@ def lists_view(request):
             country_id = request.POST.get("customer_country") or ""
             if not name:
                 messages.error(request, _t("ناقص: اسم العميل"))
+                return _page(request.POST)
             else:
                 Customer.objects.get_or_create(
                     name=name,
@@ -729,15 +777,13 @@ def lists_view(request):
             name = (request.POST.get("country_name") or "").strip()
             if not name:
                 messages.error(request, _t("ناقص: اسم الدولة"))
+                return _page(request.POST)
             else:
                 Country.objects.get_or_create(name=name)
                 messages.success(request, _t("الدولة {a1} اتضافت.").format(a1=name))
         return redirect("dcp:lists")
 
-    return render(request, "dcp/lists.html", {
-        "customers": Customer.objects.select_related("country"),
-        "countries": Country.objects.all(),
-    })
+    return _page()
 
 
 
@@ -885,6 +931,19 @@ def packing_batches_local(request):
         return redirect("dcp:home")
 
     kinds = dict(PackingBatch.BATCH_KIND_CHOICES)
+
+    def _page(posted=None):
+        """الصفحة كاملة. لو الإضافة اترفضت، الخانات ترجع باللي اتكتب فيها."""
+        return render(request, "dcp/packing_batches_local.html", {
+            "batches_local": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_LOCAL).order_by("name", "number"),
+            "batches_export": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_EXPORT).order_by("name", "number"),
+            "batches_none": PackingBatch.objects.filter(kind="").order_by("name"),
+            "kind_choices": PackingBatch.BATCH_KIND_CHOICES,
+            "export_box": BATCH_EXPORT_BOX,
+            "grouped": [_batch_boxes()[0]],
+            "posted": posted,
+        })
+
     if request.method == "POST":
         action = request.POST.get("action") or ""
         name = (request.POST.get("batch_name") or "").strip()
@@ -899,7 +958,7 @@ def packing_batches_local(request):
         ):
             messages.error(
                 request, _t("خانة التصدير بتتقرا من الإخطارات — مفيش إضافة ولا تعديل فيها."))
-            return redirect("dcp:packing_batches_local")
+            return _page(request.POST)
         posted = [
             (request.POST.get("number_1") or "").strip(),
             (request.POST.get("number_2") or "").strip(),
@@ -991,14 +1050,7 @@ def packing_batches_local(request):
                         batch.save(update_fields=["name"])
                         codes.append(batch.code)
                     messages.success(request, _t("الباتش {a1} بقى {a2}: {a3}").format(a1=old_stem, a2=new_stem, a3=' · '.join(codes)))
-        return redirect("dcp:packing_batches_local")
+        return _page(request.POST)
 
-    return render(request, "dcp/packing_batches_local.html", {
-        "batches_local": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_LOCAL).order_by("name", "number"),
-        "batches_export": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_EXPORT).order_by("name", "number"),
-        "batches_none": PackingBatch.objects.filter(kind="").order_by("name"),
-        "kind_choices": PackingBatch.BATCH_KIND_CHOICES,
-        "export_box": BATCH_EXPORT_BOX,
-        "grouped": [_batch_boxes()[0]],
-    })
+    return _page()
 

@@ -260,3 +260,22 @@ def _ton_rows(bags):
         rows[f"num-{bag.number}"]["cycles"].append(bag.cycle.number if bag.cycle_id else 0)
     return rows
 
+
+def stash_post(request, key, rows=None):
+    """نحتفظ باللي اتكتب عشان الصفحة اللي بعد الـ redirect ترجّعه زي ما هو.
+
+    rows: {رقم الصف (من الصفر): رسالته} — عشان الصف الغلط يتعلّم لوحده.
+    """
+    data = {name: list(values) for name, values in request.POST.lists() if name != "csrfmiddlewaretoken"}
+    request.session["_posted_" + key] = data
+    request.session["_posted_rows_" + key] = rows or {}
+
+
+def pop_post_rows(request, key):
+    """رسايل الصفوف المرفوضة، مرة واحدة بس."""
+    return request.session.pop("_posted_rows_" + key, {})
+
+
+def pop_post(request, key):
+    """اللي اتكتب في حفظ مرفوض، مرة واحدة بس."""
+    return request.session.pop("_posted_" + key, None)

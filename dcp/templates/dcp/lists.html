@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
+{% load dcp_forms %}
 {% block title %}{% translate "قوايم التحميل" %}{% endblock %}
 {% block content %}
 
@@ -18,8 +19,8 @@
     <form method="post" class="dcp-form" style="margin-block-end:14px;">
       {% csrf_token %}
       <input type="hidden" name="action" value="customer">
-      <div class="dcp-field"><label for="customer_name">{% translate "اسم العميل" %}</label><input id="customer_name" name="customer_name" required></div>
-      <div class="dcp-field"><label for="customer_code">{% translate "الكود" %}</label><input id="customer_code" name="customer_code"></div>
+      <div class="dcp-field"><label for="customer_name">{% translate "اسم العميل" %}</label><input id="customer_name" name="customer_name" required value="{% pv posted 'customer_name' %}"></div>
+      <div class="dcp-field"><label for="customer_code">{% translate "الكود" %}</label><input id="customer_code" name="customer_code" value="{% pv posted 'customer_code' %}"></div>
       <div class="dcp-field">
         <label for="customer_country">{% translate "الدولة" %}</label>
         <select id="customer_country" name="customer_country">
@@ -46,7 +47,7 @@
     <form method="post" class="dcp-form" style="margin-block-end:14px;">
       {% csrf_token %}
       <input type="hidden" name="action" value="country">
-      <div class="dcp-field"><label for="country_name">{% translate "اسم الدولة" %}</label><input id="country_name" name="country_name" required></div>
+      <div class="dcp-field"><label for="country_name">{% translate "اسم الدولة" %}</label><input id="country_name" name="country_name" required value="{% pv posted 'country_name' %}"></div>
       <div class="dcp-actions"><button class="dcp-btn dcp-btn--primary" type="submit">{% translate "أضف الدولة" %}</button></div>
     </form>
     <table class="dcp-table">

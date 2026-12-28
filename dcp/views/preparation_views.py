@@ -1,6 +1,7 @@
 """preparation_views: moved verbatim out of dcp/views.py."""
 
 import json
+import re
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -46,6 +47,41 @@ def _prep_where(prep):
         parts.append(f"{_t('باتش')} {prep.packing_batch}")
     return " · ".join(parts)
 
+
+
+PREP_START_ROWS = 8
+
+_TON_COLON = re.compile(r"^الطن\s+(\S+?):\s*(.*)$")
+_TON_PLAIN = re.compile(r"^الطن\s+(\S+)")
+
+
+def _sheet_rows_from_post(request, problems=()):
+    """الشيت زي ما اتكتب، بقيم كل صف، وأخطاء كل طن على صفه."""
+    numbers = request.POST.getlist("row_ton")
+    codes = request.POST.getlist("row_code")
+    sacks = request.POST.getlist("row_sacks")
+    errors = {}
+    for text in problems:
+        text = (text or "").strip()
+        match = _TON_COLON.match(text)
+        if match:
+            errors.setdefault(match.group(1).strip(), []).append(match.group(2).strip())
+            continue
+        match = _TON_PLAIN.match(text)
+        if match:
+            errors.setdefault(match.group(1).strip(), []).append(text)
+    rows = []
+    for index, ton in enumerate(numbers):
+        rows.append({
+            "index": index,
+            "ton": (ton or "").strip(),
+            "code": (codes[index] if index < len(codes) else "").strip(),
+            "sacks": (sacks[index] if index < len(sacks) else "").strip(),
+            "error": " · ".join(errors.get((ton or "").strip(), [])),
+        })
+    while len(rows) < PREP_START_ROWS:
+        rows.append({"index": len(rows), "ton": "", "code": "", "sacks": "", "error": ""})
+    return rows
 
 
 def _prep_rows_from_post(request):
@@ -185,6 +221,38 @@ def preparation_section(request, section):
         return redirect("dcp:preparation")
     page = reverse("dcp:preparation_section", args=[section])
 
+    bags = list(
+        Bag.objects.select_related("report", "group", "cycle", "batch").order_by(
+            "-cycle__number", "-report__date", "number"
+        )
+    )
+    recent = list(
+        Preparation.objects.filter(section=section)
+        .select_related("bag", "created_by", "notification", "instalment")[:15]
+    )
+    for row in recent:
+        row.tons = sacks_tons(row.sacks_count)
+        row.where = _prep_where(row)
+    def _page(sheet=None, form=None):
+        """الصفحة كاملة. لو الحفظ اترفض، الشيت يرجع باللي اتكتب فيه."""
+        if sheet is None:
+            sheet = [
+                {"index": i, "ton": "", "code": "", "sacks": "", "error": ""}
+                for i in range(PREP_START_ROWS)
+            ]
+        return render(request, "dcp/preparation_sheet.html", {
+        "section": section,
+        "shift": rotation.shift_at(timezone.now()),
+        "info": dict(info, label=_t(info["name"]), hint_label=_t(info["hint"])),
+        "sections": [{"key": key, "name": value["name"]} for key, value in PREP_SECTIONS.items()],
+        "ton_json": json.dumps(_prep_ton_rows(bags), ensure_ascii=False),
+        "notice_json": json.dumps(_prep_notice_json(), ensure_ascii=False, default=str),
+        "rows": recent,
+        "sheet_rows": sheet,
+        "form": form or {"notice": "", "pi": ""},
+        "blank_rows": [row["index"] for row in sheet],
+        })
+
     if request.method == "POST":
         blocked = _shift_guard(request)
         if blocked:
@@ -320,7 +388,10 @@ def preparation_section(request, section):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
-            return redirect(page)
+            return _page(
+                _sheet_rows_from_post(request, problems),
+                {"notice": notice_no, "pi": pi},
+            )
 
         with transaction.atomic():
             report = _shift_report(timezone.now())[0]
@@ -356,26 +427,6 @@ def preparation_section(request, section):
             )
         return redirect(page)
 
-    bags = list(
-        Bag.objects.select_related("report", "group", "cycle", "batch").order_by(
-            "-cycle__number", "-report__date", "number"
-        )
-    )
-    recent = list(
-        Preparation.objects.filter(section=section)
-        .select_related("bag", "created_by", "notification", "instalment")[:15]
-    )
-    for row in recent:
-        row.tons = sacks_tons(row.sacks_count)
-        row.where = _prep_where(row)
-    return render(request, "dcp/preparation_sheet.html", {
-        "section": section,
-        "shift": rotation.shift_at(timezone.now()),
-        "info": dict(info, label=_t(info["name"]), hint_label=_t(info["hint"])),
-        "sections": [{"key": key, "name": value["name"]} for key, value in PREP_SECTIONS.items()],
-        "ton_json": json.dumps(_prep_ton_rows(bags), ensure_ascii=False),
-        "notice_json": json.dumps(_prep_notice_json(), ensure_ascii=False, default=str),
-        "rows": recent,
-        "blank_rows": range(8),
-    })
+    return _page()
+
 

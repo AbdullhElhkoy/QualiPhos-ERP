@@ -55,6 +55,11 @@
   table.pk td.pk-class.is-R { background: #f9c9c9; color: #a30000; }
   table.pk td.pk-status.is-taken { color: #a30000; font-weight: 700; }
   table.pk td.pk-status.is-free { color: #1f6b1f; }
+  /* صف اترفض في الحفظ: يتعلّم لوحده والباقي يفضل زي ما هو */
+  table.pk tr.is-bad td { background: #fff4f4; }
+  table.pk tr.is-bad td.pk-rowno { background: #ffe1e1; color: #a30000; font-weight: 800; }
+  table.pk tr.is-bad input { border-color: #d28b8b; }
+  .pk-err { color: #a30000; font-weight: 700; }
   .pk-default { display: flex; align-items: center; gap: 8px; margin-block: 0 10px; }
   .pk-default label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
   .pk-default input { inline-size: 96px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font: inherit; font-size: 15px; text-align: center; direction: ltr; font-weight: 700; background: var(--surface); color: var(--ink); }
@@ -356,9 +361,9 @@ document.addEventListener('DOMContentLoaded', function () {
     
     <div class="prep-inputs">
       <label class="prep-inputs__f" for="notice"><span>رقم الإخطار</span>
-        <input id="notice" name="notice" inputmode="numeric" autocomplete="off"></label>
+        <input id="notice" name="notice" inputmode="numeric" autocomplete="off" value=""></label>
       <label class="prep-inputs__f" for="pi"><span>PI</span>
-        <input id="pi" name="pi" autocomplete="off" maxlength="20"></label>
+        <input id="pi" name="pi" autocomplete="off" maxlength="20" value=""></label>
     </div>
     <div class="prep-facts">
       <div class="prep-facts__row prep-facts__row--id">
@@ -399,80 +404,80 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <tr class="pk-new">
           <td class="pk-rowno">1</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">2</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">3</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">4</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">5</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">6</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">7</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
         
         <tr class="pk-new">
           <td class="pk-rowno">8</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value=""></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value=""></td>
           <td class="pk-cell pk-cls"></td>
-          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value=""></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>

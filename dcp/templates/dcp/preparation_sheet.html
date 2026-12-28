@@ -69,9 +69,9 @@
     {% else %}
     <div class="prep-inputs">
       <label class="prep-inputs__f" for="notice"><span>{% translate "رقم الإخطار" %}</span>
-        <input id="notice" name="notice" inputmode="numeric" autocomplete="off"></label>
+        <input id="notice" name="notice" inputmode="numeric" autocomplete="off" value="{{ form.notice }}"></label>
       <label class="prep-inputs__f" for="pi"><span>PI</span>
-        <input id="pi" name="pi" autocomplete="off" maxlength="20"></label>
+        <input id="pi" name="pi" autocomplete="off" maxlength="20" value="{{ form.pi }}"></label>
     </div>
     <div class="prep-facts">
       <div class="prep-facts__row prep-facts__row--id">
@@ -109,15 +109,15 @@
         </tr>
       </thead>
       <tbody id="pk-body">
-        {% for i in blank_rows %}
-        <tr class="pk-new">
-          <td class="pk-rowno">{{ i|add:1 }}</td>
-          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
-          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
+        {% for r in sheet_rows %}
+        <tr class="pk-new{% if r.error %} is-bad{% endif %}">
+          <td class="pk-rowno">{{ r.index|add:1 }}</td>
+          <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off" value="{{ r.ton }}"></td>
+          <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off" value="{{ r.code }}"></td>
           <td class="pk-cell pk-cls"></td>
-          {% if info.sacks %}<td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"{% if not info.notice %} class="pk-sacks-in"{% endif %}></td>{% endif %}
+          {% if info.sacks %}<td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" value="{{ r.sacks }}"{% if not info.notice %} class="pk-sacks-in"{% endif %}></td>{% endif %}
           <td class="pk-cell pk-status"></td>
-          <td class="pk-cell pk-result"></td>
+          <td class="pk-cell pk-result">{% if r.error %}<span class="pk-err">{{ r.error }}</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -461,21 +461,6 @@ def production_classify(request):
     can_edit_note = rotation.can_edit_chemical_note(request.user, report)
     window = rotation.window_text(request.user, report)
 
-    if request.method == "POST":
-        if not can_edit:
-            messages.error(request, cannot_reason)
-            return redirect(f"{reverse('dcp:production_classify')}?report={report.pk}")
-        count, problems = production.save_classification(
-            report, request.POST,
-            allow_note=rotation.can_edit_chemical_note(request.user),
-            user=request.user,
-        )
-        if problems:
-            messages.error(request, _t("مفيش حاجة اتحفظت — ") + " · ".join(problems[:8]))
-            return redirect("dcp:production_classify")
-        messages.success(request, _t("اتحفظ: اتصنّفت {a1} بجزة على الوردية {a2}.").format(a1=count, a2=report.code))
-        return redirect(f"{reverse('dcp:production_classify')}?report={report.pk}")
-
     from dcp.models import ChemistryEdit, NoteEdit
     latest_note = {}
     for edit in NoteEdit.objects.filter(
@@ -493,7 +478,9 @@ def production_classify(request):
         latest_note=latest_note, chem_edits=chem_edits,
     )
 
-    return render(request, "dcp/production_classify.html", {
+    def _page(posted=None):
+        """الصفحة كاملة. لو الحفظ اترفض، الخانات ترجع باللي اتكتب فيها."""
+        return render(request, "dcp/production_classify.html", {
         "shift": current,
         "report_shift": {
             "group": report.shift_group,
@@ -511,8 +498,26 @@ def production_classify(request):
         "chem_fields": production.CHEM_FIELDS,
         "can_edit_note": can_edit_note,
         "empty": not bags,
-    })
+        "posted": posted,
+        "saved_errors": posted is not None,
+        })
 
+    if request.method == "POST":
+        if not can_edit:
+            messages.error(request, cannot_reason)
+            return redirect(f"{reverse('dcp:production_classify')}?report={report.pk}")
+        count, problems = production.save_classification(
+            report, request.POST,
+            allow_note=rotation.can_edit_chemical_note(request.user),
+            user=request.user,
+        )
+        if problems:
+            messages.error(request, _t("مفيش حاجة اتحفظت — ") + " · ".join(problems[:8]))
+            return _page(request.POST)
+        messages.success(request, _t("اتحفظ: اتصنّفت {a1} بجزة على الوردية {a2}.").format(a1=count, a2=report.code))
+        return redirect(f"{reverse('dcp:production_classify')}?report={report.pk}")
+
+    return _page()
 
 
 def _classify_rows(report, can_edit, can_edit_note, latest_note=None, chem_edits=None):
