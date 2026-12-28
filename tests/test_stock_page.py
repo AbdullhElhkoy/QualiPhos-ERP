@@ -43,8 +43,8 @@ class StockPageTests(TestCase):
         delivered = set(DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True))
         packed = set(SackGroup.objects.values_list("source_bag_id", flat=True))
         floor = Bag.objects.exclude(pk__in=delivered | packed).count()
-        self.assertEqual(tiles["floor-bags"]["count"], f"{floor} بجزة")
-        self.assertEqual(tiles["store-bags"]["count"], f"{Bag.objects.filter(pk__in=delivered).count()} بجزة")
+        self.assertEqual(tiles["floor-bags"]["count"], f"{floor} طن")
+        self.assertEqual(tiles["store-bags"]["count"], f"{Bag.objects.filter(pk__in=delivered).count()} طن")
         self.assertEqual(tiles["orders"]["count"],
                          f"{SalesInstalment.objects.filter(notification__kind='export').count()} طلبية")
         self.assertEqual(tiles["local"]["count"], f"{LocalLoading.objects.count()} قائمة")
