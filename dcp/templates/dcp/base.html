@@ -50,7 +50,7 @@
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       {% if ui_lang == "en" %}
-      <button type="submit" name="language" value="ar" lang="ar" title="التبديل إلى العربية" aria-label="التبديل إلى العربية">عربي</button>
+      <button type="submit" name="language" value="ar" lang="ar" title="Switch to Arabic" aria-label="Switch to Arabic">عربي</button>
       {% else %}
       <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
       {% endif %}

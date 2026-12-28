@@ -833,7 +833,7 @@ def _batch_boxes():
         },
         {
             "kind": PackingBatch.BATCH_KIND_EXPORT,
-            "title": "تصدير",
+            "title": _t("تصدير"),
             "derived_rows": _export_batch_rows(),
             "closed": False,
             "editable": False,

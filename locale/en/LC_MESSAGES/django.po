@@ -4379,3 +4379,228 @@ msgstr "Industrial bags out (t)"
 
 msgid "مين سجّلها"
 msgstr "Recorded by"
+
+msgid "أخصائي الجودة"
+msgstr "QC specialist"
+
+msgid "أرضية الإنتاج — بجزات"
+msgstr "Production floor — B.B"
+
+msgid "أرضية الإنتاج — شكاير"
+msgstr "Production floor — S.B"
+
+msgid "أرضية الإنتاج — كنسة"
+msgstr "Production floor — KANSA"
+
+msgid "أرقام خانات الباتش"
+msgstr "Batch box numbers"
+
+msgid "أرقام خانة الباتش"
+msgstr "Batch box number"
+
+msgid "إشعار مقروء"
+msgstr "Notification read"
+
+msgid "إشعارات مقروءة"
+msgstr "Notifications read"
+
+msgid "إنتاج الصناعى"
+msgstr "Industrial output"
+
+msgid "إنتاج الكنسة"
+msgstr "KANSA output"
+
+msgid "اخطار مبيعات"
+msgstr "Sales notification"
+
+msgid "اخطارات المبيعات"
+msgstr "Sales notifications"
+
+msgid "اسم أخصائي الجودة"
+msgstr "QC specialist name"
+
+msgid "اسم كيميائي الوردية"
+msgstr "Shift chemist name"
+
+msgid "الأرقام المتاحة دلوقتي — للعرض بس."
+msgstr "Numbers available now — view only."
+
+msgid "الإشعار"
+msgstr "Notification"
+
+msgid "الباتش {stem} مستخدم في {total} طن: {numbers}{more} — مش هينشال. "
+msgstr "Batch {stem} is used in {total} tons: {numbers}{more} — it will not be deleted. "
+
+msgid "الدفعات"
+msgstr "Instalments"
+
+msgid "الرسالة"
+msgstr "Message"
+
+msgid "الرصيد في المخزن"
+msgstr "Warehouse balance"
+
+msgid "الرصيد في المخزن = الصناعى المسلَّم للمخزن ناقص اللي اتصرف منه لمصنع حمض الفسفوريك."
+msgstr "Warehouse balance = industrial delivered to the warehouse minus what was issued from it to the phosphoric acid plant."
+
+msgid "الصناعى المسلَّم للمخزن واللي لسه فيه."
+msgstr "Industrial delivered to the warehouse and still there."
+
+msgid "الصناعى الناتج من التدوير واللي لسه ما اتسلّمش للمخزن."
+msgstr "Industrial produced by recycling and not yet delivered to the warehouse."
+
+msgid "العنوان"
+msgstr "Title"
+
+msgid "القائمة"
+msgstr "List"
+
+msgid "المتاح على الأرضية"
+msgstr "Available on the floor"
+
+msgid "المتاح على الأرضية = الصناعى الناتج من التدوير ناقص اللي اتسلّم للمخزن وناقص اللي اتصرف لمصنع حمض الفسفوريك."
+msgstr "Available on the floor = industrial produced by recycling minus what was delivered to the warehouse and minus what was issued to the phosphoric acid plant."
+
+msgid "المخزن — بجزات"
+msgstr "Warehouse — B.B"
+
+msgid "المخزن — شكاير"
+msgstr "Warehouse — S.B"
+
+msgid "بجزات تصدير ولا شكاير تصدير — القايمتين منفصلتين."
+msgstr "EXP B.B or EXP S.B — the two lists are separate."
+
+msgid "بجزة و"
+msgstr "B.B and"
+
+msgid "تحميل بجزات التصدير"
+msgstr "EXP B.B loading"
+
+msgid "تحميل محلي"
+msgstr "DOM loading"
+
+msgid "تدوير الكنسة لصناعى"
+msgstr "KANSA recycling to industrial"
+
+msgid "تدوير بجزات الكنسه فى صناعى"
+msgstr "Recycling KANSA B.B into industrial"
+
+msgid "تسليم الصناعى للمخزن"
+msgstr "Industrial delivery to the warehouse"
+
+msgid "تصدير PDF"
+msgstr "Export PDF"
+
+msgid "تصرف {tons} طن"
+msgstr "Issue {tons} t"
+
+msgid "تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات»."
+msgstr "Editing a notification needs the "enter and edit notifications" permission."
+
+msgid "حاويات التحميل"
+msgstr "Loading containers"
+
+msgid "حاوية"
+msgstr "Container"
+
+msgid "حاوية تحميل"
+msgstr "Loading container"
+
+msgid "حسب الباتش"
+msgstr "By batch"
+
+msgid "دخل التدوير"
+msgstr "Into recycling"
+
+msgid "دور كيميائي الوردية"
+msgstr "Shift chemist role"
+
+msgid "رصيد الكنسة = إنتاج الكنسة ناقص اللي دخل التدوير وناقص اللي اتصرف لمصنع حمض الفسفوريك. مش حركة مخزن."
+msgstr "KANSA balance = KANSA output minus what went into recycling and minus what was issued to the phosphoric acid plant. Not a warehouse movement."
+
+msgid "رصيد المخزن"
+msgstr "Warehouse balance"
+
+msgid "رقم الحاوية التاني"
+msgstr "Second container number"
+
+msgid "رقم الوردية"
+msgstr "Shift number"
+
+msgid "سطر تحميل محلي"
+msgstr "DOM loading row"
+
+msgid "سطر صنف"
+msgstr "Item row"
+
+msgid "سطور الأصناف"
+msgstr "Item rows"
+
+msgid "سطور التحميل المحلي"
+msgstr "DOM loading rows"
+
+msgid "صرف لمصنع الحمض"
+msgstr "Issued to the acid plant"
+
+msgid "صرف من المخزن لمصنع الحمض"
+msgstr "Issued from the warehouse to the acid plant"
+
+msgid "طلبيات التصدير على حالتها. اضغط أي مربع تشوف طلبياته، أو اكتب رقم الطلبية في مربع البحث."
+msgstr "Export orders by state. Tap a state box to see its orders, or type an order number in the search box."
+
+msgid "عام"
+msgstr "General"
+
+msgid "قائمة تحميل"
+msgstr "Loading list"
+
+msgid "مجموعة المرتجع"
+msgstr "Return group"
+
+msgid "محلي ولا تصدير — بيتحدد وقت الإضافة."
+msgstr "DOM or EXP — set when it is added."
+
+msgid "مرتجعات المخزن"
+msgstr "Warehouse returns"
+
+msgid "مسح تصرف"
+msgstr "Clear issue"
+
+msgid "مسح مرتجع عميل"
+msgstr "Clear customer return"
+
+msgid "مش ممكن الحذف: في حركات (تحميل أو تجهيز أو تسليم أو شكاير) مربوطة بأرقام البجزات دي."
+msgstr "Cannot delete: movements (loading, preparation, delivery or S.B) are linked to these B.B numbers."
+
+msgid "مش ممكن حذف الوردية: في حركات (تحميل أو تجهيز أو تسليم أو شكاير) مربوطة بأرقامها."
+msgstr "Cannot delete the shift: movements (loading, preparation, delivery or S.B) are linked to its numbers."
+
+msgid "مفيش أرقام متاحة في القسم ده."
+msgstr "No numbers available in this section."
+
+msgid "مفيش إنتاج كنسة متسجل."
+msgstr "No KANSA production recorded."
+
+msgid "مفيش تدوير متسجل."
+msgstr "No recycling recorded."
+
+msgid "مفيش تسليم صناعى متسجل."
+msgstr "No industrial delivery recorded."
+
+msgid "مفيش حاجة اتحفظت — مفيش تحاليل في أي صف. اكتب السايلو والتحاليل "
+msgstr "Nothing was saved — no analyses in any row. Enter the silo and the analyses "
+
+msgid "مفيش شكاير في القسم ده."
+msgstr "No S.B in this section."
+
+msgid "نوع التغيير"
+msgstr "Change type"
+
+msgid "وقت آخر تعديل"
+msgstr "Last edited"
+
+msgid "وقت المسح"
+msgstr "Cleared at"
+
+msgid "{tons} طن"
+msgstr "{tons} t"

@@ -21,7 +21,7 @@
   {% if rows %}
   <div class="dcp-table-wrap">
     <table class="dcp-table cb-even">
-      <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+      <thead><tr>{% for column in columns %}<th>{% translate column %}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for row in rows %}
         <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
