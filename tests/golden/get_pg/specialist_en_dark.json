@@ -449,11 +449,13 @@
  },
  "entry_sacks": {
   "content_type": "text/html",
-  "cookies": [],
-  "length": 706,
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 48658,
   "location": "",
-  "sha256": "ee0f6d9cd311a350f452133590ec56ef4f23b58a9958857aaceea898ca1c3b93",
-  "status": 500
+  "sha256": "1a3e4167c85b56e5ed67f9a749aed3b7f759c5c5ad27d0e687d79d446fa96945",
+  "status": 200
  },
  "export_order_detail": {
   "content_type": "text/html",
@@ -791,27 +793,33 @@
  },
  "preparation_bags_export": {
   "content_type": "text/html",
-  "cookies": [],
-  "length": 706,
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 51158,
   "location": "",
-  "sha256": "ee0f6d9cd311a350f452133590ec56ef4f23b58a9958857aaceea898ca1c3b93",
-  "status": 500
+  "sha256": "7b8b2cde44590da7f6e4dac3df15ad9d46638c5d0d723269b8da04769fadd465",
+  "status": 200
  },
  "preparation_sacks_export": {
   "content_type": "text/html",
-  "cookies": [],
-  "length": 706,
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 52035,
   "location": "",
-  "sha256": "ee0f6d9cd311a350f452133590ec56ef4f23b58a9958857aaceea898ca1c3b93",
-  "status": 500
+  "sha256": "df8e7c829ab687a6ad92639fc5dcdd86f3b6a65919152b809f692cac80673c3b",
+  "status": 200
  },
  "preparation_sacks_local": {
   "content_type": "text/html",
-  "cookies": [],
-  "length": 706,
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 51107,
   "location": "",
-  "sha256": "ee0f6d9cd311a350f452133590ec56ef4f23b58a9958857aaceea898ca1c3b93",
-  "status": 500
+  "sha256": "20bacf746d22f22efc732bb1a2fe4b4c4eef6da2fa9fa195f4a7a9b21f67b6c5",
+  "status": 200
  },
  "production": {
   "content_type": "text/html",
@@ -1347,11 +1355,13 @@
  },
  "sacks": {
   "content_type": "text/html",
-  "cookies": [],
-  "length": 706,
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 48658,
   "location": "",
-  "sha256": "ee0f6d9cd311a350f452133590ec56ef4f23b58a9958857aaceea898ca1c3b93",
-  "status": 500
+  "sha256": "1a3e4167c85b56e5ed67f9a749aed3b7f759c5c5ad27d0e687d79d446fa96945",
+  "status": 200
  },
  "sales_edit": {
   "content_type": "text/html",
