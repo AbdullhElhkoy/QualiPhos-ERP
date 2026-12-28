@@ -100,12 +100,15 @@
   "dcp.LocalLoadingRow": {
    "added": [
     {
+     "batch": "",
      "gross_wt": "10500.00",
      "id": 3,
      "loading": 2,
      "loading_type": "بالتات",
      "net_wt": "10000.00",
-     "position": 0
+     "numbers": "",
+     "position": 0,
+     "quantity": "0.00"
     }
    ],
    "changed": [],

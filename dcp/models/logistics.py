@@ -3,6 +3,7 @@
 from decimal import Decimal
 from django.conf import settings
 from django.db import models
+from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from .choices import CLASS_CHOICES, DELIVERY_DESTINATIONS, LOADING_TYPES
@@ -149,12 +150,13 @@ PREPARATION_SECTIONS = [
 class Preparation(models.Model):
     """التجهيز: طن بيتجهّز لدفعة في إخطار، وباتش التعبئة مكتوب بإيد.
 
-    البجزة بتتجهّز مرة واحدة بس (OneToOne)، وده اللي بيمنع تجهيزها في
-    طلبية تانية. الدفعة (الإخطار + الـ PI) بتتسجل على نفس السطر.
+    الطن ممكن يتجهّز على أكتر من سطر: يتجهّز منه جزء والباقي يفضل مش متجهّز
+    (يتجهّز بعدين أو يتحمّل فرش). المجموع ما يعديش عدد شكاير البالة، وده
+    اللي بيتحرس عليه في شاشة التجهيز.
     """
 
-    bag = models.OneToOneField(
-        Bag, on_delete=models.PROTECT, related_name="preparation", verbose_name=_("البجزة")
+    bag = models.ForeignKey(
+        Bag, on_delete=models.PROTECT, related_name="preparations", verbose_name=_("البجزة")
     )
     section = models.CharField(
         _("القسم"), max_length=14, choices=PREPARATION_SECTIONS, blank=True,
@@ -186,6 +188,24 @@ class Preparation(models.Model):
 
     def __str__(self):
         return f"{self.bag.label} — {self.packing_batch}"
+
+    @property
+    def tons(self):
+        """الكمية المتجهّزة: الشكاير اللي اتجهّزت × وزن الشيكارة، وإلا وزن البجزة."""
+        if self.sacks_count:
+            group = self.bag.sack_groups.first() if self.bag_id else None
+            per_sack = (group.weight_per_sack_kg if group is not None else None) or Decimal("25")
+            return (Decimal(self.sacks_count) * Decimal(per_sack)) / Decimal("1000")
+        return (self.bag.weight_kg or Decimal("0")) / Decimal("1000")
+
+    @property
+    def prepared_sacks(self):
+        """مجموع الشكاير المتجهّزة على البجزة دي من كل السطور."""
+        return (
+            Preparation.objects.filter(bag_id=self.bag_id)
+            .aggregate(total=Sum("sacks_count"))["total"]
+            or 0
+        )
 
 
 

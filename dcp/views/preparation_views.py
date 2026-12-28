@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Sum
 from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -89,6 +90,9 @@ def _prep_ton_rows(bags):
         row["pack_kg"] = trim_decimal(pack.weight_per_sack_kg) if pack is not None else ""
         row["prepared"] = prep is not None
         row["prepared_where"] = _prep_where(prep)
+        row["prepared_sacks"] = (
+            Preparation.objects.filter(bag=bag).aggregate(total=Sum("sacks_count"))["total"] or 0
+        )
         row["loaded"] = bag.pk in loaded
     return rows
 
@@ -235,12 +239,34 @@ def preparation_section(request, section):
                 seen.add(bag.pk)
 
                 if info["sacks"] and not wants_notice:
-                    # المحلي: العدد بيتقرا من سجل تعبئة الطن، مش بيتكتب في الشيت.
+                    # المحلي: الافتراضي عدد شكاير البالة (٤٠ لكل طن)، وينفع يتجهّز أقل
+                    # والباقي يفضل مش متجهّز.
                     packed_group = SackGroup.objects.filter(source_bag=bag).first()
-                    sacks_count = packed_group.sacks_count if packed_group is not None else 0
-                    if sacks_count <= 0:
+                    pallet_sacks = packed_group.sacks_count if packed_group is not None else 0
+                    if pallet_sacks <= 0:
                         problems.append(f"الطن {label}: مش متعبّى شكاير.")
                         continue
+                    already = (
+                        Preparation.objects.filter(bag=bag).aggregate(total=Sum("sacks_count"))["total"]
+                        or 0
+                    )
+                    remaining = pallet_sacks - already
+                    if remaining <= 0:
+                        problems.append(f"الطن {label}: متجهّز بالكامل قبل كده.")
+                        continue
+                    try:
+                        wanted = int(row["sacks"] or remaining)
+                    except ValueError:
+                        wanted = 0
+                    if wanted <= 0:
+                        problems.append(f"الطن {label}: عدد الشكاير مطلوب.")
+                        continue
+                    if wanted > remaining:
+                        problems.append(
+                            f"الطن {label}: الباقي على البالة {remaining} شيكارة بس."
+                        )
+                        continue
+                    sacks_count = wanted
                 elif info["sacks"]:
                     try:
                         sacks_count = int(row["sacks"] or "0")
@@ -261,13 +287,17 @@ def preparation_section(request, section):
                     problems.append(f"الطن {label}: مش متسلّم بجزات.")
                     continue
 
-                previous = Preparation.objects.filter(bag=bag).select_related(
-                    "notification", "instalment"
-                ).first()
-                if previous is not None:
-                    where = _prep_where(previous)
-                    problems.append(f"الطن {label}: متجهّز قبل كده" + (f" في {where}" if where else "") + ".")
-                    continue
+                # البجزات (مش الشكاير) لسه بتتجهّز مرة واحدة، والشكاير بتتجهّز على دفعات
+                if not info["sacks"]:
+                    previous = Preparation.objects.filter(bag=bag).select_related(
+                        "notification", "instalment"
+                    ).first()
+                    if previous is not None:
+                        where = _prep_where(previous)
+                        problems.append(
+                            f"الطن {label}: متجهّز قبل كده" + (f" في {where}" if where else "") + "."
+                        )
+                        continue
 
                 loading_line = LoadingLine.objects.filter(bag=bag).select_related("loading").first()
                 if loading_line is not None:

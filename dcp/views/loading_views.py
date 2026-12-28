@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from dcp.models import LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SalesNotification, trim_decimal
+from dcp.models import LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
 from .common_views import _shift_guard, _shift_report, _shift_people, _person_name
 
 
@@ -429,9 +429,87 @@ def _local_prepared(section):
 
 
 
+def _floor_sacks():
+    """الشكاير اللي لسه ما اتجهزتش: مجموعات شكاير في المخزن من غير سطر تجهيز لشكاير المحلي.
+
+    الوحدة رقم البالته. اللي اتحمّل قبل كده بيتشال من القايمة، والتحميل بيتسجل
+    بأرقام البالات على سطر التحميل.
+    """
+    # الشكاير اللي في المخزن = اللي دخلت بتسليم للمخزن (دورة الرقم: بجزة ← بالة ← تسليمات)
+    in_store = set(
+        DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
+    )
+    used = set()
+    for row in LocalLoadingRow.objects.filter(loading__section="sacks_local").exclude(numbers=""):
+        for part in row.numbers.split(","):
+            part = part.strip()
+            if part.isdigit():
+                used.add(int(part))
+    rows = []
+    prepared_sacks = {}
+    for prep in Preparation.objects.values("bag_id", "sacks_count"):
+        prepared_sacks[prep["bag_id"]] = prepared_sacks.get(prep["bag_id"], 0) + (prep["sacks_count"] or 0)
+    for group in SackGroup.objects.select_related("source_bag").order_by("opened_at"):
+        if group.pk not in in_store:
+            continue
+        if group.pallet_no is None:
+            continue
+        if group.pallet_no in used:
+            continue
+        # الباقي مش المتجهّز: البالة اللي اتجهّز منها جزء، باقيها يفضل في قايمة الفرش
+        left_sacks = (group.sacks_count or 0) - prepared_sacks.get(group.source_bag_id, 0)
+        if left_sacks <= 0:
+            continue
+        tons = (Decimal(left_sacks) * (group.weight_per_sack_kg or Decimal("0"))) / Decimal("1000")
+        rows.append({
+            "pallet_no": group.pallet_no,
+            "batch": group.packing_batch or "",
+            "classification": (group.classification or "").strip() or "—",
+            "sacks": left_sacks,
+            "tons": trim_decimal(tons),
+        })
+    return rows
+
+
+def _prepared_pallet_batches():
+    """البالتات المجهزة: المتاح لكل باتش = اللي اتجهز ناقص اللي اتحمّل منه قبل كده."""
+    prepared = {}
+    per_sack = {
+        group.source_bag_id: (group.weight_per_sack_kg or Decimal("25"))
+        for group in SackGroup.objects.all()
+    }
+    for prep in Preparation.objects.filter(section="sacks_local").select_related("bag"):
+        batch = (prep.packing_batch or "").strip() or "—"
+        kg = per_sack.get(prep.bag_id, Decimal("25"))
+        tons = (Decimal(prep.sacks_count or 0) * kg) / Decimal("1000")
+        item = prepared.setdefault(batch, {"batch": batch, "tons": Decimal("0"), "sacks": 0})
+        item["tons"] += tons
+        item["sacks"] += prep.sacks_count or 0
+    loaded = {}
+    for row in LocalLoadingRow.objects.filter(
+        loading__section="sacks_local", loading_type="بالتات",
+    ):
+        batch = (row.batch or "").strip() or "—"
+        loaded[batch] = loaded.get(batch, Decimal("0")) + (row.quantity or Decimal("0"))
+    out = []
+    for batch, item in prepared.items():
+        used = loaded.get(batch, Decimal("0"))
+        left = item["tons"] - used
+        out.append({
+            "batch": batch,
+            "prepared_tons": trim_decimal(item["tons"]),
+            "loaded_tons": trim_decimal(used),
+            "available_tons": trim_decimal(max(left, Decimal("0"))),
+            "sacks": item["sacks"],
+        })
+    return out
+
+
 @login_required(login_url="dcp:login")
 def loading_sacks_local(request):
-    """شكاير محلي: زي شكاير تصدير، بس بالعميل ونوع التحميل، والكميات من المتجهّز في المخزن."""
+    """شكاير محلي: مربعين — تحميل فرش (أرقام لسه ما اتجهزتش، تتحمّل مباشرة)،
+    وتحميل بالتات مجهزة (كمية من المتاح في كل باتش). العربية الواحدة تاخد النوعين.
+    """
     page = reverse("dcp:loading_sacks_local")
 
     if request.method == "POST":
@@ -448,39 +526,57 @@ def loading_sacks_local(request):
         if customer is None:
             problems.append("اسم العميل مطلوب.")
 
-        # أرقام الطن في شكاير محلي بتيجي من الشكاير المتجهّزة محلي بس.
-        prepared_rows, _totals = _local_prepared("sacks_local")
-        prepared_numbers = {int(row["number"]) for row in prepared_rows}
-        numbers_text = request.POST.get("numbers") or ""
-        numbers = [int(n) for n in re.findall(r"\d+", numbers_text)]
-        if not numbers:
-            problems.append("أرقام الطن مطلوبة.")
-        outside = [n for n in numbers if n not in prepared_numbers]
-        if outside:
-            problems.append("أرقام مش من الشكاير المتجهّزة: " + "، ".join(str(n) for n in outside))
-
         rows = []
-        kinds = request.POST.getlist("row_kind")
-        gross_list = request.POST.getlist("row_gross")
-        net_list = request.POST.getlist("row_net")
-        for index, kind in enumerate(kinds):
-            kind = (kind or "").strip()
-            gross = (gross_list[index] if index < len(gross_list) else "").strip()
-            net = (net_list[index] if index < len(net_list) else "").strip()
-            if not (gross or net):
+
+        # الفرش: أرقام بالات لسه ما اتجهزتش، وبتتحمّل زي ما هي
+        floor_rows = {row["pallet_no"]: row for row in _floor_sacks()}
+        for pick in request.POST.getlist("floor_pick"):
+            pick = (pick or "").strip()
+            if not pick:
                 continue
-            if kind not in dict(LOCAL_LOADING_KINDS):
-                problems.append(f"سطر {index + 1}: اختار نوع التحميل (فرش أو بالتات).")
+            if not pick.isdigit() or int(pick) not in floor_rows:
+                problems.append(f"البالة {pick} مش من الشكاير اللي لسه ما اتجهزتش.")
+                continue
+            item = floor_rows[int(pick)]
+            rows.append({
+                "kind": "فرش",
+                "batch": item["batch"],
+                "numbers": str(item["pallet_no"]),
+                "quantity": Decimal(str(item["tons"])),
+            })
+
+        # البالتات المجهزة: كمية مطلوبة من المتاح في كل باتش
+        available = {row["batch"]: row for row in _prepared_pallet_batches()}
+        batches = request.POST.getlist("pallet_batch")
+        quantities = request.POST.getlist("pallet_qty")
+        for index, batch in enumerate(batches):
+            batch = (batch or "").strip()
+            raw = (quantities[index] if index < len(quantities) else "").strip()
+            if not raw:
+                continue
+            if batch not in available:
+                problems.append(f"الباتش {batch} مش من البالتات المجهزة.")
                 continue
             try:
-                gross_value = Decimal(gross or "0")
-                net_value = Decimal(net or "0")
+                wanted = Decimal(raw)
             except InvalidOperation:
-                problems.append(f"سطر {index + 1}: الأوزان أرقام بس.")
+                problems.append(f"الباتش {batch}: الكمية أرقام بس.")
                 continue
-            rows.append({"kind": kind, "gross": gross_value, "net": net_value})
+            if wanted <= 0:
+                continue
+            left = Decimal(str(available[batch]["available_tons"]))
+            if wanted > left:
+                problems.append(f"الباتش {batch}: المطلوب {trim_decimal(wanted)} طن والمتاح {trim_decimal(left)} طن.")
+                continue
+            rows.append({
+                "kind": "بالتات",
+                "batch": batch,
+                "numbers": "",
+                "quantity": wanted,
+            })
+
         if not rows:
-            problems.append("اكتب وزن واحد على الأقل.")
+            problems.append("اختار شكاير فرش أو اكتب كمية من البالتات المجهزة.")
 
         chemist = None
         chemist_id = (request.POST.get("qc_chemist") or "").strip()
@@ -503,7 +599,7 @@ def loading_sacks_local(request):
                 customer=customer,
                 customer_name=customer.name,
                 car_number=(request.POST.get("car_number") or "").strip()[:40],
-                note=(request.POST.get("numbers") or "").strip()[:160],
+                note=(request.POST.get("note") or "").strip()[:160],
                 qc_specialist_name=_person_name(request.user),
                 qc_chemist=chemist,
                 qc_chemist_name=_person_name(chemist),
@@ -514,8 +610,11 @@ def loading_sacks_local(request):
                 LocalLoadingRow.objects.create(
                     loading=loading,
                     loading_type=row["kind"],
-                    gross_wt=row["gross"],
-                    net_wt=row["net"],
+                    batch=row["batch"][:40],
+                    numbers=row["numbers"][:400],
+                    quantity=row["quantity"],
+                    net_wt=row["quantity"],
+                    gross_wt=Decimal("0"),
                     position=position,
                 )
         messages.success(
@@ -523,19 +622,20 @@ def loading_sacks_local(request):
         )
         return redirect(page)
 
-    prepared, totals = _local_prepared("sacks_local")
+    floor_rows = _floor_sacks()
+    pallet_rows = _prepared_pallet_batches()
     return render(request, "dcp/loading_sacks_local.html", {
         "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-local"]),
         "customers": Customer.objects.filter(is_active=True).order_by("name"),
-        "kinds": LOCAL_LOADING_KINDS,
-        "prepared_json": json.dumps(prepared, ensure_ascii=False),
-        "totals": totals,
+        "floor_rows": floor_rows,
+        "pallet_rows": pallet_rows,
+        "floor_tons": trim_decimal(sum((Decimal(str(row["tons"])) for row in floor_rows), Decimal("0"))),
+        "pallet_tons": trim_decimal(sum((Decimal(str(row["available_tons"])) for row in pallet_rows), Decimal("0"))),
         "specialist_name": _person_name(request.user),
         "chemists": [
             {"id": person.pk, "label": f"{_person_name(person)} — {person.role_label}"}
             for person in _shift_people()
         ],
-        "blank_rows": range(3),
         "recent": LocalLoading.objects.filter(section="sacks_local").select_related(
             "customer", "qc_chemist"
         ).prefetch_related("rows")[:6],

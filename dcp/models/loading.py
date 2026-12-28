@@ -170,6 +170,9 @@ class LocalLoadingRow(models.Model):
     )
     gross_wt = models.DecimalField(_("Gross WT"), max_digits=12, decimal_places=2, default=Decimal("0"))
     net_wt = models.DecimalField(_("Net WT"), max_digits=12, decimal_places=2, default=Decimal("0"))
+    batch = models.CharField(_("باتش التعبئة"), max_length=40, blank=True, default="")
+    quantity = models.DecimalField(_("الكمية (طن)"), max_digits=12, decimal_places=2, default=Decimal("0"))
+    numbers = models.CharField(_("الأرقام"), max_length=400, blank=True, default="")
     position = models.PositiveIntegerField(default=0)
 
     class Meta:
