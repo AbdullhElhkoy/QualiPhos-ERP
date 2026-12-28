@@ -11,7 +11,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp.models import LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
-from .common_views import _shift_guard, _shift_report, _shift_people, _person_name
+from .common_views import stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 
 
 LOADING_SECTION_LIST = [
@@ -108,6 +108,7 @@ def loading_bags_export(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_bags_export")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -193,6 +194,7 @@ def loading_bags_export(request):
             "instalments": lines_out,
         }
     return render(request, "dcp/loading_bags_export.html", {
+        "posted": pop_post(request, "loading_bags_export"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bags-export"]),
         "notice_json": json.dumps(notices, ensure_ascii=False),
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
@@ -288,6 +290,7 @@ def loading_sacks_export(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_sacks_export")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -374,6 +377,7 @@ def loading_sacks_export(request):
             "instalments": lines_out,
         }
     return render(request, "dcp/loading_sacks_export.html", {
+        "posted": pop_post(request, "loading_sacks_export"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-export"]),
         "notice_json": json.dumps(notices, ensure_ascii=False),
         "prepared_json": json.dumps(prepared, ensure_ascii=False),
@@ -768,6 +772,7 @@ def loading_bags_local(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_bags_local")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -810,6 +815,7 @@ def loading_bags_local(request):
         for bag in _loading_eligible_bags()
     ]
     return render(request, "dcp/loading_bags_local.html", {
+        "posted": pop_post(request, "loading_bags_local"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bags-local"]),
         "customers": Customer.objects.filter(is_active=True).order_by("name"),
         "kinds": LOCAL_LOADING_KINDS,
@@ -905,6 +911,7 @@ def loading_bulk(request):
 
         if problems:
             messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+            stash_post(request, "loading_bulk")
             return redirect(page)
 
         report = _shift_report(timezone.now())[0]
@@ -952,6 +959,7 @@ def loading_bulk(request):
         for bag in _loading_eligible_bags()
     ]
     return render(request, "dcp/loading_bulk.html", {
+        "posted": pop_post(request, "loading_bulk"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bulk-export"]),
         "notices": _export_notice_options(),
         "eligible_json": json.dumps(eligible_rows, ensure_ascii=False),

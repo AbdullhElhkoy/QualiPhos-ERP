@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
+{% load dcp_forms %}
 {% block title %}{{ section_name }}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
@@ -51,9 +52,9 @@
     <div class="eb-strip-wrap">
       <div class="eb-strip">
         <label class="eb-cell"><span class="eb-cell__k">{% translate "رقم الإخطار" %}</span>
-          <input id="notice" name="notice" inputmode="numeric" autocomplete="off"></label>
+          <input id="notice" name="notice" inputmode="numeric" autocomplete="off" value="{% pv posted 'notice' %}"></label>
         <label class="eb-cell"><span class="eb-cell__k">PI</span>
-          <input id="pi" name="pi" autocomplete="off" maxlength="20"></label>
+          <input id="pi" name="pi" autocomplete="off" maxlength="20" value="{% pv posted 'pi' %}"></label>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "كمية الدفعة" %}</span><b id="pi-qty">—</b></div>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "الباقي من الدفعة" %}</span><b id="pi-left" class="is-rem">—</b></div>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "الكمية الكلية للإخطار" %}</span><b id="notice-total">—</b></div>
@@ -63,7 +64,7 @@
           <select id="qc_chemist" name="qc_chemist">
             <option value="">—</option>
             {% for person in chemists %}
-            <option value="{{ person.id }}">{{ person.label }}</option>
+            <option value="{{ person.id }}"{% if posted.qc_chemist|first == person.id|stringformat:"s" %} selected{% endif %}>{{ person.label }}</option>
             {% endfor %}
           </select></label>
       </div>

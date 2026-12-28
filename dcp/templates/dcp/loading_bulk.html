@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
+{% load dcp_forms %}
 {% block title %}{{ section_name }}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
@@ -58,9 +59,9 @@
             {% endfor %}
           </select></label>
         <label class="eb-cell"><span class="eb-cell__k">PI</span>
-          <input id="pi" name="pi" autocomplete="off" maxlength="20"></label>
+          <input id="pi" name="pi" autocomplete="off" maxlength="20" value="{% pv posted 'pi' %}"></label>
         <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">{% translate "أرقام الطن" %}</span>
-          <input id="numbers" name="numbers" autocomplete="off" placeholder="9851، 9852، 9853"></label>
+          <input id="numbers" name="numbers" autocomplete="off" value="{% pv posted 'numbers' %}" placeholder="9851، 9852، 9853"></label>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "المتاح للتحميل" %}</span><b class="is-rem">{{ eligible_count }} {% translate "طن" %}</b></div>
       </div>
     </div>
@@ -102,7 +103,7 @@
         {% for i in blank_rows %}
         <tr class="eb-new">
           <td class="pk-rowno">{{ i|add:1 }}</td>
-          <td><input name="row_gross" inputmode="decimal" autocomplete="off"></td>
+          <td><input name="row_gross" inputmode="decimal" autocomplete="off" value="{% pvn posted 'row_gross' %}"></td>
         </tr>
         {% endfor %}
       </tbody>

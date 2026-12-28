@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
+{% load dcp_forms %}
 {% block title %}{{ section_name }}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
@@ -51,7 +52,7 @@
     <div class="eb-strip-wrap">
       <div class="eb-strip">
         <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">{% translate "أرقام الطن" %}</span>
-          <input id="numbers" name="numbers" autocomplete="off" placeholder="9851، 9852، 9853"></label>
+          <input id="numbers" name="numbers" autocomplete="off" value="{% pv posted 'numbers' %}" placeholder="9851، 9852، 9853"></label>
         <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">{% translate "اسم العميل" %}</span>
           <select id="customer" name="customer">
             <option value="">—</option>
@@ -61,7 +62,7 @@
           </select></label>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "المتاح للتحميل" %}</span><b class="is-rem">{{ eligible_count }} {% translate "طن" %}</b></div>
         <label class="eb-cell"><span class="eb-cell__k">{% translate "عربية" %}</span>
-          <input id="car_number" name="car_number" autocomplete="off" maxlength="40"></label>
+          <input id="car_number" name="car_number" autocomplete="off" maxlength="40" value="{% pv posted 'car_number' %}"></label>
 
         <div class="eb-cell eb-cell--wide"><span class="eb-cell__k">QC Specialist</span><b id="specialist">{{ specialist_name }}</b></div>
         <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">QC Chemist</span>
@@ -116,8 +117,8 @@
           <td><select name="row_kind">
             {% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
           </select></td>
-          <td><input name="row_gross" inputmode="decimal" autocomplete="off"></td>
-          <td><input name="row_net" inputmode="decimal" autocomplete="off"></td>
+          <td><input name="row_gross" inputmode="decimal" autocomplete="off" value="{% pvn posted 'row_gross' %}"></td>
+          <td><input name="row_net" inputmode="decimal" autocomplete="off" value="{% pvn posted 'row_net' %}"></td>
         </tr>
         {% endfor %}
       </tbody>

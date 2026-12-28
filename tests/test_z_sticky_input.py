@@ -147,3 +147,23 @@ class ClassifyKeepsInputTests(TestCase):
         # الحفظ اترفض بسبب العلامة الغلط، والملاحظة اللي كتبها رجعت زي ما هي
         self.assertIn("لازم W أو R", html)
         self.assertIn("ملاحظة تجربة", html)
+
+
+class ListsKeepInputTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def test_a_rejected_customer_keeps_the_code_he_typed(self):
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        client.raise_request_exception = True
+        with frozen_time():
+            response = client.post("/lists/", {
+                "action": "customer",
+                "customer_name": "",
+                "customer_code": "C-991",
+            }, follow=True)
+        html = response.content.decode("utf-8")
+        self.assertIn("ناقص: اسم العميل", html)
+        self.assertIn('value="C-991"', html)

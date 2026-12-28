@@ -1,5 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
+{% load dcp_forms %}
 {% block title %}{% translate "بيانات الشكاير" %}{% endblock %}
 {% block extrahead %}
 <style>
@@ -75,10 +76,10 @@
       <tbody>
         {% for row in rows %}
         <tr class="pc-bag-row">
-          <td class="num pc-edit"><input class="sd-in" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" name="row{{ row.group.pk }}_bag" value="{{ row.bag.number }}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-edit"><input class="sd-in" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" name="row{{ row.group.pk }}_bag" value="{% pv posted "row"|cat:row.group.pk|cat:"_bag" row.bag.number %}" {% if not row.can_edit %}disabled{% endif %}></td>
           <td class="pc-batch pc-edit">
             <div class="bk-pick" data-bk-pick data-bk-keep="1">
-              <input type="hidden" name="row{{ row.group.pk }}_batch" value="{{ row.batch }}" class="bk-pick-val">
+              <input type="hidden" name="row{{ row.group.pk }}_batch" value="{% pv posted "row"|cat:row.group.pk|cat:"_batch" row.batch %}" class="bk-pick-val">
               <button type="button" class="bk-pick-btn" aria-haspopup="listbox" aria-expanded="false" {% if not row.can_edit %}disabled{% endif %}><span class="bk-pick-txt">{{ row.batch|default:"—" }}</span></button>
               <div class="bk-pick-menu" role="listbox" hidden>
                 <button type="button" class="bk-pick-opt{% if not row.batch %} is-current{% endif %}" data-value="" data-label="—">—</button>

@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp import exports
 from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesNotification, trim_decimal
-from .common_views import can_manage, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when
+from .common_views import can_manage, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
 from .production_views import ALL_BAGS_PER_PAGE
 from .spec_views import spec
 from .delivery_views import _bag_for_edit, _lock_delivery_tons
@@ -594,6 +594,7 @@ def packing_sacks_data(request):
         })
     total_sacks = sum(r["sacks"] for r in rows)
     return render(request, "dcp/packing_sacks_data.html", {
+        "posted": pop_post(request, "sacks_data"),
         "rows": rows,
         "page": page,
         "can_edit_any": any(r["can_edit"] for r in rows),
@@ -712,6 +713,7 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
 
     if problems:
         messages.error(request, _t("مفيش حاجة اتحفظت — ") + " · ".join(problems[:6]))
+        stash_post(request, "sacks_data")
         return redirect(f"{reverse(back)}?page={request.POST.get('page', 1)}")
 
     blocked = _shift_guard(request, [target for _group, target, _batch in changes])
@@ -747,6 +749,14 @@ def lists_view(request):
         messages.error(request, _t("قوايم التحميل لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 
+    def _page(posted=None):
+        """الصفحة كاملة. لو الإضافة اترفضت، الخانات ترجع باللي اتكتب فيها."""
+        return render(request, "dcp/lists.html", {
+            "customers": Customer.objects.select_related("country"),
+            "countries": Country.objects.all(),
+            "posted": posted,
+        })
+
     if request.method == "POST":
         action = request.POST.get("action") or ""
         if action == "customer":
@@ -755,6 +765,7 @@ def lists_view(request):
             country_id = request.POST.get("customer_country") or ""
             if not name:
                 messages.error(request, _t("ناقص: اسم العميل"))
+                return _page(request.POST)
             else:
                 Customer.objects.get_or_create(
                     name=name,
@@ -766,15 +777,13 @@ def lists_view(request):
             name = (request.POST.get("country_name") or "").strip()
             if not name:
                 messages.error(request, _t("ناقص: اسم الدولة"))
+                return _page(request.POST)
             else:
                 Country.objects.get_or_create(name=name)
                 messages.success(request, _t("الدولة {a1} اتضافت.").format(a1=name))
         return redirect("dcp:lists")
 
-    return render(request, "dcp/lists.html", {
-        "customers": Customer.objects.select_related("country"),
-        "countries": Country.objects.all(),
-    })
+    return _page()
 
 
 
@@ -922,6 +931,19 @@ def packing_batches_local(request):
         return redirect("dcp:home")
 
     kinds = dict(PackingBatch.BATCH_KIND_CHOICES)
+
+    def _page(posted=None):
+        """الصفحة كاملة. لو الإضافة اترفضت، الخانات ترجع باللي اتكتب فيها."""
+        return render(request, "dcp/packing_batches_local.html", {
+            "batches_local": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_LOCAL).order_by("name", "number"),
+            "batches_export": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_EXPORT).order_by("name", "number"),
+            "batches_none": PackingBatch.objects.filter(kind="").order_by("name"),
+            "kind_choices": PackingBatch.BATCH_KIND_CHOICES,
+            "export_box": BATCH_EXPORT_BOX,
+            "grouped": [_batch_boxes()[0]],
+            "posted": posted,
+        })
+
     if request.method == "POST":
         action = request.POST.get("action") or ""
         name = (request.POST.get("batch_name") or "").strip()
@@ -936,7 +958,7 @@ def packing_batches_local(request):
         ):
             messages.error(
                 request, _t("خانة التصدير بتتقرا من الإخطارات — مفيش إضافة ولا تعديل فيها."))
-            return redirect("dcp:packing_batches_local")
+            return _page(request.POST)
         posted = [
             (request.POST.get("number_1") or "").strip(),
             (request.POST.get("number_2") or "").strip(),
@@ -1028,14 +1050,7 @@ def packing_batches_local(request):
                         batch.save(update_fields=["name"])
                         codes.append(batch.code)
                     messages.success(request, _t("الباتش {a1} بقى {a2}: {a3}").format(a1=old_stem, a2=new_stem, a3=' · '.join(codes)))
-        return redirect("dcp:packing_batches_local")
+        return _page(request.POST)
 
-    return render(request, "dcp/packing_batches_local.html", {
-        "batches_local": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_LOCAL).order_by("name", "number"),
-        "batches_export": PackingBatch.objects.filter(kind=PackingBatch.BATCH_KIND_EXPORT).order_by("name", "number"),
-        "batches_none": PackingBatch.objects.filter(kind="").order_by("name"),
-        "kind_choices": PackingBatch.BATCH_KIND_CHOICES,
-        "export_box": BATCH_EXPORT_BOX,
-        "grouped": [_batch_boxes()[0]],
-    })
+    return _page()
 
