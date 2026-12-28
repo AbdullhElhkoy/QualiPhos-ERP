@@ -1,4 +1,5 @@
 {% load i18n dcp_numbers %}
+{% load dcp_forms %}
 <div class="pc-wrap" data-wlock="{% translate 'أحمر — الأبيض مقفول' %}">
     <table class="pc">
       <colgroup>
@@ -31,14 +32,14 @@
           <td class="pc-sample-silo">{{ row.group.default_silo }}</td>
           <td class="num pc-cycle">{{ row.bags.0.c_number|default:row.group.cycle.number }}C</td>
           {% for field, code, value in row.cells %}
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="{{ code }}" data-group="{{ row.group.pk }}" name="group{{ row.group.pk }}_{{ field }}" value="{% if value is not None %}{{ value|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="{{ code }}" data-group="{{ row.group.pk }}" name="group{{ row.group.pk }}_{{ field }}" value="{% if value is not None %}{% pv posted "group"|cat:row.group.pk|cat:"_"|cat:field value|trimnum %}{% else %}{% pv posted "group"|cat:row.group.pk|cat:"_"|cat:field %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
           {% endfor %}
           <td></td>
           <td></td>
           <td></td>
           <td></td>
           <td></td><td></td><td></td>
-          <td class="pc-note pc-sample-note">{% if row.can_edit_note %}<textarea class="pc-note" data-note name="group{{ row.group.pk }}_note" rows="2" placeholder="{% translate 'ملاحظة كيميائية' %}">{{ row.group.note|default:'' }}</textarea>{% else %}{{ row.group.note|default:'' }}{% endif %}</td>
+          <td class="pc-note pc-sample-note">{% if row.can_edit_note %}<textarea class="pc-note" data-note name="group{{ row.group.pk }}_note" rows="2" placeholder="{% translate 'ملاحظة كيميائية' %}">{% pv posted "group"|cat:row.group.pk|cat:"_note" row.group.note|default:'' %}</textarea>{% else %}{{ row.group.note|default:'' }}{% endif %}</td>
           <td></td>
         </tr>
         {% for bag in row.bags %}
@@ -50,12 +51,12 @@
           <td class="num"><b>{{ bag.number }}</b></td>
           <td>{{ bag.silo }}</td>
           <td class="num pc-cycle">{{ bag.c_number|default:bag.cycle.number }}C</td>
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_mc" value="{% if bag.values.MC is not None %}{{ bag.values.MC|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_p2o5" value="{% if bag.values.P2O5 is not None %}{{ bag.values.P2O5|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_f_ppm" value="{% if bag.values.F is not None %}{{ bag.values.F|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_cl" value="{% if bag.values.CL is not None %}{{ bag.values.CL|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_bd" value="{% if bag.values.BD is not None %}{{ bag.values.BD|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
-          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_ca" value="{% if bag.values.CA is not None %}{{ bag.values.CA|trimnum }}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_mc" value="{% if bag.values.MC is not None %}{% pv posted "bag"|cat:bag.pk|cat:"_mc" bag.values.MC|trimnum %}{% else %}{% pv posted "bag"|cat:bag.pk|cat:"_mc" %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_p2o5" value="{% if bag.values.P2O5 is not None %}{% pv posted "bag"|cat:bag.pk|cat:"_p2o5" bag.values.P2O5|trimnum %}{% else %}{% pv posted "bag"|cat:bag.pk|cat:"_p2o5" %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_f_ppm" value="{% if bag.values.F is not None %}{% pv posted "bag"|cat:bag.pk|cat:"_f_ppm" bag.values.F|trimnum %}{% else %}{% pv posted "bag"|cat:bag.pk|cat:"_f_ppm" %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_cl" value="{% if bag.values.CL is not None %}{% pv posted "bag"|cat:bag.pk|cat:"_cl" bag.values.CL|trimnum %}{% else %}{% pv posted "bag"|cat:bag.pk|cat:"_cl" %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_bd" value="{% if bag.values.BD is not None %}{% pv posted "bag"|cat:bag.pk|cat:"_bd" bag.values.BD|trimnum %}{% else %}{% pv posted "bag"|cat:bag.pk|cat:"_bd" %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="{{ row.group.pk }}" name="bag{{ bag.pk }}_ca" value="{% if bag.values.CA is not None %}{% pv posted "bag"|cat:bag.pk|cat:"_ca" bag.values.CA|trimnum %}{% else %}{% pv posted "bag"|cat:bag.pk|cat:"_ca" %}{% endif %}" {% if not row.can_edit %}disabled{% endif %}></td>
           <td class="num pc-height" data-height-cell>
             <span data-pick-wrap{% if not bag.yg_branch %} hidden{% endif %}>
               <input type="hidden" data-pick data-ro="{% if row.can_edit %}0{% else %}1{% endif %}" name="bag{{ bag.pk }}_pick" value="{{ bag.height_pick|default:'Y' }}" {% if not row.can_edit or not bag.yg_branch %}disabled{% endif %}>
@@ -79,7 +80,7 @@
             <input type="hidden" name="bag{{ bag.pk }}_color" value="{{ bag.color_mark }}" {% if not row.can_edit %}disabled{% endif %}>
           </td>
           <td class="pc-note pc-bag-note">{{ row.group.note|default:'' }}</td>
-          <td class="pc-note2"><textarea class="pc-note" data-note name="bag{{ bag.pk }}_open_note" rows="2" {% if not row.can_edit %}disabled{% endif %}>{{ bag.open_note|default:'' }}</textarea></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag{{ bag.pk }}_open_note" rows="2" {% if not row.can_edit %}disabled{% endif %}>{% pv posted "bag"|cat:bag.pk|cat:"_open_note" bag.open_note|default:'' %}</textarea></td>
         </tr>
         {% endfor %}
         {% endfor %}
@@ -93,7 +94,7 @@
           <td class="pc-codes">{{ bag.rc_codes|default:"—" }}</td>
           <td class="pc-codes">{{ bag.wc_codes|default:"—" }}</td>
           <td>—</td><td>—</td><td>—</td><td class="pc-note"></td>
-          <td class="pc-note2"><textarea class="pc-note" data-note name="bag{{ bag.pk }}_open_note" rows="2" {% if not bag.can_edit_row %}disabled{% endif %}>{{ bag.open_note|default:'' }}</textarea></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag{{ bag.pk }}_open_note" rows="2" {% if not bag.can_edit_row %}disabled{% endif %}>{% pv posted "bag"|cat:bag.pk|cat:"_open_note" bag.open_note|default:'' %}</textarea></td>
         </tr>
         {% endfor %}
       </tbody>

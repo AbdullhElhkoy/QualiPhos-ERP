@@ -125,3 +125,25 @@ class LoadingKeepsInputTests(TestCase):
         self.assertIn('value="ط ط ب 4321"', html)
         self.assertIn('value="ملاحظة"', html)
         self.assertIn(f'value="{pallet_no}" checked', html)
+
+
+class ClassifyKeepsInputTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def test_a_rejected_classification_keeps_the_chemistry_he_typed(self):
+        group = self.fx["groups"]["g1"]
+        bag = group.bags.first()
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        client.raise_request_exception = True
+        with frozen_time():
+            response = client.post("/entry/production/classify/", {
+                f"group{group.pk}_note": "ملاحظة تجربة",
+                f"bag{bag.pk}_im": "X",
+            }, follow=True)
+        html = response.content.decode("utf-8")
+        # الحفظ اترفض بسبب العلامة الغلط، والملاحظة اللي كتبها رجعت زي ما هي
+        self.assertIn("لازم W أو R", html)
+        self.assertIn("ملاحظة تجربة", html)
