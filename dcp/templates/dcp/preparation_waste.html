@@ -1,0 +1,99 @@
+{% extends "dcp/base.html" %}
+{% load i18n dcp_numbers %}
+{% block title %}{% translate "هادر المخزن" %}{% endblock %}
+{% block content %}
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
+    <h1 class="dcp-h1">{% translate "هادر المخزن" %}</h1>
+    <p class="dcp-sub">{% translate "كمية من المخزن بتتحوّل هادر: بتتخصم من رصيدها الأصلي، وبتفضل في المخزن باسم هادر شكاير أو هادر بجزات. الهادر مش بيتجهّز ولا بيتحمّل تاني — بيتحرك بس بمرتجع، للكنسة أو للإنتاج." %}</p>
+  </div>
+</div>
+
+<div class="hw-grid">
+  {% for card in cards %}
+  <section class="dcp-card hw-card">
+    <div class="dcp-card__head">
+      <div><h2 class="dcp-card__title">{{ card.label }}</h2></div>
+      <span class="hw-badge">{{ card.remaining }} {% translate "طن" %}</span>
+    </div>
+
+    <form method="post" class="hw-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="waste">
+      <input type="hidden" name="category" value="{{ card.key }}">
+      <label class="hw-field"><span>{% translate "الكمية (طن)" %}</span>
+        <input name="quantity" inputmode="decimal" autocomplete="off" value="{% if posted and posted.category == card.key %}{{ posted.quantity }}{% endif %}"></label>
+      <label class="hw-field hw-field--wide"><span>{% translate "ملاحظات" %}</span>
+        <input name="note" maxlength="160" autocomplete="off" value="{% if posted and posted.category == card.key and posted.action == 'waste' %}{{ posted.note }}{% endif %}"></label>
+      <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "حوّل لهادر" %}</button>
+    </form>
+
+    <p class="hw-totals">
+      {% translate "اتحوّل" %}: <b>{{ card.total }}</b> {% translate "طن" %} ·
+      {% translate "رجع" %}: <b>{{ card.returned }}</b> {% translate "طن" %}
+    </p>
+
+    {% if card.rows %}
+    <table class="dcp-table hw-table">
+      <thead><tr><th>{% translate "الوقت" %}</th><th class="num">{% translate "الكمية (طن)" %}</th><th>{% translate "مرتجع" %}</th></tr></thead>
+      <tbody>
+      {% for row in card.rows %}
+        <tr>
+          <td class="hw-when">{{ row.created_at|date:"d/m g:i" }}{% if row.note %} · {{ row.note }}{% endif %}</td>
+          <td class="num">{{ row.quantity|trimnum }}</td>
+          <td>
+            {% if row.remaining > 0 %}
+            <form method="post" class="hw-return">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="return">
+              <input type="hidden" name="waste" value="{{ row.pk }}">
+              <input type="hidden" name="category" value="{{ card.key }}">
+              <input name="quantity" inputmode="decimal" autocomplete="off" placeholder="{{ row.remaining|trimnum }}" aria-label="{% translate 'كمية المرتجع' %}">
+              <select name="destination" aria-label="{% translate 'المرتجع يروح فين' %}">
+                <option value="kansa">{% translate "إلى الكنسة" %}</option>
+                <option value="production">{% translate "إلى الإنتاج والتعبئة" %}</option>
+              </select>
+              <button class="dcp-btn" type="submit">{% translate "رجّع" %}</button>
+            </form>
+            {% else %}<span class="hw-done">{% translate "رجع بالكامل" %}</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<style>
+  .hw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .hw-card { padding: 14px; overflow: hidden; }
+  .hw-table { inline-size: 100%; table-layout: fixed; }
+  .hw-when { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .hw-badge { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 3px 10px; font-size: 12.5px; font-weight: 700; }
+  .hw-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-block: 10px; }
+  .hw-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+  .hw-field input { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); inline-size: 120px; }
+  .hw-field--wide input { inline-size: 180px; }
+  .hw-totals { font-size: 12.5px; color: var(--muted); margin: 6px 0 8px; }
+  .hw-table { font-size: 12.5px; }
+  .hw-return { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .hw-return input { inline-size: 70px; font: inherit; font-size: 12.5px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); }
+  .hw-return select { font: inherit; font-size: 12.5px; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); }
+  .hw-done { color: var(--muted); font-size: 12px; }
+  @media (max-width: 720px) {
+    .hw-grid { grid-template-columns: 1fr; }
+    /* على الفون الجدول بيتحوّل لستة صفوف تحت بعض، وكل صف بمرتجعه تحته */
+    .hw-table, .hw-table thead, .hw-table tbody, .hw-table tr, .hw-table td { display: block; inline-size: 100%; }
+    .hw-table thead { display: none; }
+    .hw-table tr { border-block-end: 1px solid var(--line); padding-block: 6px; }
+    .hw-table td { padding: 2px 0; }
+    .hw-return { flex-wrap: wrap; }
+    .hw-return input { inline-size: 84px; }
+    .hw-return select { flex: 1 1 120px; min-inline-size: 0; }
+  }
+</style>
+{% endblock %}

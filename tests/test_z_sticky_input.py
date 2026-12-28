@@ -167,3 +167,92 @@ class ListsKeepInputTests(TestCase):
         html = response.content.decode("utf-8")
         self.assertIn("ناقص: اسم العميل", html)
         self.assertIn('value="C-991"', html)
+
+
+class WarehouseWasteTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def _client(self):
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        client.raise_request_exception = True
+        return client
+
+    def test_the_page_lists_the_six_tiles(self):
+        html = self._client().get("/entry/preparation/waste/").content.decode("utf-8")
+        for label in (
+            "هادر شكاير محلي (غير مجهزة)",
+            "هادر شكاير تصدير (غير مجهزة)",
+            "هادر شكاير تصدير (تم تجهيزها)",
+            "هادر شكاير محلي (تم تجهيزها)",
+            "هادر بجزات تصدير (تم تجهيزها)",
+            "هادر بجزات (لم يتم تجهيزها)",
+        ):
+            self.assertIn(label, html)
+
+    def test_a_waste_entry_and_its_return_are_recorded(self):
+        from dcp.models import WarehouseWaste, WarehouseWasteReturn
+
+        client = self._client()
+        with frozen_time():
+            client.post("/entry/preparation/waste/", {
+                "action": "waste", "category": "sacks_local_raw", "quantity": "2.5", "note": "تجربة",
+            }, follow=True)
+        waste = WarehouseWaste.objects.order_by("-pk").first()
+        self.assertIsNotNone(waste)
+        self.assertEqual(waste.kind, "sacks")
+        self.assertEqual(str(waste.quantity), "2.500")
+
+        with frozen_time():
+            client.post("/entry/preparation/waste/", {
+                "action": "return", "waste": waste.pk, "destination": "kansa",
+                "quantity": "1", "category": "sacks_local_raw",
+            }, follow=True)
+        self.assertEqual(WarehouseWasteReturn.objects.filter(waste=waste).count(), 1)
+        waste.refresh_from_db()
+        self.assertEqual(str(waste.remaining), "1.500")
+
+    def test_a_return_bigger_than_what_is_left_is_refused_and_keeps_the_input(self):
+        from dcp.models import WarehouseWaste
+
+        client = self._client()
+        with frozen_time():
+            client.post("/entry/preparation/waste/", {
+                "action": "waste", "category": "bags_raw", "quantity": "3",
+            }, follow=True)
+        waste = WarehouseWaste.objects.order_by("-pk").first()
+        with frozen_time():
+            response = client.post("/entry/preparation/waste/", {
+                "action": "return", "waste": waste.pk, "destination": "production",
+                "quantity": "9", "category": "bags_raw",
+            }, follow=True)
+        html = response.content.decode("utf-8")
+        self.assertIn("المتبقي من الهادر", html)
+        self.assertIn('value="9"', html)
+        self.assertEqual(waste.returns.count(), 0)
+
+
+class ExportLoadingKeepsRowsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def test_a_rejected_export_loading_keeps_the_container_rows(self):
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        client.raise_request_exception = True
+        with frozen_time():
+            response = client.post("/entry/loading/bags-export/", {
+                "row_container": ["CONT-1", ""],
+                "row_container2": ["", ""],
+                "row_gross_0": "25",
+                "row_net_0": "24.5",
+                "row_gross_1": "",
+                "row_net_1": "",
+            }, follow=True)
+        html = response.content.decode("utf-8")
+        self.assertIn('value="CONT-1"', html)
+        self.assertIn('value="25"', html)
+        self.assertIn('value="24.5"', html)

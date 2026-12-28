@@ -414,9 +414,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 18526,
+  "length": 18783,
   "location": "",
-  "sha256": "afba849ee3bb7e258f00d00afe978b761e8f9db8e11abfc2754bc92e66389a84",
+  "sha256": "ea74f8866cdacc587116710300c2ed5fc7fdac4c66bf102707f91abad6e676e0",
   "status": 200
  },
  "entry_production": {
@@ -558,9 +558,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 39984,
+  "length": 40092,
   "location": "",
-  "sha256": "66a0934ae61eb3ce63353ece447046455d6a3297b2ba24b5e6ac3fc31198db08",
+  "sha256": "4214307513c28e8499d1b23d48f075a25595a9b591773bc8852db7e94e0a8090",
   "status": 200
  },
  "loading_bags-industrial": {
@@ -588,9 +588,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 39984,
+  "length": 40092,
   "location": "",
-  "sha256": "66a0934ae61eb3ce63353ece447046455d6a3297b2ba24b5e6ac3fc31198db08",
+  "sha256": "4214307513c28e8499d1b23d48f075a25595a9b591773bc8852db7e94e0a8090",
   "status": 200
  },
  "loading_bags_local": {
@@ -626,9 +626,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 40150,
+  "length": 40258,
   "location": "",
-  "sha256": "266a12afb04a11212aa9ba0368409268174bcdbbc4e9b66f49ab455797c036d0",
+  "sha256": "8e46c95590a8fa2064fad99816b5bf92881c86f31203ed5592aa876122b7a290",
   "status": 200
  },
  "loading_sacks-local": {
@@ -646,9 +646,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 40150,
+  "length": 40258,
   "location": "",
-  "sha256": "266a12afb04a11212aa9ba0368409268174bcdbbc4e9b66f49ab455797c036d0",
+  "sha256": "8e46c95590a8fa2064fad99816b5bf92881c86f31203ed5592aa876122b7a290",
   "status": 200
  },
  "loading_sacks_local": {
@@ -786,9 +786,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 18526,
+  "length": 18783,
   "location": "",
-  "sha256": "afba849ee3bb7e258f00d00afe978b761e8f9db8e11abfc2754bc92e66389a84",
+  "sha256": "ea74f8866cdacc587116710300c2ed5fc7fdac4c66bf102707f91abad6e676e0",
   "status": 200
  },
  "preparation_bags_export": {
@@ -819,6 +819,16 @@
   "length": 51784,
   "location": "",
   "sha256": "e9ac6b9059fd64341c2939bb5638277ce075873ba55b1768125840f74c6cb0ca",
+  "status": 200
+ },
+ "preparation_waste": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 25340,
+  "location": "",
+  "sha256": "ae38db396111bd4155616a5e3f74e17d8510f89d0f590c676096c66edf6ea410",
   "status": 200
  },
  "production": {

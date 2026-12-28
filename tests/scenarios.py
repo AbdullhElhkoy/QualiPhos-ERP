@@ -91,6 +91,7 @@ GET_PATHS = [
     *[(f"loading_{name}", f"/entry/loading/{name}/") for name in LOADING_SECTIONS],
     ("preparation", "/entry/preparation/"),
     *[(f"preparation_{name}", f"/entry/preparation/{name}/") for name in PREP_SECTIONS],
+    ("preparation_waste", "/entry/preparation/waste/"),
     ("all_bags", "/entry/bags/"),
     ("all_bags_export", "/entry/bags/export/"),
     ("all_bags_export_pdf", "/entry/bags/export.pdf"),

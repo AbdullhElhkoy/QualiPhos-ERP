@@ -2,7 +2,7 @@
 
 import json
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -12,7 +12,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp import rotation
-from dcp.models import DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, trim_decimal
+from dcp.models import DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, WarehouseWaste, WarehouseWasteReturn, trim_decimal
 from .common_views import _shift_guard, _shift_report, sacks_tons, _ton_rows
 from .delivery_views import _bag_from_ton
 
@@ -430,3 +430,115 @@ def preparation_section(request, section):
     return _page()
 
 
+
+
+@login_required(login_url="dcp:login")
+def preparation_waste(request):
+    """هادر المخزن: كمية من المخزن بقت هادر، ومرتجعها للكنسة أو للإنتاج.
+
+    الهادر بيفضل رصيد في المخزن باسمه (هادر شكاير / هادر بجزات)، ومش بيتجهّز
+    ولا بيتحمّل تاني — بيتحرك بس بمرتجع.
+    """
+    page = reverse("dcp:preparation_waste")
+    cards = [
+        {"key": key, "label": _t(label), "kind": WarehouseWaste.CATEGORY_KINDS[key]}
+        for key, label in WarehouseWaste.CATEGORIES
+    ]
+
+    if request.method == "POST":
+        blocked = _shift_guard(request)
+        if blocked:
+            messages.error(request, blocked)
+            return redirect(page)
+
+        action = (request.POST.get("action") or "").strip()
+        category = (request.POST.get("category") or "").strip()
+        note = (request.POST.get("note") or "").strip()[:160]
+        raw = (request.POST.get("quantity") or "").strip()
+        problems = []
+
+        if category not in WarehouseWaste.CATEGORY_KINDS:
+            problems.append("اختار المربع.")
+        try:
+            quantity = Decimal(raw.replace("،", ".").replace(",", ".")) if raw else Decimal("0")
+        except (InvalidOperation, ValueError):
+            quantity = Decimal("0")
+            problems.append("الكمية أرقام بس.")
+        if quantity <= 0:
+            problems.append("الكمية لازم تكون أكبر من صفر.")
+
+        if action == "waste":
+            if problems:
+                messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+                return render(request, "dcp/preparation_waste.html", {
+                    "cards": _waste_cards(cards), "shift": rotation.shift_at(timezone.now()),
+                    "posted": request.POST,
+                })
+            report = _shift_report(timezone.now())[0]
+            WarehouseWaste.objects.create(
+                category=category,
+                kind=WarehouseWaste.CATEGORY_KINDS[category],
+                quantity=quantity,
+                note=note,
+                report=report,
+                created_by=request.user,
+            )
+            messages.success(
+                request,
+                _t("اتسجل هادر: {a1} طن — {a2}.").format(a1=trim_decimal(quantity), a2=_t(dict(WarehouseWaste.CATEGORIES)[category])),
+            )
+            return redirect(page)
+
+        if action == "return":
+            waste_id = (request.POST.get("waste") or "").strip()
+            destination = (request.POST.get("destination") or "").strip()
+            waste = WarehouseWaste.objects.filter(pk=waste_id).first() if waste_id.isdigit() else None
+            if waste is None:
+                problems.append("اختار الهادر اللي راجع.")
+            if destination not in dict(WarehouseWasteReturn.DESTINATIONS):
+                problems.append("اختار المرتجع يروح فين.")
+            if waste is not None and quantity > waste.remaining:
+                problems.append(
+                    _t("المتبقي من الهادر {a1} طن بس.").format(a1=trim_decimal(waste.remaining))
+                )
+            if problems:
+                messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+                return render(request, "dcp/preparation_waste.html", {
+                    "cards": _waste_cards(cards), "shift": rotation.shift_at(timezone.now()),
+                    "posted": request.POST,
+                })
+            report = _shift_report(timezone.now())[0]
+            WarehouseWasteReturn.objects.create(
+                waste=waste, destination=destination, quantity=quantity,
+                note=note, report=report, created_by=request.user,
+            )
+            messages.success(
+                request,
+                _t("اتسجل مرتجع {a1} طن — {a2}.").format(
+                    a1=trim_decimal(quantity), a2=_t(dict(WarehouseWasteReturn.DESTINATIONS)[destination]),
+                ),
+            )
+            return redirect(page)
+
+        messages.error(request, _t("ما اتحفظش — مفيش حاجة مطلوبة."))
+        return redirect(page)
+
+    return render(request, "dcp/preparation_waste.html", {
+        "cards": _waste_cards(cards),
+        "shift": rotation.shift_at(timezone.now()),
+        "posted": None,
+    })
+
+
+def _waste_cards(cards):
+    """كل مربع ومعاه رصيده والمتبقي منه بعد المرتجعات."""
+    for card in cards:
+        rows = list(WarehouseWaste.objects.filter(category=card["key"]).order_by("-created_at"))
+        total = sum((row.quantity or Decimal("0") for row in rows), Decimal("0"))
+        returned = sum((row.returned_quantity for row in rows), Decimal("0"))
+        card["rows"] = rows[:8]
+        card["total"] = trim_decimal(total)
+        card["returned"] = trim_decimal(returned)
+        card["remaining"] = trim_decimal(total - returned)
+        card["remaining_raw"] = total - returned
+    return cards
