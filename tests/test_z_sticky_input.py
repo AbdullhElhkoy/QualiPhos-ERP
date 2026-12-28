@@ -167,3 +167,27 @@ class ListsKeepInputTests(TestCase):
         html = response.content.decode("utf-8")
         self.assertIn("ناقص: اسم العميل", html)
         self.assertIn('value="C-991"', html)
+
+
+class ExportLoadingKeepsRowsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def test_a_rejected_export_loading_keeps_the_container_rows(self):
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        client.raise_request_exception = True
+        with frozen_time():
+            response = client.post("/entry/loading/bags-export/", {
+                "row_container": ["CONT-1", ""],
+                "row_container2": ["", ""],
+                "row_gross_0": "25",
+                "row_net_0": "24.5",
+                "row_gross_1": "",
+                "row_net_1": "",
+            }, follow=True)
+        html = response.content.decode("utf-8")
+        self.assertIn('value="CONT-1"', html)
+        self.assertIn('value="25"', html)
+        self.assertIn('value="24.5"', html)

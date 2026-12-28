@@ -108,10 +108,10 @@
         {% for i in blank_rows %}
         <tr class="eb-new">
           <td class="pk-rowno">{{ i|add:1 }}</td>
-          <td><input class="eb-cont" name="row_container" autocomplete="off"></td>
-          <td><input class="eb-cont" name="row_container2" autocomplete="off"></td>
-          <td><input name="row_gross_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off"></td>
-          <td><input name="row_net_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off"></td>
+          <td><input class="eb-cont" name="row_container" autocomplete="off" value="{% pvn posted 'row_container' %}"></td>
+          <td><input class="eb-cont" name="row_container2" autocomplete="off" value="{% pvn posted 'row_container2' %}"></td>
+          <td><input name="row_gross_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off" value="{% pv posted "row_gross_"|cat:forloop.counter0 %}"></td>
+          <td><input name="row_net_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off" value="{% pv posted "row_net_"|cat:forloop.counter0 %}"></td>
         </tr>
         {% endfor %}
       </tbody>
