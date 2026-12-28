@@ -509,9 +509,21 @@ def _sack_availability():
         DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
     )
     floor, store = [], []
-    for group in SackGroup.objects.select_related("report", "created_by").order_by("packing_batch"):
+    numbers = {}
+    for group in SackGroup.objects.select_related("report", "created_by").order_by(
+        "packing_batch", "opened_at", "pk"
+    ):
+        batch = (group.packing_batch or "—").strip() or "—"
+        # رقم الشيكارة جوه باتش التعبئة: كل مجموعة بتاخد اللي بعدها، فالأرقام
+        # متتالية على الباتش كله مهما كان عدد المجموعات.
+        first = numbers.get(batch, 0) + 1
+        last = first + (group.sacks_count or 0) - 1
+        numbers[batch] = last
         row = {
-            "batch": (group.packing_batch or "—").strip() or "—",
+            "batch": batch,
+            "sack_first": first,
+            "sack_last": max(last, first),
+            "sack_label": f"{first}" if last <= first else f"{first}–{last}",
             "count": group.sacks_count or 0,
             "weight_per_sack": group.weight_per_sack_kg or Decimal("0"),
             "classification": (group.classification or "").strip() or "—",
@@ -524,6 +536,8 @@ def _sack_availability():
         row["tons"] = trim_decimal(
             Decimal(row["count"]) * Decimal(row["weight_per_sack"]) / Decimal("1000")
         )
+        row["state"] = "store" if group.pk in delivered else "floor"
+        row["state_label"] = _t("في المخزن") if row["state"] == "store" else _t("في الإنتاج")
         (store if group.pk in delivered else floor).append(row)
     return floor, store
 
@@ -538,15 +552,21 @@ def _sack_tons(rows):
 
 
 def _sack_batch_rows(rows):
-    """تجميع الشكاير على الباتش بالطن، الأكبر الأول."""
-    tons = {}
+    """تجميع الشكاير على الباتش بالطن مع أرقام الشكاير، الأكبر الأول."""
+    tons, first, last = {}, {}, {}
     for row in rows:
         label = row["batch"]
         tons[label] = tons.get(label, Decimal("0")) + (
             Decimal(row["count"] or 0) * Decimal(row["weight_per_sack"] or 0) / Decimal("1000")
         )
+        first[label] = min(first.get(label, row["sack_first"]), row["sack_first"])
+        last[label] = max(last.get(label, row["sack_last"]), row["sack_last"])
     return [
-        {"label": label, "tons": trim_decimal(value)}
+        {
+            "label": label,
+            "tons": trim_decimal(value),
+            "sack_label": f"{first[label]}" if last[label] <= first[label] else f"{first[label]}–{last[label]}",
+        }
         for label, value in sorted(tons.items(), key=lambda item: (-item[1], item[0]))
         if value > 0
     ]
@@ -1075,7 +1095,7 @@ def _local_rows():
 STOCK_DETAIL_SECTIONS = ("floor-bags", "store-bags", "floor-sacks", "store-sacks")
 
 BAG_COLUMNS = ("رقم البجزة", "C", "التصنيف", "تاريخ الإنتاج", "الوردية")
-SACK_COLUMNS = ("الباتش", "التصنيف", "الوزن (طن)", "التاريخ", "الوردية", "مين سجّلها")
+SACK_COLUMNS = ("رقم الشيكارة", "الباتش", "التصنيف", "الوزن (طن)", "الحالة", "التاريخ", "الوردية", "مين سجّلها")
 
 
 def _stock_detail(section, key):
@@ -1098,7 +1118,7 @@ def _stock_detail(section, key):
     sacks = floor_sacks if section == "floor-sacks" else store_sacks
     mine = [row for row in sacks if row["batch"] == key]
     rows = [
-        [row["batch"], row["classification"], row["tons"],
+        [row["sack_label"], row["batch"], row["classification"], row["tons"], row["state_label"],
          row["date"].strftime("%d/%m/%Y") if row["date"] else "", row["shift"], row["who"]]
         for row in mine
     ]
@@ -1134,12 +1154,12 @@ def _stock_export_table(table, request):
             [row["label"], row["count"]] for row in breakdown["store_bags"]
         ]
     if table == "floor-sacks":
-        return "أرضية الإنتاج — شكاير حسب الباتش", ("الباتش", "الوزن (طن)"), [
-            [row["label"], row["tons"]] for row in breakdown["floor_sacks"]
+        return "أرضية الإنتاج — شكاير حسب الباتش", ("الباتش", "رقم الشيكارة", "الوزن (طن)"), [
+            [row["label"], row["sack_label"], row["tons"]] for row in breakdown["floor_sacks"]
         ]
     if table == "store-sacks":
-        return "المخزن — شكاير حسب الباتش", ("الباتش", "الوزن (طن)"), [
-            [row["label"], row["tons"]] for row in breakdown["store_sacks"]
+        return "المخزن — شكاير حسب الباتش", ("الباتش", "رقم الشيكارة", "الوزن (طن)"), [
+            [row["label"], row["sack_label"], row["tons"]] for row in breakdown["store_sacks"]
         ]
     if table == "floor-kansa":
         rows = ChurchBagProduction.objects.select_related("created_by").order_by("-date", "-id")
