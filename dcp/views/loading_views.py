@@ -435,7 +435,11 @@ def _floor_sacks():
     الوحدة رقم البالته. اللي اتحمّل قبل كده بيتشال من القايمة، والتحميل بيتسجل
     بأرقام البالات على سطر التحميل.
     """
-    # البجزة اللي اتجهزت لأي قسم مش شكاير فرش — اتجهزت خلاص
+    # الشكاير اللي في المخزن = اللي دخلت بتسليم للمخزن (دورة الرقم: بجزة ← بالة ← تسليمات)
+    in_store = set(
+        DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
+    )
+    # البجزة اللي اتجهزت لأي قسم مش شكاير فرش — اتجهزت خلاص وفقدت رقمها
     prepared_bags = set(Preparation.objects.values_list("bag_id", flat=True))
     used = set()
     for row in LocalLoadingRow.objects.filter(loading__section="sacks_local").exclude(numbers=""):
@@ -445,6 +449,8 @@ def _floor_sacks():
                 used.add(int(part))
     rows = []
     for group in SackGroup.objects.select_related("source_bag").order_by("opened_at"):
+        if group.pk not in in_store:
+            continue
         if group.pallet_no is None or group.source_bag_id in prepared_bags:
             continue
         if group.pallet_no in used:

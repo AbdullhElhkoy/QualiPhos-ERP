@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from dcp.models import Bag, Customer, LocalLoading, LocalLoadingRow, Preparation, SackGroup
+from dcp.models import Bag, Customer, Delivery, DeliveryLine, LocalLoading, LocalLoadingRow, Preparation, SackGroup
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
 
@@ -26,11 +26,17 @@ class SacksLocalTilesTests(TestCase):
         """مجموعة شكاير على بالة، وبجزتها مش متجهزة — يعني شكاير فرش."""
         prepared_bags = set(Preparation.objects.values_list("bag_id", flat=True))
         bag = Bag.objects.exclude(pk__in=prepared_bags).first()
-        return SackGroup.objects.create(
+        group = SackGroup.objects.create(
             source_bag=bag, sacks_count=20, weight_per_sack_kg=Decimal("25.00"),
             packing_batch="OV W 0999", pallet_no=77, classification="G",
             created_by=self.fx["users"]["shift_head"],
         )
+        # البالة بتدخل المخزن بالتسليمات، ومن غير تسليم مش بتظهر في قايمة الفرش
+        delivery = Delivery.objects.create(
+            destination="STORE", created_by=self.fx["users"]["shift_head"],
+        )
+        DeliveryLine.objects.create(delivery=delivery, sack_group=group)
+        return group
 
     def test_page_has_the_two_tiles(self):
         html = self._client().get("/entry/loading/sacks-local/").content.decode()
