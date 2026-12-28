@@ -12,7 +12,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp import rotation
-from dcp.models import DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, WarehouseWaste, WarehouseWasteReturn, trim_decimal
+from dcp.models import wasted_numbers, DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, WarehouseWaste, WarehouseWasteReturn, trim_decimal
 from .common_views import _shift_guard, _shift_report, sacks_tons, _ton_rows
 from .delivery_views import _bag_from_ton
 
@@ -301,6 +301,14 @@ def preparation_section(request, section):
                 if bag is None:
                     problems.append(bag_problem)
                     continue
+                wasted_pallet = (
+                    SackGroup.objects.filter(source_bag=bag)
+                    .values_list("pallet_no", flat=True)
+                    .first()
+                )
+                if wasted_pallet in wasted_numbers():
+                    problems.append(f"الطن {label}: اتحوّل هادر — مش بيتجهّز تاني.")
+                    continue
                 if bag.pk in seen:
                     problems.append(f"الطن {label}: مكرر في الشيت.")
                     continue
@@ -475,10 +483,19 @@ def preparation_waste(request):
                     "posted": request.POST,
                 })
             report = _shift_report(timezone.now())[0]
+            numbers = (request.POST.get("numbers") or "").strip()[:240]
+            if category in ("sacks_local_raw", "sacks_export_raw", "bags_raw", "bags_export_prepared") and not numbers:
+                problems.append("اكتب أرقام الطن/البالة اللي بقت هادر.")
+                messages.error(request, _t("ما اتحفظش — ") + " · ".join(problems))
+                return render(request, "dcp/preparation_waste.html", {
+                    "cards": _waste_cards(cards), "shift": rotation.shift_at(timezone.now()),
+                    "posted": request.POST,
+                })
             WarehouseWaste.objects.create(
                 category=category,
                 kind=WarehouseWaste.CATEGORY_KINDS[category],
                 quantity=quantity,
+                numbers=numbers,
                 note=note,
                 report=report,
                 created_by=request.user,

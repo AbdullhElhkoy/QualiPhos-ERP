@@ -25,6 +25,10 @@
       <input type="hidden" name="category" value="{{ card.key }}">
       <label class="hw-field"><span>{% translate "الكمية (طن)" %}</span>
         <input name="quantity" inputmode="decimal" autocomplete="off" value="{% if posted and posted.category == card.key %}{{ posted.quantity }}{% endif %}"></label>
+      {% if card.kind == "sacks" and card.key|slice:"-3:" == "raw" or card.kind == "bags" %}
+      <label class="hw-field hw-field--wide"><span>{% translate "أرقام الطن/البالة" %}</span>
+        <input name="numbers" autocomplete="off" placeholder="9851، 9852" value="{% if posted and posted.category == card.key %}{{ posted.numbers }}{% endif %}"></label>
+      {% endif %}
       <label class="hw-field hw-field--wide"><span>{% translate "ملاحظات" %}</span>
         <input name="note" maxlength="160" autocomplete="off" value="{% if posted and posted.category == card.key and posted.action == 'waste' %}{{ posted.note }}{% endif %}"></label>
       <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "حوّل لهادر" %}</button>

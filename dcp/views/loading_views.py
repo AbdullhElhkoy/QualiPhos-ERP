@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from dcp.models import LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
+from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
 from .common_views import stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 
 
@@ -443,7 +443,8 @@ def _floor_sacks():
     in_store = set(
         DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
     )
-    used = set()
+    wasted = wasted_numbers()
+    used = set(wasted)
     for row in LocalLoadingRow.objects.filter(loading__section="sacks_local").exclude(numbers=""):
         for part in row.numbers.split(","):
             part = part.strip()
@@ -496,9 +497,15 @@ def _prepared_pallet_batches():
         batch = (row.batch or "").strip() or "—"
         loaded[batch] = loaded.get(batch, Decimal("0")) + (row.quantity or Decimal("0"))
     out = []
+    left_waste = wasted_tons()
     for batch, item in prepared.items():
         used = loaded.get(batch, Decimal("0"))
         left = item["tons"] - used
+        # هادر الشكاير المجهزة بيتخصم من إجمالي المتاح (بترتيب الباتشات)
+        if left_waste > 0 and left > 0:
+            take = min(left, left_waste)
+            left -= take
+            left_waste -= take
         out.append({
             "batch": batch,
             "prepared_tons": trim_decimal(item["tons"]),
@@ -697,10 +704,15 @@ def _loading_eligible_bags():
     delivered = DeliveryLine.objects.filter(bag__isnull=False).values_list("bag_id", flat=True)
     loaded = LoadingLine.objects.values_list("bag_id", flat=True)
     prepared = Preparation.objects.values_list("bag_id", flat=True)
+    wasted_pallets = wasted_numbers(BAG_CATEGORIES)
+    wasted_bags = set(
+        SackGroup.objects.filter(pallet_no__in=wasted_pallets).values_list("source_bag_id", flat=True)
+    ) if wasted_pallets else set()
     return (
         Bag.objects.filter(pk__in=list(delivered))
         .exclude(pk__in=list(loaded))
         .exclude(pk__in=list(prepared))
+        .exclude(pk__in=list(wasted_bags))
         .select_related("cycle", "report", "batch")
         .order_by("-number")
     )

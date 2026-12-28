@@ -107,3 +107,32 @@ class WarehouseWasteReturn(models.Model):
 
     def __str__(self):
         return f"{self.get_destination_display()} — {self.quantity}"
+
+
+RAW_SACK_CATEGORIES = ("sacks_local_raw", "sacks_export_raw")
+PREPARED_SACK_CATEGORIES = ("sacks_local_prepared", "sacks_export_prepared")
+BAG_CATEGORIES = ("bags_export_prepared", "bags_raw")
+
+
+def wasted_numbers(categories=RAW_SACK_CATEGORIES):
+    """أرقام البالات/الأطنان اللي اتحوّلت هادر — بتتشال من قوايم المخزن.
+
+    اللي رجع منها بمرتجع مش بيتشال تاني (بيبقى رجع للإنتاج أو الكنسة).
+    """
+    numbers = set()
+    for row in WarehouseWaste.objects.filter(category__in=categories).exclude(numbers=""):
+        if row.remaining <= 0:
+            continue
+        for part in (row.numbers or "").replace("،", ",").split(","):
+            part = part.strip()
+            if part.isdigit():
+                numbers.add(int(part))
+    return numbers
+
+
+def wasted_tons(categories=PREPARED_SACK_CATEGORIES):
+    """إجمالي الهادر المتبقي (بعد المرتجعات) في تصنيف معيّن، بالطن."""
+    total = Decimal("0")
+    for row in WarehouseWaste.objects.filter(category__in=categories):
+        total += row.remaining
+    return total
