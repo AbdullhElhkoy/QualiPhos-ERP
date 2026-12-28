@@ -24,11 +24,14 @@ body.dcp {
   align-items: center;
   gap: var(--s-6);
 }
-.dcp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+/* سهم الرجوع واللوجو على سطر واحد في وسط الهيدر، بمحازاة مربع البحث */
+.dcp-top__lead { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.dcp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-inline-size: 0; overflow: hidden; }
 .dcp-brand img { block-size: 26px; inline-size: auto; }
 .dcp-brand__name {
   font-size: 14px; font-weight: 700; color: var(--navy-900);
   letter-spacing: .01em; padding-inline-start: 10px; border-inline-start: 1px solid var(--line);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dcp-nav { display: flex; gap: 2px; margin-inline-start: auto; }
 .dcp-nav a {
@@ -253,7 +256,7 @@ a.dcp-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 
 /* سهم الرجوع في الهيدر */
 .dcp-back {
   display: inline-flex; align-items: center; justify-content: center;
-  inline-size: 34px; block-size: 34px; padding: 0;
+  inline-size: 34px; block-size: 34px; padding: 0; flex: none;
   border: 1px solid var(--line, #e2e8f0); border-radius: 50%;
   background: var(--surface); color: #1e448d; cursor: pointer;
   transition: background .12s ease, border-color .12s ease;
@@ -483,11 +486,18 @@ html[data-theme="dark"] .dcp-hero__photo { opacity: .55; filter: saturate(.85) b
 html[data-theme="dark"] .dcp-card-tile { background: var(--surface); }
 html[data-theme="dark"] .dcp-card-tile__icon { background: #123a26; color: #b9dc8b; }
 
+@media (min-width: 1001px) and (max-width: 1140px) {
+  /* الشاشات الضيقة: اسم المستخدم هو اللي يتشال، عشان اللوجو يفضل على سطر واحد */
+  .dcp-user__name { display: none; }
+  /* مساحة أضيق: المسافات تقل والبحث ياخد الفاضي، عشان اللوجو يفضل على سطر واحد */
+  .dcp-top__inner { gap: var(--s-4); }
+  .dcp-search { min-inline-size: 140px; flex: 1 1 auto; margin-inline-start: 0; }
+}
 @media (max-width: 900px) {
   .dcp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 720px) {
-  /* الهيدر في الفون: سطر للوجو والأدوات، وسطر للبحث والتبديل */
+@media (max-width: 1000px) {
+  /* الهيدر الضيق (تابلت/لابتوب صغير): سطر للوجو والأدوات، وسطر للبحث والتبديل */
   .dcp-top__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto auto auto;
@@ -503,27 +513,28 @@ html[data-theme="dark"] .dcp-card-tile__icon { background: #123a26; color: #b9dc
   .dcp-top__lead { grid-area: lead; display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
   .dcp-back { margin-inline-end: 2px; }
   .dcp-brand { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; gap: 6px; }
-  .dcp-brand img { display: none; }
-  .dcp-brand__name { display: inline; flex: 0 0 auto; font-size: 14px; padding-inline-start: 0; border-inline-start: 0; white-space: nowrap; }
+  .dcp-brand__name { display: inline; flex: 0 0 auto; white-space: nowrap; }
   .dcp-user { display: contents; }
   .dcp-user__name { display: none; }
   .dcp-avatar { grid-area: avatar; }
   .dcp-theme { grid-area: theme; }
   .dcp-user__out { grid-area: out; padding: 9px 12px; white-space: nowrap; }
-  /* البحث أضيق على الفون عشان يسيب مكان للأيقونتين */
-  .dcp-search { grid-area: search; margin-inline-start: 0; min-inline-size: 0; padding: 7px 10px; gap: 6px; }
+  .dcp-search { grid-area: search; margin-inline-start: 0; min-inline-size: 0; padding: 7px 10px; gap: 6px; flex: 0 1 auto; }
   .dcp-search input { font-size: 12.5px; }
-  /* أيقونة العدسة بتاخد مكان من النص على الشاشات الضيقة — النص نفسه بيقول بحث */
   .dcp-search svg { display: none; }
   .dcp-search { padding: 6px 8px; }
   .dcp-search input { font-size: 12px; }
-  /* كل أيقونة في خانتها: الشات لوحده والجرس لوحده عشان ما يركبوش فوق بعض */
   .dcp-top__inner > .dcp-bell { grid-area: bell; justify-self: center; }
   .dcp-top__inner > .dcp-chat-link { grid-area: chat; justify-self: center; }
   .dcp-lang { grid-area: lang; margin-inline-end: 0; justify-self: end; }
   .dcp-theme, .dcp-bell, .dcp-avatar { inline-size: 40px; block-size: 40px; }
   .dcp-theme svg { inline-size: 19px; block-size: 19px; }
   .dcp-bell svg { inline-size: 21px; block-size: 21px; }
+}
+@media (max-width: 720px) {
+  /* على الفون اللوجو الصورة بيتشال والاسم لوحده */
+  .dcp-brand img { display: none; }
+  .dcp-brand__name { font-size: 14px; padding-inline-start: 0; border-inline-start: 0; }
   .dcp-cards { grid-template-columns: 1fr; gap: 10px; }
   .dcp-hero { min-block-size: 180px; border-radius: var(--r-lg); }
   .dcp-hero__inner { padding: var(--s-4); min-block-size: 180px; gap: var(--s-3); }

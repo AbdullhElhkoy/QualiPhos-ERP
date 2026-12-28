@@ -190,8 +190,11 @@ class Preparation(models.Model):
         return f"{self.bag.label} — {self.packing_batch}"
 
     @property
-    def tons(self):
-        """الكمية المتجهّزة: الشكاير اللي اتجهّزت × وزن الشيكارة، وإلا وزن البجزة."""
+    def prepared_tons(self):
+        """الكمية المتجهّزة: الشكاير اللي اتجهّزت × وزن الشيكارة، وإلا وزن البجزة.
+
+        الاسم مش ``tons`` لأن شاشة التجهيز بتحط ``row.tons`` على الصف بنفسها.
+        """
         if self.sacks_count:
             group = self.bag.sack_groups.first() if self.bag_id else None
             per_sack = (group.weight_per_sack_kg if group is not None else None) or Decimal("25")
