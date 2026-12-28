@@ -10,6 +10,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+import re
+
 from accounts.models import User
 from accounts.permissions import ensure_auto_sections, form_groups, granted_set, save_perms
 
@@ -20,11 +22,28 @@ def _has_manager():
     ).exists()
 
 
+# Django 5.2 غيّر نص «كلمة السر قصيرة» ومافيش ترجمة عربية ليه في كتالوجه،
+# فبنكتبه بالعربي هنا بدل ما يظهر إنجليزي في شاشة عربية.
+_TOO_SHORT = re.compile(
+    r"This password is too short\. It must contain at least (\d+) characters?\."
+)
+
+
+def _arabic_password_message(text):
+    return _TOO_SHORT.sub(
+        lambda found: (
+            "كلمة المرور هذه قصيرة جدا. "
+            f"يجب أن تتكون من {found.group(1)} حروف على الأقل."
+        ),
+        text,
+    )
+
+
 def _check_password(password, user=None):
     try:
         validate_password(password, user)
     except ValidationError as error:
-        return " · ".join(error.messages)
+        return " · ".join(_arabic_password_message(item) for item in error.messages)
     return ""
 
 
