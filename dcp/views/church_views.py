@@ -638,7 +638,7 @@ def _order_rows():
         prepared = Decimal("0")
         loaded = Decimal("0")
         for prep in Preparation.objects.filter(instalment=inst).select_related("bag"):
-            tons = prep.tons
+            tons = prep.prepared_tons
             prepared += tons
             if prep.bag_id in loaded_bag_ids:
                 loaded += tons
@@ -708,7 +708,7 @@ def _order_detail(rows):
         prep_lines, load_lines = [], []
         for prep in preps:
             bag = prep.bag
-            tons = prep.tons
+            tons = prep.prepared_tons
             common = {
                 "number": bag.number,
                 "c_number": bag.c_number or "",
