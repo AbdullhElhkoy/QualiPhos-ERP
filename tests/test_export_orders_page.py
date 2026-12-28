@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from dcp.models import Preparation, SalesInstalment
+from dcp.models import Loading, LoadingLine, Preparation, SalesInstalment
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
 
@@ -39,8 +39,11 @@ class ExportOrdersPageTests(TestCase):
     def test_each_tile_opens_its_own_state_page(self):
         html = self._get().content.decode()
         client = client_for(self.fx["users"]["admin"])
-        for key in ["all", *STATES]:
+        # مربع «كل الطلبيات» بيفتح الصفحة الأم نفسها، والباقي كل واحد على صفحته
+        self.assertIn('href="/orders/"', html)
+        for key in STATES:
             self.assertIn(f"/orders/{key}/", html)
+        for key in ["all", *STATES]:
             resp = client.get(f"/orders/{key}/")
             self.assertEqual(resp.status_code, 200)
             self.assertEqual(resp.context["orders_state"], key)
@@ -48,6 +51,23 @@ class ExportOrdersPageTests(TestCase):
                 if key != "all":
                     self.assertEqual(row["state"], key)
         self.assertEqual(client.get("/orders/nope/").status_code, 404)
+
+    def test_state_page_is_its_own_page_not_the_hub_scrolled_down(self):
+        client = client_for(self.fx["users"]["admin"])
+        hub = client.get("/orders/").content.decode()
+        self.assertIn('class="cb-states"', hub)
+        for key in STATES:
+            page = client.get(f"/orders/{key}/").content.decode()
+            # مفيش مربعات حالات فوق الجدول في صفحة الحالة
+            self.assertNotIn('class="cb-states"', page)
+            self.assertNotIn('class="cb-state ', page)
+            # عنوان الصفحة هو اسم الحالة، وفيه لينك رجوع لكل الطلبيات
+            self.assertIn('<h1 class="dcp-h1">', page)
+            label = client.get(f"/orders/{key}/").context["orders_state_label"]
+            self.assertIn(f'<h1 class="dcp-h1">{label}</h1>', page)
+            self.assertIn('class="cb-back" href="/orders/"', page)
+            self.assertIn("شوف كل الطلبيات", page)
+            self.assertIn('class="cb-statepage__figs"', page)
 
     def test_orders_rows_follow_export_instalments_and_do_the_math(self):
         view = self._get().context
@@ -109,6 +129,85 @@ class ExportOrdersPageTests(TestCase):
         self.assertEqual(prepared_rows, Preparation.objects.filter(
             instalment__notification__kind="export",
         ).count())
+
+    def test_order_page_has_its_header_and_its_bags_with_dates_and_shifts(self):
+        client = client_for(self.fx["users"]["admin"])
+        rows = self._get().context["order_rows"]
+        for row in rows:
+            resp = client.get(f"/orders/order/{row['instalment_id']}/")
+            self.assertEqual(resp.status_code, 200)
+            view = resp.context
+            self.assertEqual(view["order"]["instalment_id"], row["instalment_id"])
+            # البجزات اللي في الصفحة = البجزات المتجهزة على الدفعة نفسها
+            prepared = Preparation.objects.filter(instalment_id=row["instalment_id"])
+            self.assertEqual(len(view["bags"]), prepared.count())
+            self.assertEqual(
+                sorted(bag["number"] for bag in view["bags"]),
+                sorted(prep.bag.number for prep in prepared.select_related("bag")),
+            )
+            html = resp.content.decode()
+            # بيانات الطلبية فوق الجدول
+            for label in ("رقم الإخطار", "رقم الـ PI", "العميل", "الكمية الكلية",
+                          "الكمية التي تم تحميلها", "الباتش"):
+                self.assertIn(label, html)
+            self.assertIn(str(row["number"]), html)
+            self.assertIn(row["customer"], html)
+            self.assertIn(row["batch"], html)
+            if not view["bags"]:
+                self.assertIn("مفيش بجزات متجهزة على الطلبية دي.", html)
+                continue
+            # أعمدة جدول البجزات، وكلها بعد بيانات الطلبية
+            for column in ("الرقم", "رقم الـ C", "التصنيف", "تاريخ انتاجه", "وردية الإنتاج",
+                           "تاريخ تجهيزه", "وردية التجهيز", "تاريخ تحميله", "وردية التحميل",
+                           "القائم بالتحميل"):
+                self.assertIn(column, html)
+            self.assertLess(html.index("رقم الإخطار"), html.index("القائم بالتحميل"))
+            for bag in view["bags"]:
+                self.assertIsNotNone(bag["produced_on"])
+                self.assertTrue(bag["produced_shift"])
+                self.assertIsNotNone(bag["prepared_on"])
+                self.assertTrue(bag["prepared_shift"])
+                if bag["loaded_on"] is None:
+                    self.assertEqual(bag["loaded_shift"], "")
+                    self.assertEqual(bag["loader"], "")
+                else:
+                    self.assertTrue(bag["loaded_shift"])
+                    self.assertTrue(bag["loader"])
+        self.assertEqual(client.get("/orders/order/999999/").status_code, 404)
+
+    def test_loaded_page_carries_the_bag_columns_grouped_by_order(self):
+        client = client_for(self.fx["users"]["admin"])
+        # مفيش طلبية اتحمّلت بالكامل في البيانات الأصلية
+        empty = client.get("/orders/loaded/").content.decode()
+        self.assertIn("مفيش طلبيات في الحالة دي.", empty)
+        self.assertEqual(client.get("/orders/loaded/").context["loaded_groups"], [])
+
+        # حمّل بجزة الطلبية الأولى بالكامل: الكمية الكلية = المتجهّز، والبجزة اتحمّلت
+        order = self._get().context["order_rows"][0]
+        preps = list(Preparation.objects.filter(instalment_id=order["instalment_id"]).select_related("bag"))
+        self.assertTrue(preps)
+        SalesInstalment.objects.filter(pk=order["instalment_id"]).update(quantity=order["prepared"])
+        loading = Loading.objects.create(
+            loading_type="EXPORT", created_by=self.fx["users"]["admin"],
+        )
+        for prep in preps:
+            LoadingLine.objects.create(loading=loading, bag=prep.bag)
+
+        resp = client.get("/orders/loaded/")
+        self.assertEqual(resp.status_code, 200)
+        groups = resp.context["loaded_groups"]
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["order"]["state"], "loaded")
+        self.assertEqual(len(groups[0]["bags"]), len(preps))
+        for bag in groups[0]["bags"]:
+            self.assertIsNotNone(bag["loaded_on"])
+            self.assertTrue(bag["loaded_shift"])
+            self.assertTrue(bag["loader"])
+        html = resp.content.decode()
+        for column in ("القائم بالتحميل", "وردية التحميل", "تاريخ تجهيزه", "وردية التجهيز"):
+            self.assertIn(column, html)
+        for prep in preps:
+            self.assertIn(f">{prep.bag.number}<", html)
 
     def test_no_phone_column_anywhere(self):
         html = self._get().content.decode()

@@ -606,6 +606,18 @@ def _stock_breakdown():
     }
 
 
+def _order_state_labels():
+    """أسماء حالات الطلبية — مصدر واحد للمربعات ولصفحة الطلبية."""
+    return [
+        ("all", _t("كل الطلبيات")),
+        ("not_started", _t("لم تبدأ")),
+        ("preparing", _t("قيد التجهيز")),
+        ("ready", _t("جاهزة للتحميل")),
+        ("loading", _t("قيد التحميل")),
+        ("loaded", _t("تم التحميل")),
+    ]
+
+
 def _order_rows():
     """الطلبيات: صف لكل دفعة (باتش) في إخطارات التصدير.
 
@@ -614,6 +626,7 @@ def _order_rows():
     بيتم من البجزة → التجهيز → الدفعة.
     """
     loaded_bag_ids = set(LoadingLine.objects.values_list("bag_id", flat=True))
+    label_by_state = dict(_order_state_labels())
     rows = []
     instalments = (
         SalesInstalment.objects.select_related("notification")
@@ -646,6 +659,8 @@ def _order_rows():
         rows.append({
             "instalment_id": inst.pk,
             "label": f"{inst.notification.kind_label} {inst.notification.number} — {inst.notification.customer_name}",
+            "number": inst.notification.number,
+            "customer": inst.notification.customer_name,
             "pi": inst.pi,
             "batch": inst.batch_no or "—",
             "total": total,
@@ -654,6 +669,7 @@ def _order_rows():
             "loaded": loaded,
             "load_left": total - loaded,
             "state": state,
+            "state_label": label_by_state.get(state, ""),
             "done": total > 0 and (total - loaded) <= 0,
         })
     return rows
@@ -726,6 +742,54 @@ def _order_detail(rows):
     return detail
 
 
+def _shift_caption(moment):
+    """الوردية اللي الحركة حصلت فيها: المجموعة واسم الوردية، زي «A — أولى»."""
+    if moment is None:
+        return ""
+    shift = rotation.shift_at(moment)
+    return f"{shift['group']} — {shift['slot_label']}"
+
+
+def _order_bags(instalment_id):
+    """بجزات الطلبية: كل بجزة اتجهزت على الدفعة، ومعاها تاريخها وورديتها.
+
+    تاريخ الإنتاج وورديته من تقرير المصنع اللي البجزة اتولدت فيه، والتجهيز من
+    سطر التجهيز، والتحميل من سطر التحميل بتاع البجزة نفسها (مش مربوط بالإخطار).
+    البجزة اللي ما اتحمّلتش بيفضل تاريخ تحميلها وورديتها والقائم بالتحميل فاضيين.
+    """
+    preps = list(
+        Preparation.objects.filter(instalment_id=instalment_id)
+        .select_related("bag", "bag__report", "created_by")
+        .order_by("bag__number")
+    )
+    bag_ids = [prep.bag_id for prep in preps]
+    loadings = {
+        line.bag_id: line
+        for line in LoadingLine.objects.filter(bag_id__in=bag_ids)
+        .select_related("loading", "loading__created_by")
+    }
+    rows = []
+    for prep in preps:
+        bag = prep.bag
+        report = bag.report if bag.report_id else None
+        line = loadings.get(prep.bag_id)
+        loading = line.loading if line is not None else None
+        rows.append({
+            "number": bag.number,
+            "c_number": bag.c_number or "",
+            "classification": (bag.classification or "").strip() or "—",
+            "produced_on": report.date if report is not None else None,
+            "produced_shift": f"{report.shift_group} — {report.shift_label}" if report is not None else "",
+            "prepared_on": prep.prepared_at,
+            "prepared_shift": _shift_caption(prep.prepared_at),
+            "loaded_on": loading.loaded_at if loading is not None else None,
+            "loaded_shift": _shift_caption(loading.loaded_at) if loading is not None else "",
+            "loader": _person_label(loading.created_by) if loading is not None else "",
+            "tons": (bag.weight_kg or Decimal("0")) / Decimal("1000"),
+        })
+    return rows
+
+
 ORDER_STATE_KEYS = ("all", "not_started", "preparing", "ready", "loading", "loaded")
 
 
@@ -735,14 +799,7 @@ def _orders_context(request, state=None):
     الحالة بتيجي من المسار في صفحة الحالة، ومن ?state= في صفحة /orders/.
     """
     order_rows = _order_rows()
-    order_states = [
-        ("all", _t("كل الطلبيات")),
-        ("not_started", _t("لم تبدأ")),
-        ("preparing", _t("قيد التجهيز")),
-        ("ready", _t("جاهزة للتحميل")),
-        ("loading", _t("قيد التحميل")),
-        ("loaded", _t("تم التحميل")),
-    ]
+    order_states = _order_state_labels()
     state_keys = [key for key, _label in order_states]
     orders_state = state or request.GET.get("state") or "all"
     if orders_state not in state_keys:
@@ -774,11 +831,24 @@ def _orders_context(request, state=None):
         for key, label in order_states
     ]
     state_label = dict(order_states).get(orders_state, "")
+    state_box = next((box for box in order_boxes if box["key"] == orders_state), order_boxes[0])
+    # صفحة «تم التحميل» بتشيل نفس أعمدة البجزات، مجموعة تحت كل طلبية
+    loaded_groups = []
+    if orders_state == "loaded":
+        for row in orders_visible:
+            bags = _order_bags(row["instalment_id"])
+            loaded_groups.append({
+                "order": row,
+                "bags": bags,
+                "tons": sum((bag["tons"] for bag in bags), Decimal("0")),
+            })
     return {
+        "loaded_groups": loaded_groups,
         "order_rows": order_rows,
         "order_boxes": order_boxes,
         "orders_state": orders_state,
         "orders_state_label": state_label,
+        "orders_state_box": state_box,
         "orders_q": orders_q,
         "orders_visible": orders_visible,
         "order_detail": order_detail,
@@ -1313,6 +1383,21 @@ def export_orders_state(request, state):
     return render(request, "dcp/export_orders.html", {
         "shift": current,
         **orders,
+    })
+
+
+@login_required(login_url="dcp:login")
+def export_order_detail(request, instalment_id):
+    """صفحة الطلبية: بياناتها فوق، وتحتها بجزاتها بأرقامها وتواريخها ووردياتها."""
+    order = next((row for row in _order_rows() if row["instalment_id"] == instalment_id), None)
+    if order is None:
+        raise Http404("طلبية مش موجودة")
+    bags = _order_bags(instalment_id)
+    return render(request, "dcp/export_order_detail.html", {
+        "shift": rotation.shift_at(timezone.now()),
+        "order": order,
+        "bags": bags,
+        "bag_tons": sum((bag["tons"] for bag in bags), Decimal("0")),
     })
 
 
