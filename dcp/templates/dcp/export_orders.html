@@ -56,13 +56,13 @@
   </form>
   {% if orders_visible %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table cb-grid">
+    <table class="dcp-table cb-orders">
       <thead><tr>
-        <th class="num">#</th>
+        <th class="num">{% translate "م" %}</th>
         <th>{% translate "رقم الإخطار" %}</th>
         <th>{% translate "PI Number" %}</th>
         <th>{% translate "الباتش" %}</th>
-        <th class="num">{% translate "الكمية" %}</th>
+        <th class="num">{% translate "الكمية (طن)" %}</th>
       </tr></thead>
       <tbody>
         {% for row in orders_visible %}
