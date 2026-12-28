@@ -122,6 +122,25 @@ class SacksLocalTilesTests(TestCase):
         self.assertEqual(batches[group.packing_batch]["sacks"], 8)
         self.assertEqual(Decimal(str(batches[group.packing_batch]["available_tons"])), Decimal("0.2"))
 
+    def test_the_same_ton_can_be_prepared_on_more_than_one_line(self):
+        group = self._floor_group()          # 20 شيكارة
+        bag = group.source_bag
+        Preparation.objects.create(
+            bag=bag, section="sacks_local", packing_batch=group.packing_batch,
+            sacks_count=8, created_by=self.fx["users"]["shift_head"],
+        )
+        Preparation.objects.create(
+            bag=bag, section="sacks_local", packing_batch=group.packing_batch,
+            sacks_count=12, created_by=self.fx["users"]["shift_head"],
+        )
+        self.assertEqual(Preparation.objects.filter(bag=bag).count(), 2)
+        view = self._client().get("/entry/loading/sacks-local/").context
+        batches = {r["batch"]: r for r in view["pallet_rows"]}
+        self.assertEqual(batches[group.packing_batch]["sacks"], 20)
+        self.assertEqual(Decimal(str(batches[group.packing_batch]["available_tons"])), Decimal("0.5"))
+        # اتجهّزت بالكامل → مش بتظهر في قايمة الفرش
+        self.assertNotIn(group.pallet_no, [r["pallet_no"] for r in view["floor_rows"]])
+
     def test_a_floor_pallet_disappears_from_the_floor_list_once_loaded(self):
         group = self._floor_group()
         self._client().post("/entry/loading/sacks-local/", {

@@ -288,9 +288,21 @@
       return;
     }
     if (info.prepared) {
-      status.textContent = '{% translate "متجهّز قبل كده" %}'; status.className = 'pk-cell pk-status is-taken';
-      result.textContent = info.prepared_where ? ('{% translate "متجهّز في" %} ' + info.prepared_where) : '{% translate "متجهّز قبل كده" %}';
-      return;
+      var palletSacks = parseInt(info.pack_sacks, 10) || 0;
+      var doneSacks = parseInt(info.prepared_sacks, 10) || 0;
+      var leftSacks = palletSacks - doneSacks;
+      if (sacksMode && leftSacks > 0) {
+        // اتجهّز جزء والباقي لسه — يتكمّل من هنا
+        status.textContent = '{% translate "متجهّز جزئيًا" %}';
+        status.className = 'pk-cell pk-status is-part';
+        result.textContent = '{% translate "الباقي في البالة" %} ' + leftSacks + ' {% translate "شيكارة" %}';
+        var leftInput = row.querySelector('.pk-sacks-in');
+        if (leftInput) leftInput.value = leftSacks;
+      } else {
+        status.textContent = '{% translate "متجهّز قبل كده" %}'; status.className = 'pk-cell pk-status is-taken';
+        result.textContent = info.prepared_where ? ('{% translate "متجهّز في" %} ' + info.prepared_where) : '{% translate "متجهّز قبل كده" %}';
+        return;
+      }
     }
     if (!delivered) {
       status.textContent = sacksMode ? '{% translate "مش متسلّم شكاير" %}' : '{% translate "مش متسلّم بجزات" %}';
