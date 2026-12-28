@@ -42,8 +42,7 @@ class StockLinksAndExportsTests(TestCase):
         view = self._client().get(f"/stock/floor-bags/{cls}/").context
         self.assertEqual(view["rows_count"], self._floor_bags().filter(classification=cls).count())
         self.assertEqual(list(view["columns"]),
-                         ["رقم البجزة", "C", "التصنيف", "تاريخ الإنتاج", "الوردية",
-                          "الوزن (كجم)", "السايلو", "الباتش"])
+                         ["رقم البجزة", "C", "التصنيف", "تاريخ الإنتاج", "الوردية"])
         bag = self._floor_bags().filter(classification=cls).select_related("report").first()
         row = [row for row in view["rows"] if row[0] == bag.number][0]
         self.assertEqual(row[2], cls)

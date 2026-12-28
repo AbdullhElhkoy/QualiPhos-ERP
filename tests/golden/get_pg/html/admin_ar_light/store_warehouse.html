@@ -124,6 +124,16 @@
   .cb-bal table.dcp-table { table-layout: fixed; inline-size: 100%; }
   .cb-bal table.dcp-table th, .cb-bal table.dcp-table td { white-space: normal; line-height: 1.4; }
   .cb-bal table.dcp-table td.num, .cb-bal table.dcp-table th.num { white-space: nowrap; }
+  /* الأعمدة مفروشة على عرض الصفحة، والتاريخ والوردية مش بيلزقوا في بعض */
+  table.dcp-table.cb-even { table-layout: auto; inline-size: 100%; }
+  table.dcp-table.cb-even th, table.dcp-table.cb-even td { white-space: nowrap; padding-inline: 12px; overflow: hidden; text-overflow: ellipsis; }
+  table.dcp-table.cb-dates th, table.dcp-table.cb-dates td { padding-inline: 12px; }
+  table.dcp-table.cb-dates th:nth-child(-n+2), table.dcp-table.cb-dates td:nth-child(-n+2) { white-space: nowrap; }
+  @media (max-width: 720px) {
+    table.dcp-table.cb-even th, table.dcp-table.cb-even td { padding-inline: 7px; }
+    table.dcp-table.cb-even th { white-space: nowrap; line-height: 1.25; }
+    table.dcp-table.cb-dates th, table.dcp-table.cb-dates td { padding-inline: 7px; }
+  }
   /* مربعات متابعة طلبيات التصدير: كل مربع حالة بعدد الطلبيات وإجمالي الأطنان */
   .cb-states { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-block: 4px 14px; }
   .cb-state { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; min-block-size: 86px; }
@@ -312,7 +322,7 @@
   <a class="dcp-card-tile cb-choice" href="/stock/floor-sacks/">
     <span class="dcp-card-tile__title">أرضية الإنتاج — شكاير</span>
     <span class="dcp-card-tile__hint">مجموعات الشكاير اللي على الأرضية، حسب الباتش.</span>
-    <span class="dcp-card-tile__count">20 شيكارة</span>
+    <span class="dcp-card-tile__count">0.5 طن</span>
   </a>
   
   <a class="dcp-card-tile cb-choice" href="/stock/floor-kansa/">
@@ -336,7 +346,7 @@
   <a class="dcp-card-tile cb-choice" href="/stock/store-sacks/">
     <span class="dcp-card-tile__title">المخزن — شكاير</span>
     <span class="dcp-card-tile__hint">مجموعات الشكاير اللي في المخزن، حسب الباتش.</span>
-    <span class="dcp-card-tile__count">40 شيكارة</span>
+    <span class="dcp-card-tile__count">1 طن</span>
   </a>
   
   <a class="dcp-card-tile cb-choice" href="/orders/">

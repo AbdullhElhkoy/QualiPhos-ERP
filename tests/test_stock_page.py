@@ -70,8 +70,7 @@ class StockPageTests(TestCase):
     def test_floor_bags_section_lists_the_available_bags_with_class_filter(self):
         view = self._client().get("/stock/floor-bags/").context
         self.assertEqual(list(view["columns"]),
-                         ["رقم البجزة", "C", "التصنيف", "تاريخ الإنتاج", "الوردية",
-                          "الوزن (كجم)", "السايلو", "الباتش"])
+                         ["رقم البجزة", "C", "التصنيف", "تاريخ الإنتاج", "الوردية"])
         self.assertTrue(view["rows"])
         cls = view["classes"][0]["label"]
         filtered = self._client().get("/stock/floor-bags/", {"cls": cls}).context

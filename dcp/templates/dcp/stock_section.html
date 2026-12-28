@@ -44,14 +44,13 @@
   </div>
   {% if rows %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
+    <table class="dcp-table cb-even">
       <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
       </tbody>
     </table>
-  </div>
-  {% else %}
+  </div>  {% else %}
   <p class="dcp-empty">{% translate "مفيش أرقام متاحة في القسم ده." %}</p>
   {% endif %}
 </section>
@@ -74,7 +73,7 @@
   </div>
   {% if kansa_rows %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
+    <table class="dcp-table cb-dates">
       <thead><tr>
         <th>{% translate "التاريخ" %}</th>
         <th>{% translate "الوردية" %}</th>
@@ -128,7 +127,7 @@
   </div>
   {% if conversion_rows %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
+    <table class="dcp-table cb-dates">
       <thead><tr>
         <th>{% translate "التاريخ" %}</th>
         <th>{% translate "الوردية" %}</th>
@@ -159,7 +158,7 @@
   </div>
   {% if issue_rows %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
+    <table class="dcp-table cb-dates">
       <thead><tr>
         <th>{% translate "التاريخ" %}</th>
         <th>{% translate "الوردية" %}</th>
@@ -187,15 +186,15 @@
 <section class="dcp-card cb-bal">
   <div class="dcp-card__head">
     <div><h2 class="dcp-card__title">{% translate "حسب الباتش" %}</h2></div>
-    <span class="cb-box__count">{{ sacks_total }} {% translate "شيكارة" %}</span>
+    <span class="cb-box__count">{{ sacks_total }} {% translate "طن" %}</span>
   </div>
   {% if sack_batches %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>{% translate "الباتش" %}</th><th class="num">{% translate "عدد الشكاير" %}</th></tr></thead>
+    <table class="dcp-table cb-even">
+      <thead><tr><th>{% translate "الباتش" %}</th><th class="num">{% translate "الوزن (طن)" %}</th></tr></thead>
       <tbody>
         {% for row in sack_batches %}
-        <tr><td><a class="cb-row-link" href="{% url 'portal:stock_detail' section row.label %}">{{ row.label }}</a></td><td class="num"><b>{{ row.count }}</b></td></tr>
+        <tr><td><a class="cb-row-link" href="{% url 'portal:stock_detail' section row.label %}">{{ row.label }}</a></td><td class="num"><b>{{ row.tons }}</b></td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -296,10 +295,10 @@
         <th>{% translate "العميل" %}</th>
         <th>{% translate "العربية" %}</th>
         <th>{% translate "القسم" %}</th>
-        <th class="num">{% translate "فرش" %}</th>
-        <th class="num">{% translate "بالتات" %}</th>
-        <th class="num">{% translate "Gross WT" %} ({% translate "كجم" %})</th>
-        <th class="num">{% translate "Net WT" %} ({% translate "كجم" %})</th>
+        <th class="num">{% translate "فرش (طن)" %}</th>
+        <th class="num">{% translate "بالتات (طن)" %}</th>
+        <th class="num">{% translate "Gross WT (طن)" %}</th>
+        <th class="num">{% translate "Net WT (طن)" %}</th>
         <th>{% translate "اللي سجّلها" %}</th>
       </tr></thead>
       <tbody>
@@ -309,10 +308,10 @@
           <td>{{ row.customer }}{% if row.chemist %}<span class="cb-src">{% translate "كيميائي الوردية" %}: {{ row.chemist }}</span>{% endif %}</td>
           <td>{{ row.car }}</td>
           <td>{{ row.section }}</td>
-          <td class="num">{{ row.broom|floatformat:"-2" }}</td>
-          <td class="num">{{ row.pallets|floatformat:"-2" }}</td>
-          <td class="num">{{ row.gross|floatformat:"-2" }}</td>
-          <td class="num"><b>{{ row.net|floatformat:"-2" }}</b></td>
+          <td class="num">{{ row.broom_tons }}</td>
+          <td class="num">{{ row.pallets_tons }}</td>
+          <td class="num">{{ row.gross_tons }}</td>
+          <td class="num"><b>{{ row.net_tons }}</b></td>
           <td>{{ row.who }}</td>
         </tr>
         {% endfor %}
