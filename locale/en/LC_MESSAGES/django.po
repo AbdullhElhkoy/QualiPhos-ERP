@@ -4640,3 +4640,51 @@ msgstr "Production floor — S.B by batch"
 
 msgid "المخزن — شكاير حسب الباتش"
 msgstr "Warehouse — S.B by batch"
+
+msgid "طلبيات التصدير"
+msgstr "Export orders"
+
+msgid "شوف كل الطلبيات"
+msgstr "See all orders"
+
+msgid "الطلبيات اللي في الحالة دي بس. ترجع لكل الطلبيات من صفحة متابعة طلبيات التصدير."
+msgstr "Only the orders in this state. Go back to all orders from the Export Orders Tracking page."
+
+msgid "رقم الـ C"
+msgstr "C number"
+
+msgid "رقم الـ PI"
+msgstr "PI number"
+
+msgid "تاريخ انتاجه"
+msgstr "Production date"
+
+msgid "تاريخ تجهيزه"
+msgstr "Preparation date"
+
+msgid "وردية التجهيز"
+msgstr "Preparation shift"
+
+msgid "تاريخ تحميله"
+msgstr "Loading date"
+
+msgid "وردية التحميل"
+msgstr "Loading shift"
+
+msgid "القائم بالتحميل"
+msgstr "Loaded by"
+
+msgid "الكمية التي تم تحميلها"
+msgstr "Loaded quantity"
+
+msgid "مفيش بجزات متجهزة على الطلبية دي."
+msgstr "No bags were prepared for this order."
+
+msgid "بيانات الطلبية فوق، وتحتها البجزات اللي جواها بأرقامها وتواريخها ووردياتها."
+msgstr "The order details are above, and its bags below with their numbers, dates and shifts."
+
+msgid "الطلبيات اللي اتحمّلت بالكامل، وتحت كل واحدة بجزاتها بتواريخ الإنتاج والتجهيز والتحميل ووردياتها."
+msgstr "Fully loaded orders, each with its bags' production, preparation and loading dates and shifts."
+
+msgid "الجدول فيه عشرة أعمدة — اسحبه على جنب تشوف تاريخ التجهيز والتحميل وورديتهم والقائم بالتحميل."
+msgstr "The table has ten columns — swipe it sideways to see the preparation and loading dates, their shifts and who loaded it."

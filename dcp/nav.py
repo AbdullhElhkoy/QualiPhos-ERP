@@ -54,6 +54,7 @@ PAGES = {
     "stock_section": (_l("الأرصدة والمخزون"), "/entry/warehouse/", ""),
     "export_orders": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("متابعة طلبيات التصدير")),
     "export_orders_state": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("متابعة طلبيات التصدير")),
+    "export_order_detail": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("متابعة طلبيات التصدير")),
     "stock_detail": (_l("الأرصدة والمخزون"), "/entry/warehouse/", _l("تفصيل")),
     "delivery": (_l("إدخال البيانات"), "/entry/", _l("التسليم")),
     "delivery_bags": (_l("إدخال البيانات"), "/entry/delivery/", _l("تسليم البجزات")),

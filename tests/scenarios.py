@@ -70,6 +70,9 @@ GET_PATHS = [
     ("export_orders", "/orders/"),
     # كل مربع حالة بيفتح صفحته
     ("export_orders_state", "/orders/preparing/"),
+    # صفحة الطلبية: بجزاتها وتواريخها
+    ("export_order_detail", "/orders/order/1/"),
+    ("export_orders_loaded", "/orders/loaded/"),
     ("stock_section", "/stock/floor-bags/"),
     ("stock_detail", "/stock/floor-bags/G/"),
     ("stock_export", "/stock/export/floor-bags/xlsx/"),

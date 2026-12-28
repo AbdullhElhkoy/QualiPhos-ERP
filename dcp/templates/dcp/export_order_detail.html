@@ -1,0 +1,36 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{{ order.label }} · {% translate "متابعة طلبيات التصدير" %}{% endblock %}
+{% block extrahead %}{% include "dcp/_church_style.html" %}{% endblock %}
+{% block content %}
+
+<a class="cb-back" href="{% url 'portal:export_orders_state' order.state %}">← {{ order.state_label }}</a>
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "طلبيات التصدير" %} · {% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }}</p>
+    <h1 class="dcp-h1">{{ order.label }}</h1>
+    <p class="dcp-sub">{% translate "بيانات الطلبية فوق، وتحتها البجزات اللي جواها بأرقامها وتواريخها ووردياتها." %}</p>
+  </div>
+</div>
+
+<section class="dcp-card cb-bal">
+  <div class="cb-facts">
+    <div class="cb-fact"><span class="cb-fact__label">{% translate "رقم الإخطار" %}</span><span class="cb-fact__value">{{ order.number }}</span></div>
+    <div class="cb-fact"><span class="cb-fact__label">{% translate "رقم الـ PI" %}</span><span class="cb-fact__value">{{ order.pi|default:"—" }}</span></div>
+    <div class="cb-fact"><span class="cb-fact__label">{% translate "العميل" %}</span><span class="cb-fact__value">{{ order.customer }}</span></div>
+    <div class="cb-fact"><span class="cb-fact__label">{% translate "الكمية الكلية" %}</span><span class="cb-fact__value">{{ order.total|floatformat:"-2" }} {% translate "طن" %}</span></div>
+    <div class="cb-fact"><span class="cb-fact__label">{% translate "الكمية التي تم تحميلها" %}</span><span class="cb-fact__value">{{ order.loaded|floatformat:"-2" }} {% translate "طن" %}</span></div>
+    <div class="cb-fact"><span class="cb-fact__label">{% translate "الباتش" %}</span><span class="cb-fact__value">{{ order.batch }}</span></div>
+  </div>
+</section>
+
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{% translate "البجزات" %}</h2></div>
+    <span class="cb-box__count">{{ bags|length }} {% translate "بجزة" %} · {{ bag_tons|floatformat:"-2" }} {% translate "طن" %}</span>
+  </div>
+  {% include "dcp/_order_bags_table.html" with bags=bags %}
+</section>
+
+{% endblock %}

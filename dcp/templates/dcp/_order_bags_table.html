@@ -1,0 +1,38 @@
+{% load i18n %}
+{% if bags %}
+<div class="dcp-table-wrap">
+  <table class="dcp-table cb-grid cb-bags">
+    <thead><tr>
+      <th>{% translate "الرقم" %}</th>
+      <th>{% translate "رقم الـ C" %}</th>
+      <th>{% translate "التصنيف" %}</th>
+      <th>{% translate "تاريخ انتاجه" %}</th>
+      <th>{% translate "وردية الإنتاج" %}</th>
+      <th>{% translate "تاريخ تجهيزه" %}</th>
+      <th>{% translate "وردية التجهيز" %}</th>
+      <th>{% translate "تاريخ تحميله" %}</th>
+      <th>{% translate "وردية التحميل" %}</th>
+      <th>{% translate "القائم بالتحميل" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for bag in bags %}
+      <tr>
+        <td class="num">{{ bag.number }}</td>
+        <td class="num">{{ bag.c_number|default:"—" }}</td>
+        <td>{{ bag.classification }}</td>
+        <td>{{ bag.produced_on|date:"d/m/y" }}</td>
+        <td>{{ bag.produced_shift }}</td>
+        <td>{{ bag.prepared_on|date:"d/m/y" }}</td>
+        <td>{{ bag.prepared_shift }}</td>
+        <td>{{ bag.loaded_on|date:"d/m/y" }}</td>
+        <td>{{ bag.loaded_shift }}</td>
+        <td>{{ bag.loader|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="cb-swipe-hint">{% translate "الجدول فيه عشرة أعمدة — اسحبه على جنب تشوف تاريخ التجهيز والتحميل وورديتهم والقائم بالتحميل." %}</p>
+{% else %}
+<p class="dcp-empty">{% translate "مفيش بجزات متجهزة على الطلبية دي." %}</p>
+{% endif %}
