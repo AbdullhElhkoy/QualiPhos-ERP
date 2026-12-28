@@ -726,8 +726,14 @@ def _order_detail(rows):
     return detail
 
 
-def _orders_context(request):
-    """حالة الطلبيات: الأرقام والمربعات، وفلتر الحالة والبحث، وتفصيل الطلبية."""
+ORDER_STATE_KEYS = ("all", "not_started", "preparing", "ready", "loading", "loaded")
+
+
+def _orders_context(request, state=None):
+    """حالة الطلبيات: الأرقام والمربعات، وفلتر الحالة والبحث، وتفصيل الطلبية.
+
+    الحالة بتيجي من المسار في صفحة الحالة، ومن ?state= في صفحة /orders/.
+    """
     order_rows = _order_rows()
     order_states = [
         ("all", _t("كل الطلبيات")),
@@ -738,7 +744,7 @@ def _orders_context(request):
         ("loaded", _t("تم التحميل")),
     ]
     state_keys = [key for key, _label in order_states]
-    orders_state = request.GET.get("state") or "all"
+    orders_state = state or request.GET.get("state") or "all"
     if orders_state not in state_keys:
         orders_state = "all"
     orders_q = (request.GET.get("q") or "").strip()
@@ -767,10 +773,12 @@ def _orders_context(request):
         }
         for key, label in order_states
     ]
+    state_label = dict(order_states).get(orders_state, "")
     return {
         "order_rows": order_rows,
         "order_boxes": order_boxes,
         "orders_state": orders_state,
+        "orders_state_label": state_label,
         "orders_q": orders_q,
         "orders_visible": orders_visible,
         "order_detail": order_detail,
@@ -1293,6 +1301,19 @@ def export_orders(request):
         **orders,
     })
 
+
+
+@login_required(login_url="dcp:login")
+def export_orders_state(request, state):
+    """صفحة حالة واحدة من طلبيات التصدير — كل مربع بيفتح صفحته."""
+    if state not in ORDER_STATE_KEYS:
+        raise Http404("حالة مش موجودة")
+    current = rotation.shift_at(timezone.now())
+    orders = _orders_context(request, state=state)
+    return render(request, "dcp/export_orders.html", {
+        "shift": current,
+        **orders,
+    })
 
 
 @login_required(login_url="dcp:login")

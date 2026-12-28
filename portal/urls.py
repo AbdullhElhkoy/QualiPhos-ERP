@@ -14,6 +14,8 @@ urlpatterns = [
     path("search/", listing_views.search_view, name="search"),
     # متابعة طلبيات التصدير — المسار هنا لأن dcp/urls.py مش بيتلمس.
     path("orders/", dcp_views.export_orders, name="export_orders"),
+    # كل مربع حالة بيفتح صفحته: /orders/<state>/
+    path("orders/<str:state>/", dcp_views.export_orders_state, name="export_orders_state"),
     # تصدير جداول الأرصدة والطلبيات، وتفصيل قسم من الأرصدة.
     path("stock/export/<slug:table>/<slug:fmt>/", dcp_views.stock_export, name="stock_export"),
     path("stock/<slug:section>/", dcp_views.stock_section, name="stock_section"),
