@@ -815,7 +815,9 @@ STOCK_SECTION_TITLES = {
     "floor-bags": "أرضية الإنتاج — بجزات حسب التصنيف",
     "floor-sacks": "أرضية الإنتاج — شكاير حسب الباتش",
     "floor-kansa": "أرضية الإنتاج — بجزات الكنسة",
-    "floor-industrial": "أرضية الإنتاج — بجزات الصناعى",
+    "floor-industrial": "بجزات الصناعى",
+    "industrial-floor": "بجزات الصناعى — أرضية الإنتاج",
+    "industrial-store": "بجزات الصناعى — رصيد المخزن",
     "store-bags": "المخزن — بجزات حسب التصنيف",
     "store-sacks": "المخزن — شكاير حسب الباتش",
     "balances": "أرصدة المخزن",
@@ -889,6 +891,18 @@ def stock_section(request, section):
     elif section == "floor-industrial":
         church = _church_totals()
         context.update({
+            "hub_tiles": [
+                {"key": "industrial-floor", "title": _t("أرضية الإنتاج"),
+                 "hint": _t("الصناعى الناتج من التدوير واللي لسه ما اتسلّمش للمخزن."),
+                 "count": f"{church['industrial_available']} {_t('بجزة')}"},
+                {"key": "industrial-store", "title": _t("رصيد المخزن"),
+                 "hint": _t("الصناعى المسلَّم للمخزن واللي لسه فيه."),
+                 "count": f"{church['store_delivered_total'] - church['acid_industrial_total']} {_t('بجزة')}"},
+            ],
+        })
+    elif section == "industrial-floor":
+        church = _church_totals()
+        context.update({
             "summary": [
                 (_t("إنتاج الصناعى"), church["industrial_out_total"]),
                 (_t("مسلَّم للمخزن"), church["store_delivered_total"]),
@@ -904,6 +918,15 @@ def stock_section(request, section):
                     "who": _person_label(row.created_by),
                 }
                 for row in ChurchIndustrialConversion.objects.select_related("created_by").order_by("-date", "-id")
+            ],
+        })
+    elif section == "industrial-store":
+        church = _church_totals()
+        context.update({
+            "summary": [
+                (_t("مسلَّم للمخزن"), church["store_delivered_total"]),
+                (_t("صرف من المخزن لمصنع الحمض"), church["acid_industrial_total"]),
+                (_t("الرصيد في المخزن"), church["store_delivered_total"] - church["acid_industrial_total"]),
             ],
             "issue_rows": [
                 {
@@ -948,24 +971,16 @@ def store_warehouse(request):
         {"key": "floor-kansa", "title": _t("أرضية الإنتاج — كنسة"),
          "hint": _t("بجزات الكنسة اللي اتعملت، واللي دخل تدوير واللي اتصرف لمصنع الحمض."),
          "count": f"{_church_totals()['broom_available']} {_t('بجزة')}"},
-        {"key": "floor-industrial", "title": _t("أرضية الإنتاج — صناعى"),
-         "hint": _t("الصناعى الناتج من التدوير، واللي اتسلّم واللي اتصرف."),
-         "count": f"{_church_totals()['industrial_available']} {_t('بجزة')}"},
+        {"key": "floor-industrial", "title": _t("بجزات الصناعى"),
+         "hint": _t("الصناعى على أرضية الإنتاج وفي المخزن — في صفحة واحدة."),
+         "count": (f"{_church_totals()['industrial_available']} {_t('على الأرضية')}"
+                   f" · {_church_totals()['store_delivered_total']} {_t('في المخزن')}")},
         {"key": "store-bags", "title": _t("المخزن — بجزات"),
          "hint": _t("البجزات المسلَّمة واللي لسه في المخزن، حسب التصنيف."),
          "count": f"{breakdown['store_bags_total']} {_t('بجزة')}"},
         {"key": "store-sacks", "title": _t("المخزن — شكاير"),
          "hint": _t("مجموعات الشكاير اللي في المخزن، حسب الباتش."),
          "count": f"{breakdown['store_sacks_total']} {_t('شيكارة')}"},
-        {"key": "balances", "title": _t("أرصدة المخزن"),
-         "hint": _t("الكنسة والصناعى والشكاير وبجزات المصنع: داخل وخارج ورصيد."),
-         "count": f"{log['total_balance']} {_t('رصيد')}"},
-        {"key": "entries", "title": _t("اللي دخل المخزن"),
-         "hint": _t("كل تسجيل دخل المخزن: بجزات وشكاير وبجزات صناعى."),
-         "count": f"{len(log['entries'])} {_t('تسجيل')}"},
-        {"key": "exits", "title": _t("اللي خرج من المخزن"),
-         "hint": _t("المرتجعات اللي خرجت من المخزن."),
-         "count": f"{len(log['exits'])} {_t('تسجيل')}"},
         {"key": "orders", "title": _t("متابعة طلبيات التصدير"),
          "hint": _t("سبع حالات للطلبيات، والبحث عن طلبية برقمها."),
          "count": f"{orders['order_boxes'][0]['count']} {_t('طلبية')}"},

@@ -9,7 +9,7 @@ from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
 
 TILE_KEYS = ["floor-bags", "floor-sacks", "floor-kansa", "floor-industrial",
-             "store-bags", "store-sacks", "balances", "entries", "exits", "orders", "local"]
+             "store-bags", "store-sacks", "orders", "local"]
 
 
 class StockPageTests(TestCase):
@@ -25,7 +25,7 @@ class StockPageTests(TestCase):
     def _client(self):
         return client_for(self.fx["users"]["admin"])
 
-    def test_page_is_a_grid_of_nine_boxes_each_opening_its_own_page(self):
+    def test_page_is_a_grid_of_eight_boxes_each_opening_its_own_page(self):
         html = self._client().get("/entry/warehouse/").content.decode()
         self.assertIn("الأرصدة والمخزون", html)
         for key in TILE_KEYS:
@@ -54,12 +54,11 @@ class StockPageTests(TestCase):
             "floor-bags": "أرضية الإنتاج — بجزات حسب التصنيف",
             "floor-sacks": "أرضية الإنتاج — شكاير حسب الباتش",
             "floor-kansa": "أرضية الإنتاج — بجزات الكنسة",
-            "floor-industrial": "أرضية الإنتاج — بجزات الصناعى",
+            "floor-industrial": "بجزات الصناعى",
+            "industrial-floor": "بجزات الصناعى — أرضية الإنتاج",
+            "industrial-store": "بجزات الصناعى — رصيد المخزن",
             "store-bags": "المخزن — بجزات حسب التصنيف",
             "store-sacks": "المخزن — شكاير حسب الباتش",
-            "balances": "أرصدة المخزن",
-            "entries": "اللي دخل المخزن",
-            "exits": "اللي خرج من المخزن",
             "local": "تحميلات المحلى",
         }
         for key, title in titles.items():
@@ -90,10 +89,31 @@ class StockPageTests(TestCase):
         self.assertTrue(kansa["kansa_rows"])
         labels = [label for label, _value in kansa["summary"]]
         self.assertEqual(labels, ["إنتاج الكنسة", "دخل التدوير", "صرف لمصنع الحمض", "المتاح على الأرضية"])
-        industrial = self._client().get("/stock/floor-industrial/").context
-        self.assertEqual(len(industrial["conversion_rows"]), ChurchIndustrialConversion.objects.count())
-        self.assertTrue(industrial["conversion_rows"])
-        self.assertIn("إنتاج الصناعى", [label for label, _value in industrial["summary"]])
+        floor = self._client().get("/stock/industrial-floor/").context
+        self.assertEqual(len(floor["conversion_rows"]), ChurchIndustrialConversion.objects.count())
+        self.assertTrue(floor["conversion_rows"])
+        self.assertIn("إنتاج الصناعى", [label for label, _value in floor["summary"]])
+
+    def test_the_three_removed_boxes_are_off_the_grid(self):
+        html = self._client().get("/entry/warehouse/").content.decode()
+        for key in ("balances", "entries", "exits"):
+            self.assertNotIn(f'href="/stock/{key}/"', html)
+        # صفحاتهم لسه بتفتح لحد ما يتقرر مكان محتوى أرصدة المخزن
+        self.assertEqual(self._client().get("/stock/balances/").status_code, 200)
+
+    def test_industrial_box_is_a_hub_with_floor_and_warehouse_inside(self):
+        hub = self._client().get("/stock/floor-industrial/").context
+        self.assertEqual(hub["title"], "بجزات الصناعى")
+        self.assertEqual([tile["key"] for tile in hub["hub_tiles"]], ["industrial-floor", "industrial-store"])
+        html = self._client().get("/stock/floor-industrial/").content.decode()
+        self.assertIn('href="/stock/industrial-floor/"', html)
+        self.assertIn('href="/stock/industrial-store/"', html)
+        floor = self._client().get("/stock/industrial-floor/").context
+        store = self._client().get("/stock/industrial-store/").context
+        self.assertEqual(floor["title"], "بجزات الصناعى — أرضية الإنتاج")
+        self.assertEqual(store["title"], "بجزات الصناعى — رصيد المخزن")
+        self.assertTrue(floor["conversion_rows"])
+        self.assertTrue(store["issue_rows"])
 
     def test_unknown_section_is_404(self):
         self.assertEqual(self._client().get("/stock/nope/").status_code, 404)

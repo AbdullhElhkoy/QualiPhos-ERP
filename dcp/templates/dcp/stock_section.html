@@ -99,16 +99,28 @@
 </section>
 
 {% elif kind == 'industrial' %}
+<div class="cb-choices">
+  {% for tile in hub_tiles %}
+  <a class="dcp-card-tile cb-choice" href="{% url 'portal:stock_section' tile.key %}">
+    <span class="dcp-card-tile__title">{{ tile.title }}</span>
+    <span class="dcp-card-tile__hint">{{ tile.hint }}</span>
+    <span class="dcp-card-tile__count">{{ tile.count }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+{% elif section == 'industrial-floor' or section == 'industrial-store' %}
 <section class="dcp-card cb-bal">
-  <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "رصيد الصناعى" %}</h2></div></div>
+  <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "الرصيد" %}</h2></div></div>
   <div class="cb-avail">
     {% for label, value in summary %}
     <span class="cb-avail__item">{{ label }} <b>{{ value }}</b></span>
     {% endfor %}
   </div>
-  <p class="pk-hint">{% translate "رصيد الصناعى = الصناعى الناتج من التدوير ناقص اللي اتسلّم للمخزن وناقص اللي اتصرف لمصنع حمض الفسفوريك." %}</p>
+  <p class="pk-hint">{% if section == 'industrial-floor' %}{% translate "المتاح على الأرضية = الصناعى الناتج من التدوير ناقص اللي اتسلّم للمخزن وناقص اللي اتصرف لمصنع حمض الفسفوريك." %}{% else %}{% translate "الرصيد في المخزن = الصناعى المسلَّم للمخزن ناقص اللي اتصرف منه لمصنع حمض الفسفوريك." %}{% endif %}</p>
 </section>
 
+{% if section == 'industrial-floor' %}
 <section class="dcp-card cb-bal">
   <div class="dcp-card__head">
     <div><h2 class="dcp-card__title">{% translate "تدوير الكنسة لصناعى" %}</h2></div>
@@ -139,7 +151,7 @@
   <p class="dcp-empty">{% translate "مفيش تدوير متسجل." %}</p>
   {% endif %}
 </section>
-
+{% else %}
 <section class="dcp-card cb-bal">
   <div class="dcp-card__head">
     <div><h2 class="dcp-card__title">{% translate "تسليم الصناعى للمخزن" %}</h2></div>
@@ -169,6 +181,7 @@
   <p class="dcp-empty">{% translate "مفيش تسليم صناعى متسجل." %}</p>
   {% endif %}
 </section>
+{% endif %}
 
 {% elif kind == 'sacks' %}
 <section class="dcp-card cb-bal">
