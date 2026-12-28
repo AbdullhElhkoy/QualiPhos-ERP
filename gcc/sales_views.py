@@ -55,17 +55,17 @@ INSTALMENT_FIELDS = [
 BLANK_ROWS = 3
 
 
-def _can_write(user):
-    """الإخطارات: صلاحية «إدخال وتعديل الإخطارات» أو الإدارة."""
-    return bool(
-        getattr(user, "is_authenticated", False)
-        and (user.is_superuser or getattr(user, "can_manage", False)
-             or getattr(user, "can_enter_notices", False))
-    )
+def _can_write(user, plant=None):
+    """إخطارات المصنع: صلاحية الشاشة من جدول الصلاحيات."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if plant is None:
+        return bool(user.is_superuser or user.can_manage or user.can_enter_notices)
+    return user.can(f"gcc.{plant.code.upper()}.sales", "edit")
 
 
 def _guard(request):
-    if _can_write(request.user):
+    if _can_write(request.user, getattr(request, "gcc_plant", None)):
         return None
     messages.error(request, _t("إخطارات المبيعات محتاجة صلاحية «إدخال وتعديل الإخطارات»."))
     return redirect("gcc:home", plant_code=request.gcc_plant.code)

@@ -43,6 +43,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "gcc.middleware.PlantMiddleware",
+    "accounts.permissions.PermissionMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

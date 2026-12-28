@@ -10,13 +10,13 @@ def ui_language(request):
     is_head = bool(
         user is not None
         and user.is_authenticated
-        and getattr(user, "can_manage", False)
+        and user.can("set.spec", "edit")
     )
     # إدارة المستخدمين: الأدمن بس. القيمة بتتحسب هنا عشان القايمة تخفيها عن الكل غيره.
     can_users = bool(
         user is not None
         and user.is_authenticated
-        and getattr(user, "can_manage_users", False)
+        and user.can("admin.users", "view")
     )
     return {
         "ui_lang": lang,

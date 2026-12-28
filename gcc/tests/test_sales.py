@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
+from accounts.permissions import grant_defaults
 from gcc import models
 
 
@@ -147,6 +148,7 @@ class SalesNoticeTests(TestCase):
 
     def test_write_needs_the_notice_permission(self):
         plain = User.objects.create_user(username="gcc-plain", password="Passw0rd!2026")
+        grant_defaults(plain)
         self.client.force_login(plain)
         response = self.client.get(self.url("sales_new", "export"))
         self.assertEqual(response.status_code, 302)

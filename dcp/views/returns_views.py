@@ -522,7 +522,7 @@ def _customer_return_perm(request, record):
     user = request.user
     if not getattr(user, "is_authenticated", False):
         return False, _t("لازم تسجل دخول الأول.")
-    if getattr(user, "is_superuser", False) or getattr(user, "role", "") in CUSTOMER_RETURN_EDIT_ROLES:
+    if user.can("ret.customers", "edit"):
         return True, ""
     if CUSTOMER_RETURN_ANYONE_IN_SHIFT and record.report_id:
         return rotation.can_edit(user, record.report)

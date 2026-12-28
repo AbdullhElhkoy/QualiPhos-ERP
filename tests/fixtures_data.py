@@ -405,6 +405,12 @@ def build_fixtures():
     ChatMessage.objects.create(room=dm, author=admin, text="كلمني", created_at=timezone.now() - timedelta(minutes=20))
     ChatRead.objects.create(room=general, user=admin, last_read_at=timezone.now() - timedelta(hours=3))
 
+    # كل حساب بياخد صلاحياته من دوره ومصانعه، زي ما كان بيدخل النهاردة.
+    from accounts.permissions import grant_defaults
+
+    for user in User.objects.all():
+        grant_defaults(user)
+
     return {
         "users": {
             "admin": admin, "manager": manager, "dept_head": dept_head,

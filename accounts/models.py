@@ -56,6 +56,14 @@ class User(AbstractUser):
     def can_enter_notices_perm(self):
         return bool(self.is_superuser or self.can_enter_notices)
 
+    def can(self, section, action="view"):
+        """هل الحساب ده يقدر يعمل العملية دي على الشاشة دي؟"""
+        if not self.is_active:
+            return False
+        if self.is_superuser:
+            return True
+        return self.perms.filter(section=section, **{f"can_{action}": True}).exists()
+
     @property
     def can_manage(self):
         return bool(
@@ -66,3 +74,21 @@ class User(AbstractUser):
     def can_manage_users(self):
         """إدارة المستخدمين للأدمن بس — مش للمدير ولا رئيس القسم."""
         return bool(self.is_superuser or self.is_active and self.role == self.ROLE_ADMIN)
+
+
+class Permission(models.Model):
+    """صلاحية حساب على شاشة: قراءة / إضافة / تعديل."""
+
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="perms")
+    section = models.CharField("الشاشة", max_length=60)
+    can_view = models.BooleanField("قراءة", default=False)
+    can_add = models.BooleanField("إضافة", default=False)
+    can_edit = models.BooleanField("تعديل", default=False)
+
+    class Meta:
+        unique_together = ("user", "section")
+        verbose_name = "صلاحية"
+        verbose_name_plural = "الصلاحيات"
+
+    def __str__(self):
+        return f"{self.user} — {self.section}"

@@ -7,6 +7,7 @@ and raised ``ValueError: Table must have at least a row and column`` (HTTP 500).
 from django.test import TestCase
 
 from accounts.models import User
+from accounts.permissions import grant_defaults
 
 
 class LoadingRecordsPdfTests(TestCase):
@@ -14,6 +15,7 @@ class LoadingRecordsPdfTests(TestCase):
         self.user = User.objects.create_user(
             username="pdf_check", password="Passw0rd!2026", role=User.ROLE_MANAGER
         )
+        grant_defaults(self.user)
         self.client.force_login(self.user)
 
     def test_loading_records_pdf_renders(self):

@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
+from accounts.permissions import ensure_auto_sections, form_groups, granted_set, save_perms
 
 
 def _has_manager():
@@ -76,7 +77,7 @@ def setup(request):
 
 @login_required(login_url="dcp:login")
 def users(request):
-    if not request.user.can_manage_users:
+    if not request.user.can("admin.users", "view"):
         raise Http404("لا يوجد شيء هنا.")
 
     rows = User.objects.order_by("-is_active", "first_name", "username")
@@ -86,7 +87,7 @@ def users(request):
 @login_required(login_url="dcp:login")
 def user_new(request):
     """صفحة مستقلة لحساب جديد."""
-    if not request.user.can_manage_users:
+    if not request.user.can("admin.users", "edit"):
         raise Http404("لا يوجد شيء هنا.")
 
     form = {
@@ -128,20 +129,24 @@ def user_new(request):
             for item in problems:
                 messages.error(request, item)
         else:
-            User.objects.create_user(
+            created = User.objects.create_user(
                 username=form["username"], password=password,
                 first_name=form["full_name"], role=form["role"],
                 shift_group=form["shift_group"],
                 can_enter_notices=form["can_enter_notices"],
             )
+            save_perms(request, created)
             messages.success(request, f"الحساب {form['full_name']} اتضاف.")
             return redirect("accounts:users")
 
+    ensure_auto_sections()
     return render(request, "accounts/user_form.html", {
         "mode": "new",
         "form": form,
         "roles": User.ROLE_CHOICES,
         "shift_groups": User.SHIFT_GROUP_CHOICES,
+        "groups": form_groups(),
+        "granted": granted_set(None),
     })
 
 
@@ -149,7 +154,7 @@ def user_new(request):
 def edit_user(request, user_id):
     """صفحة مستقلة لكل حساب: الاسم واسم المستخدم والدور والوردية والصلاحيات
     وكلمة السر والحالة."""
-    if not request.user.can_manage_users:
+    if not request.user.can("admin.users", "edit"):
         raise Http404("لا يوجد شيء هنا.")
 
     target = get_object_or_404(User, pk=user_id)
@@ -211,24 +216,28 @@ def edit_user(request, user_id):
                 target.set_password(password)
                 changed.append("password")
             target.save(update_fields=changed)
+            save_perms(request, target)
             if password and target.pk == request.user.pk:
                 update_session_auth_hash(request, target)
             messages.success(request, f"بيانات {form['full_name']} اتحدثت.")
             return redirect("accounts:users")
 
+    ensure_auto_sections()
     return render(request, "accounts/user_form.html", {
         "mode": "edit",
         "target": target,
         "form": form,
         "roles": User.ROLE_CHOICES,
         "shift_groups": User.SHIFT_GROUP_CHOICES,
+        "groups": form_groups(),
+        "granted": granted_set(target),
     })
 
 
 @login_required(login_url="dcp:login")
 @require_POST
 def set_password(request, user_id):
-    if not request.user.can_manage_users:
+    if not request.user.can("admin.users", "edit"):
         raise Http404("لا يوجد شيء هنا.")
 
     target = get_object_or_404(User, pk=user_id)
@@ -249,7 +258,7 @@ def set_password(request, user_id):
 @login_required(login_url="dcp:login")
 @require_POST
 def toggle_user(request, user_id):
-    if not request.user.can_manage_users:
+    if not request.user.can("admin.users", "edit"):
         raise Http404("لا يوجد شيء هنا.")
 
     target = get_object_or_404(User, pk=user_id)

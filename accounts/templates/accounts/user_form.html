@@ -2,11 +2,29 @@
 {% load i18n %}
 {% block title %}{% if mode == "new" %}{% translate "حساب جديد" %}{% else %}{% translate "تعديل حساب" %}{% endif %}{% endblock %}
 {% block content %}
+<script>
+document.addEventListener("change", function (event) {
+  if (!event.target.classList.contains("all")) return;
+  var group = event.target.closest(".perm-group");
+  if (!group) return;
+  group.querySelectorAll('input[name="perm"]').forEach(function (box) {
+    box.checked = event.target.checked;
+  });
+});
+</script>
 <style>
   .um-checks { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 24px; }
   .um-checks label { display: flex; gap: 8px; align-items: center; font-weight: 700; }
   .um-checks input { inline-size: 18px; block-size: 18px; }
   .um-wide { grid-column: 1 / -1; }
+  .perm-group { border: 1px solid var(--line, #d5d9e2); border-radius: 10px; padding: 8px 12px; margin-block: 8px; }
+  .perm-group > summary { font-weight: 800; cursor: pointer; padding-block: 4px; }
+  .perm-all { display: flex; gap: 8px; align-items: center; font-weight: 700; padding-block: 4px; }
+  .perm-table { inline-size: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .perm-table th, .perm-table td { border-block-end: 1px solid var(--line, #e6e8ee); padding: 4px 6px; text-align: start; }
+  .perm-table th { font-size: 12.5px; color: var(--muted, #667); }
+  .perm-table td:nth-child(n+2), .perm-table th:nth-child(n+2) { inline-size: 74px; text-align: center; }
+  .perm-table input { inline-size: 17px; block-size: 17px; }
 </style>
 
 <div class="dcp-head">
@@ -72,6 +90,34 @@
         </label>
         {% endif %}
       </div>
+    </div>
+    <div class="dcp-field um-wide">
+      <h2 class="dcp-h2">{% translate "الصلاحيات" %}</h2>
+      <p class="dcp-sub">{% translate "قراءة / إضافة / تعديل لكل شاشة. الشاشات اللي مش متسجلة بتبان هنا تلقائي." %}</p>
+      {% for title, items in groups %}
+      <details class="perm-group" open>
+        <summary>{{ title }}</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> {% translate "تحديد الكل" %}</label>
+        <table class="perm-table">
+          <tr>
+            <th>{% translate "الشاشة" %}</th>
+            <th>{% translate "قراءة" %}</th>
+            <th>{% translate "إضافة" %}</th>
+            <th>{% translate "تعديل" %}</th>
+          </tr>
+          {% for key, label, acts in items %}
+          {% with v=key|add:":view" a=key|add:":add" e=key|add:":edit" %}
+          <tr>
+            <td>{{ label }}</td>
+            <td><input type="checkbox" name="perm" value="{{ v }}"{% if v in granted %} checked{% endif %}></td>
+            <td>{% if "a" in acts %}<input type="checkbox" name="perm" value="{{ a }}"{% if a in granted %} checked{% endif %}>{% else %}—{% endif %}</td>
+            <td>{% if "e" in acts %}<input type="checkbox" name="perm" value="{{ e }}"{% if e in granted %} checked{% endif %}>{% else %}—{% endif %}</td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </table>
+      </details>
+      {% endfor %}
     </div>
     <div class="dcp-actions">
       <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "حفظ" %}</button>

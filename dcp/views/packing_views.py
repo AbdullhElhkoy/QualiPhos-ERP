@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp import exports
 from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesNotification, trim_decimal
-from .common_views import can_manage, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
+from .common_views import _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
 from .production_views import ALL_BAGS_PER_PAGE
 from .spec_views import spec
 from .delivery_views import _bag_for_edit, _lock_delivery_tons
@@ -607,7 +607,7 @@ def packing_sacks_data(request):
         "batches_local": _batch_codes("local"),
         "batches_export": _batch_codes("export"),
         "edit_note": _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس، ولمدة 3 أيام من تاريخ الإنتاج.")
-        if can_manage(request.user)
+        if request.user.can("set.lists", "edit")
         else _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس."),
         "edit_days": SACKS_DATA_EDIT_DAYS,
     })
@@ -633,7 +633,7 @@ def _sacks_data_permission(user, report):
 
     اليوم الأول هو يوم الإنتاج نفسه، فالمدة = يوم الإنتاج + اليومين اللي بعده.
     """
-    if not can_manage(user):
+    if not user.can("set.lists", "edit"):
         return False, "التعديل في بيانات الشكاير لرئيس القسم أو المدير بس"
     if report is None or report.date is None:
         return False, "الطن ملوش تاريخ إنتاج"
@@ -745,7 +745,7 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
 @login_required(login_url="dcp:login")
 def lists_view(request):
     """قوايم التحميل: العملاء والدول — رئيس القسم أو المدير."""
-    if not can_manage(request.user):
+    if not request.user.can("set.lists", "edit"):
         messages.error(request, _t("قوايم التحميل لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 
@@ -898,7 +898,7 @@ def _batch_boxes():
 @login_required(login_url="dcp:login")
 def packing_batches(request):
     """باتشات الشكائر: صفحة فيها خانتين — محلي وتصدير — وكل واحدة بتفتح صفحتها."""
-    if not can_manage(request.user):
+    if not request.user.can("set.lists", "edit"):
         messages.error(request, _t("باتشات الشكائر لرئيس القسم أو المدير."))
         return redirect("dcp:home")
     local_rows = _batch_rows(PackingBatch.BATCH_KIND_LOCAL)
@@ -913,7 +913,7 @@ def packing_batches(request):
 @login_required(login_url="dcp:login")
 def packing_batches_export(request):
     """خانة التصدير: باتشات بتتقرا من إخطارات التصدير — عرض بس، مفيش كتابة."""
-    if not can_manage(request.user):
+    if not request.user.can("set.lists", "edit"):
         messages.error(request, _t("باتشات الشكائر لرئيس القسم أو المدير."))
         return redirect("dcp:home")
     return render(request, "dcp/packing_batches_export.html", {
@@ -926,7 +926,7 @@ def packing_batches_export(request):
 def packing_batches_local(request):
     """خانة المحلي: لستة الباتشات اللي شيت التعبئة بيختار منها — إضافة وتعديل."""
 
-    if not can_manage(request.user):
+    if not request.user.can("set.lists", "edit"):
         messages.error(request, _t("باتشات الشكائر لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 
