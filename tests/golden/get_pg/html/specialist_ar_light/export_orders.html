@@ -152,11 +152,11 @@
   .cb-search button:hover { background: var(--primary); color: var(--primary-ink); }
   /* مربعات متابعة طلبيات التصدير: كل مربع حالة بعدد الطلبيات وإجمالي الأطنان */
   .cb-states { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-block: 4px 14px; }
-  .cb-state { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; min-block-size: 86px; }
-  .cb-state:hover { border-color: var(--primary-line); }
+  .cb-state { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; min-block-size: 96px; transition: background .12s ease, border-color .12s ease; }
+  .cb-state:hover { border-color: var(--primary-line); background: var(--primary-tint); }
   .cb-state.is-on { border-color: var(--primary-line); background: var(--primary-tint); }
   .cb-state__label { font-size: 12px; font-weight: 800; color: var(--ink-2); line-height: 1.3; }
-  .cb-state__count { font-size: 19px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .cb-state__count { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
   .cb-state__count small { font-size: 11px; font-weight: 700; color: var(--muted); }
   .cb-state__tons { font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
   /* صفحة الحالة: صفحة لوحدها — شريط فيه اسم الحالة وأرقامها ولينك رجوع لكل الطلبيات */
@@ -174,6 +174,17 @@
   .cb-fact__label { font-size: 11px; font-weight: 700; color: var(--muted); }
   .cb-fact__value { font-size: 14px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
   .cb-ordergroup { margin-block-end: 12px; }
+  /* جدول طلبيات الحالة: أربعة أعمدة بتدخل عرض الفون من غير سحب */
+  table.dcp-table.cb-orders { table-layout: fixed; inline-size: 100%; }
+  table.dcp-table.cb-orders th, table.dcp-table.cb-orders td { white-space: normal; line-height: 1.3; }
+  table.dcp-table.cb-orders th.num, table.dcp-table.cb-orders td.num { white-space: nowrap; }
+  table.dcp-table.cb-orders td.num:last-child { font-weight: 800; }
+  table.dcp-table.cb-orders th:nth-child(1) { inline-size: 34px; }
+  table.dcp-table.cb-orders th:nth-child(3) { inline-size: 92px; }
+  table.dcp-table.cb-orders th:nth-child(5) { inline-size: 86px; }
+  @media (max-width: 720px) {
+    table.dcp-table.cb-orders th, table.dcp-table.cb-orders td { padding-inline: 5px; font-size: 12px; }
+  }
   /* جدول البجزات: عشرة أعمدة، بيتزحلق على الموبايل */
   table.dcp-table.cb-bags { min-inline-size: 900px; }
   @media (max-width: 720px) { table.dcp-table.cb-bags { min-inline-size: 820px; } }
@@ -347,7 +358,7 @@
   <div>
     <p class="dcp-eyebrow">مصنع DCP · الوردية الحالية: <b>A</b> — أولى · 08:00–16:00</p>
     <h1 class="dcp-h1">متابعة طلبيات التصدير</h1>
-    <p class="dcp-sub">طلبيات التصدير على حالتها. اضغط أي مربع تشوف طلبياته، أو اكتب رقم الطلبية في مربع البحث.</p>
+    <p class="dcp-sub">ستة مربعات: كل مربع بيفتح صفحة فيها طلبيات الحالة دي، من الأقدم للأحدث.</p>
   </div>
 </div>
 
@@ -361,97 +372,37 @@
     </a>
     
     <a class="cb-state" href="/orders/not_started/">
-      <span class="cb-state__label">لم تبدأ</span>
+      <span class="cb-state__label">طلبيات لم تبدأ</span>
       <span class="cb-state__count">1 <small>طلبية</small></span>
       <span class="cb-state__tons">40 طن</span>
     </a>
     
     <a class="cb-state" href="/orders/preparing/">
-      <span class="cb-state__label">قيد التجهيز</span>
+      <span class="cb-state__label">طلبيات قيد التجهيز</span>
       <span class="cb-state__count">1 <small>طلبية</small></span>
       <span class="cb-state__tons">40 طن</span>
     </a>
     
     <a class="cb-state" href="/orders/ready/">
-      <span class="cb-state__label">جاهزة للتحميل</span>
+      <span class="cb-state__label">طلبيات تم تجهيزها</span>
       <span class="cb-state__count">0 <small>طلبية</small></span>
       <span class="cb-state__tons">0 طن</span>
     </a>
     
     <a class="cb-state" href="/orders/loading/">
-      <span class="cb-state__label">قيد التحميل</span>
+      <span class="cb-state__label">طلبيات قيد التحميل</span>
       <span class="cb-state__count">0 <small>طلبية</small></span>
       <span class="cb-state__tons">0 طن</span>
     </a>
     
     <a class="cb-state" href="/orders/loaded/">
-      <span class="cb-state__label">تم التحميل</span>
+      <span class="cb-state__label">طلبيات تم تحميلها</span>
       <span class="cb-state__count">0 <small>طلبية</small></span>
       <span class="cb-state__tons">0 طن</span>
     </a>
     
   </div>
 </section>
-
-
-
-<section class="dcp-card cb-bal">
-  <div class="dcp-card__head">
-    <div><h2 class="dcp-card__title">الطلبيات</h2></div>
-    <span class="cb-box__count">2 طلبية</span>
-  </div>
-  <form class="cb-search" method="get" action="/orders/" role="search">
-    <input id="order-q" type="search" name="q" value="" placeholder="رقم الإخطار أو اسم العميل أو الباتش">
-    <button type="submit">بحث</button>
-  </form>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table cb-grid">
-      <thead><tr>
-        <th>اسم الطلبية</th>
-        <th>الباتش</th>
-        <th class="num">الكمية الكلية</th>
-        <th class="num">ما تم تجهيزه</th>
-        <th class="num">المتبقي من التجهيز</th>
-        <th class="num">ما تم تحميله</th>
-        <th class="num">المتبقي من التحميل</th>
-      </tr></thead>
-      <tbody>
-        
-        <tr>
-          <td><a class="cb-row-link" href="/orders/order/1/">اخطار تصدير 1 — شركة أكمي</a><span class="cb-src">PI G115</span></td>
-          <td>OV W 1126</td>
-          <td class="num">40</td>
-          <td class="num">2</td>
-          <td class="num">38</td>
-          <td class="num">0</td>
-          <td class="num">40</td>
-        </tr>
-        
-        <tr>
-          <td><a class="cb-row-link" href="/orders/order/2/">اخطار تصدير 1 — شركة أكمي</a><span class="cb-src">PI G116</span></td>
-          <td>OV W 1126</td>
-          <td class="num">40</td>
-          <td class="num">0</td>
-          <td class="num">40</td>
-          <td class="num">0</td>
-          <td class="num">40</td>
-        </tr>
-        
-      </tbody>
-    </table>
-  </div>
-  <div class="cb-export">
-    <a href="/stock/export/orders/xlsx/">إكسيل</a>
-    <a href="/stock/export/orders/pdf/">PDF</a>
-  </div>
-  <p class="pk-hint" style="margin-block-start:10px;">
-    الكميات بالطن. المتجهّز من أوزان البجزات المتجهزة على الدفعة، والمحمّل من نفس البجزات لو اتحمّلت — التحميل مش مربوط بالإخطار، فالربط من البجزة نفسها.
-  </p>
-  
-</section>
-
-
 
 
 
