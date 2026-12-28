@@ -172,9 +172,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 35197,
+  "length": 39250,
   "location": "",
-  "sha256": "a2eb06d5b1494940c49cc4ff52641290735b9e23cc46674a2660aae436a4d850",
+  "sha256": "4e71a3e4a830fd43c87d77aa86fd3b78f57fd09f6ccd66a3992f2367ee291297",
   "status": 200
  },
  "church_industrial_conversion": {
@@ -182,9 +182,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26644,
+  "length": 30697,
   "location": "",
-  "sha256": "1303bdd14000aba9a0200b59204ac94b41d2e6e4a516327eabe4f5f5e6608b4c",
+  "sha256": "72c2a36bdaceff13e6eb75c8f4ba23e4be2a7b2eb2188e3be676869b61d5355b",
   "status": 200
  },
  "church_industrial_issue": {
@@ -192,9 +192,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26184,
+  "length": 30237,
   "location": "",
-  "sha256": "05a618e7998278db3a4f3cbea985a4cda16318992dabd8f984a402fc90a9a097",
+  "sha256": "adde86cf40956791571d747aca312019fd2d7cd2c257381473146ff78758ea22",
   "status": 200
  },
  "church_production": {
@@ -202,9 +202,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26636,
+  "length": 30689,
   "location": "",
-  "sha256": "03383f6c0c578635d9eda4e5f7123b1f5dcab41b44b68ce25cebea20effe0a80",
+  "sha256": "7452beebbe65c06e628ee62635a008b8486d4fe7db35f044efbf9af25b29d2d2",
   "status": 200
  },
  "church_production_new": {
@@ -212,9 +212,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 26030,
+  "length": 30083,
   "location": "",
-  "sha256": "c3a9a784ef38c7680b0b79a6237f7de580ace43976e0c66dda0426a73b90aca2",
+  "sha256": "7bcca0d0e702f83d34ccb4144c6a96a6f6ec68f1f036b3e04f8905387dd60222",
   "status": 200
  },
  "church_waste_production": {
@@ -222,9 +222,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 22982,
+  "length": 27035,
   "location": "",
-  "sha256": "6bc065147841a53e9ad1440809ab49ce268c12231836dbab98ba0acf01fef0e3",
+  "sha256": "3b07b9f32189cad5fd205b18fe3cee9fac5a1498eae0ad3872631436149e2800",
   "status": 200
  },
  "church_waste_store": {
@@ -232,9 +232,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 22962,
+  "length": 27015,
   "location": "",
-  "sha256": "88d5d9a0bf018247e5d9a7f4e01a819bec5718165450ec42f77523db3f707515",
+  "sha256": "3efbcdcd8331a406a1617407e45007310113b2bca4fde8d4c746b0706aac6288",
   "status": 200
  },
  "classify_pdf": {
@@ -416,7 +416,7 @@
   ],
   "length": 18128,
   "location": "",
-  "sha256": "64091f781ee369c5c7df64ed90d6d07906c7e52620cfa550ae50e00ee8313c01",
+  "sha256": "3be26895b084af2200e99908c1a3566f55ba6ed10779132c527ae907af62a424",
   "status": 200
  },
  "entry_production": {
@@ -455,6 +455,16 @@
   "length": 47912,
   "location": "",
   "sha256": "ef2d4bf763501f7a12fecfc847104c4246b8b7decbdcea6f44f24dcc7a4be6b9",
+  "status": 200
+ },
+ "export_orders": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 30875,
+  "location": "",
+  "sha256": "5cf1dd8ff1c0e18e85fa5f2522050f8abb8ba1e302b9ac6c77d0207064bf0e8f",
   "status": 200
  },
  "limits": {
@@ -748,7 +758,7 @@
   ],
   "length": 18128,
   "location": "",
-  "sha256": "64091f781ee369c5c7df64ed90d6d07906c7e52620cfa550ae50e00ee8313c01",
+  "sha256": "3be26895b084af2200e99908c1a3566f55ba6ed10779132c527ae907af62a424",
   "status": 200
  },
  "preparation_bags_export": {
@@ -1459,14 +1469,42 @@
   "sha256": null,
   "status": 200
  },
+ "stock_detail": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 28137,
+  "location": "",
+  "sha256": "216b56ea9bedeece8538166bfac5a660b049442337b4a2c0f717d9f28b778d55",
+  "status": 200
+ },
+ "stock_export": {
+  "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cookies": [],
+  "length": 5671,
+  "location": "",
+  "sha256": null,
+  "status": 200
+ },
+ "stock_section": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 29585,
+  "location": "",
+  "sha256": "c03f3e28932dafd8f63c9c12bcc84b314904091d9137c0f6d3041515e5ab3b80",
+  "status": 200
+ },
  "store_warehouse": {
   "content_type": "text/html",
   "cookies": [
    "csrftoken"
   ],
-  "length": 27507,
+  "length": 29955,
   "location": "",
-  "sha256": "974686e3ca84b8cce0213022fced1d984c4833931ba3147d4c48c76193a2f2a3",
+  "sha256": "a4623f755f4f5263840736b058d86ae2cfdb1edf483e01286f3e9c1384681d62",
   "status": 200
  },
  "theme": {

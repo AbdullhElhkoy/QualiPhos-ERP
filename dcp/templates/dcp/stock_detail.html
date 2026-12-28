@@ -1,0 +1,41 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block extrahead %}{% include "dcp/_church_style.html" %}{% endblock %}
+{% block content %}
+
+<a class="cb-back" href="{% url 'dcp:store_warehouse' %}">← {% translate "الأرصدة والمخزون" %}</a>
+
+<div class="dcp-head">
+  <div>
+    <h1 class="dcp-h1">{{ title }}</h1>
+    <p class="dcp-sub">{% translate "الأرقام المتاحة دلوقتي — للعرض بس." %}</p>
+  </div>
+</div>
+
+<section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">{{ title }}</h2></div>
+    <span class="cb-box__count">{{ rows_count }} {% translate "سطر" %}</span>
+  </div>
+  {% if rows %}
+  <div class="dcp-table-wrap">
+    <table class="dcp-table">
+      <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cb-export">
+    <a href="{% url 'portal:stock_export' section 'xlsx' %}?key={{ key|urlencode }}">{% translate "إكسيل" %}</a>
+    <a href="{% url 'portal:stock_export' section 'pdf' %}?key={{ key|urlencode }}">PDF</a>
+  </div>
+  {% else %}
+  <p class="dcp-empty">{% translate "مفيش أرقام متاحة في القسم ده." %}</p>
+  {% endif %}
+</section>
+
+{% endblock %}

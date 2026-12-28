@@ -124,6 +124,42 @@
   .cb-bal table.dcp-table { table-layout: fixed; inline-size: 100%; }
   .cb-bal table.dcp-table th, .cb-bal table.dcp-table td { white-space: normal; line-height: 1.4; }
   .cb-bal table.dcp-table td.num, .cb-bal table.dcp-table th.num { white-space: nowrap; }
+  /* مربعات متابعة طلبيات التصدير: كل مربع حالة بعدد الطلبيات وإجمالي الأطنان */
+  .cb-states { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-block: 4px 14px; }
+  .cb-state { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; min-block-size: 86px; }
+  .cb-state:hover { border-color: var(--primary-line); }
+  .cb-state.is-on { border-color: var(--primary-line); background: var(--primary-tint); }
+  .cb-state__label { font-size: 12px; font-weight: 800; color: var(--ink-2); line-height: 1.3; }
+  .cb-state__count { font-size: 19px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .cb-state__count small { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .cb-state__tons { font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cb-state--search { gap: 6px; justify-content: flex-start; }
+  .cb-state--search input[type="search"] { inline-size: 100%; min-inline-size: 0; font: inherit; font-size: 12.5px; padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); }
+  .cb-state__go { font: inherit; font-size: 12.5px; font-weight: 800; padding: 5px 10px; border: 1px solid var(--primary-line); border-radius: var(--r-sm); background: var(--primary-tint); color: var(--ink); cursor: pointer; }
+  .cb-state__go:hover { background: var(--primary); color: var(--primary-ink); }
+  @media (max-width: 1100px) { .cb-states { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .cb-states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .cb-state { min-block-size: 0; padding: 8px 10px; } }
+  /* تفصيل الطلبية: دفعة فوقها أرقامها، وتحتها جدول تجهيز وجدول تحميل */
+  .cb-order { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px; margin-block-end: 12px; }
+  .cb-order:last-of-type { margin-block-end: 6px; }
+  .cb-order__head { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.5; }
+  .cb-order__head b { color: var(--ink); }
+  .cb-order__nums { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .cb-order__nums b { color: var(--ink-2); }
+  .cb-order .cb-boxes { grid-template-columns: minmax(0, 1fr); margin-block-start: 0; }
+  /* تحميلات المحلى: عمود العميل ياخد الباقي */
+  .cb-local table.dcp-table { table-layout: auto; inline-size: 100%; }
+  /* بطاقات التصنيفات: كل تصنيف بطاقة بعدده، والضغط يفتح جدول أرقامه */
+  .cb-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-block-start: 4px; }
+  .cb-class { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; }
+  .cb-class:hover { border-color: var(--primary-line); background: var(--primary-tint); }
+  .cb-class__label { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+  .cb-class__count { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cb-export { display: flex; gap: 8px; margin-block-start: 8px; }
+  .cb-export a { font-size: 12px; font-weight: 800; padding: 4px 10px; border: 1px solid var(--primary-line); border-radius: var(--r-sm); background: var(--primary-tint); color: var(--ink); text-decoration: none; }
+  .cb-export a:hover { background: var(--primary); color: var(--primary-ink); }
+  .cb-row-link { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .cb-row-link:hover { text-decoration: underline; }
 </style>
 
 </head>
@@ -261,145 +297,60 @@
   <div>
     <p class="dcp-eyebrow">مصنع DCP · الوردية الحالية: <b>A</b> — أولى · 08:00–16:00</p>
     <h1 class="dcp-h1">الأرصدة والمخزون</h1>
-    <p class="dcp-sub">أرصدة المخزن وسجل اللي دخل واللي خرج — للعرض.</p>
+    <p class="dcp-sub">كل قسم في مربع، واضغط على المربع تشوف اللي يخصه — للعرض بس.</p>
   </div>
 </div>
 
-<section class="dcp-card cb-bal cb-wh-bal">
-  <div class="dcp-card__head"><div><h2 class="dcp-card__title">أرصدة المخزن</h2></div></div>
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <colgroup><col><col class="c-num"><col class="c-num"><col class="c-num"></colgroup>
-      <thead><tr>
-        <th>النوع</th>
-        <th class="num">داخل</th>
-        <th class="num">خارج</th>
-        <th class="num">الرصيد</th>
-      </tr></thead>
-      <tbody>
-        
-        <tr>
-          <td>بجزات الكنسة<span class="cb-src">مفيش تسجيل لدخول بجزات كنسة المخزن</span></td>
-          <td class="num">0</td>
-          <td class="num">0</td>
-          <td class="num"><b>0</b></td>
-        </tr>
-        
-        <tr>
-          <td>بجزات الصناعى<span class="cb-src">تسليم البجزات الصناعى للمخزن (موديول البجزات)</span></td>
-          <td class="num">80</td>
-          <td class="num">0</td>
-          <td class="num"><b>80</b></td>
-        </tr>
-        
-        <tr>
-          <td>الشكائر<span class="cb-src">تسليم الشكاير للمخزن (مجموعات الشكاير)</span></td>
-          <td class="num">40</td>
-          <td class="num">0</td>
-          <td class="num"><b>40</b></td>
-        </tr>
-        
-        <tr>
-          <td>بجزات المصنع<span class="cb-src">تسليم البجزات للمخزن</span></td>
-          <td class="num">1</td>
-          <td class="num">0</td>
-          <td class="num"><b>1</b></td>
-        </tr>
-        
-        <tr>
-          <td><b>إجمالي</b></td>
-          <td class="num"><b>121</b></td>
-          <td class="num"><b>0</b></td>
-          <td class="num"><b>121</b></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="pk-hint" style="margin-block-start:10px;">
-    كل رقم مصدره مكتوب تحته. الرصيد بيتحسب من اللي مسلَّم للمخزن ولسه موجود فيه؛ المرتجع بيلغي سطر التسليم نفسه فبيظهر في سجل الخارج ومش بيتخصم من الرصيد تاني.
-  </p>
-</section>
-
-<div class="cb-boxes">
-  <section class="dcp-card cb-box cols-wh">
-    <div class="dcp-card__head">
-      <div><h2 class="dcp-card__title">اللي دخل المخزن</h2></div>
-      <span class="cb-box__count">3 تسجيل</span>
-    </div>
-    
-    <div class="dcp-table-wrap">
-      <table class="dcp-table">
-        <colgroup><col class="c-n"><col class="c-s"><col class="c-q"><col class="c-d"><col class="c-r"></colgroup>
-        <thead><tr>
-          <th>#</th>
-          <th>النوع</th>
-          <th>الكمية</th>
-          <th>التاريخ</th>
-          <th>المرجع</th>
-        </tr></thead>
-        <tbody>
-        
-          <tr>
-            <td class="cb-cell">1</td>
-            <td class="cb-cell wrap">بجزة</td>
-            <td class="cb-cell num">1</td>
-            <td class="cb-cell">25/12/26</td>
-            <td class="cb-cell wrap">تسليم البجزات للمخزن — A 2</td>
-          </tr>
-        
-          <tr>
-            <td class="cb-cell">2</td>
-            <td class="cb-cell wrap">شكاير</td>
-            <td class="cb-cell num">40</td>
-            <td class="cb-cell">25/12/26</td>
-            <td class="cb-cell wrap">تسليم الشكاير للمخزن</td>
-          </tr>
-        
-          <tr>
-            <td class="cb-cell">3</td>
-            <td class="cb-cell wrap">بجزات صناعى</td>
-            <td class="cb-cell num">80</td>
-            <td class="cb-cell">25/12/26</td>
-            <td class="cb-cell wrap">تسليم البجزات الصناعى للمخزن</td>
-          </tr>
-        
-        </tbody>
-      </table>
-    </div>
-    
-  </section>
-
-  <section class="dcp-card cb-box cols-wh">
-    <div class="dcp-card__head">
-      <div><h2 class="dcp-card__title">اللي خرج من المخزن</h2></div>
-      <span class="cb-box__count">1 تسجيل</span>
-    </div>
-    
-    <div class="dcp-table-wrap">
-      <table class="dcp-table">
-        <colgroup><col class="c-n"><col class="c-s"><col class="c-q"><col class="c-d"><col class="c-r"></colgroup>
-        <thead><tr>
-          <th>#</th>
-          <th>النوع</th>
-          <th>الكمية</th>
-          <th>التاريخ</th>
-          <th>المرجع</th>
-        </tr></thead>
-        <tbody>
-        
-          <tr>
-            <td class="cb-cell">1</td>
-            <td class="cb-cell wrap">مرتجع من المخزن — بجزة</td>
-            <td class="cb-cell num">1</td>
-            <td class="cb-cell">25/12/26</td>
-            <td class="cb-cell wrap">طن 2 · C 12</td>
-          </tr>
-        
-        </tbody>
-      </table>
-    </div>
-    
-  </section>
+<div class="cb-choices">
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/floor-bags/">
+    <span class="dcp-card-tile__title">أرضية الإنتاج — بجزات</span>
+    <span class="dcp-card-tile__hint">البجزات اللي اتعملت ولسه ما اتسلّمتش للمخزن، حسب التصنيف.</span>
+    <span class="dcp-card-tile__count">7 بجزة</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/floor-sacks/">
+    <span class="dcp-card-tile__title">أرضية الإنتاج — شكاير</span>
+    <span class="dcp-card-tile__hint">مجموعات الشكاير اللي على الأرضية، حسب الباتش.</span>
+    <span class="dcp-card-tile__count">20 شيكارة</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/floor-kansa/">
+    <span class="dcp-card-tile__title">أرضية الإنتاج — كنسة</span>
+    <span class="dcp-card-tile__hint">بجزات الكنسة اللي اتعملت، واللي دخل تدوير واللي اتصرف لمصنع الحمض.</span>
+    <span class="dcp-card-tile__count">-10 بجزة</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/floor-industrial/">
+    <span class="dcp-card-tile__title">بجزات الصناعى</span>
+    <span class="dcp-card-tile__hint">الصناعى على أرضية الإنتاج وفي المخزن — في صفحة واحدة.</span>
+    <span class="dcp-card-tile__count">15 على الأرضية · 80 في المخزن</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/store-bags/">
+    <span class="dcp-card-tile__title">المخزن — بجزات</span>
+    <span class="dcp-card-tile__hint">البجزات المسلَّمة واللي لسه في المخزن، حسب التصنيف.</span>
+    <span class="dcp-card-tile__count">1 بجزة</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/store-sacks/">
+    <span class="dcp-card-tile__title">المخزن — شكاير</span>
+    <span class="dcp-card-tile__hint">مجموعات الشكاير اللي في المخزن، حسب الباتش.</span>
+    <span class="dcp-card-tile__count">40 شيكارة</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/orders/">
+    <span class="dcp-card-tile__title">متابعة طلبيات التصدير</span>
+    <span class="dcp-card-tile__hint">سبع حالات للطلبيات، والبحث عن طلبية برقمها.</span>
+    <span class="dcp-card-tile__count">2 طلبية</span>
+  </a>
+  
+  <a class="dcp-card-tile cb-choice" href="/stock/local/">
+    <span class="dcp-card-tile__title">تحميلات المحلى</span>
+    <span class="dcp-card-tile__hint">قوائم التحميل المحلي بالعميل والعربية والأوزان.</span>
+    <span class="dcp-card-tile__count">1 قائمة</span>
+  </a>
+  
 </div>
 
 

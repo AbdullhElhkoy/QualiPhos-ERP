@@ -4271,3 +4271,72 @@ msgstr "Local customer notification {a1} — {a2} was deleted."
 
 msgid "الأرصدة والمخزون"
 msgstr "Balances and stock"
+
+msgid "متابعة طلبيات التصدير"
+msgstr "Export Orders Tracking"
+
+msgid "كل الطلبيات"
+msgstr "All Orders"
+
+msgid "لم تبدأ"
+msgstr "Not Started"
+
+msgid "قيد التجهيز"
+msgstr "In Preparation"
+
+msgid "جاهزة للتحميل"
+msgstr "Ready to Load"
+
+msgid "قيد التحميل"
+msgstr "Loading"
+
+msgid "تم التحميل"
+msgstr "Loaded"
+
+msgid "بحث عن طلبية"
+msgstr "Find Order"
+
+msgid "طلبية"
+msgstr "Order"
+
+msgid "رقم الإخطار أو اسم العميل أو الباتش"
+msgstr "Notification number, client name or batch"
+
+msgid "مفيش طلبيات مطابقة للبحث."
+msgstr "No orders match the search."
+
+msgid "مفيش طلبيات في الحالة دي."
+msgstr "No orders in this state."
+
+msgid "تحميلات المحلى"
+msgstr "Local Loadings"
+
+msgid "قائمة"
+msgstr "List"
+
+msgid "العربية"
+msgstr "Vehicle"
+
+msgid "تفصيل الطلبية"
+msgstr "Order detail"
+
+msgid "مفيش قوائم تحميل محلي متسجلة."
+msgstr "No local loading lists recorded."
+
+msgid "مفيش بجزات اتجهزت على الدفعة دي."
+msgstr "No bags prepared for this batch."
+
+msgid "مفيش بجزات اتحمّلت من الدفعة دي."
+msgstr "No bags loaded from this batch."
+
+msgid "قوائم التحميل المحلي: العميل والعربية والأوزان. أرقام البجزات مش متسجلة على القائمة، فمش بتتعرض هنا."
+msgstr "Local loading lists: client, vehicle and weights. Bag numbers are not recorded on the list, so they are not shown here."
+
+msgid "الأسماء دي حسابات المستخدمين اللي سجّلوا الحركة — مفيش رقم تليفون متسجل على التجهيز ولا على التحميل."
+msgstr "These names are the user accounts that recorded the movement — no phone number is recorded on preparation or loading."
+
+msgid "اكتب رقم الطلبية"
+msgstr "Type the order number"
+
+msgid "إكسيل"
+msgstr "Excel"
