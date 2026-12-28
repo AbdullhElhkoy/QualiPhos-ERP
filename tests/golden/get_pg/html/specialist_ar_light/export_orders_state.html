@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>متابعة طلبيات التصدير — قيد التجهيز · QualiPhos ERP</title>
+<title>متابعة طلبيات التصدير — طلبيات قيد التجهيز · QualiPhos ERP</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
 <link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
 <link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228c">
@@ -346,8 +346,8 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">طلبيات التصدير · مصنع DCP · الوردية الحالية: <b>A</b> — أولى</p>
-    <h1 class="dcp-h1">قيد التجهيز</h1>
-    <p class="dcp-sub">الطلبيات اللي في الحالة دي بس. ترجع لكل الطلبيات من صفحة متابعة طلبيات التصدير.</p>
+    <h1 class="dcp-h1">طلبيات قيد التجهيز</h1>
+    <p class="dcp-sub">الطلبيات اللي في الحالة دي، من الأقدم للأحدث. اضغط رقم الإخطار تفتح صفحة الطلبية.</p>
   </div>
 </div>
 
@@ -358,8 +358,6 @@
   </span>
   <a class="cb-statepage__link" href="/orders/">شوف كل الطلبيات ←</a>
 </section>
-
-
 
 <section class="dcp-card cb-bal">
   <div class="dcp-card__head">
@@ -374,23 +372,19 @@
   <div class="dcp-table-wrap">
     <table class="dcp-table cb-grid">
       <thead><tr>
-        <th>اسم الطلبية</th>
+        <th class="num">#</th>
+        <th>رقم الإخطار</th>
+        <th>PI Number</th>
         <th>الباتش</th>
-        <th class="num">الكمية الكلية</th>
-        <th class="num">ما تم تجهيزه</th>
-        <th class="num">المتبقي من التجهيز</th>
-        <th class="num">ما تم تحميله</th>
-        <th class="num">المتبقي من التحميل</th>
+        <th class="num">الكمية</th>
       </tr></thead>
       <tbody>
         
         <tr>
-          <td><a class="cb-row-link" href="/orders/order/1/">اخطار تصدير 1 — شركة أكمي</a><span class="cb-src">PI G115</span></td>
+          <td class="num">1</td>
+          <td><a class="cb-row-link" href="/orders/order/1/">1</a></td>
+          <td>G115</td>
           <td>OV W 1126</td>
-          <td class="num">40</td>
-          <td class="num">2</td>
-          <td class="num">38</td>
-          <td class="num">0</td>
           <td class="num">40</td>
         </tr>
         
@@ -402,12 +396,10 @@
     <a href="/stock/export/orders/pdf/?state=preparing">PDF</a>
   </div>
   <p class="pk-hint" style="margin-block-start:10px;">
-    الكميات بالطن. المتجهّز من أوزان البجزات المتجهزة على الدفعة، والمحمّل من نفس البجزات لو اتحمّلت — التحميل مش مربوط بالإخطار، فالربط من البجزة نفسها.
+    الكمية بالطن. رقم الإخطار بيفتح صفحة الطلبية بكل بياناتها وأرقام بجزاتها.
   </p>
   
 </section>
-
-
 
 
 

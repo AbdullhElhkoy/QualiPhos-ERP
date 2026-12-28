@@ -610,11 +610,11 @@ def _order_state_labels():
     """أسماء حالات الطلبية — مصدر واحد للمربعات ولصفحة الطلبية."""
     return [
         ("all", _t("كل الطلبيات")),
-        ("not_started", _t("لم تبدأ")),
-        ("preparing", _t("قيد التجهيز")),
-        ("ready", _t("جاهزة للتحميل")),
-        ("loading", _t("قيد التحميل")),
-        ("loaded", _t("تم التحميل")),
+        ("not_started", _t("طلبيات لم تبدأ")),
+        ("preparing", _t("طلبيات قيد التجهيز")),
+        ("ready", _t("طلبيات تم تجهيزها")),
+        ("loading", _t("طلبيات قيد التحميل")),
+        ("loaded", _t("طلبيات تم تحميلها")),
     ]
 
 
@@ -832,18 +832,7 @@ def _orders_context(request, state=None):
     ]
     state_label = dict(order_states).get(orders_state, "")
     state_box = next((box for box in order_boxes if box["key"] == orders_state), order_boxes[0])
-    # صفحة «تم التحميل» بتشيل نفس أعمدة البجزات، مجموعة تحت كل طلبية
-    loaded_groups = []
-    if orders_state == "loaded":
-        for row in orders_visible:
-            bags = _order_bags(row["instalment_id"])
-            loaded_groups.append({
-                "order": row,
-                "bags": bags,
-                "tons": sum((bag["tons"] for bag in bags), Decimal("0")),
-            })
     return {
-        "loaded_groups": loaded_groups,
         "order_rows": order_rows,
         "order_boxes": order_boxes,
         "orders_state": orders_state,
@@ -1314,12 +1303,10 @@ def _stock_export_table(table, request):
         ]
     if table == "orders":
         orders = _orders_context(request)
-        columns = ("اسم الطلبية", "الباتش", "الكمية الكلية", "ما تم تجهيزه", "المتبقي من التجهيز",
-                   "ما تم تحميله", "المتبقي من التحميل")
+        columns = ("#", "رقم الإخطار", "PI Number", "الباتش", "الكمية")
         return "متابعة طلبيات التصدير", columns, [
-            [row["label"], row["batch"], trim_decimal(row["total"]), trim_decimal(row["prepared"]),
-             trim_decimal(row["prepare_left"]), trim_decimal(row["loaded"]), trim_decimal(row["load_left"])]
-            for row in orders["orders_visible"]
+            [index, row["number"], row["pi"] or "", row["batch"], trim_decimal(row["total"])]
+            for index, row in enumerate(orders["orders_visible"], start=1)
         ]
     if table == "order-detail":
         orders = _orders_context(request)

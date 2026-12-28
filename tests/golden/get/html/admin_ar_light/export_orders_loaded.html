@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>متابعة طلبيات التصدير — تم التحميل · QualiPhos ERP</title>
+<title>متابعة طلبيات التصدير — طلبيات تم تحميلها · QualiPhos ERP</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
 <link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
 <link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228c">
@@ -346,8 +346,8 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">طلبيات التصدير · مصنع DCP · الوردية الحالية: <b>A</b> — أولى</p>
-    <h1 class="dcp-h1">تم التحميل</h1>
-    <p class="dcp-sub">الطلبيات اللي في الحالة دي بس. ترجع لكل الطلبيات من صفحة متابعة طلبيات التصدير.</p>
+    <h1 class="dcp-h1">طلبيات تم تحميلها</h1>
+    <p class="dcp-sub">الطلبيات اللي في الحالة دي، من الأقدم للأحدث. اضغط رقم الإخطار تفتح صفحة الطلبية.</p>
   </div>
 </div>
 
@@ -359,24 +359,19 @@
   <a class="cb-statepage__link" href="/orders/">شوف كل الطلبيات ←</a>
 </section>
 
-
-
 <section class="dcp-card cb-bal">
+  <div class="dcp-card__head">
+    <div><h2 class="dcp-card__title">الطلبيات</h2></div>
+    <span class="cb-box__count">0 طلبية</span>
+  </div>
   <form class="cb-search" method="get" action="/orders/loaded/" role="search">
     <input id="order-q" type="search" name="q" value="" placeholder="رقم الإخطار أو اسم العميل أو الباتش">
     <button type="submit">بحث</button>
   </form>
-  <p class="pk-hint" style="margin-block:0;">
-    الطلبيات اللي اتحمّلت بالكامل، وتحت كل واحدة بجزاتها بتواريخ الإنتاج والتجهيز والتحميل ووردياتها.
-  </p>
-</section>
-
-<section class="dcp-card cb-bal">
+  
   <p class="dcp-empty">مفيش طلبيات في الحالة دي.</p>
+  
 </section>
-
-
-
 
 
 
