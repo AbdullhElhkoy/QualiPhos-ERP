@@ -9,7 +9,7 @@
    {
     "freeze": "A4",
     "heights": {},
-    "max_column": 11,
+    "max_column": 10,
     "max_row": 4,
     "merges": [],
     "rows": [
@@ -41,7 +41,6 @@
       null,
       null,
       null,
-      null,
       null
      ],
      [
@@ -64,7 +63,6 @@
        "sz": 11.0,
        "v": "A-1 — 25/12/2026 — الشيفت الحالي"
       },
-      null,
       null,
       null,
       null,
@@ -169,26 +167,7 @@
        "fill": "001E448D",
        "nf": "General",
        "sz": 11.0,
-       "v": "عدد الشكاير"
-      },
-      {
-       "align": [
-        "center",
-        "center",
-        true
-       ],
-       "b": true,
-       "border": [
-        false,
-        false,
-        false,
-        false
-       ],
-       "color": "00FFFFFF",
-       "fill": "001E448D",
-       "nf": "General",
-       "sz": 11.0,
-       "v": "وزن الشيكارة كجم"
+       "v": "الوزن (طن)"
       },
       {
        "align": [
@@ -380,26 +359,7 @@
        "fill": "00000000",
        "nf": "General",
        "sz": 11.0,
-       "v": 40
-      },
-      {
-       "align": [
-        null,
-        null,
-        false
-       ],
-       "b": false,
-       "border": [
-        false,
-        false,
-        false,
-        false
-       ],
-       "color": "Values must be of type <class 'str'>",
-       "fill": "00000000",
-       "nf": "General",
-       "sz": 11.0,
-       "v": 25
+       "v": 1
       },
       {
        "align": [
@@ -505,13 +465,12 @@
      "B": 13.0,
      "C": 10.0,
      "D": 8.0,
-     "E": 14.0,
-     "F": 19.0,
-     "G": 15.0,
+     "E": 13.0,
+     "F": 15.0,
+     "G": 10.0,
      "H": 10.0,
-     "I": 10.0,
-     "J": 13.0,
-     "K": 8.0
+     "I": 13.0,
+     "J": 8.0
     }
    }
   ],

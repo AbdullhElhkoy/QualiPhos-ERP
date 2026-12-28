@@ -8,7 +8,7 @@
 <title>أرضية الإنتاج — بجزات G · QualiPhos ERP</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
 <link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
-<link rel="stylesheet" href="/static/dcp/dcp.css?v=20261223d">
+<link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228b">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#07160f">
 <link rel="apple-touch-icon" sizes="180x180" href="/static/branding/evergrow/apple-touch-icon-180.png">
@@ -124,6 +124,16 @@
   .cb-bal table.dcp-table { table-layout: fixed; inline-size: 100%; }
   .cb-bal table.dcp-table th, .cb-bal table.dcp-table td { white-space: normal; line-height: 1.4; }
   .cb-bal table.dcp-table td.num, .cb-bal table.dcp-table th.num { white-space: nowrap; }
+  /* الأعمدة مفروشة على عرض الصفحة، والتاريخ والوردية مش بيلزقوا في بعض */
+  table.dcp-table.cb-even { table-layout: auto; inline-size: 100%; }
+  table.dcp-table.cb-even th, table.dcp-table.cb-even td { white-space: nowrap; padding-inline: 12px; overflow: hidden; text-overflow: ellipsis; }
+  table.dcp-table.cb-dates th, table.dcp-table.cb-dates td { padding-inline: 12px; }
+  table.dcp-table.cb-dates th:nth-child(-n+2), table.dcp-table.cb-dates td:nth-child(-n+2) { white-space: nowrap; }
+  @media (max-width: 720px) {
+    table.dcp-table.cb-even th, table.dcp-table.cb-even td { padding-inline: 7px; }
+    table.dcp-table.cb-even th { white-space: nowrap; line-height: 1.25; }
+    table.dcp-table.cb-dates th, table.dcp-table.cb-dates td { padding-inline: 7px; }
+  }
   /* مربعات متابعة طلبيات التصدير: كل مربع حالة بعدد الطلبيات وإجمالي الأطنان */
   .cb-states { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-block: 4px 14px; }
   .cb-state { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; min-block-size: 86px; }
@@ -309,13 +319,13 @@
   </div>
   
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>رقم البجزة</th><th>C</th><th>التصنيف</th><th>تاريخ الإنتاج</th><th>الوردية</th><th>الوزن (كجم)</th><th>السايلو</th><th>الباتش</th></tr></thead>
+    <table class="dcp-table cb-even">
+      <thead><tr><th>رقم البجزة</th><th>C</th><th>التصنيف</th><th>تاريخ الإنتاج</th><th>الوردية</th></tr></thead>
       <tbody>
         
-        <tr><td>1</td><td>12</td><td>G</td><td>25/12/2026</td><td>A</td><td>1000</td><td>A</td><td>OV W 1126</td></tr>
+        <tr><td>1</td><td>12</td><td>G</td><td>25/12/2026</td><td>A</td></tr>
         
-        <tr><td>4</td><td>12</td><td>G</td><td>25/12/2026</td><td>A</td><td>1000</td><td>A</td><td>OV W 1126</td></tr>
+        <tr><td>4</td><td>12</td><td>G</td><td>25/12/2026</td><td>A</td></tr>
         
       </tbody>
     </table>

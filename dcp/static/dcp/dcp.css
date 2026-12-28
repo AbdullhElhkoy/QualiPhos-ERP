@@ -86,7 +86,7 @@ body.dcp {
 
 /* ---------- الجداول ---------- */
 .dcp-table-wrap { overflow-x: auto; }
-table.dcp-table { inline-size: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.dcp-table { inline-size: 100%; min-inline-size: max-content; border-collapse: collapse; font-size: 13.5px; }
 table.dcp-table th, table.dcp-table td { padding: 9px 10px; text-align: start; border-block-end: 1px solid var(--line); white-space: nowrap; }
 table.dcp-table thead th { background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 700; position: sticky; inset-block-start: 0; }
 table.dcp-table tbody tr:hover { background: var(--surface-2); }
