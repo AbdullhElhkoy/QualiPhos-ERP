@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -410,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -420,7 +420,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          <td><span class="pk-cell pk-sacks-out"></span></td>
+          <td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off" class="pk-sacks-in"></td>
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -589,7 +589,7 @@ document.addEventListener('DOMContentLoaded', function () {
     cls.textContent = ''; cls.className = 'pk-class pk-cls';
     status.textContent = ''; status.className = 'pk-cell pk-status';
     result.textContent = '';
-    if (row.querySelector('.pk-sacks-out')) row.querySelector('.pk-sacks-out').textContent = '';
+    if (row.querySelector('.pk-sacks-in')) row.querySelector('.pk-sacks-in').value = '';
     if (!ton) { if (!noticesMode) paintPack(null); return; }
 
     var codeValue = (codeInput.value || '').trim();
@@ -620,8 +620,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (info.cls) { cls.textContent = info.cls; cls.className = 'pk-class pk-cls is-' + info.cls; }
     if (!noticesMode) {
       paintPack(info);
-      var sacksOut = row.querySelector('.pk-sacks-out');
-      if (sacksOut) sacksOut.textContent = info.pack_sacks || '';
+      var sacksIn = row.querySelector('.pk-sacks-in');
+      if (sacksIn && !sacksIn.value) sacksIn.value = info.pack_sacks || '';
     }
 
     var delivered = info.delivered;
@@ -667,7 +667,7 @@ document.addEventListener('DOMContentLoaded', function () {
     row.querySelector('.pk-status').textContent = '';
     row.querySelector('.pk-status').className = 'pk-cell pk-status';
     row.querySelector('.pk-result').textContent = '';
-    if (row.querySelector('.pk-sacks-out')) row.querySelector('.pk-sacks-out').textContent = '';
+    if (row.querySelector('.pk-sacks-in')) row.querySelector('.pk-sacks-in').value = '';
     body.appendChild(row);
     return row;
   }

@@ -19,6 +19,11 @@ class SacksLocalTilesTests(TestCase):
     def setUp(self):
         reset_sequences()
 
+    def tearDown(self):
+        # تسلسلات PostgreSQL مش بتترجع مع الـrollback، فبنرجّعها زي ما كانت
+        # عشان التيستات اللي بعدنا تشوف نفس الأرقام.
+        reset_sequences()
+
     def _client(self):
         return client_for(self.fx["users"]["shift_head"])
 
@@ -59,7 +64,8 @@ class SacksLocalTilesTests(TestCase):
         view = self._client().get("/entry/loading/sacks-local/").context
         rows = {row["batch"]: row for row in view["pallet_rows"]}
         self.assertIn("OV W 0127", rows)
-        self.assertEqual(Decimal(str(rows["OV W 0127"]["available_tons"])), Decimal("1"))
+        # 20 شيكارة × 25 كجم = نص طن
+        self.assertEqual(Decimal(str(rows["OV W 0127"]["available_tons"])), Decimal("0.5"))
         self.assertEqual(rows["OV W 0127"]["sacks"], 20)
 
     def test_saving_a_floor_line_and_a_pallet_line_on_one_truck(self):
@@ -69,7 +75,7 @@ class SacksLocalTilesTests(TestCase):
             "car_number": "XYZ-9",
             "floor_pick": [str(group.pallet_no)],
             "pallet_batch": ["OV W 0127"],
-            "pallet_qty": ["1"],
+            "pallet_qty": ["0.5"],
         })
         self.assertEqual(response.status_code, 302)
         loading = LocalLoading.objects.filter(section="sacks_local").order_by("-pk").first()
@@ -78,7 +84,7 @@ class SacksLocalTilesTests(TestCase):
         self.assertEqual(rows[0].numbers, str(group.pallet_no))
         self.assertEqual(rows[0].quantity, Decimal("0.50"))
         self.assertEqual(rows[1].batch, "OV W 0127")
-        self.assertEqual(rows[1].quantity, Decimal("1"))
+        self.assertEqual(rows[1].quantity, Decimal("0.5"))
 
     def test_a_pallet_quantity_above_the_available_is_refused(self):
         before = LocalLoadingRow.objects.count()
@@ -97,8 +103,24 @@ class SacksLocalTilesTests(TestCase):
         })
         view = self._client().get("/entry/loading/sacks-local/").context
         rows = {row["batch"]: row for row in view["pallet_rows"]}
-        self.assertEqual(Decimal(str(rows["OV W 0127"]["available_tons"])), Decimal("0.5"))
+        self.assertEqual(Decimal(str(rows["OV W 0127"]["available_tons"])), Decimal("0"))
         self.assertEqual(Decimal(str(rows["OV W 0127"]["loaded_tons"])), Decimal("0.5"))
+
+    def test_a_partly_prepared_pallet_keeps_its_remainder_on_the_floor(self):
+        group = self._floor_group()          # 20 شيكارة على البالة
+        bag = group.source_bag
+        Preparation.objects.create(
+            bag=bag, section="sacks_local", packing_batch=group.packing_batch,
+            sacks_count=8, created_by=self.fx["users"]["shift_head"],
+        )
+        view = self._client().get("/entry/loading/sacks-local/").context
+        row = next(r for r in view["floor_rows"] if r["pallet_no"] == group.pallet_no)
+        # اتجهّز 8، فالباقي 12 شيكارة = 0.3 طن
+        self.assertEqual(row["sacks"], 12)
+        self.assertEqual(Decimal(str(row["tons"])), Decimal("0.3"))
+        batches = {r["batch"]: r for r in view["pallet_rows"]}
+        self.assertEqual(batches[group.packing_batch]["sacks"], 8)
+        self.assertEqual(Decimal(str(batches[group.packing_batch]["available_tons"])), Decimal("0.2"))
 
     def test_a_floor_pallet_disappears_from_the_floor_list_once_loaded(self):
         group = self._floor_group()

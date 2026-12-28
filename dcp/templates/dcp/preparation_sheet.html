@@ -115,7 +115,7 @@
           <td><input class="pk-ton" name="row_ton" data-col="ton" inputmode="numeric" autocomplete="off"></td>
           <td><input class="pk-code" name="row_code" data-col="code" autocomplete="off"></td>
           <td class="pk-cell pk-cls"></td>
-          {% if info.sacks %}<td>{% if info.notice %}<input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off">{% else %}<span class="pk-cell pk-sacks-out"></span>{% endif %}</td>{% endif %}
+          {% if info.sacks %}<td><input name="row_sacks" data-col="sacks" inputmode="numeric" autocomplete="off"{% if not info.notice %} class="pk-sacks-in"{% endif %}></td>{% endif %}
           <td class="pk-cell pk-status"></td>
           <td class="pk-cell pk-result"></td>
         </tr>
@@ -244,7 +244,7 @@
     cls.textContent = ''; cls.className = 'pk-class pk-cls';
     status.textContent = ''; status.className = 'pk-cell pk-status';
     result.textContent = '';
-    if (row.querySelector('.pk-sacks-out')) row.querySelector('.pk-sacks-out').textContent = '';
+    if (row.querySelector('.pk-sacks-in')) row.querySelector('.pk-sacks-in').value = '';
     if (!ton) { if (!noticesMode) paintPack(null); return; }
 
     var codeValue = (codeInput.value || '').trim();
@@ -275,8 +275,8 @@
     if (info.cls) { cls.textContent = info.cls; cls.className = 'pk-class pk-cls is-' + info.cls; }
     if (!noticesMode) {
       paintPack(info);
-      var sacksOut = row.querySelector('.pk-sacks-out');
-      if (sacksOut) sacksOut.textContent = info.pack_sacks || '';
+      var sacksIn = row.querySelector('.pk-sacks-in');
+      if (sacksIn && !sacksIn.value) sacksIn.value = info.pack_sacks || '';
     }
 
     var delivered = info.delivered;
@@ -322,7 +322,7 @@
     row.querySelector('.pk-status').textContent = '';
     row.querySelector('.pk-status').className = 'pk-cell pk-status';
     row.querySelector('.pk-result').textContent = '';
-    if (row.querySelector('.pk-sacks-out')) row.querySelector('.pk-sacks-out').textContent = '';
+    if (row.querySelector('.pk-sacks-in')) row.querySelector('.pk-sacks-in').value = '';
     body.appendChild(row);
     return row;
   }

@@ -235,12 +235,26 @@ def preparation_section(request, section):
                 seen.add(bag.pk)
 
                 if info["sacks"] and not wants_notice:
-                    # المحلي: العدد بيتقرا من سجل تعبئة الطن، مش بيتكتب في الشيت.
+                    # المحلي: الافتراضي عدد شكاير البالة (٤٠ لكل طن)، وينفع يتجهّز أقل
+                    # والباقي يفضل مش متجهّز.
                     packed_group = SackGroup.objects.filter(source_bag=bag).first()
-                    sacks_count = packed_group.sacks_count if packed_group is not None else 0
-                    if sacks_count <= 0:
+                    pallet_sacks = packed_group.sacks_count if packed_group is not None else 0
+                    if pallet_sacks <= 0:
                         problems.append(f"الطن {label}: مش متعبّى شكاير.")
                         continue
+                    try:
+                        wanted = int(row["sacks"] or pallet_sacks)
+                    except ValueError:
+                        wanted = 0
+                    if wanted <= 0:
+                        problems.append(f"الطن {label}: عدد الشكاير مطلوب.")
+                        continue
+                    if wanted > pallet_sacks:
+                        problems.append(
+                            f"الطن {label}: عدد الشكاير {wanted} أكبر من اللي على البالة {pallet_sacks}."
+                        )
+                        continue
+                    sacks_count = wanted
                 elif info["sacks"]:
                     try:
                         sacks_count = int(row["sacks"] or "0")

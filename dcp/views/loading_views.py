@@ -439,8 +439,6 @@ def _floor_sacks():
     in_store = set(
         DeliveryLine.objects.exclude(sack_group=None).values_list("sack_group_id", flat=True)
     )
-    # البجزة اللي اتجهزت لأي قسم مش شكاير فرش — اتجهزت خلاص وفقدت رقمها
-    prepared_bags = set(Preparation.objects.values_list("bag_id", flat=True))
     used = set()
     for row in LocalLoadingRow.objects.filter(loading__section="sacks_local").exclude(numbers=""):
         for part in row.numbers.split(","):
@@ -448,19 +446,26 @@ def _floor_sacks():
             if part.isdigit():
                 used.add(int(part))
     rows = []
+    prepared_sacks = {}
+    for prep in Preparation.objects.values("bag_id", "sacks_count"):
+        prepared_sacks[prep["bag_id"]] = prepared_sacks.get(prep["bag_id"], 0) + (prep["sacks_count"] or 0)
     for group in SackGroup.objects.select_related("source_bag").order_by("opened_at"):
         if group.pk not in in_store:
             continue
-        if group.pallet_no is None or group.source_bag_id in prepared_bags:
+        if group.pallet_no is None:
             continue
         if group.pallet_no in used:
             continue
-        tons = (Decimal(group.sacks_count) * (group.weight_per_sack_kg or Decimal("0"))) / Decimal("1000")
+        # الباقي مش المتجهّز: البالة اللي اتجهّز منها جزء، باقيها يفضل في قايمة الفرش
+        left_sacks = (group.sacks_count or 0) - prepared_sacks.get(group.source_bag_id, 0)
+        if left_sacks <= 0:
+            continue
+        tons = (Decimal(left_sacks) * (group.weight_per_sack_kg or Decimal("0"))) / Decimal("1000")
         rows.append({
             "pallet_no": group.pallet_no,
             "batch": group.packing_batch or "",
             "classification": (group.classification or "").strip() or "—",
-            "sacks": group.sacks_count,
+            "sacks": left_sacks,
             "tons": trim_decimal(tons),
         })
     return rows
@@ -469,9 +474,14 @@ def _floor_sacks():
 def _prepared_pallet_batches():
     """البالتات المجهزة: المتاح لكل باتش = اللي اتجهز ناقص اللي اتحمّل منه قبل كده."""
     prepared = {}
+    per_sack = {
+        group.source_bag_id: (group.weight_per_sack_kg or Decimal("25"))
+        for group in SackGroup.objects.all()
+    }
     for prep in Preparation.objects.filter(section="sacks_local").select_related("bag"):
         batch = (prep.packing_batch or "").strip() or "—"
-        tons = (prep.bag.weight_kg or Decimal("0")) / Decimal("1000")
+        kg = per_sack.get(prep.bag_id, Decimal("25"))
+        tons = (Decimal(prep.sacks_count or 0) * kg) / Decimal("1000")
         item = prepared.setdefault(batch, {"batch": batch, "tons": Decimal("0"), "sacks": 0})
         item["tons"] += tons
         item["sacks"] += prep.sacks_count or 0
