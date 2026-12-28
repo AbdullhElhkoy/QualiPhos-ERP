@@ -1,6 +1,6 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "متابعة طلبيات التصدير" %}{% endblock %}
+{% block title %}{% translate "متابعة طلبيات التصدير" %}{% if orders_state != "all" %} — {{ orders_state_label }}{% endif %}{% endblock %}
 {% block extrahead %}{% include "dcp/_church_style.html" %}{% endblock %}
 {% block content %}
 
@@ -9,7 +9,7 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "الوردية الحالية" %}: <b>{{ shift.group }}</b> — {{ shift.slot_label }} · {{ shift.start|time:"H:i" }}–{{ shift.end|time:"H:i" }}</p>
-    <h1 class="dcp-h1">{% translate "متابعة طلبيات التصدير" %}</h1>
+    <h1 class="dcp-h1">{% translate "متابعة طلبيات التصدير" %}{% if orders_state != "all" %} — {{ orders_state_label }}{% endif %}</h1>
     <p class="dcp-sub">{% translate "طلبيات التصدير على حالتها. اضغط أي مربع تشوف طلبياته، أو اكتب رقم الطلبية في مربع البحث." %}</p>
   </div>
 </div>
@@ -17,18 +17,12 @@
 <section class="dcp-card cb-bal">
   <div class="cb-states">
     {% for box in order_boxes %}
-    <a class="cb-state{% if box.key == orders_state %} is-on{% endif %}" href="?state={{ box.key }}{% if orders_q %}&amp;q={{ orders_q|urlencode }}{% endif %}">
+    <a class="cb-state{% if box.key == orders_state %} is-on{% endif %}" href="{% url 'portal:export_orders_state' box.key %}">
       <span class="cb-state__label">{{ box.label }}</span>
       <span class="cb-state__count">{{ box.count }} <small>{% translate "طلبية" %}</small></span>
       <span class="cb-state__tons">{{ box.tons|floatformat:"-2" }} {% translate "طن" %}</span>
     </a>
     {% endfor %}
-    <form class="cb-state cb-state--search" method="get" role="search">
-      <label class="cb-state__label" for="order-q">{% translate "بحث عن طلبية" %}</label>
-      <input id="order-q" type="search" name="q" value="{{ orders_q }}" placeholder="{% translate 'رقم الإخطار أو اسم العميل أو الباتش' %}">
-      <input type="hidden" name="state" value="{{ orders_state }}">
-      <button class="cb-state__go" type="submit">{% translate "بحث" %}</button>
-    </form>
   </div>
 </section>
 
@@ -37,9 +31,13 @@
     <div><h2 class="dcp-card__title">{% translate "الطلبيات" %}</h2></div>
     <span class="cb-box__count">{{ orders_visible|length }} {% translate "طلبية" %}</span>
   </div>
+  <form class="cb-search" method="get" action="{% url 'portal:export_orders_state' orders_state %}" role="search">
+    <input id="order-q" type="search" name="q" value="{{ orders_q }}" placeholder="{% translate 'رقم الإخطار أو اسم العميل أو الباتش' %}">
+    <button type="submit">{% translate "بحث" %}</button>
+  </form>
   {% if orders_visible %}
   <div class="dcp-table-wrap">
-    <table class="dcp-table">
+    <table class="dcp-table cb-grid">
       <thead><tr>
         <th>{% translate "اسم الطلبية" %}</th>
         <th>{% translate "الباتش" %}</th>

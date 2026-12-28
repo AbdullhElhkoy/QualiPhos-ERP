@@ -27,10 +27,27 @@ class ExportOrdersPageTests(TestCase):
     def test_page_has_the_seven_boxes_and_the_table(self):
         html = self._get().content.decode()
         for label in ("كل الطلبيات", "لم تبدأ", "قيد التجهيز", "جاهزة للتحميل", "قيد التحميل",
-                      "تم التحميل", "بحث عن طلبية"):
+                      "تم التحميل"):
             self.assertIn(label, html)
         self.assertIn("اسم الطلبية", html)
         self.assertIn("المتبقي من التحميل", html)
+        # مربع البحث جوّه كارت الطلبيات اللي فيه الجدول، مش كارت لوحده فوق
+        self.assertIn('class="cb-search"', html)
+        self.assertIn("رقم الإخطار أو اسم العميل أو الباتش", html)
+        self.assertGreater(html.index('class="cb-search"'), html.index(">الطلبيات</h2>"))
+
+    def test_each_tile_opens_its_own_state_page(self):
+        html = self._get().content.decode()
+        client = client_for(self.fx["users"]["admin"])
+        for key in ["all", *STATES]:
+            self.assertIn(f"/orders/{key}/", html)
+            resp = client.get(f"/orders/{key}/")
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.context["orders_state"], key)
+            for row in resp.context["orders_visible"]:
+                if key != "all":
+                    self.assertEqual(row["state"], key)
+        self.assertEqual(client.get("/orders/nope/").status_code, 404)
 
     def test_orders_rows_follow_export_instalments_and_do_the_math(self):
         view = self._get().context
