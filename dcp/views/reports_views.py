@@ -297,7 +297,7 @@ def reports_section(request, section):
     if section == "loadings":
         # تقرير التحميلات: نفس الستة أقسام بالترتيب والاسم، وكل قسم تقريره لوحده
         return render(request, "dcp/reports_loading_hub.html", {
-            "sections": LOADING_SECTION_LIST,
+            "sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST],
             "day": _day_shift(),
         })
     return render(request, "dcp/reports_section.html", {
@@ -314,6 +314,7 @@ def reports_loading_section(request, section):
     if name is None:
         messages.error(request, _t("القسم ده مش موجود."))
         return redirect("dcp:reports_section", section="loadings")
+    name = _t(name)
     day = _day_shift()
     report, _shift = _shift_report(timezone.now())
     context = {

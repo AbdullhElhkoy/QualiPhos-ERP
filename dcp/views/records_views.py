@@ -150,7 +150,7 @@ def _records_rows(section, flt):
                 trim_decimal(Decimal(bag.weight_kg or 0) / Decimal("1000")),
                 bag.classification or "—",
             ] + _record_tail(bag.created_at, bag.report))
-        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش بجزات مسجلة في الوردية دي.")
+        return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش بجزات مسجلة في الوردية دي.")
 
     if section == "sacks":
         columns = ["#", _t("رقم البجزة"), _t("السايلو"), _t("رقم C"),
@@ -172,7 +172,7 @@ def _records_rows(section, flt):
                 group.packing_batch or "—",
                 group.classification or "—",
             ] + _record_tail(group.opened_at, group.report if group.report_id else None))
-        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تعبئة شكاير مسجلة في الوردية دي.")
+        return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش تعبئة شكاير مسجلة في الوردية دي.")
 
     if section == "delivery":
         columns = ["#", _t("جهة التسليم"), _t("اللي اتسلّم"), _t("رقم البجزة"),
@@ -213,7 +213,7 @@ def _records_rows(section, flt):
                     delivery.customer.name if delivery.customer_id else "—",
                     trim_decimal(Decimal(delivery.broom_kg or 0) / Decimal("1000")),
                 ] + _record_tail(delivery.delivered_at, report))
-        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تسليم مسجل في الوردية دي.")
+        return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش تسليم مسجل في الوردية دي.")
 
     if section == "return-store":
         columns = ["#", _t("النوع"), _t("رقم الطن"), _t("رقم C"), _t("الباتش"), _t("عدد الشكاير"), _t("الكمية (طن)")]
@@ -229,7 +229,7 @@ def _records_rows(section, flt):
                 item.sacks_count or "—",
                 item.tons if item.kind == "sack" else "—",
             ] + _record_tail(item.returned_at, item.report if item.report_id else None))
-        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش مرتجع من المخزن في الوردية دي.")
+        return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش مرتجع من المخزن في الوردية دي.")
 
     if section == "return-customers":
         columns = ["#", _t("العميل"), _t("تاريخ المرتجع"), _t("الكمية (طن)"), _t("اتصرف"), _t("الباقي"), _t("ملاحظة")]
@@ -245,7 +245,7 @@ def _records_rows(section, flt):
                 trim_decimal(item.remaining_tons),
                 item.note or "—",
             ] + _record_tail(item.created_at, item.report if item.report_id else None))
-        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش مرتجع من العملاء في الوردية دي.")
+        return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش مرتجع من العملاء في الوردية دي.")
 
     if section == "preparation":
         columns = ["#", _t("رقم البجزة"), _t("السايلو"), _t("رقم C"),
@@ -265,7 +265,7 @@ def _records_rows(section, flt):
                 prep.packing_batch or "—",
                 prep.sacks_count or "—",
             ] + _record_tail(prep.prepared_at, prep.report if prep.report_id else None))
-        return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تجهيز مسجل في الوردية دي.")
+        return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش تجهيز مسجل في الوردية دي.")
 
     return [], [], _t("القسم ده لسه بيتحدد.")
 
@@ -300,6 +300,7 @@ def _records_export(request, section, kind):
     name = dict(RECORD_SECTION_LIST).get(section)
     if name is None:
         raise Http404("لا يوجد شيء هنا.")
+    name = _t(name)
     flt = _records_filter(request)
     stamp = timezone.localdate().strftime("%Y%m%d")
     base = f"dcp-{section}-{stamp}"

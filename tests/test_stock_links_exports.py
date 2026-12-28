@@ -57,7 +57,8 @@ class StockLinksAndExportsTests(TestCase):
         self.assertIn(f'href="/stock/floor-sacks/{quote(group.packing_batch)}/"', html)
         view = self._client().get(f"/stock/floor-sacks/{quote(group.packing_batch)}/").context
         self.assertTrue(view["rows"])
-        self.assertEqual(view["rows"][0][0], group.packing_batch)
+        # العمود الأول بقى رقم الشيكارة، والباتش اللي بعده
+        self.assertEqual(view["rows"][0][1], group.packing_batch)
 
     def test_every_number_table_exports_to_excel_and_pdf(self):
         for table in ("floor-bags", "floor-sacks", "store-bags", "store-sacks",

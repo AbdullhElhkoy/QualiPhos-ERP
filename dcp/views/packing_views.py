@@ -6,7 +6,7 @@ from collections import OrderedDict
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import models, transaction
 from django.core.paginator import Paginator
 from django.db.models import Sum
 from django.http import HttpResponse
@@ -159,10 +159,17 @@ def sacks_entry(request):
                 messages.error(request, _t("مفيش حاجة اتحفظت. حالة طن اتغيّرت، راجع الشيت وحاول تاني."))
                 return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
             for bag, batch in to_create:
+                # رقم البالته: بياخد اللي بعده جوه باتش التعبئة نفسه.
+                last = (
+                    SackGroup.objects.filter(packing_batch=batch)
+                    .aggregate(top=models.Max("pallet_no"))["top"]
+                    or 0
+                )
                 SackGroup.objects.create(
                     source_bag=bag,
                     sacks_count=sacks_per_bag(bag),
                     packing_batch=batch,
+                    pallet_no=last + 1,
                     classification=bag.classification,
                     created_by=request.user,
                     report=report,
@@ -833,7 +840,7 @@ def _batch_boxes():
         },
         {
             "kind": PackingBatch.BATCH_KIND_EXPORT,
-            "title": "تصدير",
+            "title": _t("تصدير"),
             "derived_rows": _export_batch_rows(),
             "closed": False,
             "editable": False,

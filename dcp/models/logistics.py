@@ -200,6 +200,7 @@ class SackGroup(models.Model):
         _("وزن الشكارة كجم"), max_digits=8, decimal_places=2, default=Decimal("25")
     )
     packing_batch = models.CharField(_("باتش التعبئة"), max_length=40)
+    pallet_no = models.PositiveIntegerField(_("رقم البالته"), null=True, blank=True)
     classification = models.CharField(_("التصنيف"), max_length=3, choices=CLASS_CHOICES, blank=True)
     opened_at = models.DateTimeField(_("وقت الفتح"), auto_now_add=True)
     report = models.ForeignKey(
