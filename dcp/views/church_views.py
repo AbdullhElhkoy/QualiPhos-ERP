@@ -1225,6 +1225,7 @@ def stock_export(request, table, fmt):
     """إكسيل أو PDF لأي جدول فيه أرقام في الأرصدة والمخزون أو في الطلبيات."""
     title, columns, rows = _stock_export_table(table, request)
     name = _t(title)
+    columns = [_t(column) for column in columns]
     if fmt == "pdf":
         content = pdf.table_pdf(name, list(columns), rows)
         content_type = "application/pdf"
