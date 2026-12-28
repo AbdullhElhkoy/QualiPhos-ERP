@@ -1,34 +1,33 @@
 {% extends "dcp/base.html" %}
-{% load i18n dcp_numbers %}
+{% load i18n %}
 {% block title %}{{ section_name }}{% endblock %}
 {% block extrahead %}
-{% include "dcp/_pk_style.html" %}
-{% include "dcp/_dv_style.html" %}
 <style>
-  .eb-strip-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-  .eb-strip { display: flex; inline-size: 100%; }
-  .eb-cell { flex: 1 1 0; min-inline-size: 96px; padding: 6px 8px 7px; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
-  .eb-cell:first-child { border-inline-start: 0; }
-  .eb-cell--wide { flex: 1.7 1 0; }
-  .eb-cell__k { font-size: 11px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.15; min-block-size: 25px; display: flex; align-items: center; justify-content: center; }
-  .eb-cell input, .eb-cell select { unicode-bidi: plaintext; border: 0; background: transparent; padding: 0; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); text-align: center; inline-size: 100%; min-inline-size: 0; block-size: 26px; }
-  .eb-cell select { text-align-last: center; }
-  .eb-cell input:focus, .eb-cell select:focus { outline: 2px solid var(--navy-600); outline-offset: 1px; border-radius: 4px; }
-  .eb-cell b { unicode-bidi: plaintext; font-size: 15px; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; block-size: 26px; line-height: 26px; }
-  .eb-cell b.is-rem { color: var(--navy-700, #1e448d); }
-  @media (max-width: 640px) {
-    .eb-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .eb-cell { border-block-start: 1px solid var(--line); min-inline-size: 0; }
-    .eb-cell:nth-child(-n+3) { border-block-start: 0; }
-    .eb-cell--wide { grid-column: 1 / -1; }
-    .eb-cell b { overflow: visible; }
-    .eb-cell__k { min-block-size: 0; }
-    .eb-cell input, .eb-cell select, .eb-cell b { font-size: 14px; }
-    #cont-body input { font-size: 12px; padding: 0 1px; }
+  /* مربعين التحميل: فرش وبالتات مجهزة — نفس شكل كروت البرنامج */
+  .sl-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-end: 16px; }
+  .sl-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-block-size: 150px; padding: 16px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: inherit; text-decoration: none; text-align: center; transition: background .12s ease, border-color .12s ease; }
+  .sl-tile:hover { background: var(--primary-tint); border-color: var(--primary-line); }
+  .sl-tile__title { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .sl-tile__count { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .sl-tile__hint { font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.35; }
+  @media (max-width: 640px) { .sl-tiles { gap: 8px; } .sl-tile { min-block-size: 120px; padding: 12px 8px; } .sl-tile__title { font-size: 13.5px; } }
+  .sl-sect { margin-block: 18px 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
+  .sl-total { margin-block-start: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+  .sl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .sl-field { display: flex; flex-direction: column; gap: 4px; }
+  .sl-field > span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .sl-field input, .sl-field select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); inline-size: 100%; min-inline-size: 0; }
+  .sl-pick { inline-size: 18px; block-size: 18px; }
+  /* جدولين الصفحة بيدخلوا عرض الفون: أعمدة ثابتة وخط أصغر */
+  table.sl-table { table-layout: fixed; inline-size: 100%; }
+  table.sl-table th, table.sl-table td { white-space: normal; line-height: 1.25; padding-inline: 6px; }
+  table.sl-table th.num, table.sl-table td.num { white-space: nowrap; }
+  table.sl-table th:first-child, table.sl-table td:first-child { inline-size: 40px; text-align: center; }
+  @media (max-width: 720px) {
+    table.sl-table th, table.sl-table td { font-size: 11.5px; padding-inline: 4px; }
+    table.sl-table th { line-height: 1.2; }
   }
-  .eb-sect { margin-block: 16px 8px; font-size: 14px; font-weight: 800; color: #1e448d; }
-  .eb-empty { color: var(--ink-2); font-size: 13px; padding: 14px; text-align: center; }
-  .eb-total { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-block-start: 8px; }
+  .sl-qty { inline-size: 96px; font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); text-align: center; }
 </style>
 {% endblock %}
 {% block content %}
@@ -37,6 +36,7 @@
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التحميل" %} · {{ section_name }}</p>
     <h1 class="dcp-h1">{{ section_name }}</h1>
+    <p class="dcp-sub">{% translate "عربية واحدة تاخد النوعين مع بعض: شكاير فرش لسه ما اتجهزتش، وبالتات مجهزة بكمية من المتاح في كل باتش." %}</p>
   </div>
 </div>
 
@@ -44,86 +44,107 @@
   <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading' %}">{% translate "قائمة التحميل" %}</a>
 </div>
 
-<form method="post" id="eb-form">
+<div class="sl-tiles">
+  <a class="sl-tile" href="#floor">
+    <span class="sl-tile__title">{% translate "تحميل فرش" %}</span>
+    <span class="sl-tile__count">{{ floor_rows|length }}</span>
+    <span class="sl-tile__hint">{% translate "شكاير لسه ما اتجهزتش — تتحمّل على العربية مباشرة" %}</span>
+  </a>
+  <a class="sl-tile" href="#pallets">
+    <span class="sl-tile__title">{% translate "تحميل بالتات مجهزة" %}</span>
+    <span class="sl-tile__count">{{ pallet_rows|length }}</span>
+    <span class="sl-tile__hint">{% translate "كمية من المتاح في كل باتش" %}</span>
+  </a>
+</div>
+
+<form method="post" id="sl-form">
   {% csrf_token %}
 
-  <div class="dcp-card" style="margin-block-end:14px;">
-    <div class="eb-strip-wrap">
-      <div class="eb-strip">
-        <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">{% translate "أرقام الطن" %}</span>
-          <input id="numbers" name="numbers" autocomplete="off" placeholder="9851، 9852"></label>
-        <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">{% translate "اسم العميل" %}</span>
-          <select id="customer" name="customer">
-            <option value="">—</option>
-            {% for person in customers %}
-            <option value="{{ person.pk }}">{{ person.name }}</option>
-            {% endfor %}
-          </select></label>
-        <div class="eb-cell"><span class="eb-cell__k">{% translate "المتجهّز في المخزن" %}</span><b>{{ totals.prepared_sacks }} {% translate "شيكارة" %}</b></div>
-        <div class="eb-cell"><span class="eb-cell__k">{% translate "اتحمّل" %}</span><b>{{ totals.loaded_sacks }} {% translate "شيكارة" %}</b></div>
-        <div class="eb-cell"><span class="eb-cell__k">{% translate "الباقي لسه ما اتحمّلش" %}</span><b class="is-rem">{{ totals.left_sacks }} {% translate "شيكارة" %}</b></div>
-        <label class="eb-cell"><span class="eb-cell__k">{% translate "عربية" %}</span>
-          <input id="car_number" name="car_number" autocomplete="off" maxlength="40"></label>
-
-        <div class="eb-cell eb-cell--wide"><span class="eb-cell__k">QC Specialist</span><b id="specialist">{{ specialist_name }}</b></div>
-        <label class="eb-cell eb-cell--wide"><span class="eb-cell__k">QC Chemist</span>
-          <select id="qc_chemist" name="qc_chemist">
-            <option value="">—</option>
-            {% for person in chemists %}
-            <option value="{{ person.id }}">{{ person.label }}</option>
-            {% endfor %}
-          </select></label>
-      </div>
+  <section class="dcp-card">
+    <div class="dcp-card__head"><div><h2 class="dcp-card__title">{% translate "بيانات العربية" %}</h2></div></div>
+    <div class="sl-grid">
+      <label class="sl-field"><span>{% translate "اسم العميل" %}</span>
+        <select name="customer">
+          <option value="">—</option>
+          {% for person in customers %}<option value="{{ person.pk }}">{{ person.name }}</option>{% endfor %}
+        </select></label>
+      <label class="sl-field"><span>{% translate "عربية" %}</span>
+        <input name="car_number" autocomplete="off" maxlength="40"></label>
+      <label class="sl-field"><span>{% translate "ملاحظات" %}</span>
+        <input name="note" autocomplete="off" maxlength="160"></label>
+      <div class="sl-field"><span>QC Specialist</span><b>{{ specialist_name }}</b></div>
+      <label class="sl-field"><span>QC Chemist</span>
+        <select name="qc_chemist">
+          <option value="">—</option>
+          {% for person in chemists %}<option value="{{ person.id }}">{{ person.label }}</option>{% endfor %}
+        </select></label>
     </div>
-  </div>
+  </section>
 
-  <div class="eb-sect">{% translate "الشكاير المتجهّزة في المخزن" %}</div>
-  <div class="pk-wrap">
-    <table class="pk dv-sheet">
-      <colgroup><col class="c-rowno"><col><col><col><col><col></colgroup>
-      <thead>
-        <tr>
-          <th>#</th>
+  <h2 class="sl-sect" id="floor">{% translate "تحميل فرش — شكاير لسه ما اتجهزتش" %}</h2>
+  <section class="dcp-card">
+    {% if floor_rows %}
+    <div class="dcp-table-wrap">
+      <table class="dcp-table sl-table">
+        <thead><tr>
+          <th></th>
           <th>{% translate "رقم الطن" %}</th>
-          <th>{% translate "رقم C" %}</th>
-          <th>{% translate "عدد الشكاير" %}</th>
-          <th>{% translate "الوزن (طن)" %}</th>
-          <th>{% translate "باتش التعبئة" %}</th>
-        </tr>
-      </thead>
-      <tbody id="bags-body">
-        <tr><td class="pk-cell eb-empty" colspan="6">{% translate "اكتب رقم الإخطار والـ PI — الشكاير المتجهّزة بتيجي لوحدها من التجهيز." %}</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="eb-total" id="bags-total"></p>
+          <th>{% translate "الباتش" %}</th>
+          <th>{% translate "التصنيف" %}</th>
+          <th class="num">{% translate "عدد الشكاير" %}</th>
+          <th class="num">{% translate "الوزن (طن)" %}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in floor_rows %}
+          <tr>
+            <td><input class="sl-pick" type="checkbox" name="floor_pick" value="{{ row.pallet_no }}" aria-label="{% translate 'اختيار' %} {{ row.pallet_no }}"></td>
+            <td>{{ row.pallet_no }}</td>
+            <td>{{ row.batch|default:"—" }}</td>
+            <td>{{ row.classification }}</td>
+            <td class="num">{{ row.sacks }}</td>
+            <td class="num">{{ row.tons }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="sl-total">{{ floor_rows|length }} {% translate "بالة" %} · {{ floor_tons }} {% translate "طن" %}</p>
+    {% else %}
+    <p class="dcp-empty">{% translate "مفيش شكاير فرش متاحة دلوقتي." %}</p>
+    {% endif %}
+  </section>
 
-  <div class="eb-sect">{% translate "نوع التحميل والأوزان" %}</div>
-  <div class="pk-wrap">
-    <table class="pk dv-sheet">
-      <colgroup><col class="c-rowno"><col><col><col></colgroup>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>{% translate "نوع التحميل" %}</th>
-          <th>Gross WT</th>
-          <th>Net WT</th>
-        </tr>
-      </thead>
-      <tbody id="cont-body">
-        {% for i in blank_rows %}
-        <tr class="eb-new">
-          <td class="pk-rowno">{{ i|add:1 }}</td>
-          <td><select name="row_kind">
-            {% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-          </select></td>
-          <td><input name="row_gross" inputmode="decimal" autocomplete="off"></td>
-          <td><input name="row_net" inputmode="decimal" autocomplete="off"></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <h2 class="sl-sect" id="pallets">{% translate "تحميل بالتات مجهزة — المتاح في كل باتش" %}</h2>
+  <section class="dcp-card">
+    {% if pallet_rows %}
+    <div class="dcp-table-wrap">
+      <table class="dcp-table sl-table">
+        <thead><tr>
+          <th>{% translate "الباتش" %}</th>
+          <th class="num">{% translate "المتجهّز (طن)" %}</th>
+          <th class="num">{% translate "اتحمّل (طن)" %}</th>
+          <th class="num">{% translate "المتاح (طن)" %}</th>
+          <th class="num">{% translate "المطلوبة (طن)" %}</th>
+        </tr></thead>
+        <tbody>
+          {% for row in pallet_rows %}
+          <tr>
+            <td>{{ row.batch }}
+              <input type="hidden" name="pallet_batch" value="{{ row.batch }}"></td>
+            <td class="num">{{ row.prepared_tons }}</td>
+            <td class="num">{{ row.loaded_tons }}</td>
+            <td class="num">{{ row.available_tons }}</td>
+            <td class="num"><input class="sl-qty" name="pallet_qty" inputmode="decimal" autocomplete="off" placeholder="0"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="sl-total">{% translate "المتاح كله" %}: {{ pallet_tons }} {% translate "طن" %}</p>
+    {% else %}
+    <p class="dcp-empty">{% translate "مفيش بالتات مجهزة متاحة — التجهيز بيتسجل من شاشة التجهيز الأول." %}</p>
+    {% endif %}
+  </section>
 
   <div class="dcp-actions">
     <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "احفظ القائمة" %}</button>
@@ -136,7 +157,8 @@
   <div class="dcp-table-wrap">
     <table class="dcp-table">
       <thead><tr><th>{% translate "الوقت" %}</th><th>{% translate "اسم العميل" %}</th>
-        <th>{% translate "سطور" %}</th><th>Gross</th><th>Net</th><th>{% translate "كيميائي الوردية" %}</th></tr></thead>
+        <th class="num">{% translate "سطور" %}</th><th class="num">Gross</th><th class="num">Net</th>
+        <th>{% translate "كيميائي الوردية" %}</th></tr></thead>
       <tbody>
       {% for slip in recent %}
         <tr>
@@ -153,60 +175,5 @@
   </div>
 </section>
 {% endif %}
-
-<script id="notice-data" type="application/json">{{ notice_json|safe }}</script>
-<script id="prepared-data" type="application/json">{{ prepared_json|safe }}</script>
-<script>
-(function () {
-  var prepared = [];
-  try { prepared = JSON.parse(document.getElementById('prepared-data').textContent); } catch (e) { prepared = []; }
-  var body = document.getElementById('bags-body');
-  var total = document.getElementById('bags-total');
-  var contBody = document.getElementById('cont-body');
-  var EMPTY = '{% translate "مفيش شكاير متجهّزة في المخزن — التجهيز بيتسجل من شاشة التجهيز الأول." %}';
-
-  function paint() {
-    body.innerHTML = '';
-    if (!prepared.length) {
-      var tr = document.createElement('tr');
-      var td = document.createElement('td');
-      td.className = 'pk-cell eb-empty';
-      td.colSpan = 6;
-      td.textContent = EMPTY;
-      tr.appendChild(td);
-      body.appendChild(tr);
-      total.textContent = '';
-      return;
-    }
-    var tons = 0, sacks = 0, left = 0;
-    prepared.forEach(function (row, index) {
-      tons += parseFloat(row.weight) || 0;
-      sacks += parseInt(row.sacks, 10) || 0;
-      if (!row.loaded) left += parseInt(row.sacks, 10) || 0;
-      var tr = document.createElement('tr');
-      tr.innerHTML = '<td class="pk-rowno">' + (index + 1) + '</td>' +
-        '<td class="pk-cell">' + row.number + (row.loaded ? ' — {% translate "محمّلة" %}' : '') + '</td>' +
-        '<td class="pk-cell">' + (row.cycle || '—') + '</td>' +
-        '<td class="pk-cell num">' + (row.sacks || '—') + '</td>' +
-        '<td class="pk-cell num">' + row.weight + '</td>' +
-        '<td class="pk-cell">' + (row.batch || '—') + '</td>';
-      body.appendChild(tr);
-    });
-    total.textContent = prepared.length + ' {% translate "طن متجهّز" %} · ' + sacks + ' {% translate "شيكارة" %} · {% translate "لسه ما اتحمّلش" %} ' + left + ' {% translate "شيكارة" %}';
-  }
-  paint();
-
-  contBody.addEventListener('input', function (event) {
-    var row = event.target.closest('tr');
-    if (!row) return;
-    if (row === contBody.querySelector('tr.eb-new:last-child') && (event.target.value || '').trim()) {
-      var clone = row.cloneNode(true);
-      clone.querySelectorAll('input, select').forEach(function (field) { field.value = ''; });
-      clone.querySelector('.pk-rowno').textContent = contBody.querySelectorAll('tr').length + 1;
-      contBody.appendChild(clone);
-    }
-  });
-})();
-</script>
 
 {% endblock %}
