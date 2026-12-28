@@ -154,7 +154,7 @@ def _records_rows(section, flt):
 
     if section == "sacks":
         columns = ["#", _t("رقم البجزة"), _t("السايلو"), _t("رقم C"),
-                   _t("عدد الشكاير"), _t("وزن الشيكارة كجم"), _t("باتش التعبئة"), _t("التصنيف")]
+                   _t("الوزن (طن)"), _t("باتش التعبئة"), _t("التصنيف")]
         rows = []
         groups = SackGroup.objects.filter(flt["matches"]).select_related(
             "source_bag", "source_bag__cycle", "report").order_by("opened_at")
@@ -165,8 +165,10 @@ def _records_rows(section, flt):
                 source.number if source else "—",
                 source.silo if source else "—",
                 source.cycle.number if source and source.cycle_id else "—",
-                group.sacks_count,
-                trim_decimal(group.weight_per_sack_kg),
+                trim_decimal(
+                    Decimal(group.sacks_count or 0) * Decimal(group.weight_per_sack_kg or 0)
+                    / Decimal("1000")
+                ),
                 group.packing_batch or "—",
                 group.classification or "—",
             ] + _record_tail(group.opened_at, group.report if group.report_id else None))
@@ -174,7 +176,7 @@ def _records_rows(section, flt):
 
     if section == "delivery":
         columns = ["#", _t("جهة التسليم"), _t("اللي اتسلّم"), _t("رقم البجزة"),
-                   _t("السايلو"), _t("رقم C"), _t("العميل"), _t("الكنسة كجم")]
+                   _t("السايلو"), _t("رقم C"), _t("العميل"), _t("الكنسة (طن)")]
         rows = []
         deliveries = Delivery.objects.filter(flt["matches"]).select_related("report").prefetch_related(
             "lines__bag__cycle", "lines__sack_group__source_bag__cycle").order_by("delivered_at")
@@ -187,7 +189,7 @@ def _records_rows(section, flt):
                 rows.append([
                     index, delivery.destination_label, "—", "—", "—", "—",
                     delivery.customer.name if delivery.customer_id else "—",
-                    trim_decimal(delivery.broom_kg),
+                    trim_decimal(Decimal(delivery.broom_kg or 0) / Decimal("1000")),
                 ] + _record_tail(delivery.delivered_at, report))
                 continue
             for line in lines:
@@ -209,7 +211,7 @@ def _records_rows(section, flt):
                     bag.silo if bag else "—",
                     bag.cycle.number if bag and bag.cycle_id else "—",
                     delivery.customer.name if delivery.customer_id else "—",
-                    trim_decimal(delivery.broom_kg),
+                    trim_decimal(Decimal(delivery.broom_kg or 0) / Decimal("1000")),
                 ] + _record_tail(delivery.delivered_at, report))
         return columns + RECORD_TAIL_COLUMNS, rows, _t("مفيش تسليم مسجل في الوردية دي.")
 

@@ -542,7 +542,10 @@ document.addEventListener('DOMContentLoaded', function () {
     packCls.textContent = (info && info.pack_cls) || '—';
     packBatch.textContent = (info && info.pack_batch) || '—';
     packSacks.textContent = (info && info.pack_sacks) || '—';
-    packKg.textContent = info && info.pack_kg ? (info.pack_kg + ' كجم') : '—';
+    var packTons = info && info.pack_kg
+      ? (parseFloat(info.pack_sacks || 0) * parseFloat(info.pack_kg || 0) / 1000)
+      : 0;
+    packKg.textContent = packTons ? String(Math.round(packTons * 100) / 100) : '—';
   }
 
   function currentBatch() {

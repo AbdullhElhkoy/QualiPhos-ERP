@@ -63,7 +63,7 @@
         <div class="prep-facts__cell"><span class="prep-facts__k">{% translate "نوع القفير" %}</span><span class="prep-facts__v" id="pack-cls">—</span></div>
         <div class="prep-facts__cell"><span class="prep-facts__k">{% translate "الباتش" %}</span><span class="prep-facts__v" id="pack-batch">—</span></div>
         <div class="prep-facts__cell"><span class="prep-facts__k">{% translate "عدد الشكاير" %}</span><span class="prep-facts__v prep-facts__v--num" id="pack-sacks">—</span></div>
-        <div class="prep-facts__cell"><span class="prep-facts__k">{% translate "وزن الشيكارة" %}</span><span class="prep-facts__v prep-facts__v--num" id="pack-kg">—</span></div>
+        <div class="prep-facts__cell"><span class="prep-facts__k">{% translate "الوزن (طن)" %}</span><span class="prep-facts__v prep-facts__v--num" id="pack-kg">—</span></div>
       </div>
     </div>
     {% else %}
@@ -185,7 +185,10 @@
     packCls.textContent = (info && info.pack_cls) || '—';
     packBatch.textContent = (info && info.pack_batch) || '—';
     packSacks.textContent = (info && info.pack_sacks) || '—';
-    packKg.textContent = info && info.pack_kg ? (info.pack_kg + ' {% translate "كجم" %}') : '—';
+    var packTons = info && info.pack_kg
+      ? (parseFloat(info.pack_sacks || 0) * parseFloat(info.pack_kg || 0) / 1000)
+      : 0;
+    packKg.textContent = packTons ? String(Math.round(packTons * 100) / 100) : '—';
   }
 
   function currentBatch() {
