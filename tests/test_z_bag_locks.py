@@ -107,7 +107,7 @@ class BagLockTests(TestCase):
         bag = Bag.objects.get(number=2)
         calls = []
         with mock.patch(
-            "dcp.views.preparation_views._lock_delivery_tons",
+            "dcp.views.delivery_views._lock_delivery_tons",
             side_effect=lambda ids: calls.append(list(ids)),
         ):
             self._post("/entry/preparation/bags_export/", {
