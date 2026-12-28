@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
 from .common_views import stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
+from .delivery_views import _lock_delivery_tons
 
 
 LOADING_SECTION_LIST = [
@@ -433,6 +434,30 @@ def _local_prepared(section):
 
 
 
+def _lock_sacks_local_rows(request):
+    """يقفل بالات الفرش وباتشات البالتات المجهزة اللي في الطلب، بترتيب الـ pk.
+
+    بيتنادى قبل قراءة المتاح، فطلبين على نفس البالة بيتنفذوا واحد ورا التاني.
+    """
+    ids = set()
+    pallets = [
+        int(pick) for pick in request.POST.getlist("floor_pick") if (pick or "").strip().isdigit()
+    ]
+    if pallets:
+        ids |= set(
+            SackGroup.objects.filter(pallet_no__in=pallets).values_list("source_bag_id", flat=True)
+        )
+    batches = [(batch or "").strip() for batch in request.POST.getlist("pallet_batch")]
+    batches = [batch for batch in batches if batch and batch != "—"]
+    if batches:
+        ids |= set(
+            Preparation.objects.filter(section="sacks_local", packing_batch__in=batches)
+            .values_list("bag_id", flat=True)
+        )
+    ids.discard(None)
+    _lock_delivery_tons(sorted(ids))
+
+
 def _floor_sacks():
     """الشكاير اللي لسه ما اتجهزتش: مجموعات شكاير في المخزن من غير سطر تجهيز لشكاير المحلي.
 
@@ -517,6 +542,7 @@ def _prepared_pallet_batches():
 
 
 @login_required(login_url="dcp:login")
+@transaction.atomic
 def loading_sacks_local(request):
     """شكاير محلي: مربعين — تحميل فرش (أرقام لسه ما اتجهزتش، تتحمّل مباشرة)،
     وتحميل بالتات مجهزة (كمية من المتاح في كل باتش). العربية الواحدة تاخد النوعين.
@@ -568,6 +594,10 @@ def loading_sacks_local(request):
             problems.append("اسم العميل مطلوب.")
 
         rows = []
+
+        # القفل قبل أي فحص: بالات الفرش وباتشات البالتات المجهزة اللي في الطلب.
+        # طلبين على نفس البالة ما يعدّوش الاتنين.
+        _lock_sacks_local_rows(request)
 
         # الفرش: أرقام بالات لسه ما اتجهزتش، وبتتحمّل زي ما هي
         floor_index = {row["pallet_no"]: row for row in _floor_sacks()}
@@ -720,6 +750,7 @@ def _loading_eligible_bags():
 
 
 @login_required(login_url="dcp:login")
+@transaction.atomic
 def loading_bags_local(request):
     """تحميل بجزات محلي: بالأرقام — والطن لازم يكون متسلّم بجزات ومش متحمّل ولا متجهّز."""
     page = reverse("dcp:loading_bags_local")
@@ -739,12 +770,15 @@ def loading_bags_local(request):
             problems.append("اسم العميل مطلوب.")
 
         numbers_text = request.POST.get("numbers") or ""
+        wanted = list(
+            Bag.objects.select_related("cycle").filter(
+                number__in=[int(n) for n in re.findall(r"\d+", numbers_text)]
+            )
+        )
+        # القفل قبل فحص «متحمّل قبل كده»، والفحص والكتابة في نفس الـ transaction.
+        _lock_delivery_tons([bag.pk for bag in wanted])
         eligible = {bag.pk: bag for bag in _loading_eligible_bags()}
-        wanted, missing, not_eligible = [], [], []
-        for bag in Bag.objects.select_related("cycle").filter(
-            number__in=[int(n) for n in re.findall(r"\d+", numbers_text)]
-        ):
-            wanted.append(bag)
+        missing, not_eligible = [], []
         found_numbers = {bag.number for bag in wanted}
         for number in [int(n) for n in re.findall(r"\d+", numbers_text)]:
             if number not in found_numbers:
@@ -847,6 +881,7 @@ def loading_bags_local(request):
 
 
 @login_required(login_url="dcp:login")
+@transaction.atomic
 def loading_bulk(request):
     """تحميل بالك: إخطار تصدير + أرقام الطن.
 
@@ -899,9 +934,12 @@ def loading_bulk(request):
 
         numbers_text = request.POST.get("numbers") or ""
         numbers = [int(n) for n in re.findall(r"\d+", numbers_text)]
+        wanted = list(Bag.objects.select_related("cycle").filter(number__in=numbers))
+        # القفل قبل فحص «متحمّل قبل كده»، والفحص والكتابة في نفس الـ transaction.
+        _lock_delivery_tons([bag.pk for bag in wanted])
         eligible = {bag.pk: bag for bag in _loading_eligible_bags()}
-        chosen, missing, not_eligible = [], [], []
-        for bag in Bag.objects.select_related("cycle").filter(number__in=numbers):
+        chosen, not_eligible = [], []
+        for bag in wanted:
             if bag.pk in eligible:
                 chosen.append(bag)
             else:

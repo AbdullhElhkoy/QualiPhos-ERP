@@ -14,7 +14,7 @@ from django.utils import timezone
 from dcp import rotation
 from dcp.models import wasted_numbers, DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, WarehouseWaste, WarehouseWasteReturn, trim_decimal
 from .common_views import _shift_guard, _shift_report, sacks_tons, _ton_rows
-from .delivery_views import _bag_from_ton
+from .delivery_views import _bag_from_ton, _lock_delivery_tons
 
 
 PREP_SECTIONS = {
@@ -212,6 +212,7 @@ def preparation_entry(request):
 
 
 @login_required(login_url="dcp:login")
+@transaction.atomic
 def preparation_section(request, section):
     """قسم تجهيز: رقم الإخطار والـ PI فوق، والأرقام تحت في الشيت — كله دفعة واحدة."""
     section = (section or "").replace("-", "_")
@@ -295,12 +296,17 @@ def preparation_section(request, section):
         prepared_rows = []
         rows_ready = instalment is not None if wants_notice else True
         if rows_ready:
+            resolved = []
             for row in rows:
-                label = row["ton"]
                 bag, bag_problem = _bag_from_ton(row["ton"], row["code"])
                 if bag is None:
                     problems.append(bag_problem)
                     continue
+                resolved.append((row, bag))
+            # القفل قبل أي فحص: طلبين على نفس الطن ما يعدّوش الاتنين.
+            _lock_delivery_tons([bag.pk for _row, bag in resolved])
+            for row, bag in resolved:
+                label = row["ton"]
                 wasted_pallet = (
                     SackGroup.objects.filter(source_bag=bag)
                     .values_list("pallet_no", flat=True)
