@@ -14,7 +14,7 @@ def chooser(request):
     lang = "en" if str(getattr(request, "LANGUAGE_CODE", "ar")).startswith("en") else "ar"
     cards = []
     for entry in plants.cards(request.user):
-        is_plant = entry.kind in ("dcp", "gcc")
+        is_plant = entry.kind in ("dcp", "gcc", "pa")
         cards.append({
             "url": entry.url,
             "title": entry.code if is_plant else entry.name(lang),

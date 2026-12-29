@@ -94,7 +94,7 @@ GCC = [("home", "الرئيسية", "v"), ("shift", "الوردية", "vae"), ("
 # شاشات عامة: مفيش عليها صلاحية (دخول، خروج، تبديل اللغة، PWA، شات داخلي)
 OPEN = {
     "church_production", "loading_section", "login", "logout", "setup", "own_password", "home",
-    "chooser", "dcp_home", "set_theme", "set_language", "preparation", "loading", "return_store",
+    "chooser", "dcp_home", "pa_home", "set_theme", "set_language", "preparation", "loading", "return_store",
     "return_done", "delivery", "sales_orders", "sales_home", "entries", "entry", "choose",
     "pwa_manifest", "pwa_service_worker", "pwa_assetlinks",
     "chat", "chat_new", "chat_room", "chat_poll", "sales_notices_seen", "sales_notice_open",

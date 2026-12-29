@@ -60,6 +60,17 @@ DCP = PlantEntry(
 )
 
 
+# PA: مصنع حمض الفسفوريك — شاشاته مستقلة زي DCP، وبيبدأ فاضي.
+PA = PlantEntry(
+    code="PA",
+    name_ar="حمض الفسفوريك",
+    name_en="PA",
+    prefix="/pa/",
+    home="pa:pa_home",
+    kind="pa",
+)
+
+
 # المستخدمين: مش مصنع، بس كارت في نفس الصفحة، وللأدمن بس.
 USERS = PlantEntry(
     code="users",
@@ -103,7 +114,7 @@ def from_row(row):
 
 def active():
     """كل المصانع المفعّلة، بالترتيب — من غير تصفية أدوار."""
-    out = [DCP]
+    out = [DCP, PA]
     for row in gcc_models.Plant.objects.filter(is_dcp=False, is_active=True).order_by("code"):
         out.append(from_row(row))
     return out

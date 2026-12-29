@@ -54,6 +54,7 @@ GET_PATHS = [
     # "/" is the plant chooser now; DCP's own home sits behind its card.
     ("chooser", "/"),
     ("dcp_home", "/dcp/"),
+    ("pa_home", "/pa/"),
     ("theme", "/theme/"),
     ("reports", "/reports/"),
     *[(f"reports_{name}", f"/reports/{name}/") for name in REPORT_SECTIONS],

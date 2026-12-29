@@ -68,8 +68,9 @@ class ChooserTests(TestCase):
 
     def test_registration_list_matches_the_rows(self):
         codes = [entry.code for entry in plants.entries(self.user)]
-        self.assertEqual(codes, ["DCP", "GCC1", "GCC2"])
+        self.assertEqual(codes, ["DCP", "PA", "GCC1", "GCC2"])
         self.assertEqual(plants.get("gcc1").prefix, "/gcc/GCC1/")
+        self.assertEqual(plants.get("pa").prefix, "/pa/")
 
     def test_users_card_is_admin_only(self):
         chemist = User.objects.create_user(

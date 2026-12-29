@@ -1,0 +1,7 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{# شل مصنع حمض الفسفوريك: نفس شل التطبيق (اللوجو، البحث، الثيم، اللغة، شريط التنقل). #}
+{% block site_suffix %}QualiPhos ERP · PA{% endblock %}
+{% block brand_href %}{% url 'pa:pa_home' %}{% endblock %}
+{% block brand_name %}QualiPhos ERP · PA{% endblock %}
+{% block footer %}<span>QualiPhos ERP · حمض الفسفوريك · إيفرجرو</span>{% endblock %}
