@@ -703,14 +703,54 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "pa_cubes": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 17176,
+  "location": "",
+  "sha256": "7fd4f08ef7b63cc69e1ef495a45addd82362c118a0a391ab711271991dbc517e",
+  "status": 200
+ },
  "pa_home": {
   "content_type": "text/html",
   "cookies": [
    "csrftoken"
   ],
-  "length": 16204,
+  "length": 16826,
   "location": "",
-  "sha256": "67df416479baa1a64dae72231bd9d14f890a3d070c0ddee0ee7e0e444542ec77",
+  "sha256": "6d54a29db9d4875d8648220c768e7a88996cbbdea51ce47ca40e484b9239f1ef",
+  "status": 200
+ },
+ "pa_jerrycans": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 17174,
+  "location": "",
+  "sha256": "1f567a493434bf67b05c6af7555346fbecf1f25720f50714a9f88c40aceb2a36",
+  "status": 200
+ },
+ "pa_receive_dcp": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 16921,
+  "location": "",
+  "sha256": "32b5f0af7b3c3ee581193fbaa681e02d93bdb7fbb40a29968e5852a7c49ff055",
+  "status": 200
+ },
+ "pa_trucks": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 17177,
+  "location": "",
+  "sha256": "03ba1ff15ed84fd80a3b383b16a11015a9ab98e4f3195d05f1d38cebb246fc41",
   "status": 200
  },
  "packing_batches": {

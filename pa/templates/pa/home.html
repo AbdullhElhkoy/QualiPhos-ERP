@@ -6,10 +6,15 @@
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
     <h1 class="dcp-h1">{% translate "حمض الفسفوريك" %}</h1>
-    <p class="dcp-sub">{% translate "المصنع اتفتح فاضي — أقسامه بتتضاف واحدة واحدة." %}</p>
+    <p class="dcp-sub">{% translate "أقسام المصنع — كل قسم بيتفتح لوحده." %}</p>
   </div>
 </div>
-<section class="dcp-card">
-  <p class="dcp-empty">{% translate "مفيش أقسام في المصنع ده لحد الآن." %}</p>
-</section>
+<div class="dcp-tiles">
+  {% for key, name_ar, name_en, tiles in sections %}
+  <a class="dcp-tile" href="{% url 'pa:pa_section' key %}">
+    <h2 class="dcp-tile__title">{{ name_ar }}</h2>
+    <p class="dcp-tile__hint">{% translate "فاضي لحد ما يتفتح." %}</p>
+  </a>
+  {% endfor %}
+</div>
 {% endblock %}
