@@ -138,9 +138,16 @@ def _records_rows(section, flt):
     """
 
     if section == "production":
-        columns = ["#", _t("رقم البجزة"), _t("رقم C"), _t("السايلو"), _t("الوزن (طن)"), _t("التصنيف")]
+        from dcp import items as item_tools
+
+        # عناصر التحليل المضافة: عمود لكل عنصر شغال بعد التصنيف
+        item_columns = item_tools.column_headers()
+        columns = ["#", _t("رقم البجزة"), _t("رقم C"), _t("السايلو"), _t("الوزن (طن)"), _t("التصنيف")] + item_columns
         rows = []
-        bags = Bag.objects.filter(flt["matches"]).select_related("cycle", "report").order_by("report__date", "number")
+        bags = list(
+            Bag.objects.filter(flt["matches"]).select_related("cycle", "report", "group")
+            .order_by("report__date", "number"))
+        sample_map, bag_map = item_tools.sheet_maps(bags)
         for index, bag in enumerate(bags, 1):
             rows.append([
                 index,
@@ -149,7 +156,8 @@ def _records_rows(section, flt):
                 bag.silo or "—",
                 trim_decimal(Decimal(bag.weight_kg or 0) / Decimal("1000")),
                 bag.classification or "—",
-            ] + _record_tail(bag.created_at, bag.report))
+            ] + item_tools.sheet_cells(bag, sample_map, bag_map)
+              + _record_tail(bag.created_at, bag.report))
         return columns + [_t(c) for c in RECORD_TAIL_COLUMNS], rows, _t("مفيش بجزات مسجلة في الوردية دي.")
 
     if section == "sacks":

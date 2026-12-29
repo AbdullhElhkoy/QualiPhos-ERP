@@ -25,7 +25,6 @@ HEADERS = [
     "B.D",
     "Ca %",
     "التصنيف",
-    "السبب الفيزيائي",
     "R-C",
     "W-C",
     "ملاحظة كيميائية",
@@ -143,7 +142,6 @@ def build(filters):
                 _num(group.bd),
                 _num(group.ca),
                 CLASS_LABELS.get(group.classification, ""),
-                "",
                 group.rc_codes or (group.rc_reason.code if group.rc_reason_id else ""),
                 group.wc_codes or (group.wc_reason.code if group.wc_reason_id else ""),
                 group.note or "",
@@ -176,7 +174,6 @@ def build(filters):
                     "",
                     "",
                     CLASS_LABELS.get(bag.classification, ""),
-                    bag.physical_cause.code if bag.physical_cause_id else "",
                     bag.rc_codes or (bag.rc_reason.code if bag.rc_reason_id else ""),
                     bag.wc_codes or (bag.wc_reason.code if bag.wc_reason_id else ""),
                     "",
@@ -222,8 +219,21 @@ def build(filters):
 
     bags_count = sum(1 for r in rows if r["kind"] == "bag")
     samples_count = sum(1 for r in rows if r["kind"] == "sample")
+
+    # عناصر التحليل المضافة: عمود لكل عنصر شغال في آخر الشيت
+    from dcp import items as item_tools
+
+    bags_in_rows = [row["bag"] for row in rows if row.get("bag") is not None]
+    sample_map, bag_map = item_tools.sheet_maps(bags_in_rows)
+    extra_headers = item_tools.column_headers()
+    for row in rows:
+        bag = row.get("bag")
+        row["cells"] = list(row["cells"]) + (
+            item_tools.sheet_cells(bag, sample_map, bag_map) if bag is not None
+            else [""] * len(extra_headers))
+
     return {
-        "headers": [_t(header) for header in HEADERS],
+        "headers": [_t(header) for header in HEADERS] + extra_headers,
         "rows": rows,
         "bags_count": bags_count,
         "samples_count": samples_count,

@@ -15,6 +15,8 @@ urlpatterns = [
     # النسخة الكاملة: الأدمن بس
     path("backup/", extra_views.backup_page, name="backup_page"),
     path("backup/download/", extra_views.backup_download, name="backup_download"),
+    # قصة الطن: رقم الطن من الإنتاج لحد المرتجع
+    path("ton/", extra_views.ton_story, name="ton_story"),
     # متابعة طلبيات التصدير — المسار هنا لأن dcp/urls.py مش بيتلمس.
     path("orders/", dcp_views.export_orders, name="export_orders"),
     # صفحة الطلبية: بجزاتها وتواريخها

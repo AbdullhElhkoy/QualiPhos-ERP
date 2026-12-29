@@ -36,11 +36,11 @@ NAMES = {"MC": "M.C", "P2O5": "P2O5", "CA": "Ca", "CL": "Cl", "F": "F", "BD": "B
 RULES = [(code, None) for code in ("MC", "P2O5", "CA", "CL", "F", "BD")]
 
 
-def apply_rules(code, value, height_cm, rows, limit):
+def apply_rules(code, value, height_cm, rows, limit, name=None):
     """أول صف ينطبق على الخاصية هو اللي بيحكم."""
     if value is None:
         return LEVEL_NONE, "من غير قيمة"
-    name = NAMES[code]
+    name = name or NAMES.get(code, code)
     for prop, op, number, result in rows:
         if prop != code or not OPS[op](value, Decimal(number)):
             continue
@@ -52,11 +52,13 @@ def apply_rules(code, value, height_cm, rows, limit):
     return LEVEL_NONE, f"{name} {value} — طبيعي"
 
 
-def evaluate(values, height_cm=None, on_date=None):
+def evaluate(values, height_cm=None, on_date=None, extra=None):
     """يرجّع (التصنيف, تفصيل كل خاصية).
 
     values: dict بمفاتيح MC, P2O5, F, CL, BD, CA
     on_date: تاريخ الإنتاج — القواعد السارية فيه هي اللي بتحكم.
+    extra: عناصر التحليل الكيميائية المضافة {code: (الاسم, القيمة)} — من غير
+    قاعدة على الخاصية مالهاش تأثير.
     """
     height = _num(height_cm)
     detail = {}
@@ -66,6 +68,13 @@ def evaluate(values, height_cm=None, on_date=None):
     for code, _unused in RULES:
         value = _num(values.get(code))
         level, text = apply_rules(code, value, height, rows, limit)
+        levels[code] = level
+        detail[code] = {"level": level, "text": text, "value": value}
+
+    # العناصر المضافة: نفس القواعد، والاسم اسم العنصر اللي اتضاف.
+    for code, (name, raw) in (extra or {}).items():
+        value = _num(raw)
+        level, text = apply_rules(code, value, height, rows, limit, name=name)
         levels[code] = level
         detail[code] = {"level": level, "text": text, "value": value}
 
@@ -133,11 +142,11 @@ PROPERTY_SHORT = {
 }
 
 
-def reasons_for(values, height_cm=None):
+def reasons_for(values, height_cm=None, extra=None):
     """R-C و W-C بيتحسبوا من الكيمياء: كل خاصية خرّجت البجزة أحمر أو أبيض
     بيتكتب اسمها، وأكتر من سبب بيتوصلوا بعلامة + من غير مسافة.
     """
-    _result, detail = evaluate(values, height_cm)
+    _result, detail = evaluate(values, height_cm, extra=extra)
     rc = []
     wc = []
     for code, _rule in RULES:
@@ -146,6 +155,13 @@ def reasons_for(values, height_cm=None):
             rc.append(PROPERTY_SHORT[code])
         elif level == LEVEL_W:
             wc.append(PROPERTY_SHORT[code])
+    for code in (extra or {}):
+        level = detail.get(code, {}).get("level", "")
+        name = extra[code][0]
+        if level == LEVEL_R:
+            rc.append(name)
+        elif level == LEVEL_W:
+            wc.append(name)
 
     # قاعدة التركيب: Ca طلّع B و F طلّع W ← النتيجة R، والسببين الاتنين.
     if detail.get("combination"):
@@ -171,18 +187,22 @@ def marks_choice(im="", over="", color=""):
     return ""
 
 
-def final_classification(values, height_cm=None, im="", over="", color="", override="", on_date=None):
+def final_classification(values, height_cm=None, im="", over="", color="", override="",
+                         on_date=None, extra=None, extra_levels=()):
     """ترتيب القفزان: أحمر، وبعده أبيض، وبعده اللون الكيميائي.
 
-    أي سبب للاحمر (كيمياء أو علامة R أو حكم طبيعة R) بيخلي البجزة R، ومفيش
-    حاجة تلغيه. لو مفيش أحمر خالص، أي سبب للأبيض بيخليها W. غير كده اللون
-    زي ما الكيمياء طلّعته.
+    أي سبب للاحمر (كيمياء أو علامة R على عنصر فيزيائي أو حكم طبيعة R) بيخلي
+    البجزة R، ومفيش حاجة تلغيه. لو مفيش أحمر خالص، أي سبب للأبيض بيخليها W.
+    غير كده اللون زي ما الكيمياء طلّعته.
+
+    extra_levels: علامات العناصر الفيزيائية المضافة [(الاسم, العلامة)].
     """
-    chemical, _detail = evaluate(values, height_cm, on_date)
+    chemical, _detail = evaluate(values, height_cm, on_date, extra)
     override = (override or "").strip().upper()
-    if chemical == LEVEL_R or "R" in (im, over, color) or override == LEVEL_R:
+    marks = [level for _label, level in extra_levels]
+    if chemical == LEVEL_R or "R" in (im, over, color) or "R" in marks or override == LEVEL_R:
         return LEVEL_R
-    if chemical == LEVEL_W or "W" in (im, over, color) or override == LEVEL_W:
+    if chemical == LEVEL_W or "W" in (im, over, color) or "W" in marks or override == LEVEL_W:
         return LEVEL_W
     return chemical
 
@@ -201,14 +221,15 @@ def white_locked(values, height_cm=None, im="", over="", color="", stored="", ov
     return (stored or "").strip().upper() == LEVEL_R
 
 
-def compose_codes(values, height_cm=None, im="", over="", color=""):
+def compose_codes(values, height_cm=None, im="", over="", color="", extra=None, extra_levels=()):
     """R-C و W-C النهائيين: أسباب الكيمياء + علامات IM و OVER و COLOR.
 
     كل علامة R بتتضاف على R-C، وكل علامة W على W-C، متوصلة بـ +.
     والأسباب بتتبع التصنيف النهائي: صف R مالوش W-C، وصف W مالوش R-C.
     """
-    classification = final_classification(values, height_cm, im, over, color)
-    rc, wc = reasons_for(values, height_cm)
+    classification = final_classification(
+        values, height_cm, im, over, color, extra=extra, extra_levels=extra_levels)
+    rc, wc = reasons_for(values, height_cm, extra)
     rc_parts = [p for p in rc.split("+") if p]
     wc_parts = [p for p in wc.split("+") if p]
     for value, name in ((im, "IM"), (over, "OVER"), (color, "COLOR")):
@@ -216,6 +237,11 @@ def compose_codes(values, height_cm=None, im="", over="", color=""):
             rc_parts.append(name)
         elif value == "W":
             wc_parts.append(name)
+    for label, level in extra_levels:
+        if level == "R":
+            rc_parts.append(label)
+        elif level == "W":
+            wc_parts.append(label)
     if classification == LEVEL_R:
         wc_parts = []
     elif classification == LEVEL_W:

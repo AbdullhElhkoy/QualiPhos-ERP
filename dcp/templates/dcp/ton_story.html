@@ -1,0 +1,86 @@
+{% extends "dcp/base.html" %}
+{% load i18n dcp_numbers %}
+{% block title %}{% translate "قصة الطن" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "التقارير" %}</p>
+    <h1 class="dcp-h1">{% translate "قصة الطن" %}</h1>
+    <p class="dcp-sub">{% translate "اكتب رقم الطن وشوف كل اللي حصل له: الإنتاج، التحليل، التعبئة، التسليم، التجهيز، التحميل، والمرتجع. الرقم بيتكرر بين الدورات، فكل النتائج بتظهر." %}</p>
+  </div>
+</div>
+
+<form method="get" class="dcp-card">
+  <p>
+    <label>{% translate "رقم الطن" %}
+      <input name="ton" value="{{ number }}" inputmode="numeric" size="8" dir="ltr" placeholder="125">
+    </label>
+    <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "بحث" %}</button>
+  </p>
+  <p class="dcp-card__hint">{% translate "التحميل المتسجل بأرقام أو بالتات من غير ربط ببجزة، ومرتجع العملاء، مش ظاهرين في الصفحة دي." %}</p>
+</form>
+
+{% for s in stories %}
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "طن" %} {{ s.bag.number }} · {% translate "دورة" %} {{ s.bag.cycle.number }}C</h2>
+
+  <h3 class="dcp-card__title">{% translate "الإنتاج" %}</h3>
+  <p>
+    {{ s.bag.created_at|date:"d/m/Y H:i" }} ·
+    {% translate "سايلو" %} {{ s.bag.silo|default:"—" }} ·
+    {{ s.bag.weight_kg|default_if_none:"—"|trimnum }} {% translate "كجم" %} ·
+    {% translate "التصنيف" %}: {{ s.bag.classification|default:"—" }}
+  </p>
+
+  <h3 class="dcp-card__title">{% translate "التحليل" %}</h3>
+  <p>
+    M.C {{ s.bag.values.MC|default_if_none:"—"|trimnum }} ·
+    P2O5 {{ s.bag.values.P2O5|default_if_none:"—"|trimnum }} ·
+    F {{ s.bag.values.F|default_if_none:"—"|trimnum }} ·
+    Cl {{ s.bag.values.CL|default_if_none:"—"|trimnum }} ·
+    B.D {{ s.bag.values.BD|default_if_none:"—"|trimnum }} ·
+    Ca {{ s.bag.values.CA|default_if_none:"—"|trimnum }}
+    {% if s.bag.rc_codes %} · R-C {{ s.bag.rc_codes }}{% endif %}
+    {% if s.bag.wc_codes %} · W-C {{ s.bag.wc_codes }}{% endif %}
+  </p>
+
+  <h3 class="dcp-card__title">{% translate "التعبئة" %}</h3>
+  <ul>
+    {% for g in s.packing %}
+      <li>{{ g.opened_at|date:"d/m/Y H:i" }} · {{ g.sacks_count }} {% translate "شيكارة" %} · {{ g.packing_batch }}{% if g.pallet_no %} · {% translate "بالته" %} {{ g.pallet_no }}{% endif %}</li>
+    {% empty %}<li>—</li>{% endfor %}
+  </ul>
+
+  <h3 class="dcp-card__title">{% translate "التسليم" %}</h3>
+  <ul>
+    {% for line in s.delivery %}
+      <li>{{ line.delivery.delivered_at|date:"d/m/Y H:i" }} · {{ line.delivery.get_destination_display }}{% if line.sack_group %} · {% translate "شكاير" %}{% endif %}</li>
+    {% empty %}<li>—</li>{% endfor %}
+  </ul>
+
+  <h3 class="dcp-card__title">{% translate "التجهيز" %}</h3>
+  <ul>
+    {% for p in s.preparation %}
+      <li>{{ p.prepared_at|date:"d/m/Y H:i" }} · {{ p.sacks_count }} {% translate "شيكارة" %} · {{ p.packing_batch }}</li>
+    {% empty %}<li>—</li>{% endfor %}
+  </ul>
+
+  <h3 class="dcp-card__title">{% translate "التحميل" %}</h3>
+  <ul>
+    {% for l in s.loading %}
+      <li>{{ l.loading.loaded_at|date:"d/m/Y H:i" }}</li>
+    {% empty %}<li>—</li>{% endfor %}
+  </ul>
+
+  <h3 class="dcp-card__title">{% translate "المرتجع" %}</h3>
+  <ul>
+    {% for r in s.returns %}
+      <li>{{ r.returned_at|date:"d/m/Y H:i" }} · {{ r.get_kind_display }} · {{ r.sacks_count }} {% translate "شيكارة" %}</li>
+    {% empty %}<li>—</li>{% endfor %}
+  </ul>
+</section>
+{% empty %}
+  {% if number %}<p class="dcp-empty">{% translate "مفيش طن بالرقم ده." %}</p>
+  {% else %}<p class="dcp-empty">{% translate "اكتب رقم الطن فوق." %}</p>{% endif %}
+{% endfor %}
+{% endblock %}

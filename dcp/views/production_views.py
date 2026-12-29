@@ -399,8 +399,24 @@ def all_bags(request):
             "can_edit_note": rotation.can_edit_chemical_note(request.user, group_bags[0].report),
         })
 
+    # عناصر التحليل: نفس الأعمدة اللي في شاشة الوردية
+    from dcp import items as item_tools
+
+    chem_items = item_tools.chem_items()
+    phys_items = item_tools.phys_items()
+    sample_saved = item_tools.sample_values([b.group for b in page_bags if b.group_id])
+    bag_saved = item_tools.bag_levels(page_bags)
+    for bag in page_bags:
+        saved_levels = bag_saved.get(bag.pk, {})
+        bag.extra_cells = [(item, saved_levels.get(item.pk, "")) for item in phys_items]
+    for row in rows:
+        saved = sample_saved.get(row["group"].pk, {})
+        row["extra_cells"] = [(item, saved.get(item.pk)) for item in chem_items]
+
     return render(request, "dcp/all_bags.html", {
         "rows": rows,
+        "chem_items": chem_items,
+        "phys_items": phys_items,
         "orphans": orphans,
         "page": page,
         "total_bags": totals["count"] or 0,
@@ -480,6 +496,8 @@ def production_classify(request):
 
     def _page(posted=None):
         """الصفحة كاملة. لو الحفظ اترفض، الخانات ترجع باللي اتكتب فيها."""
+        from dcp import items as item_tools
+
         return render(request, "dcp/production_classify.html", {
         "shift": current,
         "report_shift": {
@@ -496,6 +514,8 @@ def production_classify(request):
         "window": window,
         "properties": PROPERTIES,
         "chem_fields": production.CHEM_FIELDS,
+        "chem_items": item_tools.chem_items(),
+        "phys_items": item_tools.phys_items(),
         "can_edit_note": can_edit_note,
         "empty": not bags,
         "posted": posted,
@@ -546,6 +566,17 @@ def _classify_rows(report, can_edit, can_edit_note, latest_note=None, chem_edits
             bag.classification, bag.classification_override or "",
         )
 
+    # عناصر التحليل المضافة: خلية لكل عنصر شغال، وقيمها المحفوظة.
+    from dcp import items as item_tools
+
+    chem_items = item_tools.chem_items()
+    phys_items = item_tools.phys_items()
+    sample_saved = item_tools.sample_values([b.group for b in bags if b.group_id])
+    bag_saved = item_tools.bag_levels(bags)
+    for bag in bags:
+        saved_levels = bag_saved.get(bag.pk, {})
+        bag.extra_cells = [(item, saved_levels.get(item.pk, "")) for item in phys_items]
+
     # صف العينة وفوقه بجزاتها: تحليل واحد للعينة، وكل بجزة صف لوحدها.
     rows = []
     orphans = []
@@ -578,6 +609,11 @@ def _classify_rows(report, can_edit, can_edit_note, latest_note=None, chem_edits
 
     for bag in orphans:
         bag.can_edit_row = can_edit
+
+    # خلايا العناصر الكيميائية على صف العينة: (العنصر، القيمة المحفوظة)
+    for row in rows:
+        saved = sample_saved.get(row["group"].pk, {})
+        row["extra_cells"] = [(item, saved.get(item.pk)) for item in chem_items]
 
     return bags, rows, orphans
 

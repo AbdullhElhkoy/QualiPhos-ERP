@@ -47,3 +47,37 @@ def backup_download(request):
     response["Content-Disposition"] = f'attachment; filename="{name}"'
     response["Cache-Control"] = "no-store"
     return response
+
+
+@login_required(login_url="dcp:login")
+def ton_story(request):
+    """قصة الطن: كل اللي حصل لرقم طن من أول الإنتاج لحد المرتجع.
+
+    رقم الطن بيتكرر بين الدورات، فالصفحة بتعرض كل النتائج. التحميل المتسجل
+    بأرقام أو بالتات من غير ربط بالبجزة، ومرتجع العملاء، مش ظاهرين هنا.
+    """
+    from dcp.models import (
+        Bag, DeliveryLine, LoadingLine, Preparation, SackGroup, WarehouseReturn,
+    )
+
+    number = (request.GET.get("ton") or "").strip()
+    stories = []
+    if number.isdecimal():
+        bags = (
+            Bag.objects.filter(number=int(number))
+            .select_related("report", "cycle", "group")
+            .order_by("report__date", "report__shift_no", "pk")
+        )
+        for bag in bags:
+            stories.append({
+                "bag": bag,
+                "packing": SackGroup.objects.filter(source_bag=bag).order_by("opened_at"),
+                "delivery": (
+                    DeliveryLine.objects.filter(bag=bag).select_related("delivery")
+                    | DeliveryLine.objects.filter(sack_group__source_bag=bag).select_related("delivery")
+                ).order_by("delivery__delivered_at"),
+                "preparation": Preparation.objects.filter(bag=bag).order_by("prepared_at"),
+                "loading": LoadingLine.objects.filter(bag=bag).select_related("loading"),
+                "returns": WarehouseReturn.objects.filter(bag=bag).order_by("returned_at"),
+            })
+    return render(request, "dcp/ton_story.html", {"number": number, "stories": stories})

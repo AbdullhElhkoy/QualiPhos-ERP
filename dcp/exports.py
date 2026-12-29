@@ -46,7 +46,7 @@ def _print_setup(ws, last_row, title_rows="1:1"):
     ws.page_margins.top = 0.35
     ws.page_margins.bottom = 0.35
     ws.row_dimensions[1].height = 34
-    ws.print_area = f"A1:{get_column_letter(len(SHEET_HEADERS))}{last_row}"
+    ws.print_area = f"A1:{get_column_letter(len(sheet_headers()))}{last_row}"
 
 
 def _num(value, digits=2):
@@ -102,10 +102,18 @@ def listing_workbook(data, filters):
 
 SHEET_HEADERS = [
     "البجزة", "السايلو", "رقم C", "M.C", "P2O5", "F", "Cl", "B.D", "Ca",
-    "الارتفاع", "التصنيف", "R-C", "W-C", "IM", "OVER", "COLOR",
+    "الارتفاع", "التصنيف", "R-C", "W-C",
     "ملاحظة كيميائية", "ملاحظات أخرى",
 ]
-SHEET_WIDTHS = [18, 9, 7, 6, 7, 7, 6, 6, 6, 10, 9, 9, 9, 5, 6, 8, 16, 16]
+SHEET_WIDTHS = [18, 9, 7, 6, 7, 7, 6, 6, 6, 10, 9, 9, 9, 16, 16]
+
+
+def sheet_headers():
+    """رؤوس الشيت: أعمدة العناصر المضافة بتتحط بعد W-C وقبل الملاحظات."""
+    from dcp import items
+
+    extra = items.column_headers()
+    return SHEET_HEADERS[:-2] + extra + SHEET_HEADERS[-2:]
 SHEET_FILL = PatternFill("solid", fgColor="EAF1DE")
 
 
@@ -140,9 +148,11 @@ def _write_bag_rows(ws, bags):
     """
     from collections import OrderedDict
 
+    from dcp import items
     from dcp.classification import evaluate
     from dcp.models import CLASS_LABELS
 
+    sample_map, bag_map = items.sheet_maps(bags)
     row = 2
     grouped = OrderedDict()
     for bag in bags:
@@ -159,7 +169,7 @@ def _write_bag_rows(ws, bags):
                     + [_pick_text(bag.height_pick),
                        CLASS_LABELS.get(bag.classification, bag.classification) or "—",
                        bag.rc_codes or "—", bag.wc_codes or "—",
-                       bag.im_mark or "—", bag.over_mark or "—", bag.color_mark or "—",
+                       *items.sheet_cells(bag, sample_map, bag_map),
                        "", bag.open_note or ""]
                 )
                 for column, value in enumerate(cells, start=1):
@@ -167,7 +177,7 @@ def _write_bag_rows(ws, bags):
                     if column == 3:
                         cell.font = Font(bold=True)
                         cell.alignment = Alignment(horizontal="center")
-                    if column in (17, 18):
+                    if column >= len(cells) - 1:
                         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
                 row += 1
             continue
@@ -178,7 +188,8 @@ def _write_bag_rows(ws, bags):
         cells = (
             [numbers, group.default_silo, f"{(group_bags[0].c_number or group.cycle.number) if group_bags else group.cycle.number}C"]
             + [_sheet_num(group.values.get(code)) for code in ("MC", "P2O5", "F", "CL", "BD", "CA")]
-            + ["—"] * 7
+            + ["—"] * 4
+            + ["—"] * len(items.column_headers())
             + [group.note or "", "—"]
         )
         for column, value in enumerate(cells, start=1):
@@ -187,7 +198,7 @@ def _write_bag_rows(ws, bags):
             cell.fill = SHEET_FILL
             if column == 3:
                 cell.alignment = Alignment(horizontal="center")
-            if column in (17, 18):
+            if column >= len(cells) - 1:
                 cell.alignment = Alignment(horizontal="center", vertical="center")
         row += 1
 
@@ -199,7 +210,7 @@ def _write_bag_rows(ws, bags):
                 + [_pick_text(bag.height_pick),
                    CLASS_LABELS.get(bag.classification, bag.classification) or "—",
                    bag.rc_codes or "—", bag.wc_codes or "—",
-                   bag.im_mark or "—", bag.over_mark or "—", bag.color_mark or "—",
+                   *items.sheet_cells(bag, sample_map, bag_map),
                    group.note or "", bag.open_note or ""]
             )
             for column, value in enumerate(cells, start=1):
@@ -207,7 +218,7 @@ def _write_bag_rows(ws, bags):
                 if column == 3:
                     cell.font = Font(bold=True)
                     cell.alignment = Alignment(horizontal="center")
-                if column in (17, 18):
+                if column >= len(cells) - 1:
                     cell.alignment = Alignment(horizontal="center", vertical="center")
             row += 1
 
@@ -233,8 +244,8 @@ def _new_sheet(title):
     ws = wb.active
     ws.title = title
     ws.sheet_view.rightToLeft = True
-    _header(ws, 1, SHEET_HEADERS)
-    _widths(ws, SHEET_WIDTHS)
+    _header(ws, 1, sheet_headers())
+    _widths(ws, SHEET_WIDTHS + [10] * (len(sheet_headers()) - len(SHEET_WIDTHS)))
     return wb, ws
 
 
