@@ -283,7 +283,7 @@
     <h1 class="dcp-h1">إنتاج البجزات</h1>
     <p class="dcp-sub">نفس جدول إنتاج البجزات في إدخال البيانات — للعرض بس.</p>
   </div>
-  <div class="dcp-actions"><span class="dcp-chip">A-1 · 25/12/2026 · الشيفت الحالي</span></div>
+  <div class="dcp-actions"><span class="dcp-chip">كل البيانات المسجلة</span></div>
 </div>
 
 
@@ -319,6 +319,8 @@
     <label class="rec-f rec-f--view"><span>العرض</span>
       <select name="view" id="rec-view">
         
+        <option value="all" selected>كل البيانات</option>
+        
         <option value="A" >A</option>
         
         <option value="B" >B</option>
@@ -327,7 +329,7 @@
         
         <option value="D" >D</option>
         
-        <option value="current" selected>الشيفت الحالي</option>
+        <option value="current" >الشيفت الحالي</option>
         
         <option value="day" >اليوم كله</option>
         
@@ -363,6 +365,166 @@
 })();
 </script>
 
+
+
+<div class="pc-step">D-3 · 23/12/2026 · ثالثة</div>
+
+
+<div class="pc-wrap" data-wlock="أحمر — الأبيض مقفول">
+    <table class="pc">
+      <colgroup>
+        <col class="c-bag"><col class="c-silo"><col class="c-cycle">
+        <col class="c-mc"><col class="c-p2o5"><col class="c-f">
+        <col class="c-cl"><col class="c-bd"><col class="c-ca">
+        
+        <col class="c-height"><col class="c-class">
+        <col class="c-rc"><col class="c-wc">
+        <col class="c-im"><col class="c-im"><col class="c-im">
+        <col class="c-note"><col class="c-note2">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>البجزة</th>
+          <th>السايلو</th>
+          <th class="c-cycle">رقم C</th>
+          <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
+          
+          <th class="c-height">الارتفاع</th>
+          <th>التصنيف</th>
+          <th>R-C</th><th>W-C</th>
+          <th title="COLOR">COLOR</th><th title="IM">IM</th><th title="OVER">OVER</th>
+          <th class="c-note">ملاحظة كيميائية</th>
+          <th class="c-note2">ملاحظات أخرى</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        
+        <tr class="pc-bag-row" data-bag="10" data-group="">
+          <td class="num"><b>10</b></td>
+          <td>D</td>
+          <td class="num pc-cycle">10C</td>
+          <td class="num" colspan="6">— · — · — · — · — · —</td>
+          <td>—</td><td class="pc-class" data-class>W</td>
+          <td class="pc-codes">—</td>
+          <td class="pc-codes">—</td>
+          <td>—</td><td>—</td><td>—</td><td class="pc-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag10_open_note" rows="2" disabled></textarea></td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+
+<div class="pc-step">C-1 · 24/12/2026 · أولى</div>
+
+
+<div class="pc-wrap" data-wlock="أحمر — الأبيض مقفول">
+    <table class="pc">
+      <colgroup>
+        <col class="c-bag"><col class="c-silo"><col class="c-cycle">
+        <col class="c-mc"><col class="c-p2o5"><col class="c-f">
+        <col class="c-cl"><col class="c-bd"><col class="c-ca">
+        
+        <col class="c-height"><col class="c-class">
+        <col class="c-rc"><col class="c-wc">
+        <col class="c-im"><col class="c-im"><col class="c-im">
+        <col class="c-note"><col class="c-note2">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>البجزة</th>
+          <th>السايلو</th>
+          <th class="c-cycle">رقم C</th>
+          <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
+          
+          <th class="c-height">الارتفاع</th>
+          <th>التصنيف</th>
+          <th>R-C</th><th>W-C</th>
+          <th title="COLOR">COLOR</th><th title="IM">IM</th><th title="OVER">OVER</th>
+          <th class="c-note">ملاحظة كيميائية</th>
+          <th class="c-note2">ملاحظات أخرى</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr class="pc-sample-row" data-group-row="3">
+          <td class="pc-sample-code">9</td>
+          <td class="pc-sample-silo">C</td>
+          <td class="num pc-cycle">11C</td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="3" name="group3_mc" value="3.2" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="3" name="group3_p2o5" value="38.5" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="3" name="group3_f_ppm" value="1800" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="3" name="group3_cl" value="1.2" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="3" name="group3_bd" value="1.15" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="3" name="group3_ca" value="26" disabled></td>
+          
+          
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td><td></td><td></td>
+          <td class="pc-note pc-sample-note"></td>
+          <td></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="9" data-group="3"
+            data-mc="3.2" data-p2o5="38.5"
+            data-f="1800" data-cl="1.2"
+            data-ca="26" data-bd="1.15"
+            data-height="—">
+          <td class="num"><b>9</b></td>
+          <td>C</td>
+          <td class="num pc-cycle">11C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="3" name="bag9_mc" value="3.2" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="3" name="bag9_p2o5" value="38.5" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="3" name="bag9_f_ppm" value="1800" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="3" name="bag9_cl" value="1.2" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="3" name="bag9_bd" value="1.15" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="3" name="bag9_ca" value="26" disabled></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="1" name="bag9_pick" value="Y" disabled>
+              <button type="button" class="pc-hopt on" data-opt="Y" data-ro="1" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt" data-opt="G" data-ro="1" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>R</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_9_1" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_9_2" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_9_3" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag9_open_note" rows="2" disabled></textarea></td>
+        </tr>
+        
+        
+        
+      </tbody>
+    </table>
+  </div>
 
 
 <div class="pc-step">A-1 · 25/12/2026 · أولى</div>
@@ -723,6 +885,160 @@
   </div>
 
 
+<div class="pc-step">B-2 · 25/12/2026 · ثانية</div>
+
+
+<div class="pc-wrap" data-wlock="أحمر — الأبيض مقفول">
+    <table class="pc">
+      <colgroup>
+        <col class="c-bag"><col class="c-silo"><col class="c-cycle">
+        <col class="c-mc"><col class="c-p2o5"><col class="c-f">
+        <col class="c-cl"><col class="c-bd"><col class="c-ca">
+        
+        <col class="c-height"><col class="c-class">
+        <col class="c-rc"><col class="c-wc">
+        <col class="c-im"><col class="c-im"><col class="c-im">
+        <col class="c-note"><col class="c-note2">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>البجزة</th>
+          <th>السايلو</th>
+          <th class="c-cycle">رقم C</th>
+          <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
+          
+          <th class="c-height">الارتفاع</th>
+          <th>التصنيف</th>
+          <th>R-C</th><th>W-C</th>
+          <th title="COLOR">COLOR</th><th title="IM">IM</th><th title="OVER">OVER</th>
+          <th class="c-note">ملاحظة كيميائية</th>
+          <th class="c-note2">ملاحظات أخرى</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr class="pc-sample-row" data-group-row="2">
+          <td class="pc-sample-code">7+8</td>
+          <td class="pc-sample-silo">B</td>
+          <td class="num pc-cycle">12C</td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="group2_mc" value="2.4" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="group2_p2o5" value="40.8" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="group2_f_ppm" value="1700" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="group2_cl" value="0.6" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="group2_bd" value="1.05" disabled></td>
+          
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="group2_ca" value="26.2" disabled></td>
+          
+          
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td><td></td><td></td>
+          <td class="pc-note pc-sample-note"></td>
+          <td></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="7" data-group="2"
+            data-mc="2.4" data-p2o5="40.8"
+            data-f="1700" data-cl="0.6"
+            data-ca="26.2" data-bd="1.05"
+            data-height="—">
+          <td class="num"><b>7</b></td>
+          <td>B</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="bag7_mc" value="2.4" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="bag7_p2o5" value="40.8" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="bag7_f_ppm" value="1700" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="bag7_cl" value="0.6" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="bag7_bd" value="1.05" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="bag7_ca" value="26.2" disabled></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="1" name="bag7_pick" value="Y" disabled>
+              <button type="button" class="pc-hopt on" data-opt="Y" data-ro="1" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt" data-opt="G" data-ro="1" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>Y</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_7_1" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_7_2" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_7_3" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag7_open_note" rows="2" disabled></textarea></td>
+        </tr>
+        
+        <tr class="pc-bag-row" data-bag="8" data-group="2"
+            data-mc="2.4" data-p2o5="40.8"
+            data-f="1700" data-cl="0.6"
+            data-ca="26.2" data-bd="1.05"
+            data-height="—">
+          <td class="num"><b>8</b></td>
+          <td>B</td>
+          <td class="num pc-cycle">12C</td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="MC" data-group="2" name="bag8_mc" value="2.4" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="P2O5" data-group="2" name="bag8_p2o5" value="40.8" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="F" data-group="2" name="bag8_f_ppm" value="1700" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CL" data-group="2" name="bag8_cl" value="0.6" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="bag8_bd" value="1.05" disabled></td>
+          <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="bag8_ca" value="26.2" disabled></td>
+          <td class="num pc-height" data-height-cell>
+            <span data-pick-wrap hidden>
+              <input type="hidden" data-pick data-ro="1" name="bag8_pick" value="Y" disabled>
+              <button type="button" class="pc-hopt on" data-opt="Y" data-ro="1" disabled><span class="arr">↑</span>105</button><button type="button" class="pc-hopt" data-opt="G" data-ro="1" disabled><span class="arr">↓</span>105</button>
+            </span>
+            <span data-pick-dash>—</span>
+          </td>
+          <td class="pc-class" data-class>G</td>
+          <td class="pc-codes" data-rc>—</td>
+          <td class="pc-codes" data-wc>—</td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_8_1" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_8_2" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-mark">
+            
+            <input type="hidden" data-mark name="x_8_3" value="" disabled><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="1" disabled>R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="1" disabled>W</button>
+          </td>
+          
+          <td class="pc-note pc-bag-note"></td>
+          <td class="pc-note2"><textarea class="pc-note" data-note name="bag8_open_note" rows="2" disabled></textarea></td>
+        </tr>
+        
+        
+        
+      </tbody>
+    </table>
+  </div>
+
+
 
 </main>
 
@@ -840,6 +1156,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

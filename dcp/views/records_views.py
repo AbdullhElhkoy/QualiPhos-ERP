@@ -20,6 +20,7 @@ from .loading_views import LOADING_SECTION_LIST
 
 
 RECORD_FILTER_VIEWS = [
+    ("all", _l("كل البيانات")),
     ("A", "A"),
     ("B", "B"),
     ("C", "C"),
@@ -31,13 +32,13 @@ RECORD_FILTER_VIEWS = [
 
 
 def _records_filter(request):
-    """اختيار العرض اللي جاي من الفلتر، والافتراضي الشيفت الحالي النهاردة."""
+    """اختيار العرض اللي جاي من الفلتر، والافتراضي كل البيانات المسجلة."""
     today = timezone.localdate()
     now_shift = rotation.shift_at(timezone.now())
 
-    view = (request.GET.get("view") or "current").strip()
+    view = (request.GET.get("view") or "all").strip()
     if view not in dict(RECORD_FILTER_VIEWS):
-        view = "current"
+        view = "all"
 
     def _as_date(name, default):
         raw = (request.GET.get(name) or "").strip()
@@ -54,7 +55,12 @@ def _records_filter(request):
 
     use_range = (request.GET.get("range") or "").strip() in ("1", "on", "true")
 
-    if use_range:
+    if view == "all" and not use_range:
+        params = {"view": "all"}
+        matches = Q()
+        mode = "all"
+        label = _t("كل البيانات المسجلة")
+    elif use_range:
         params = {"view": view, "range": "1",
                   "from": date_from.isoformat(), "to": date_to.isoformat()}
         matches = Q(report__date__gte=date_from, report__date__lte=date_to)

@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div>
     <p class="dcp-eyebrow">مصنع DCP · البيانات المسجلة · التحميل</p>
     <h1 class="dcp-h1">بجزات صناعى</h1>
-    <p class="dcp-sub">A-1 · 25/12/2026 · الشيفت الحالي</p>
+    <p class="dcp-sub">كل البيانات المسجلة</p>
   </div>
 </div>
 
@@ -291,6 +291,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <label class="rec-f rec-f--view"><span>العرض</span>
       <select name="view" id="rec-view">
         
+        <option value="all" selected>كل البيانات</option>
+        
         <option value="A" >A</option>
         
         <option value="B" >B</option>
@@ -299,7 +301,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <option value="D" >D</option>
         
-        <option value="current" selected>الشيفت الحالي</option>
+        <option value="current" >الشيفت الحالي</option>
         
         <option value="day" >اليوم كله</option>
         
@@ -333,9 +335,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div class="shift-topbar dcp-noprint">
   
-  <a class="dcp-btn dcp-btn--ghost" href="/records/loading/?view=current&amp;date=2026-12-25">قائمة التحميل</a>
+  <a class="dcp-btn dcp-btn--ghost" href="/records/loading/?view=all">قائمة التحميل</a>
   
-  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=current&amp;date=2026-12-25">البيانات المسجلة</a>
+  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=all">البيانات المسجلة</a>
 </div>
 
 
