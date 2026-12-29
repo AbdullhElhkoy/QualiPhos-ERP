@@ -1,5 +1,5 @@
 {% extends "dcp/base.html" %}
-{% load i18n %}
+{% load i18n dcp_numbers %}
 {% block title %}{% translate "قصة الطن" %}{% endblock %}
 {% block content %}
 <div class="dcp-head">
@@ -28,18 +28,18 @@
   <p>
     {{ s.bag.created_at|date:"d/m/Y H:i" }} ·
     {% translate "سايلو" %} {{ s.bag.silo|default:"—" }} ·
-    {{ s.bag.weight_kg|default:"—" }} {% translate "كجم" %} ·
+    {{ s.bag.weight_kg|default_if_none:"—"|trimnum }} {% translate "كجم" %} ·
     {% translate "التصنيف" %}: {{ s.bag.classification|default:"—" }}
   </p>
 
   <h3 class="dcp-card__title">{% translate "التحليل" %}</h3>
   <p>
-    M.C {{ s.bag.values.MC|default_if_none:"—" }} ·
-    P2O5 {{ s.bag.values.P2O5|default_if_none:"—" }} ·
-    F {{ s.bag.values.F|default_if_none:"—" }} ·
-    Cl {{ s.bag.values.CL|default_if_none:"—" }} ·
-    B.D {{ s.bag.values.BD|default_if_none:"—" }} ·
-    Ca {{ s.bag.values.CA|default_if_none:"—" }}
+    M.C {{ s.bag.values.MC|default_if_none:"—"|trimnum }} ·
+    P2O5 {{ s.bag.values.P2O5|default_if_none:"—"|trimnum }} ·
+    F {{ s.bag.values.F|default_if_none:"—"|trimnum }} ·
+    Cl {{ s.bag.values.CL|default_if_none:"—"|trimnum }} ·
+    B.D {{ s.bag.values.BD|default_if_none:"—"|trimnum }} ·
+    Ca {{ s.bag.values.CA|default_if_none:"—"|trimnum }}
     {% if s.bag.rc_codes %} · R-C {{ s.bag.rc_codes }}{% endif %}
     {% if s.bag.wc_codes %} · W-C {{ s.bag.wc_codes }}{% endif %}
   </p>
