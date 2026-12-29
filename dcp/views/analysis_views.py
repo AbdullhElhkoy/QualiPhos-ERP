@@ -8,10 +8,10 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.translation import gettext as _t
-from dcp import charts, production, rotation, stats
+from dcp import charts, class_rules, production, rotation, stats
 from dcp.classification import evaluate
 from dcp.exports import analysis_workbook
-from dcp.models import CLASS_CHOICES, DISPOSITION, DISPOSITION_LABELS, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, SILO_CHOICES, SHIFT_CHOICES, SHIFT_GROUP_CHOICES, Bag, Cycle, SpecLimit
+from dcp.models import CLASS_CHOICES, DISPOSITION, DISPOSITION_LABELS, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, SILO_CHOICES, SHIFT_CHOICES, SHIFT_GROUP_CHOICES, Bag, Cycle
 from .common_views import _as_date
 
 
@@ -110,26 +110,6 @@ def _demo_rows():
                     })
     return rows
 
-
-
-class _DemoLimit:
-    """حد مواصفة للمعاينة بس."""
-
-    def __init__(self, min_value, max_value, effective_from):
-        self.min_value = min_value
-        self.max_value = max_value
-        self.effective_from = effective_from
-
-
-
-DEMO_LIMITS = {
-    "MC": _DemoLimit(0, 3, "2026-01-01"),
-    "P2O5": _DemoLimit(39, 41.5, "2026-01-01"),
-    "F": _DemoLimit(0, 1600, "2026-01-01"),
-    "CL": _DemoLimit(0, 1, "2026-01-01"),
-    "BD": _DemoLimit(0, 1.1, "2026-01-01"),
-    "CA": _DemoLimit(26, 27, "2026-01-01"),
-}
 
 
 
@@ -280,7 +260,9 @@ def build_phase2(ordered_groups):
 def build_analysis(rows, filters, demo=False):
     """يبني كل أقسام التحليل من صفوف البجزات — نفس الكود للبيانات الحقيقية والتجريبية."""
     date_to = _as_date(filters["date_to"])
-    limits_for_day = DEMO_LIMITS if demo else SpecLimit.limits_for_date(date_to)
+    # حدود القدرة من قواعد التصنيف السارية في آخر الفترة (أحمر وأبيض بس).
+    rule_rows = class_rules.for_date(date_to)[0]
+    rule_limits = {code: class_rules.capability_limits(rule_rows, code) for code in PROPERTY_CODES}
 
     # العينة الممثلة عينة واحدة: قيمة واحدة لكل مجموعة
     groups = OrderedDict()
@@ -308,7 +290,7 @@ def build_analysis(rows, filters, demo=False):
         desc = stats.describe(values)
         suff = stats.sufficiency(desc["n"])
         chart = stats.imr(values) if suff["show_stats"] else None
-        limit = limits_for_day.get(code)
+        lsl, usl = rule_limits[code]
         property_rows.append({
             "code": code,
             "label": PROPERTY_LABELS[code],
@@ -326,7 +308,8 @@ def build_analysis(rows, filters, demo=False):
                 alerts=chart["alert_points"] if chart else (),
                 unit=PROPERTY_UNITS[code],
             ) if chart else "",
-            "limit": limit,
+            "lsl": lsl,
+            "usl": usl,
         })
 
     # المطابقة: نسبة التصدير من إجمالي البجزات
@@ -348,14 +331,16 @@ def build_analysis(rows, filters, demo=False):
         row = {"date": day, "n": n, "suff": stats.sufficiency(n), "properties": []}
         for code in PROPERTY_CODES:
             values = [g["values"].get(code) for g in day_groups if g["values"].get(code) is not None]
-            limit = limits_for_day.get(code)
+            lsl, usl = rule_limits[code]
             cap = None
-            if row["suff"]["show_capability"] and limit is not None and values:
-                cap = stats.capability(values, limit.min_value, limit.max_value)
+            if row["suff"]["show_capability"] and values and (lsl is not None or usl is not None):
+                cap = stats.capability(values, lsl, usl)
             row["properties"].append({
                 "code": code,
                 "label": PROPERTY_LABELS[code],
                 "cap": cap,
+                "lsl": lsl,
+                "usl": usl,
             })
         capability_rows.append(row)
 
@@ -430,8 +415,10 @@ def build_analysis(rows, filters, demo=False):
         "pchart": pchart,
         "pchart_svg": charts.pchart_svg(pchart["rows"], pchart["center"]),
         "production": production,
-        "limits": limits_for_day,
-        "limits_missing": [c for c in PROPERTY_CODES if c not in limits_for_day],
+        "rule_limits": [
+            (code, PROPERTY_LABELS[code], PROPERTY_UNITS[code]) + rule_limits[code]
+            for code in PROPERTY_CODES
+        ],
         "phase2": phase2,
         "produced_tons": production["total"],
         "produced_bags": total_bags,

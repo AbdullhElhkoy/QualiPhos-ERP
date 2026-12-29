@@ -71,7 +71,7 @@
 
 {% if not has_data %}
 <div class="dcp-card">
-  <p class="dcp-empty">{% translate "مفيش بجزات في الفترة والفلاتر دي. سجّل وردية من" %}<a href="{% url 'dcp:report_new' %}">{% translate "تقرير المصنع" %}</a>{% translate "، أو شوف" %}<a href="{% url 'dcp:analysis' %}?demo=1">{% translate "معاينة ببيانات تجريبية" %}</a>.
+  <p class="dcp-empty">{% translate "مفيش بجزات في الفترة والفلاتر دي. سجّل وردية من" %}<a href="{% url 'dcp:report_new' %}">{% translate "تقرير المصنع" %}</a>{% translate "، أو شوف" %}<a href="{% url 'dcp:reports' %}?demo=1">{% translate "معاينة ببيانات تجريبية" %}</a>.
   </p>
 </div>
 {% else %}
@@ -98,12 +98,6 @@
     <div class="dcp-kpi__hint">{% translate "طن" %}</div>
   </div>
 </div>
-
-{% if data.limits_missing %}
-<div class="dcp-note dcp-note--warn" style="margin-block-end:18px;">
-  {% translate "مفيش حد مواصفة على:" %} {{ data.limits_missing|join:", " }} — {% translate "عشان كده Cp/Cpk ناقص للخواص دي." %}
-</div>
-{% endif %}
 
 <!-- ٢. الأساس -->
 <section class="dcp-card">
@@ -132,8 +126,8 @@
           <td class="num">{{ prop.stats.min|floatformat:3|default:"—" }}</td>
           <td class="num">{{ prop.stats.max|floatformat:3|default:"—" }}</td>
           <td class="num">{{ prop.stats.range|floatformat:3|default:"—" }}</td>
-          <td class="num">{% if prop.limit %}{{ prop.limit.min_value|default_if_none:"—"|trimnum }}{% else %}—{% endif %}</td>
-          <td class="num">{% if prop.limit %}{{ prop.limit.max_value|default_if_none:"—"|trimnum }}{% else %}—{% endif %}</td>
+          <td class="num">{% if prop.lsl is not None %}{{ prop.lsl|trimnum }}{% else %}—{% endif %}</td>
+          <td class="num">{% if prop.usl is not None %}{{ prop.usl|trimnum }}{% else %}—{% endif %}</td>
           <td>
             {% if prop.suff.level == 'insufficient' %}
               <span class="dcp-chip dcp-chip--bad">{{ prop.suff.label }}</span>
@@ -213,22 +207,21 @@
       </table>
     </div>
     <div class="dcp-prop">
-      <div class="dcp-prop__head"><div class="dcp-prop__name">{% translate "حدود المواصفة السارية" %}</div></div>
+      <div class="dcp-prop__head"><div class="dcp-prop__name">{% translate "حدود القدرة من قواعد التصنيف" %}</div></div>
       <table class="dcp-table">
-        <thead><tr><th>{% translate "الخاصية" %}</th><th class="num">{% translate "أدنى" %}</th><th class="num">{% translate "أقصى" %}</th><th>{% translate "من تاريخ" %}</th></tr></thead>
+        <thead><tr><th>{% translate "الخاصية" %}</th><th class="num">{% translate "أدنى" %}</th><th class="num">{% translate "أقصى" %}</th><th>{% translate "الوحدة" %}</th></tr></thead>
         <tbody>
-        {% for code, limit in data.limits.items %}
+        {% for code, label, unit, lsl, usl in data.rule_limits %}
           <tr>
-            <td>{{ code }}</td>
-            <td class="num">{{ limit.min_value|default_if_none:"—"|trimnum }}</td>
-            <td class="num">{{ limit.max_value|default_if_none:"—"|trimnum }}</td>
-            <td>{{ limit.effective_from }}</td>
+            <td>{{ label }}</td>
+            <td class="num">{% if lsl is not None %}{{ lsl|trimnum }}{% else %}—{% endif %}</td>
+            <td class="num">{% if usl is not None %}{{ usl|trimnum }}{% else %}—{% endif %}</td>
+            <td>{{ unit|default:"—" }}</td>
           </tr>
-        {% empty %}
-          <tr><td colspan="4" class="dcp-empty">{% translate "مفيش حدود مسجّلة." %}</td></tr>
         {% endfor %}
         </tbody>
       </table>
+      <p class="dcp-card__hint">{% translate "الحدود دي من قواعد التصنيف السارية: أي قاعدة أحمر أو أبيض على الخاصية بتحدد الحد. مفيش حدين، مفيش Cp/Cpk." %}</p>
     </div>
   </div>
 
@@ -252,6 +245,7 @@
             {% if prop.cap %}
               <div>Cp {{ prop.cap.cp|floatformat:2|default:"—" }} · Cpk <b>{{ prop.cap.cpk|floatformat:2|default:"—" }}</b></div>
               <div style="font-size:11px;color:var(--muted);">Pp {{ prop.cap.pp|floatformat:2|default:"—" }} · Ppk {{ prop.cap.ppk|floatformat:2|default:"—" }}</div>
+              <div style="font-size:11px;color:var(--muted);">{% translate "الحد" %}: {% if prop.lsl is not None %}{{ prop.lsl|trimnum }}{% else %}—{% endif %} / {% if prop.usl is not None %}{{ prop.usl|trimnum }}{% else %}—{% endif %}</div>
             {% else %}—{% endif %}
           </td>
           {% endfor %}

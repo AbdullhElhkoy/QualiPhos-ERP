@@ -66,6 +66,7 @@ TREE = [
         ("set.reasons", "الأسباب", "vae", "reasons"),
         ("set.cnumber", "رقم C", "ve", "cnumber_settings"),
         ("set.lists", "العملاء والدول", "vae", "lists"),
+        ("set.items", "عناصر التحليل", "vae", "analysis_items"),
     ]),
     ("التقارير والسجلات", [
         ("rep.reports", "التقارير", "v", "reports reports_section reports_loading_section reports_xlsx reports_pdf"),

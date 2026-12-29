@@ -1,6 +1,6 @@
 """قراءة قواعد التصنيف السارية. من غير صف محفوظ بتتطبق القيم الأصلية."""
 import operator
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 OPS = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
 OP_LABELS = {">": "أكبر من", ">=": "من أول", "<": "أقل من", "<=": "لحد"}
@@ -38,3 +38,25 @@ def current():
     from django.utils import timezone
 
     return for_date(timezone.localdate())
+
+
+def capability_limits(rows, code):
+    """(أدنى، أقصى) القدرة من قواعد التصنيف: قواعد الأحمر والأبيض بس.
+
+    أي قاعدة «>» أو «>=» نتيجتها R أو W بتحط حد أعلى — وأصغرهم هو الحد.
+    وأي قاعدة «<» أو «<=» نتيجتها R أو W بتحط حد أدنى — وأكبرهم هو الحد.
+    قواعد G/Y وG+Y وB مش حدود، ومن غير حدين الاتنين مفيش Cp/Cpk.
+    """
+    lower, upper = [], []
+    for prop, op, number, result in rows:
+        if prop != code or result not in ("R", "W"):
+            continue
+        try:
+            value = Decimal(str(number))
+        except (InvalidOperation, ValueError):
+            continue
+        if op in (">", ">="):
+            upper.append(value)
+        elif op in ("<", "<="):
+            lower.append(value)
+    return (max(lower) if lower else None), (min(upper) if upper else None)

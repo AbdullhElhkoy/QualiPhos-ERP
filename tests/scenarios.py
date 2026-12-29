@@ -61,6 +61,7 @@ GET_PATHS = [
     ("limits", "/limits/"),
     ("spec", "/spec/"),
     ("spec_bags", "/spec/bags/"),
+    ("analysis_items", "/settings/analysis-items/"),
     ("spec_sheet", "/spec/sheet.png"),
     ("reasons", "/reasons/"),
     ("cnumber", "/cnumber/"),

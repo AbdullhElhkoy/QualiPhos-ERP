@@ -43,7 +43,6 @@
     </p>
   </div>
   <div class="dcp-actions">
-    <a class="dcp-btn" href="{% url 'dcp:analysis' %}?date_from={{ report.date }}&date_to={{ report.date }}">{% translate "تحليل اليوم" %}</a>
     <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports' %}">{% translate "كل الورديات" %}</a>
     <form method="post" onsubmit="return confirm('{% translate "تشيل الوردية بكل بجزاتها وعيناتها؟" %}');">
       {% csrf_token %}

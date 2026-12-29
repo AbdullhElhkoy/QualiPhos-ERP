@@ -1,5 +1,7 @@
 """spec_views: moved verbatim out of dcp/views.py."""
 
+import re
+
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
@@ -10,7 +12,7 @@ from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from dcp.class_rules import OP_LABELS, OPS, RESULTS, current
-from dcp.models import ClassRules, CNumberSettings, PackingSpec, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, Bag, Cycle, Reason, SpecLimit, SpecSheet
+from dcp.models import AnalysisItem, ClassRules, CNumberSettings, PackingSpec, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, Bag, Cycle, Reason, SpecSheet
 from .common_views import _dec
 
 
@@ -20,6 +22,16 @@ def spec(request):
     if request.method == "POST":
         return spec_bags(request)
     return render(request, "dcp/spec_hub.html", {"packing_spec": PackingSpec.current()})
+
+
+def _plain(value):
+    """الرقم زي ما بيتكتب في الخانة: بالنقطة، من غير أصفار زيادة ولا فواصل عربية."""
+    if value is None or value == "":
+        return ""
+    number = Decimal(str(value)).normalize()
+    if number == number.to_integral_value():
+        return str(number.quantize(Decimal(1)))
+    return format(number, "f")
 
 
 def _effective_date(raw):
@@ -33,57 +45,6 @@ def _effective_date(raw):
         return None
 
 
-def _plain(value):
-    """الرقم زي ما بيتكتب في الخانة: بالنقطة، من غير أصفار زيادة ولا فواصل عربية."""
-    if value is None or value == "":
-        return ""
-    number = Decimal(str(value)).normalize()
-    if number == number.to_integral_value():
-        return str(number.quantize(Decimal(1)))
-    return format(number, "f")
-
-
-def _limit_value(raw):
-    """(الخانة اتكتب فيها؟، القيمة). الفاضي = مفيش حد، والمش رقم = رفض من غير مسح."""
-    raw = (raw or "").strip()
-    if not raw:
-        return True, None
-    try:
-        value = Decimal(raw.replace("٫", "."))
-    except (InvalidOperation, ArithmeticError):
-        return False, None
-    if not value.is_finite():
-        return False, None
-    return True, value
-
-
-def _save_limits(request):
-    """حدود شاشة التحليل: الخانة اللي اتغيرت بس بتتسجل بتاريخ النهارده.
-
-    الخانة اللي فيها كلام مش رقم بتترفض والشاشة بتقول — القيمة القديمة ما تتسمحش.
-    """
-    today = timezone.localdate()
-    saved_any = False
-    for code, label, _unit in PROPERTIES:
-        got = [_limit_value(request.POST.get(f"{side}_{code}")) for side in ("min", "max")]
-        if not all(ok for ok, _v in got):
-            messages.error(
-                request,
-                _t("ما اتحفظش — {label}: اكتب الأرقام بالنقطة، زي 3.5.").format(label=label))
-            continue
-        low, high = (value for _ok, value in got)
-        if low is not None and high is not None and low > high:
-            messages.error(request, _t("ما اتحفظش — {label}: الأدنى أكبر من الأقصى.").format(label=label))
-            continue
-        old = SpecLimit.for_date(code, today)
-        if (low, high) == ((old.min_value, old.max_value) if old else (None, None)):
-            continue
-        SpecLimit.objects.update_or_create(
-            property=code, effective_from=today,
-            defaults={"min_value": low, "max_value": high, "created_by": request.user})
-        saved_any = True
-    if saved_any:
-        messages.success(request, _t("الحدود اتحفظت."))
 
 
 @login_required(login_url="dcp:login")
@@ -94,9 +55,6 @@ def spec_bags(request):
         if not can_edit:
             return render(request, "dcp/forbidden.html", status=403)
         post = request.POST
-        if post.get("action") == "limits":
-            _save_limits(request)
-            return redirect("dcp:spec_bags")
         rows, problems = [], []
         for prop, op, number, result in zip(*(post.getlist(n) for n in ("prop", "op", "number", "result"))):
             if not number.strip():
@@ -131,18 +89,10 @@ def spec_bags(request):
         return redirect("dcp:spec_bags")
 
     rows, height, ca_f = current()
-    today = timezone.localdate()
-    limits = []
-    for code, label, _unit in PROPERTIES:
-        limit = SpecLimit.for_date(code, today)
-        limits.append((code, label,
-                       _plain(limit.min_value if limit else None),
-                       _plain(limit.max_value if limit else None)))
     return render(request, "dcp/spec.html", {
         "rows": rows + ([["", ">", "", "R"]] * 3 if can_edit else []),
         "height_limit": _plain(height), "ca_f": ca_f, "can_edit_spec": can_edit,
         "properties": PROPERTIES, "ops": OP_LABELS.items(), "results": RESULTS,
-        "limits": limits,
         "history": ClassRules.objects.select_related("created_by").order_by("-effective_from", "-pk")[:10],
         "today": timezone.localdate(),
     })
@@ -251,5 +201,63 @@ def cnumber_settings(request):
             .annotate(total=Count("id"))
             .order_by("-c_number")[:10]
         ),
+    })
+
+@login_required(login_url="dcp:login")
+def analysis_items(request):
+    """عناصر التحليل: كل عنصر هنا بيبقى عمود في شاشة التصنيف.
+
+    الكود ثابت بعد الإنشاء، ومفيش مسح: «شغال = لا» بيخفي العمود بس.
+    """
+    can_edit = request.user.can("set.items", "edit")
+    if request.method == "POST":
+        if not can_edit:
+            return render(request, "dcp/forbidden.html", status=403)
+        post = request.POST
+        if post.get("action") == "toggle":
+            item = AnalysisItem.objects.filter(pk=post.get("item") or 0).first()
+            if item is not None:
+                item.is_active = not item.is_active
+                item.save(update_fields=["is_active"])
+                messages.success(
+                    request,
+                    _t("العنصر اتوقف.") if not item.is_active else _t("العنصر رجع شغال."))
+            return redirect("dcp:analysis_items")
+
+        code = (post.get("code") or "").strip().upper()
+        label = (post.get("label") or "").strip()
+        unit = (post.get("unit") or "").strip()
+        kind = (post.get("kind") or "").strip()
+        raw_position = (post.get("position") or "").strip()
+        problems = []
+        if not re.fullmatch(r"[A-Z0-9]{1,20}", code):
+            problems.append(_t("الكود بحروف إنجليزي وأرقام بس"))
+        elif code in PROPERTY_CODES:
+            problems.append(_t("الكود ده للعناصر الأصلية"))
+        elif AnalysisItem.objects.filter(code=code).exists():
+            problems.append(_t("الكود مستخدم قبل كده"))
+        if not label:
+            problems.append(_t("الاسم"))
+        if kind not in dict(AnalysisItem.KIND_CHOICES):
+            problems.append(_t("النوع"))
+        try:
+            position = int(raw_position) if raw_position else (
+                (AnalysisItem.objects.order_by("-position").values_list("position", flat=True).first() or 0) + 1)
+        except ValueError:
+            position = 0
+            problems.append(_t("الترتيب"))
+        if problems:
+            messages.error(request, _t("ما اتضافش — ") + "، ".join(problems))
+        else:
+            AnalysisItem.objects.create(
+                kind=kind, code=code, label=label, unit=unit, position=position)
+            messages.success(request, _t("العنصر اتضاف."))
+        return redirect("dcp:analysis_items")
+
+    return render(request, "dcp/analysis_items.html", {
+        "items": AnalysisItem.objects.all(),
+        "can_edit": can_edit,
+        "kinds": AnalysisItem.KIND_CHOICES,
+        "reserved": PROPERTY_CODES,
     })
 
