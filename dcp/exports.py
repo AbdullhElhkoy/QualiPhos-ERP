@@ -114,6 +114,13 @@ def sheet_headers():
 
     extra = items.column_headers()
     return SHEET_HEADERS[:-2] + extra + SHEET_HEADERS[-2:]
+
+
+def sheet_widths():
+    """عروض الأعمدة بنفس ترتيب sheet_headers — عمود لكل عنصر مضاف."""
+    from dcp import items
+
+    return SHEET_WIDTHS[:-2] + [9] * len(items.column_headers()) + SHEET_WIDTHS[-2:]
 SHEET_FILL = PatternFill("solid", fgColor="EAF1DE")
 
 
@@ -340,8 +347,8 @@ def bags_workbook(reports, title="بجزات الوردية"):
     for report in reports:
         ws = wb.create_sheet(title=f"{report.code} {report.date:%d-%m}"[:31])
         ws.sheet_view.rightToLeft = True
-        _header(ws, 1, SHEET_HEADERS)
-        _widths(ws, SHEET_WIDTHS)
+        _header(ws, 1, sheet_headers())
+        _widths(ws, sheet_widths())
         bags = list(report.bags.select_related("group", "cycle").order_by("number"))
         last_row = _write_bag_rows(ws, bags)
         _content_widths(ws)
@@ -349,8 +356,8 @@ def bags_workbook(reports, title="بجزات الوردية"):
         _print_setup(ws, last_row - 1)
     if not wb.sheetnames:
         ws = wb.create_sheet(title="بجزات الوردية")
-        _header(ws, 1, SHEET_HEADERS)
-        _widths(ws, SHEET_WIDTHS)
+        _header(ws, 1, sheet_headers())
+        _widths(ws, sheet_widths())
 
     buffer = io.BytesIO()
     wb.save(buffer)

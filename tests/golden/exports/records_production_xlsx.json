@@ -280,6 +280,63 @@
        "fill": "001E448D",
        "nf": "General",
        "sz": 11.0,
+       "v": "COLOR"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "IM"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
+       "v": "OVER"
+      },
+      {
+       "align": [
+        "center",
+        "center",
+        true
+       ],
+       "b": true,
+       "border": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "color": "00FFFFFF",
+       "fill": "001E448D",
+       "nf": "General",
+       "sz": 11.0,
        "v": "ملاحظة كيميائية"
       },
       {
@@ -300,10 +357,7 @@
        "nf": "General",
        "sz": 11.0,
        "v": "ملاحظات أخرى"
-      },
-      null,
-      null,
-      null
+      }
      ],
      [
       {
@@ -2750,11 +2804,11 @@
      "K": 10.0,
      "L": 6.0,
      "M": 6.0,
-     "N": 18.0,
-     "O": 15.0,
-     "P": 6.0,
-     "Q": 13.0,
-     "R": 6.0
+     "N": 8.0,
+     "O": 6.0,
+     "P": 7.0,
+     "Q": 18.0,
+     "R": 15.0
     }
    }
   ],

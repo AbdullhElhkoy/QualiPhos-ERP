@@ -158,7 +158,7 @@ def table_pdf(title, columns, rows, subtitle=""):
 def bags_pdf(reports, title="بجزات الوردية"):
     """PDF لشيت البجزات: صفحة لكل وردية، وصف العناوين بيتكرر."""
     _register()
-    from dcp.exports import SHEET_HEADERS
+    from dcp.exports import sheet_headers
 
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -187,11 +187,12 @@ def bags_pdf(reports, title="بجزات الوردية"):
         story.append(Spacer(1, 4))
 
         rows = _bags_rows(report)
-        size, widths = _fit_size([_t(header) for header in SHEET_HEADERS], rows, doc.width)
+        headers = sheet_headers()
+        size, widths = _fit_size([_t(header) for header in headers], rows, doc.width)
         scale = min(1.0, doc.width / max(sum(widths), 1))
         widths = [value * scale for value in widths]
 
-        data = [[ar(name) for name in SHEET_HEADERS]]
+        data = [[ar(name) for name in headers]]
         for row in rows:
             data.append([ar(value) for value in row])
 
@@ -232,11 +233,14 @@ def _bags_rows(report):
     """نفس صفوف شيت الإكسل: صف الممثلة وبعده بجزاتها."""
     from collections import OrderedDict
 
+    from dcp import items
     from dcp.classification import evaluate
     from dcp.exports import _sheet_num
     from dcp.models import CLASS_LABELS
 
     bags = list(report.bags.select_related("group", "cycle").order_by("number"))
+    sample_map, bag_map = items.sheet_maps(bags)
+    extra_columns = len(items.column_headers())
     grouped = OrderedDict()
     for bag in bags:
         grouped.setdefault(bag.group_id, []).append(bag)
@@ -253,14 +257,17 @@ def _bags_rows(report):
                     + [_pdf_pick(bag.height_pick),
                        CLASS_LABELS.get(bag.classification, bag.classification) or "—",
                        bag.rc_codes or "—", bag.wc_codes or "—",
-                       "—", "—", bag.open_note or ""]
+                       *items.sheet_cells(bag, sample_map, bag_map),
+                       "—", bag.open_note or ""]
                 )
             continue
         numbers = "+".join(str(bag.number) for bag in group_bags)
         out.append(
             [numbers, group.default_silo, f"{group_bags[0].c_number or group.cycle.number}C"]
             + [_sheet_num(group.values.get(code)) for code in ("MC", "P2O5", "F", "CL", "BD", "CA")]
-            + ["", "", "", "", "", group.note or "", ""]
+            + ["—"] * 4
+            + ["—"] * extra_columns
+            + [group.note or "", "—"]
         )
         for bag in group_bags:
             values = bag.values
@@ -270,6 +277,7 @@ def _bags_rows(report):
                 + [_pdf_pick(bag.height_pick),
                    CLASS_LABELS.get(bag.classification, bag.classification) or "—",
                    bag.rc_codes or "—", bag.wc_codes or "—",
-                   "—", "—", bag.open_note or ""]
+                   *items.sheet_cells(bag, sample_map, bag_map),
+                   group.note or "", bag.open_note or ""]
             )
     return out
