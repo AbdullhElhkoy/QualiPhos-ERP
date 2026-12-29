@@ -388,7 +388,11 @@ def records_section(request, section):
             if not grid_rows and not orphans:
                 continue
             blocks.append({"report": report, "rows": grid_rows, "orphans": orphans})
+        from dcp import items as item_tools
+
         return render(request, "dcp/records_production.html", {
+            "chem_items": item_tools.chem_items(),
+            "phys_items": item_tools.phys_items(),
             "section_name": _t(name),
             "section": section,
             "day": _day_shift(),
