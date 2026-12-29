@@ -150,3 +150,79 @@ class TonStory(TestCase):
         client = client_for(self.fx["users"]["manager"], language="ar")
         r = client.get(reverse("portal:ton_story"), {"ton": "999999"})
         self.assertContains(r, "مفيش طن بالرقم ده")
+
+
+class PhysicalItemMark(TestCase):
+    """علامة R على عنصر فيزيائي: البجزة تبقى R في العرض وفي إعادة التصنيف."""
+
+    def _phys_item(self):
+        """العنصر الفيزيائي COLOR: الـmigration بتعمله من الأسباب، ولو مش موجود بنعمله."""
+        item = AnalysisItem.objects.filter(kind=AnalysisItem.PHYS).order_by("position", "pk").first()
+        if item is None:
+            item = AnalysisItem.objects.create(
+                kind=AnalysisItem.PHYS, code="COLOR", label="اللون", position=1)
+        return item
+
+    def _label(self, item):
+        return item.label or item.code
+
+    def _bag(self):
+        from dcp.models import Bag
+
+        return (
+            Bag.objects.select_related("group", "report")
+            .exclude(classification="R")
+            .order_by("pk")
+            .first()
+        )
+
+    def test_classify_bag_sees_a_physical_mark(self):
+        from dcp.classification import classify_bag
+        from dcp.models import BagResult
+
+        with frozen_time():
+            build_fixtures()
+        item = self._phys_item()
+        bag = self._bag()
+        BagResult.objects.create(bag=bag, item=item, level="R")
+        self.assertEqual(classify_bag(bag), "R")
+
+    def test_reclassify_keeps_the_red_from_a_physical_mark(self):
+        from dcp.models import BagResult
+        from dcp.production import reclassify_bag
+
+        with frozen_time():
+            build_fixtures()
+        item = self._phys_item()
+        bag = self._bag()
+        BagResult.objects.create(bag=bag, item=item, level="R")
+        reclassify_bag(bag)
+        bag.refresh_from_db()
+        self.assertEqual(bag.classification, "R")
+        self.assertIn(self._label(item), bag.rc_codes)
+
+    def test_r_posted_from_the_screen_makes_the_bag_red(self):
+        from django.http import QueryDict
+
+        from dcp import production
+        from dcp.models import Bag, DcpReport
+
+        with frozen_time():
+            build_fixtures()
+        item = self._phys_item()
+        report = DcpReport.objects.order_by("pk").first()
+        post = QueryDict(mutable=True)
+        for group in report.groups.all():
+            for field, code, _label, _trail in production.CHEM_FIELDS:
+                value = group.values.get(code)
+                if value is not None:
+                    post[f"group{group.pk}_{field}"] = str(value)
+        bag = Bag.objects.filter(report=report).order_by("number").first()
+        post[f"x_{bag.pk}_{item.pk}"] = "R"
+
+        count, problems = production.save_classification(report, post)
+        self.assertEqual(problems, [])
+        self.assertGreater(count, 0)
+        bag.refresh_from_db()
+        self.assertEqual(bag.classification, "R")
+        self.assertIn(self._label(item), bag.rc_codes)

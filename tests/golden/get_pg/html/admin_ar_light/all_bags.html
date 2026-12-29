@@ -63,13 +63,17 @@
   td.pc-class.is-W { background: #ffffff; color: #334155; box-shadow: inset 0 0 0 1px #cbd5e1; }
   td.pc-class.is-R { background: #f9c9c9; color: #a30000; }
   table.pc td.pc-codes { direction: ltr; font-size: 12px; padding: 6px 2px; white-space: normal; word-break: break-word; line-height: 1.2; }
-  table.pc td.pc-mark { white-space: nowrap; padding: 4px 2px; }
-  table.pc td.pc-mark button { border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 13px; font-weight: 700; padding: 3px 6px; border-radius: 5px; cursor: pointer; color: var(--ink-2); }
-  table.pc td.pc-mark button + button { margin-inline-start: 3px; }
-  table.pc td.pc-mark button.is-on.pg-w { background: #fdf6e3; border-color: #ecd9a3; color: #6b5312; }
-  table.pc td.pc-mark button.is-on.pg-r { background: #fdecec; border-color: #e5b3b3; color: #a32222; }
-  /* الاختيار المقفول (أبيض على بجزة حمرا كيميائيًا) يبان مقفول فعلًا */
-  table.pc td.pc-mark button[disabled] { opacity: .32; cursor: not-allowed; background: transparent; color: var(--muted); border-style: dashed; }
+  /* العنصر الفيزيائي: مربعين R و W جنب بعض — خلية واحدة مقسومة نصين */
+  table.pc td.pc-mark { white-space: nowrap; padding: 4px 2px; text-align: center; }
+  table.pc td.pc-mark button.pc-mk { display: inline-block; vertical-align: top; box-sizing: border-box; inline-size: 24px; block-size: 24px; padding: 0; margin: 0; border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 11.5px; font-weight: 700; line-height: 22px; text-align: center; cursor: pointer; color: var(--ink-3, #9aa0ab); }
+  table.pc td.pc-mark button.pc-mk-r { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+  table.pc td.pc-mark button.pc-mk-w { margin-inline-start: -1px; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+  table.pc td.pc-mark button.pc-mk:hover { color: var(--navy-600); }
+  table.pc td.pc-mark button.pc-mk-r.is-on { background: #fdecec; border-color: #e5b3b3; color: #a32222; position: relative; z-index: 1; }
+  table.pc td.pc-mark button.pc-mk-w.is-on { background: #fdf6e3; border-color: #ecd9a3; color: #6b5312; position: relative; z-index: 1; }
+  table.pc td.pc-mark button.pc-mk:focus-visible { outline: 2px solid var(--navy-600); outline-offset: 1px; }
+  /* الاختيار المقفول (أبيض على بجزة حمرا) يبان مقفول فعلًا */
+  table.pc td.pc-mark button.pc-mk[disabled] { opacity: .32; cursor: not-allowed; background: transparent; color: var(--muted); border-style: dashed; }
   /* عمود الارتفاع: ↑105 / ↓105 — سهم رفيع وراه الرقم، والاتنين جنب بعض من غير إطار */
   table.pc td.pc-height { padding: 0 2px; white-space: nowrap; }
   table.pc .pc-hopt { border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 1px; color: var(--ink-3, #9aa0ab); cursor: pointer; direction: ltr; unicode-bidi: isolate; }
@@ -342,7 +346,7 @@
           <th class="c-height">الارتفاع</th>
           <th>التصنيف</th>
           <th>R-C</th><th>W-C</th>
-          <th title="COLOR"></th><th title="IM"></th><th title="OVER"></th>
+          <th title="COLOR">COLOR</th><th title="IM">IM</th><th title="OVER">OVER</th>
           <th class="c-note">ملاحظة كيميائية</th>
           <th class="c-note2">ملاحظات أخرى</th>
         </tr>
@@ -403,29 +407,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_1_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_1_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_1_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_1_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_1_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_1_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note">عينة الصبح</td>
@@ -459,29 +451,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_2_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_2_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_2_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_2_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_2_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_2_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note">عينة الصبح</td>
@@ -515,29 +495,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_3_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_3_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_3_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_3_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_3_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_3_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note">عينة الصبح</td>
@@ -571,29 +539,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_4_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_4_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_4_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_4_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_4_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_4_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note">عينة الصبح</td>
@@ -655,29 +611,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_5_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_5_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_5_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_5_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_5_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_5_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note"></td>
@@ -711,29 +655,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_6_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_6_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_6_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_6_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_6_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_6_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note"></td>
@@ -767,29 +699,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_7_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_7_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_7_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_7_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_7_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_7_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note"></td>
@@ -823,29 +743,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_8_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_8_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_8_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_8_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_8_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_8_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note"></td>
@@ -907,29 +815,17 @@
           
           <td class="pc-mark">
             
-            <select name="x_9_1" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_9_1" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_9_2" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_9_2" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-mark">
             
-            <select name="x_9_3" >
-              <option value="" selected>—</option>
-              <option value="W" >W</option>
-              <option value="R" >R</option>
-            </select>
+            <input type="hidden" data-mark name="x_9_3" value="" ><button type="button" class="pc-mk pc-mk-r" data-v="R" data-ro="0" >R</button><button type="button" class="pc-mk pc-mk-w" data-v="W" data-ro="0" >W</button>
           </td>
           
           <td class="pc-note pc-bag-note"></td>
@@ -1028,18 +924,26 @@
       wc = wc.filter(function (x) { return x !== "F"; });
     }
 
-    var marks = ["im", "over", "color"].map(function (k) {
-      var inp = tr.querySelector('input[name$="_' + k + '"]');
-      return inp ? inp.value : "";
-    });
+    // علامات العناصر الفيزيائية: كل عنصر عمود اختياري W/R، واسم العمود هو
+    // اللي بيتكتب في R-C و W-C — زي السيرفر.
+    var headRow = table.tHead ? table.tHead.rows[0] : null;
+    var itemMarks = Array.prototype.map.call(
+      tr.querySelectorAll("td.pc-mark [data-mark]"),
+      function (inp) {
+        var cell = inp.closest("td");
+        var th = headRow && cell ? headRow.cells[cell.cellIndex] : null;
+        return { name: th ? th.textContent.trim() : "", level: inp.value || "" };
+      }
+    );
+    var marks = itemMarks.map(function (x) { return x.level; });
     // ترتيب القفزان: أي سبب للاحمر يغلب، وبعده أي سبب للأبيض، وبعده الكيمياء.
     var hasRed = chemical === "R" || marks.indexOf("R") >= 0;
     var hasWhite = chemical === "W" || marks.indexOf("W") >= 0;
     var finalCls = hasRed ? "R" : (hasWhite ? "W" : chemical);
     if (finalCls === "R") wc = [];
     else if (finalCls === "W") rc = [];
-    ["IM", "OVER", "COLOR"].forEach(function (name, i) {
-      if (marks[i] === "R") rc.push(name); else if (marks[i] === "W") wc.push(name);
+    itemMarks.forEach(function (x) {
+      if (x.level === "R") rc.push(x.name); else if (x.level === "W") wc.push(x.name);
     });
     if (finalCls === "R") wc = [];
     else if (finalCls === "W") rc = [];
@@ -1049,7 +953,8 @@
     var wrapEl = table.closest(".pc-wrap");
     var lockText = wrapEl ? (wrapEl.getAttribute("data-wlock") || "") : "";
     var whiteLock = finalCls === "R";
-    Array.prototype.forEach.call(tr.querySelectorAll(".pc-mark .pg-w"), function (b) {
+    // «الأبيض» مقفول طول ما البجزة حمرا: مربع W بيتقفل في كل عنصر فيزيائي.
+    Array.prototype.forEach.call(tr.querySelectorAll('td.pc-mark button[data-v="W"]'), function (b) {
       var ro = b.getAttribute("data-ro") === "1";
       b.disabled = ro || whiteLock;
       b.title = (!ro && whiteLock) ? lockText : "";
@@ -1083,7 +988,7 @@
 
   table.addEventListener("click", function (e) {
     var btn = e.target.closest(".pc-mark button");
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     var cell = btn.closest("td.pc-mark");
     var input = cell.querySelector("input");
     var value = btn.getAttribute("data-v");
@@ -1143,10 +1048,7 @@
 
   Array.prototype.forEach.call(table.querySelectorAll("tr[data-bag]"), function (tr) {
     paintHeight(tr);
-    tr.querySelectorAll(".pc-mark button").forEach(function (b) {
-      var inp = b.closest("td.pc-mark").querySelector("input");
-      b.classList.toggle("is-on", b.getAttribute("data-v") === inp.value);
-    });
+
   });
 })();
 </script>

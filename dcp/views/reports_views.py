@@ -242,9 +242,13 @@ def _update_group(request, report):
 
         classification = classify_bag(bag)
         bag.classification = classification
-        # R-C و W-C بيتحسبوا من الكيمياء، مش من إدخال يدوي.
+        # R-C و W-C بيتحسبوا من الكيمياء + علامات عناصر التحليل، مش إدخال يدوي.
+        from dcp import items as item_tools
+
+        extra_levels, extra_values = item_tools.bag_extra(bag)
         bag.rc_codes, bag.wc_codes = compose_codes(
-            group.values, height, bag.im_mark, bag.over_mark, bag.color_mark
+            group.values, height, bag.im_mark, bag.over_mark, bag.color_mark,
+            extra=extra_values, extra_levels=extra_levels,
         )
 
         missing = missing_reasons(bag, classification)

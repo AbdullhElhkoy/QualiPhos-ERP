@@ -123,11 +123,17 @@ def classify_bag(bag):
         return LEVEL_NONE
 
     height = height_for_pick(getattr(bag, "height_pick", "")) or bag.height_cm
+    # عناصر التحليل المضافة: علامة R على عنصر فيزيائي لازم تبان هنا كمان،
+    # مش على شاشة الإدخال بس.
+    from dcp import items as item_tools
+
+    extra_levels, extra_values = item_tools.bag_extra(bag)
     return final_classification(
         group.values, height,
         bag.im_mark, bag.over_mark, bag.color_mark,
         bag.classification_override or "",
         on_date=bag.report.date if bag.report_id else None,
+        extra=extra_values, extra_levels=extra_levels,
     )
 
 

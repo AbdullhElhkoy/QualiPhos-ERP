@@ -134,6 +134,36 @@ def bag_values(bags):
     return values
 
 
+def bag_extra(bag):
+    """علامات العناصر الفيزيائية وقيم الكيميائية المحفوظة لبجزة واحدة.
+
+    بترجّع ([(الاسم, العلامة)], {الكود: (الاسم, القيمة)}) — التصنيف اللي
+    بيتحسب بره شاشة الإدخال (عرض محفوظ، إعادة تصنيف بعد تعديل العينة)
+    لازم يشوف نفس العناصر، وإلا علامة R على عنصر فيزيائي بتضيع.
+    """
+    levels = []
+    rows = (
+        BagResult.objects
+        .filter(bag=bag, item__kind=AnalysisItem.PHYS)
+        .select_related("item")
+        .order_by("item__position", "item__pk")
+    )
+    for row in rows:
+        if row.level:
+            levels.append((row.item.label or row.item.code, row.level))
+    extra = {}
+    if bag.group_id:
+        samples = (
+            SampleResult.objects
+            .filter(sample_id=bag.group_id, item__kind=AnalysisItem.CHEM)
+            .select_related("item")
+        )
+        for row in samples:
+            if row.value is not None:
+                extra[row.item.code] = (row.item.label or row.item.code, row.value)
+    return levels, extra
+
+
 def read_report(post, report):
     """قيم العناصر اللي اتكتبت في شاشة التصنيف لتقرير كامل.
 
