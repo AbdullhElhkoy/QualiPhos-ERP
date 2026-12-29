@@ -12,6 +12,7 @@ urlpatterns = [
     path("", include("portal.urls")),
     path("", include("dcp.urls")),
     path("", include("gcc.urls")),
+    path("", include("pa.urls")),
     path("", include("accounts.urls")),
 ]
 

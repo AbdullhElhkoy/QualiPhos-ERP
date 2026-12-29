@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "accounts",
     "dcp",
     "gcc",
+    "pa",
     "portal",
 ]
 

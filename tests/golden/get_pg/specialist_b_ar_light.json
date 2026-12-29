@@ -186,9 +186,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17618,
+  "length": 17976,
   "location": "",
-  "sha256": "d298ae33ce66adc9a7d077e32b043ab0288f35cff7d4a0c6455e7cf41ef1953c",
+  "sha256": "cfa764efb3cce3cbc2100c83a05215540ca26130fbb3f305e4391ebe2fff912a",
   "status": 200
  },
  "church_acid_issue": {
@@ -702,6 +702,16 @@
   "location": "/login/",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
+ },
+ "pa_home": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 16369,
+  "location": "",
+  "sha256": "dfe4b1a6d908be576c0180e1b9ca8918a880a39fde77abfc65cba0b87d1753b7",
+  "status": 200
  },
  "packing_batches": {
   "content_type": "text/html",
