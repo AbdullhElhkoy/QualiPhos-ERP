@@ -3,12 +3,14 @@
 import gzip
 from io import StringIO
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _t
 from django.views.decorators.http import require_POST
 
 
@@ -44,6 +46,29 @@ def backup_download(request):
     response = HttpResponse(
         gzip.compress(out.getvalue().encode("utf-8")), content_type="application/gzip"
     )
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@login_required(login_url="dcp:login")
+@require_POST
+def backup_excel(request):
+    """باك أب إكسل: كل ملفات الإكسل اللي بتنزل لوحدها في ZIP واحد."""
+    if not _can_backup(request.user):
+        raise PermissionDenied
+    from dcp.backup_excel import BackupExportFailed, build_zip
+
+    try:
+        content = build_zip(request.user)
+    except BackupExportFailed as exc:
+        messages.error(
+            request,
+            _t("الباك أب وقف — الملف اللي فشل: ") + f"{exc.name} ({exc.detail})",
+        )
+        return redirect("portal:backup_page")
+    name = f"backup-excel-{timezone.localdate():%Y-%m-%d}.zip"
+    response = HttpResponse(content, content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="{name}"'
     response["Cache-Control"] = "no-store"
     return response

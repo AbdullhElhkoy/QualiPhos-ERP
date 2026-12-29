@@ -77,7 +77,7 @@ TREE = [
     ]),
     ("الإدارة", [
         ("admin.users", "المستخدمين والصلاحيات", "vae", "users user_new edit_user set_password toggle_user"),
-        ("admin.backup", "نسخة احتياطية", "va", "backup_page backup_download"),
+        ("admin.backup", "نسخة احتياطية", "va", "backup_page backup_download backup_excel"),
     ]),
 ]
 SCREENS = {key: (label, acts) for _, items in TREE for key, label, acts, _ in items}
