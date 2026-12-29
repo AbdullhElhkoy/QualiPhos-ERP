@@ -18,7 +18,7 @@
           <th>{% translate "السايلو" %}</th>
           <th class="c-cycle">{% translate "رقم C" %}</th>
           <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
-          {% for item in chem_items %}<th title="{{ item.code }}">{{ item.label }}{% if item.unit %} ({{ item.unit }}){% endif %}</th>{% endfor %}
+          {% for item in chem_items %}<th title="{{ item.code }}">{{ item.label|default:item.code }}{% if item.unit %} ({{ item.unit }}){% endif %}</th>{% endfor %}
           <th class="c-height">{% translate "الارتفاع" %}</th>
           <th>{% translate "التصنيف" %}</th>
           <th>R-C</th><th>W-C</th>

@@ -193,7 +193,7 @@ def sample_extra(values, items):
 def column_headers():
     """رؤوس أعمدة عناصر التحليل في الشيتات: الكيميائي، وبعده الفيزيائي."""
     chem, phys = chem_items(), phys_items()
-    return [item.label for item in chem] + [item.label for item in phys]
+    return [item.label or item.code for item in chem] + [item.label or item.code for item in phys]
 
 
 def sheet_cells(bag, sample_map=None, bag_map=None):
