@@ -257,6 +257,7 @@
     </tbody>
   </table></div>
   <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
+  <p><button class="dcp-btn dcp-btn--ghost" type="button" id="add-rule">+ أضف صف</button></p>
   <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="105" size="6" ></p>
   <p>سارية من: <input type="date" name="effective_from" value="2026-12-25" ></p>
   <label><input type="checkbox" name="ca_f" checked > لو Ca طلّع B و F طلّع W تبقى R</label>
@@ -284,6 +285,24 @@
 <section class="dcp-card"><h2 class="dcp-card__title">آخر التعديلات</h2>
   <ul><li>القيم الأصلية</li></ul>
 </section>
+
+<script>
+(function () {
+  var button = document.getElementById('add-rule');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    var body = document.querySelector('table.spec-rules tbody');
+    var last = body.querySelector('tr:last-child');
+    var row = last.cloneNode(true);
+    row.querySelectorAll('input').forEach(function (input) { input.value = ''; });
+    row.querySelectorAll('select').forEach(function (select) { select.selectedIndex = 0; });
+    body.appendChild(row);
+    var first = row.querySelector('select');
+    if (first) first.focus();
+  });
+})();
+</script>
+
 
 </main>
 

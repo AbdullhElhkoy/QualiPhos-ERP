@@ -150,9 +150,16 @@
 <main class="dcp-main">
   
   
+<style>
+  /* على الموبايل: خانات الجدول تفضل مقروءة، والتصنيف ما يتقصّش */
+  .spec-rules select, .spec-rules input { inline-size: 100%; min-inline-size: 0; }
+  .spec-rules td:nth-child(3) { min-inline-size: 66px; }
+  .spec-rules td:nth-child(4) { min-inline-size: 112px; }
+  .spec-rules td { padding: 3px 2px; }
+</style>
 <div class="dcp-head"><h1 class="dcp-h1">مواصفة تصنيف البجزة</h1></div>
 <form method="post" class="dcp-card"><input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-  <div class="dcp-table-wrap"><table class="dcp-table">
+  <div class="dcp-table-wrap"><table class="dcp-table spec-rules">
     <thead><tr><th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
     <tbody>
     
@@ -160,75 +167,76 @@
         <td><select name="prop" disabled><option value="MC" selected>M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="4" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" selected>M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="3" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" selected>أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="39" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" selected>لحد</option></select></td>
         <td><input name="number" value="40.5" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="40.5" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" selected>G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" selected>G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" selected>Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="27" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" >R</option><option value="W" >W</option><option value="B" selected>B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" >R</option><option value="W" >W</option><option value="B" selected>B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" selected>Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" selected>أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="26" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" selected>G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" selected>G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" selected>Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="1" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" selected>F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="1800" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
         <td><select name="prop" disabled><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" selected>F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" disabled><option value="&gt;" >أكبر من</option><option value="&gt;=" selected>من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
         <td><input name="number" value="1600" inputmode="decimal" size="8" disabled></td>
-        <td><select name="result" disabled><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+        <td><select name="result" disabled><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
     </tbody>
   </table></div>
-  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة.</p>
+  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
+  
   <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="105" size="6" disabled></p>
   <p>سارية من: <input type="date" name="effective_from" value="2026-12-25" disabled></p>
   <label><input type="checkbox" name="ca_f" checked disabled> لو Ca طلّع B و F طلّع W تبقى R</label>
@@ -256,6 +264,7 @@
 <section class="dcp-card"><h2 class="dcp-card__title">آخر التعديلات</h2>
   <ul><li>القيم الأصلية</li></ul>
 </section>
+
 
 </main>
 
