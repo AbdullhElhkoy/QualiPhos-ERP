@@ -74,6 +74,19 @@ USERS = PlantEntry(
 )
 
 
+# النسخة الكاملة: مش مصنع، كارت في نفس الصفحة، لصاحب صلاحية admin.backup.
+BACKUP = PlantEntry(
+    code="backup",
+    name_ar="نسخة احتياطية",
+    name_en="Full backup",
+    hint_ar="تنزيل ملف فيه كل بيانات البرنامج",
+    hint_en="Download a file with all the data",
+    prefix="/backup/",
+    home="portal:backup_page",
+    kind="backup",
+)
+
+
 def from_row(row):
     """تسجيل مصنع GCC من سطره في جدول المصانع."""
     return PlantEntry(
@@ -106,6 +119,8 @@ def cards(user=None):
     out = entries(user)
     if USERS.allows(user):
         out.append(USERS)
+    if getattr(user, "is_authenticated", False) and user.can("admin.backup", "view"):
+        out.append(BACKUP)
     return out
 
 

@@ -139,7 +139,9 @@ def needed_actions(request, match):
         return ["add", "edit"]
     if any(word in (match.url_name or "") for word in EDIT):
         return ["edit"]
-    return ["add"]
+    # شاشة مالهاش «إضافة» (زي المواصفة): الحفظ فيها تعديل
+    acts = SCREENS.get(ROUTES.get(match.url_name), ("", "a"))[1]
+    return ["add"] if "a" in acts else ["edit"]
 
 
 def mapped(name):

@@ -103,6 +103,39 @@ class UserFormTests(TestCase):
         self.assertTrue(any(title == "الإنتاج" for title, _ in form_groups()))
 
 
+class EditWithoutAddTests(TestCase):
+    """شاشة عندها «تعديل» من غير «إضافة»: الحفظ فيها لازم يعدي لصاحب التعديل."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def test_saving_a_screen_that_has_edit_but_no_add_is_allowed(self):
+        user = self.fx["users"]["dept_head"]
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.can("set.cnumber", "edit"))
+        self.assertFalse(user.can("set.cnumber", "add"))
+        client = client_for(user, language="ar")
+        client.raise_request_exception = True
+        response = client.post("/cnumber/", {
+            "start_number": "1", "current_number": "12",
+            "tons_per_step": "10000", "tons_counted": "250",
+        })
+        self.assertEqual(response.status_code, 302)
+
+    def test_a_specialist_still_cannot_save_it(self):
+        user = self.fx["users"]["specialist"]
+        self.assertFalse(user.can("set.cnumber", "edit"))
+        client = client_for(user, language="ar")
+        client.raise_request_exception = True
+        response = client.post("/cnumber/", {
+            "start_number": "1", "current_number": "12",
+            "tons_per_step": "10000", "tons_counted": "250",
+        })
+        self.assertEqual(response.status_code, 403)
+
+
 class ReadOnlyCannotWriteTests(TestCase):
     @classmethod
     def setUpTestData(cls):
