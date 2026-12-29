@@ -44,3 +44,12 @@ def pvn(context, posted, name, default=""):
     if index < len(values) and values[index] is not None:
         return values[index]
     return default
+
+
+@register.filter
+def cell_of(cells, key):
+    """قيمة خلية عنصر من قائمة (عنصر، قيمة) بمفتاح العنصر."""
+    for item, value in cells or ():
+        if item.pk == key:
+            return value
+    return None

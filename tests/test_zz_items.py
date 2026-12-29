@@ -79,3 +79,50 @@ class AnalysisItemsPage(TestCase):
         reader.post(reverse("dcp:analysis_items"),
                     {"kind": "CHEM", "code": "MG", "label": "ماغنسيوم"}, follow=True)
         self.assertFalse(AnalysisItem.objects.filter(code="MG").exists())
+
+
+class AnalysisItemEntry(TestCase):
+    """عنصر كيميائي جديد بقاعدة أحمر: البجزة تطلع R والسبب اسم العنصر."""
+
+    def test_a_new_chemical_item_with_an_r_rule_makes_the_bag_red(self):
+        from datetime import timedelta
+        from decimal import Decimal
+
+        from django.http import QueryDict
+
+        from dcp import production
+        from dcp.class_rules import DEFAULT_ROWS
+        from dcp.models import ClassRules, DcpReport
+
+        with frozen_time():
+            fx = build_fixtures()
+        item = AnalysisItem.objects.create(
+            kind=AnalysisItem.CHEM, code="MG", label="ماغنسيوم", unit="%")
+        report = DcpReport.objects.order_by("pk").first()
+        ClassRules.objects.create(
+            effective_from=report.date - timedelta(days=1),
+            rows=DEFAULT_ROWS + [["MG", ">", "1", "R"]],
+            height_limit=Decimal("105"), ca_f_is_red=True,
+        )
+
+        post = QueryDict(mutable=True)
+        for group in report.groups.all():
+            for field, code, _label, _trail in production.CHEM_FIELDS:
+                value = group.values.get(code)
+                if value is not None:
+                    post[f"group{group.pk}_{field}"] = str(value)
+        group = report.groups.order_by("pk").first()
+        post[f"x_{group.pk}_{item.pk}"] = "2"
+
+        count, problems = production.save_classification(report, post)
+        self.assertEqual(problems, [])
+        self.assertGreater(count, 0)
+        bag = report.bags.filter(group=group).order_by("number").first()
+        bag.refresh_from_db()
+        self.assertEqual(bag.classification, "R")
+        self.assertIn("ماغنسيوم", bag.rc_codes)
+        # والقيمة اتحفظت على العينة
+        from dcp.models import SampleResult
+
+        saved = SampleResult.objects.get(sample=group, item=item)
+        self.assertEqual(saved.value, Decimal("2"))

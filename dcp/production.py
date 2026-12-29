@@ -555,6 +555,16 @@ def save_classification(report, post, allow_note=True, user=None):
     if problems:
         return 0, problems
 
+    # عناصر التحليل المضافة: بتتقرا هنا، وبتتحفظ جوه نفس الـtransaction قبل
+    # التصنيف. اللي مش رقم بيترفض بالاسم، ومفيش حاجة بتتحفظ.
+    from dcp import items as item_tools
+
+    sample_values, bag_values, item_problems = item_tools.read_report(post, report)
+    if item_problems:
+        return 0, item_problems
+    chem_items = item_tools.chem_items()
+    phys_items = item_tools.phys_items()
+
     bags = list(report.bags.select_related("group").order_by("number"))
     ready = []
 
@@ -566,10 +576,14 @@ def save_classification(report, post, allow_note=True, user=None):
             continue
 
         values = bag.values
+        # علامات العناصر الفيزيائية وقيم الكيميائية الجديدة للبجزة دي
+        extra_levels = item_tools.levels_of(bag_values.get(bag, {}), phys_items)
+        extra_values = item_tools.sample_extra(
+            sample_values.get(bag.group, {}), chem_items) if bag.group_id else {}
 
         # الارتفاع بيتسجل بس لما التحليل يطلع أصفر أو أخضر. ساعتها الاختيار بين
         # G و Y، والافتراضي Y. أي لون تاني: مفيش ارتفاع خالص ومش بيمنع الحفظ.
-        chemical = evaluate(values, None)[0] if values else ""
+        chemical = evaluate(values, None, extra=extra_values)[0] if values else ""
         # «الأبيض» في IM/OVER/COLOR مقفول طول ما البجزة حمرا لأي سبب، إلا لو
         # الأحمر جه من علامة R في IM/OVER/COLOR والكيمياء سليمة.
         white_marks = [label for key, label in MARK_FIELDS if marks[key] == "W"]
@@ -590,14 +604,16 @@ def save_classification(report, post, allow_note=True, user=None):
         height = height_for_pick(pick)
 
         classification = final_classification(
-            values, height, marks["im"], marks["over"], marks["color"]
+            values, height, marks["im"], marks["over"], marks["color"],
+            extra=extra_values, extra_levels=extra_levels,
         )
         # الارتفاع بيتخزن على الصفوف الصفرا والخضرا بس. لو التصنيف النهائي طلع
         # أي لون تاني، الاختيار بيتشال — المخزّن يطابق اللي على الشاشة.
         if classification not in ("Y", "G"):
             pick = ""
         rc_codes, wc_codes = compose_codes(
-            values, height, marks["im"], marks["over"], marks["color"]
+            values, height, marks["im"], marks["over"], marks["color"],
+            extra=extra_values, extra_levels=extra_levels,
         )
         if classification == "R" and not rc_codes:
             problems.append(f"البجزة {bag.number}: التصنيف R ومفيش سبب")
@@ -611,6 +627,8 @@ def save_classification(report, post, allow_note=True, user=None):
         return 0, problems
 
     with transaction.atomic():
+        # قيم العناصر الأول، والتصنيف بعدها — نفس الـtransaction.
+        item_tools.save_report(sample_values, bag_values)
         for bag, marks, classification, rc_codes, wc_codes, pick in ready:
             bag.height_pick = pick
             bag.height_cm = None
@@ -657,7 +675,7 @@ def save_bags_marks(bags, post, allow_note=True, user=None):
             continue
 
         values = bag.values
-        chemical = evaluate(values, None)[0] if values else ""
+        chemical = evaluate(values, None, extra=extra_values)[0] if values else ""
         # نفس القاعدة على شاشة «كل البجزات»: أحمر لأي سبب = مفيش W، إلا الأحمر
         # اللي جاي من علامة R والكيمياء سليمة.
         white_marks = [label for key, label in MARK_FIELDS if marks[key] == "W"]
@@ -677,12 +695,14 @@ def save_bags_marks(bags, post, allow_note=True, user=None):
                 pick = "Y"
         height = height_for_pick(pick)
         classification = final_classification(
-            values, height, marks["im"], marks["over"], marks["color"]
+            values, height, marks["im"], marks["over"], marks["color"],
+            extra=extra_values, extra_levels=extra_levels,
         )
         if classification not in ("Y", "G"):
             pick = ""
         rc_codes, wc_codes = compose_codes(
-            values, height, marks["im"], marks["over"], marks["color"]
+            values, height, marks["im"], marks["over"], marks["color"],
+            extra=extra_values, extra_levels=extra_levels,
         )
         if classification == "R" and not rc_codes:
             problems.append(f"البجزة {bag.number}: التصنيف R ومفيش سبب")
