@@ -1,10 +1,11 @@
 """PWA files, error pages, CSRF failure, chat polling and unread badges."""
 
 import json
+from pathlib import Path
 
-from django.test import Client, RequestFactory, TestCase
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase
 
-from dcp import errors
+from dcp import errors, pwa
 from tests.fixtures_data import build_fixtures
 from tests.support import (
     client_for,
@@ -147,3 +148,37 @@ def _badge(html):
     if match:
         return int(match.group(1))
     return 0
+
+
+class ServiceWorkerRetryTests(SimpleTestCase):
+    """الـservice worker بيعيد المحاولة قبل شاشة «لا يوجد اتصال»."""
+
+    static_dir = Path(__file__).resolve().parents[1] / "dcp" / "static" / "dcp"
+
+    def test_cache_version_is_bumped(self):
+        self.assertIn("dcp-static-v3", pwa.SERVICE_WORKER)
+        self.assertNotIn("dcp-static-v2", pwa.SERVICE_WORKER)
+
+    def test_retrying_page_is_precached_with_offline_page(self):
+        self.assertIn("/static/dcp/retrying.html", pwa.SERVICE_WORKER)
+        self.assertIn("/static/dcp/offline.html", pwa.SERVICE_WORKER)
+
+    def test_navigation_retries_before_giving_up(self):
+        body = pwa.SERVICE_WORKER
+        self.assertIn("navigateWithRetry", body)
+        self.assertIn("NAV_TRIES", body)
+        self.assertIn("await wait(NAV_DELAY_MS)", body)
+
+    def test_offline_page_only_when_device_is_offline(self):
+        self.assertIn("navigator.onLine === false", pwa.SERVICE_WORKER)
+
+    def test_retrying_page_retries_itself(self):
+        html = (self.static_dir / "retrying.html").read_text(encoding="utf-8")
+        self.assertIn("جاري إعادة المحاولة", html)
+        self.assertIn("qp-nav-retry", html)
+        self.assertIn("location.reload()", html)
+
+    def test_offline_page_keeps_its_wording(self):
+        html = (self.static_dir / "offline.html").read_text(encoding="utf-8")
+        self.assertIn("لا يوجد اتصال بالإنترنت", html)
+        self.assertIn("حاول تاني", html)

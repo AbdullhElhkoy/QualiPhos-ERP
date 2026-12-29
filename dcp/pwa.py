@@ -55,10 +55,16 @@ SERVICE_WORKER = r"""
 /* QualiPhos ERP — service worker.
    بيخزّن الملفات الثابتة بس. صفحات البيانات والتقارير وصفحة الدخول
    مش بتتخزن أبدًا: أي طلب عليها بيروح للشبكة على طول. */
-const VERSION = 'dcp-static-v2';
+const VERSION = 'dcp-static-v3';
 const OFFLINE_URL = '/static/dcp/offline.html';
+const RETRYING_URL = '/static/dcp/retrying.html';
+// محاولات تحميل الصفحة قبل ما نستسلم. أول طلب بعد فتح التطبيق بيترفض
+// ساعات حتى والنت شغال (الراديو صاحي للتو أو الشبكة بتتبدل).
+const NAV_TRIES = 3;
+const NAV_DELAY_MS = 1200;
 const PRECACHE = [
   OFFLINE_URL,
+  RETRYING_URL,
   '/manifest.json',
   '/static/dcp/dcp.css',
   '/static/design/chemflow.css',
@@ -99,6 +105,44 @@ function isCacheable(url) {
   return url.pathname.startsWith('/static/') || url.pathname === '/manifest.json';
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/* تحميل صفحة بإعادة محاولة: لو الطلب اترفض على مستوى الشبكة بنعيد
+   كذا مرة قبل ما نعرض أي شاشة خطأ. */
+async function navigateWithRetry(request) {
+  let lastError;
+  for (let attempt = 1; attempt <= NAV_TRIES; attempt++) {
+    try {
+      return await fetch(request);
+    } catch (error) {
+      lastError = error;
+      if (attempt < NAV_TRIES) await wait(NAV_DELAY_MS);
+    }
+  }
+  throw lastError;
+}
+
+function inlinePage(title, message, link) {
+  return new Response(
+    '<!doctype html><meta charset="utf-8"><title>' + title + '</title>' +
+    '<p style="font-family:sans-serif;padding:24px">' + message +
+    ' <a href="">' + link + '</a></p>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
+}
+
+async function offlineResponse() {
+  const cached = await caches.match(OFFLINE_URL);
+  return cached || inlinePage('لا يوجد اتصال', 'لا يوجد اتصال بالإنترنت.', 'حاول تاني');
+}
+
+async function retryingResponse() {
+  const cached = await caches.match(RETRYING_URL);
+  return cached || inlinePage('جاري إعادة المحاولة', 'جاري إعادة المحاولة…', 'حاول تاني');
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -107,16 +151,18 @@ self.addEventListener('fetch', (event) => {
   try { url = new URL(request.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // التنقل بين الصفحات: الشبكة دايمًا. لو مفيش نت، صفحة «لا يوجد اتصال».
+  // التنقل بين الصفحات: الشبكة دايمًا، وبإعادة محاولة قبل أي شاشة خطأ.
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() =>
-        caches.match(OFFLINE_URL).then((cached) => cached || new Response(
-          '<!doctype html><meta charset="utf-8"><title>لا يوجد اتصال</title><p style="font-family:sans-serif;padding:24px">لا يوجد اتصال بالإنترنت.</p>',
-          { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-        ))
-      )
-    );
+    event.respondWith((async () => {
+      try {
+        return await navigateWithRetry(request);
+      } catch (error) {
+        // الجهاز نفسه مش متصل: صفحة «لا يوجد اتصال».
+        if (navigator.onLine === false) return offlineResponse();
+        // النت شغال والطلب فشل: صفحة بتعيد المحاولة لوحدها.
+        return retryingResponse();
+      }
+    })());
     return;
   }
 

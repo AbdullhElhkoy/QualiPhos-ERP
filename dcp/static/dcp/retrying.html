@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جاري إعادة المحاولة · QualiPhos ERP</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
+<link rel="stylesheet" href="/static/design/chemflow.css">
+<link rel="stylesheet" href="/static/dcp/dcp.css">
+</head>
+<body>
+<div class="dcp-login">
+  <div class="dcp-login__card" style="text-align:center">
+    <div class="dcp-login__brand" style="justify-content:center">
+      <img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW">
+      <span class="dcp-brand__name" style="border:0;padding:0;">QualiPhos ERP</span>
+    </div>
+    <h1 class="dcp-h1" style="font-size:22px;">جاري إعادة المحاولة…</h1>
+    <p class="dcp-sub" id="pa-note" style="margin-block-end:18px;">
+      النت شغال بس الصفحة ما وصلتش. بنحاول تاني لوحدنا.
+    </p>
+    <button class="dcp-btn dcp-btn--primary" type="button" id="pa-retry">حاول تاني</button>
+  </div>
+</div>
+<script>
+// الصفحة دي بتظهر لما الطلب يترفض والجهاز متصل. بنعيد التحميل كذا مرة
+// بنفسنا، وبنعدّ المحاولات في sessionStorage عشان ما ندورش في حلقة.
+(function () {
+  var KEY = 'qp-nav-retry';
+  var MAX = 3;
+  var RESET_AFTER_MS = 60000;
+  var state = { n: 0, t: 0 };
+  try { state = JSON.parse(sessionStorage.getItem(KEY) || '') || state; } catch (e) {}
+  var now = Date.now();
+  if (!state.t || now - state.t > RESET_AFTER_MS) state.n = 0;
+
+  var note = document.getElementById('pa-note');
+  if (state.n < MAX) {
+    state.n += 1;
+    state.t = now;
+    try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    setTimeout(function () { location.reload(); }, 1500);
+  } else {
+    state.n = 0;
+    try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (note) note.textContent = 'جرّبنا كذا مرة والسيرفر ما ردّش. اضغط «حاول تاني» بعد شوية.';
+  }
+
+  var button = document.getElementById('pa-retry');
+  if (button) {
+    button.addEventListener('click', function () {
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      location.reload();
+    });
+  }
+})();
+</script>
+</body>
+</html>
