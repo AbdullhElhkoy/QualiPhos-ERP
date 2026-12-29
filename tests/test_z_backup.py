@@ -1,8 +1,10 @@
 """النسخة الكاملة: الأدمن بس، وملف .json.gz بيرجع كل البيانات."""
 
 import gzip
+import io
 import json
 import tempfile
+import zipfile
 from pathlib import Path
 
 from django.core.management import call_command
@@ -136,3 +138,67 @@ class BackupRoundTripTests(TransactionTestCase):
             self.assertEqual((Bag.objects.count(), DeliveryLine.objects.count()), counts)
         finally:
             Path(handle.name).unlink(missing_ok=True)
+
+
+class ExcelBackupZip(TestCase):
+    """باك أب إكسل: ZIP فيه كل ملفات الإكسل، وأي ملف يفشل يوقف التنزيل باسمه."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def _client(self, who="admin"):
+        return client_for(self.fx["users"][who], language="ar")
+
+    def _zip(self, response):
+        return zipfile.ZipFile(io.BytesIO(response.content))
+
+    def test_the_button_is_on_the_backup_page(self):
+        r = self._client().get("/backup/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "تنزيل باك أب إكسيل")
+
+    def test_the_zip_carries_every_export_with_its_name(self):
+        from dcp.backup_excel import files
+
+        response = self._client().post("/backup/excel/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/zip")
+        self.assertIn('filename="backup-excel-', response["Content-Disposition"])
+        self.assertTrue(response["Content-Disposition"].endswith('.zip"'))
+        self.assertEqual(response["Cache-Control"], "no-store")
+
+        archive = self._zip(response)
+        expected = [name for name, _build in files(self.fx["users"]["admin"])]
+        self.assertEqual(archive.namelist(), expected)
+        self.assertEqual(len(expected), 24)
+        for name in expected:
+            inner = zipfile.ZipFile(io.BytesIO(archive.read(name)))
+            self.assertIn("xl/workbook.xml", inner.namelist(), name)
+
+    def test_the_records_file_carries_every_shift_not_just_the_current_one(self):
+        from dcp.models import DcpReport
+
+        archive = self._zip(self._client().post("/backup/excel/"))
+        inner = zipfile.ZipFile(io.BytesIO(archive.read("records-production.xlsx")))
+        sheets = [n for n in inner.namelist() if n.startswith("xl/worksheets/sheet")]
+        self.assertEqual(len(sheets), DcpReport.objects.count())
+        self.assertGreater(DcpReport.objects.count(), 1)
+
+    def test_a_failing_file_stops_the_whole_download(self):
+        from unittest import mock
+
+        import dcp.backup_excel as backup
+
+        def broken(user):
+            return [("broken.xlsx", lambda: (_ for _ in ()).throw(RuntimeError("قسم مش موجود")))]
+
+        with mock.patch.object(backup, "files", broken):
+            response = self._client().post("/backup/excel/", follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "broken.xlsx")
+        self.assertContains(response, "قسم مش موجود")
+
+    def test_a_non_admin_cannot_download_the_zip(self):
+        self.assertEqual(self._client("specialist").post("/backup/excel/").status_code, 403)

@@ -13,5 +13,10 @@
     {% csrf_token %}
     <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "تنزيل نسخة كاملة" %}</button>
   </form>
+  <form method="post" action="{% url 'portal:backup_excel' %}" style="margin-top:12px">
+    {% csrf_token %}
+    <button class="dcp-btn dcp-btn--ghost" type="submit">{% translate "تنزيل باك أب إكسيل" %}</button>
+    <p class="dcp-sub" style="margin:6px 0 0">{% translate "ملف ZIP فيه كل ملفات الإكسل — كل الورديات وكل التواريخ." %}</p>
+  </form>
 </section>
 {% endblock %}
