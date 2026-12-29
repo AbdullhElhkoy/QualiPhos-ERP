@@ -75,6 +75,7 @@ TREE = [
     ]),
     ("الإدارة", [
         ("admin.users", "المستخدمين والصلاحيات", "vae", "users user_new edit_user set_password toggle_user"),
+        ("admin.backup", "نسخة احتياطية", "va", "backup_page backup_download"),
     ]),
 ]
 SCREENS = {key: (label, acts) for _, items in TREE for key, label, acts, _ in items}
@@ -180,7 +181,7 @@ def default_grants(user, plant_codes=()):
     rows = []
     for key, (_label, acts) in SCREENS.items():
         view = write = True
-        if key == "admin.users":
+        if key in ("admin.users", "admin.backup"):
             view = write = user.role == "admin"
         elif key.startswith("set.") or key in ("pack.spec", "pack.batches"):
             write = boss

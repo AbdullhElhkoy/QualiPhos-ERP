@@ -1,0 +1,79 @@
+"""النسخة الكاملة: الأدمن بس، وملف .json.gz بيرجع كل البيانات."""
+
+import gzip
+import json
+import tempfile
+from pathlib import Path
+
+from django.core.management import call_command
+from django.test import TestCase, TransactionTestCase
+
+from dcp.models import Bag, DeliveryLine
+from tests.fixtures_data import build_fixtures
+from tests.support import client_for, frozen_time, reset_sequences, seed_random
+
+
+class BackupAccessTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            seed_random()
+            cls.fx = build_fixtures()
+
+    def setUp(self):
+        reset_sequences()
+
+    def tearDown(self):
+        reset_sequences()
+
+    def test_the_admin_sees_the_page_and_the_button(self):
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        response = client.get("/backup/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("تنزيل نسخة كاملة", response.content.decode("utf-8"))
+
+    def test_a_non_admin_cannot_open_the_page(self):
+        client = client_for(self.fx["users"]["specialist"], language="ar")
+        self.assertEqual(client.get("/backup/").status_code, 403)
+
+    def test_a_non_admin_cannot_download(self):
+        client = client_for(self.fx["users"]["specialist"], language="ar")
+        self.assertEqual(client.post("/backup/download/").status_code, 403)
+
+    def test_the_download_is_a_json_gz_with_the_right_name(self):
+        client = client_for(self.fx["users"]["admin"], language="ar")
+        response = client.post("/backup/download/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/gzip")
+        self.assertIn('attachment; filename="qualiphos_', response["Content-Disposition"])
+        self.assertTrue(response["Content-Disposition"].endswith('.json.gz"'))
+        self.assertEqual(response["Cache-Control"], "no-store")
+        data = json.loads(gzip.decompress(response.content).decode("utf-8"))
+        labels = {row["model"] for row in data}
+        self.assertIn("dcp.bag", labels)
+        self.assertIn("accounts.user", labels)
+        self.assertNotIn("auth.permission", labels)
+        self.assertNotIn("contenttypes.contenttype", labels)
+
+
+class BackupRoundTripTests(TransactionTestCase):
+    def test_the_file_restores_every_row(self):
+        with frozen_time():
+            seed_random()
+            fx = build_fixtures()
+        client = client_for(fx["users"]["admin"], language="ar")
+        response = client.post("/backup/download/")
+        self.assertEqual(response.status_code, 200)
+        counts = (Bag.objects.count(), DeliveryLine.objects.count())
+        self.assertGreater(counts[0], 0)
+
+        handle = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
+        handle.write(gzip.decompress(response.content))
+        handle.close()
+        try:
+            call_command("flush", interactive=False, verbosity=0)
+            self.assertEqual(Bag.objects.count(), 0)
+            call_command("loaddata", handle.name, verbosity=0)
+            self.assertEqual((Bag.objects.count(), DeliveryLine.objects.count()), counts)
+        finally:
+            Path(handle.name).unlink(missing_ok=True)

@@ -103,6 +103,16 @@
   "sha256": null,
   "status": 200
  },
+ "backup_page": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 16958,
+  "location": "",
+  "sha256": "48ba3921798290df9d9ffbcdd5e516a010c43df4373aaead3e15888c1f48ca5f",
+  "status": 403
+ },
  "chat": {
   "content_type": "text/html",
   "cookies": [

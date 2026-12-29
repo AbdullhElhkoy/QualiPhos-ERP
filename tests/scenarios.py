@@ -67,6 +67,7 @@ GET_PATHS = [
     ("records", "/records/"),
     # البحث: المصانع كلها مع بعض في نتيجة واحدة
     ("search", "/search/"),
+    ("backup_page", "/backup/"),
     ("export_orders", "/orders/"),
     # كل مربع حالة بيفتح صفحته
     ("export_orders_state", "/orders/preparing/"),

@@ -1,0 +1,17 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "نسخة احتياطية" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <h1 class="dcp-h1">{% translate "نسخة احتياطية" %}</h1>
+    <p class="dcp-sub">{% translate "الملف فيه كل بيانات البرنامج والحسابات. احفظه في مكان آمن." %}</p>
+  </div>
+</div>
+<section class="dcp-card">
+  <form method="post" action="{% url 'portal:backup_download' %}">
+    {% csrf_token %}
+    <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "تنزيل نسخة كاملة" %}</button>
+  </form>
+</section>
+{% endblock %}
