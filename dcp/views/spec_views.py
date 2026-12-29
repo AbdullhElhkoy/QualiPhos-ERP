@@ -1,5 +1,6 @@
 """spec_views: moved verbatim out of dcp/views.py."""
 
+from datetime import date
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -8,123 +9,101 @@ from django.http import HttpResponse
 from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.utils import timezone
-from dcp.models import CNumberSettings, PackingSpec, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, Bag, Cycle, Reason, SpecLimit, SpecSheet
+from dcp.class_rules import OP_LABELS, OPS, RESULTS, current
+from dcp.models import ClassRules, CNumberSettings, PackingSpec, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, Bag, Cycle, Reason, SpecLimit, SpecSheet
 from .common_views import _dec
 
 
 @login_required(login_url="dcp:login")
 def spec(request):
-    """المواصفة: ورقة المواصفة فوق، وتحتها كارتين — البجزات، وتعبئة الشكاير."""
-    can_edit = request.user.can("set.spec", "edit")
-
+    """المواصفة: كارت البجزات، وكارت تعبئة الشكاير."""
     if request.method == "POST":
-        if not can_edit:
-            return render(request, "dcp/forbidden.html", status=403)
-        if request.POST.get("action") == "sheet":
-            upload = request.FILES.get("sheet")
-            if upload is None:
-                messages.error(request, _t("اختار صورة الأول."))
-                return redirect("dcp:spec")
-            if not (upload.content_type or "").startswith("image/"):
-                messages.error(request, _t("الملف لازم يكون صورة."))
-                return redirect("dcp:spec")
-            SpecSheet.objects.create(
-                image=upload.read(),
-                content_type=upload.content_type or "image/png",
-                uploaded_by=request.user,
-            )
-            messages.success(request, _t("صورة المواصفة اتحدّثت."))
-            return redirect("dcp:spec")
-        # أي تعديل حدود بيتبعت من صفحة البجزات
         return spec_bags(request)
+    return render(request, "dcp/spec_hub.html", {"packing_spec": PackingSpec.current()})
 
-    return render(request, "dcp/spec_hub.html", {
-        "can_edit_spec": can_edit,
-        "sheet": SpecSheet.latest(),
-        "packing_spec": PackingSpec.current(),
-    })
 
+def _effective_date(raw):
+    """تاريخ السريان من الفورم (YYYY-MM-DD)، والافتراضي النهارده."""
+    raw = (raw or "").strip()
+    if not raw:
+        return timezone.localdate()
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
+def _save_limits(request):
+    """حدود شاشة التحليل: الخانة اللي اتغيرت بس بتتسجل بتاريخ النهارده."""
+    today = timezone.localdate()
+    for code in PROPERTY_CODES:
+        low, high = (_dec(request.POST.get(f"{side}_{code}")) for side in ("min", "max"))
+        if any(v is not None and not v.is_finite() for v in (low, high)) or (
+                low is not None and high is not None and low > high):
+            messages.error(request, _t("ما اتحفظش — ") + code)
+            continue
+        old = SpecLimit.for_date(code, today)
+        if (low, high) == ((old.min_value, old.max_value) if old else (None, None)):
+            continue
+        SpecLimit.objects.update_or_create(
+            property=code, effective_from=today,
+            defaults={"min_value": low, "max_value": high, "created_by": request.user})
+        messages.success(request, _t("الحدود اتحفظت."))
 
 
 @login_required(login_url="dcp:login")
 def spec_bags(request):
-    """المواصفة: كل الأدوار تقراها، والأدمن والمدير ورئيس القسم بس هما اللي بيغيّروا فيها."""
+    """جدول قواعد التصنيف: اللي متعدّل هنا هو اللي بيحكم."""
     can_edit = request.user.can("set.spec", "edit")
-
     if request.method == "POST":
         if not can_edit:
             return render(request, "dcp/forbidden.html", status=403)
-
-        if request.POST.get("action") == "sheet":
-            upload = request.FILES.get("sheet")
-            if upload is None:
-                messages.error(request, _t("اختار صورة الأول."))
-                return redirect("dcp:spec_bags")
-            if not (upload.content_type or "").startswith("image/"):
-                messages.error(request, _t("الملف لازم يكون صورة."))
-                return redirect("dcp:spec_bags")
-            SpecSheet.objects.create(
-                image=upload.read(),
-                content_type=upload.content_type or "image/png",
-                uploaded_by=request.user,
+        post = request.POST
+        if post.get("action") == "limits":
+            _save_limits(request)
+            return redirect("dcp:spec_bags")
+        rows, problems = [], []
+        for prop, op, number, result in zip(*(post.getlist(n) for n in ("prop", "op", "number", "result"))):
+            if not number.strip():
+                continue  # صف فاضي = ممسوح
+            value = _dec(number)
+            if value is None or not value.is_finite() or prop not in PROPERTY_CODES \
+                    or op not in OPS or result not in dict(RESULTS):
+                problems.append(f"{prop} {number}")
+                continue
+            rows.append([prop, op, str(value), result])
+        height = _dec(post.get("height_limit"))
+        if height is None or not height.is_finite() or not 0 < height < 1000:
+            problems.append("حد الارتفاع")
+        day = _effective_date(post.get("effective_from"))
+        if day is None:
+            problems.append("تاريخ السريان")
+        if problems or not rows:
+            messages.error(request, _t("ما اتحفظش — ") + "، ".join(problems))
+        else:
+            # نسخة لكل تاريخ سريان: البجزة بتتحاكم على نسخة تاريخ إنتاجها.
+            ClassRules.objects.update_or_create(
+                effective_from=day,
+                defaults={
+                    "rows": rows, "height_limit": height,
+                    "ca_f_is_red": "ca_f" in post, "created_by": request.user,
+                },
             )
-            messages.success(request, _t("صورة المواصفة اتحدّثت."))
-            return redirect("dcp:spec_bags")
-
-        prop = (request.POST.get("property") or "").strip()
-        effective_from = request.POST.get("effective_from") or ""
-        min_value = _dec(request.POST.get("min_value"))
-        max_value = _dec(request.POST.get("max_value"))
-
-        missing = []
-        if prop not in PROPERTY_CODES:
-            missing.append("الخاصية")
-        if not effective_from:
-            missing.append("تاريخ السريان")
-        if min_value is None and max_value is None:
-            missing.append("حد أدنى أو حد أقصى")
-        if min_value is not None and max_value is not None and min_value > max_value:
-            missing.append("ترتيب الحدين (الأدنى أكبر من الأقصى)")
-        if missing:
-            messages.error(request, _t("ناقص: ") + "، ".join(missing))
-            return redirect("dcp:spec_bags")
-
-        _limit, created = SpecLimit.objects.update_or_create(
-            property=prop,
-            effective_from=effective_from,
-            defaults={
-                "min_value": min_value,
-                "max_value": max_value,
-                "note": (request.POST.get("note") or "").strip(),
-                "created_by": request.user,
-            },
-        )
-        messages.success(
-            request,
-            (_t("حد جديد اتسجل") if created else _t("حد بنفس تاريخ السريان اتحدّث"))
-            + _t(" — {prop} من {frm}.").format(prop=PROPERTY_LABELS[prop], frm=effective_from),
-        )
+            messages.success(
+                request,
+                _t("المواصفة اتحفظت — سارية من {day}.").format(day=day.strftime("%d/%m/%Y")),
+            )
         return redirect("dcp:spec_bags")
 
-    rows = []
-    for code in PROPERTY_CODES:
-        history = list(SpecLimit.objects.filter(property=code).order_by("-effective_from"))
-        rows.append({
-            "code": code,
-            "label": PROPERTY_LABELS[code],
-            "unit": PROPERTY_UNITS[code],
-            "history": history,
-            "current": SpecLimit.for_date(code, timezone.localdate()),
-        })
-
+    rows, height, ca_f = current()
     return render(request, "dcp/spec.html", {
-        "rows": rows,
-        "properties": PROPERTIES,
+        "rows": rows + ([["", ">", "", "R"]] * 3 if can_edit else []),
+        "height_limit": height, "ca_f": ca_f, "can_edit_spec": can_edit,
+        "properties": PROPERTIES, "ops": OP_LABELS.items(), "results": RESULTS,
+        "limits": [(c, label, SpecLimit.for_date(c, timezone.localdate())) for c, label, _u in PROPERTIES],
+        "history": ClassRules.objects.select_related("created_by").order_by("-effective_from", "-pk")[:10],
         "today": timezone.localdate(),
-        "can_edit_spec": can_edit,
-        "sheet": SpecSheet.latest(),
     })
-
 
 
 @login_required(login_url="dcp:login")
