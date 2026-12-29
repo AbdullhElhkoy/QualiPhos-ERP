@@ -30,7 +30,12 @@ STOCK_TABLES = (
 # أقسام البيانات المسجلة اللي ليها تصدير إكسل (زي /records/<section>/export.xlsx)
 RECORD_SECTIONS = (
     "production", "sacks", "delivery", "return-store", "return-customers",
-    "preparation", "loading",
+    "preparation",
+)
+
+# أقسام التحميل اللي ليها بيانات مسجلة (بجزات صناعى مش منها: مفيش جدول ليه)
+LOADING_SECTIONS = (
+    "bags-export", "sacks-export", "bulk-export", "bags-local", "sacks-local",
 )
 
 
@@ -51,6 +56,7 @@ def _all_dates_query():
 
 def files(user):
     """[(اسم الملف, دالة بترجّع محتواه)] بترتيب ثابت."""
+    from dcp import loading_exports
     from dcp.views import (
         church_views, listing_views, packing_views, production_views, records_views,
     )
@@ -72,6 +78,11 @@ def files(user):
         out.append((
             f"records-{section}.xlsx",
             lambda section=section: records_views.records_section_xlsx(ranged, section).content,
+        ))
+    for section in LOADING_SECTIONS:
+        out.append((
+            f"loading-{section}.xlsx",
+            lambda section=section: loading_exports.workbook(section),
         ))
     return out
 

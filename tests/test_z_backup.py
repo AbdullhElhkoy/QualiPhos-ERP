@@ -172,10 +172,26 @@ class ExcelBackupZip(TestCase):
         archive = self._zip(response)
         expected = [name for name, _build in files(self.fx["users"]["admin"])]
         self.assertEqual(archive.namelist(), expected)
-        self.assertEqual(len(expected), 24)
+        self.assertEqual(len(expected), 28)
         for name in expected:
             inner = zipfile.ZipFile(io.BytesIO(archive.read(name)))
             self.assertIn("xl/workbook.xml", inner.namelist(), name)
+
+    def test_every_loading_file_carries_its_columns(self):
+        import openpyxl
+
+        archive = self._zip(self._client().post("/backup/excel/"))
+        names = [
+            "loading-bags-export.xlsx", "loading-sacks-export.xlsx", "loading-bulk-export.xlsx",
+            "loading-bags-local.xlsx", "loading-sacks-local.xlsx",
+        ]
+        for name in names:
+            book = openpyxl.load_workbook(io.BytesIO(archive.read(name)))
+            sheet = book.worksheets[0]
+            headers = [cell.value for cell in sheet[3]]
+            self.assertIn("التاريخ", headers, name)
+            self.assertIn("الوقت", headers, name)
+            self.assertGreaterEqual(sheet.max_column, 10, name)
 
     def test_the_records_file_carries_every_shift_not_just_the_current_one(self):
         from dcp.models import DcpReport
