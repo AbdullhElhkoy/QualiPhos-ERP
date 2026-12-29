@@ -9,7 +9,7 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
-      "id": 403,
+      "id": 409,
       "section": "prod.entry",
       "user": 7
      },
@@ -17,122 +17,8 @@
       "can_add": true,
       "can_edit": true,
       "can_view": true,
-      "id": 403,
+      "id": 409,
       "section": "prod.entry",
-      "user": 7
-     },
-     "id": 403
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 404,
-      "section": "prod.classify",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": true,
-      "can_view": true,
-      "id": 404,
-      "section": "prod.classify",
-      "user": 7
-     },
-     "id": 404
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 405,
-      "section": "prod.bags",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": true,
-      "can_view": true,
-      "id": 405,
-      "section": "prod.bags",
-      "user": 7
-     },
-     "id": 405
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 406,
-      "section": "pack.sacks",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": true,
-      "can_view": true,
-      "id": 406,
-      "section": "pack.sacks",
-      "user": 7
-     },
-     "id": 406
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 407,
-      "section": "pack.classify",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": true,
-      "can_view": true,
-      "id": 407,
-      "section": "pack.classify",
-      "user": 7
-     },
-     "id": 407
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 408,
-      "section": "pack.shift",
-      "user": 7
-     },
-     "before": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": true,
-      "id": 408,
-      "section": "pack.shift",
-      "user": 7
-     },
-     "id": 408
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 409,
-      "section": "pack.data",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": true,
-      "can_view": true,
-      "id": 409,
-      "section": "pack.data",
       "user": 7
      },
      "id": 409
@@ -143,15 +29,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 410,
-      "section": "pack.batches",
+      "section": "prod.classify",
       "user": 7
      },
      "before": {
-      "can_add": false,
-      "can_edit": false,
+      "can_add": true,
+      "can_edit": true,
       "can_view": true,
       "id": 410,
-      "section": "pack.batches",
+      "section": "prod.classify",
       "user": 7
      },
      "id": 410
@@ -162,15 +48,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 411,
-      "section": "pack.spec",
+      "section": "prod.bags",
       "user": 7
      },
      "before": {
-      "can_add": false,
-      "can_edit": false,
+      "can_add": true,
+      "can_edit": true,
       "can_view": true,
       "id": 411,
-      "section": "pack.spec",
+      "section": "prod.bags",
       "user": 7
      },
      "id": 411
@@ -181,7 +67,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 412,
-      "section": "dlv.bags",
+      "section": "pack.sacks",
       "user": 7
      },
      "before": {
@@ -189,7 +75,7 @@
       "can_edit": true,
       "can_view": true,
       "id": 412,
-      "section": "dlv.bags",
+      "section": "pack.sacks",
       "user": 7
      },
      "id": 412
@@ -200,7 +86,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 413,
-      "section": "dlv.sacks",
+      "section": "pack.classify",
       "user": 7
      },
      "before": {
@@ -208,7 +94,7 @@
       "can_edit": true,
       "can_view": true,
       "id": 413,
-      "section": "dlv.sacks",
+      "section": "pack.classify",
       "user": 7
      },
      "id": 413
@@ -219,15 +105,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 414,
-      "section": "prep.bags_export",
+      "section": "pack.shift",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 414,
-      "section": "prep.bags_export",
+      "section": "pack.shift",
       "user": 7
      },
      "id": 414
@@ -238,15 +124,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 415,
-      "section": "prep.sacks_export",
+      "section": "pack.data",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 415,
-      "section": "prep.sacks_export",
+      "section": "pack.data",
       "user": 7
      },
      "id": 415
@@ -257,15 +143,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 416,
-      "section": "prep.sacks_local",
+      "section": "pack.batches",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 416,
-      "section": "prep.sacks_local",
+      "section": "pack.batches",
       "user": 7
      },
      "id": 416
@@ -276,15 +162,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 417,
-      "section": "load.bags_export",
+      "section": "pack.spec",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 417,
-      "section": "load.bags_export",
+      "section": "pack.spec",
       "user": 7
      },
      "id": 417
@@ -295,15 +181,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 418,
-      "section": "load.sacks_export",
+      "section": "dlv.bags",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 418,
-      "section": "load.sacks_export",
+      "section": "dlv.bags",
       "user": 7
      },
      "id": 418
@@ -314,15 +200,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 419,
-      "section": "load.sacks_local",
+      "section": "dlv.sacks",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 419,
-      "section": "load.sacks_local",
+      "section": "dlv.sacks",
       "user": 7
      },
      "id": 419
@@ -333,7 +219,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 420,
-      "section": "load.bags_local",
+      "section": "prep.bags_export",
       "user": 7
      },
      "before": {
@@ -341,7 +227,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 420,
-      "section": "load.bags_local",
+      "section": "prep.bags_export",
       "user": 7
      },
      "id": 420
@@ -352,7 +238,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 421,
-      "section": "load.bulk",
+      "section": "prep.sacks_export",
       "user": 7
      },
      "before": {
@@ -360,7 +246,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 421,
-      "section": "load.bulk",
+      "section": "prep.sacks_export",
       "user": 7
      },
      "id": 421
@@ -371,7 +257,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 422,
-      "section": "ret.store_bags",
+      "section": "prep.sacks_local",
       "user": 7
      },
      "before": {
@@ -379,7 +265,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 422,
-      "section": "ret.store_bags",
+      "section": "prep.sacks_local",
       "user": 7
      },
      "id": 422
@@ -390,7 +276,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 423,
-      "section": "ret.store_sacks",
+      "section": "load.bags_export",
       "user": 7
      },
      "before": {
@@ -398,7 +284,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 423,
-      "section": "ret.store_sacks",
+      "section": "load.bags_export",
       "user": 7
      },
      "id": 423
@@ -409,15 +295,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 424,
-      "section": "ret.customers",
+      "section": "load.sacks_export",
       "user": 7
      },
      "before": {
-      "can_add": false,
+      "can_add": true,
       "can_edit": false,
       "can_view": true,
       "id": 424,
-      "section": "ret.customers",
+      "section": "load.sacks_export",
       "user": 7
      },
      "id": 424
@@ -428,15 +314,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 425,
-      "section": "ret.dispose",
+      "section": "load.sacks_local",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": true,
+      "can_edit": false,
       "can_view": true,
       "id": 425,
-      "section": "ret.dispose",
+      "section": "load.sacks_local",
       "user": 7
      },
      "id": 425
@@ -447,15 +333,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 426,
-      "section": "store.stock",
+      "section": "load.bags_local",
       "user": 7
      },
      "before": {
-      "can_add": false,
+      "can_add": true,
       "can_edit": false,
       "can_view": true,
       "id": 426,
-      "section": "store.stock",
+      "section": "load.bags_local",
       "user": 7
      },
      "id": 426
@@ -466,15 +352,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 427,
-      "section": "store.waste",
+      "section": "load.bulk",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": true,
+      "can_edit": false,
       "can_view": true,
       "id": 427,
-      "section": "store.waste",
+      "section": "load.bulk",
       "user": 7
      },
      "id": 427
@@ -485,7 +371,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 428,
-      "section": "church.production",
+      "section": "ret.store_bags",
       "user": 7
      },
      "before": {
@@ -493,7 +379,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 428,
-      "section": "church.production",
+      "section": "ret.store_bags",
       "user": 7
      },
      "id": 428
@@ -504,7 +390,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 429,
-      "section": "church.conversion",
+      "section": "ret.store_sacks",
       "user": 7
      },
      "before": {
@@ -512,7 +398,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 429,
-      "section": "church.conversion",
+      "section": "ret.store_sacks",
       "user": 7
      },
      "id": 429
@@ -523,15 +409,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 430,
-      "section": "church.issue",
+      "section": "ret.customers",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 430,
-      "section": "church.issue",
+      "section": "ret.customers",
       "user": 7
      },
      "id": 430
@@ -542,15 +428,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 431,
-      "section": "church.acid",
+      "section": "ret.dispose",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 431,
-      "section": "church.acid",
+      "section": "ret.dispose",
       "user": 7
      },
      "id": 431
@@ -561,15 +447,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 432,
-      "section": "church.waste_store",
+      "section": "store.stock",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 432,
-      "section": "church.waste_store",
+      "section": "store.stock",
       "user": 7
      },
      "id": 432
@@ -580,15 +466,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 433,
-      "section": "church.waste_prod",
+      "section": "store.waste",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 433,
-      "section": "church.waste_prod",
+      "section": "store.waste",
       "user": 7
      },
      "id": 433
@@ -598,16 +484,92 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
-      "id": 438,
-      "section": "set.limits",
+      "id": 434,
+      "section": "church.production",
       "user": 7
      },
      "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 434,
+      "section": "church.production",
+      "user": 7
+     },
+     "id": 434
+    },
+    {
+     "after": {
       "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 435,
+      "section": "church.conversion",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 435,
+      "section": "church.conversion",
+      "user": 7
+     },
+     "id": 435
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 436,
+      "section": "church.issue",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 436,
+      "section": "church.issue",
+      "user": 7
+     },
+     "id": 436
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 437,
+      "section": "church.acid",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 437,
+      "section": "church.acid",
+      "user": 7
+     },
+     "id": 437
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 438,
+      "section": "church.waste_store",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
       "can_edit": false,
       "can_view": true,
       "id": 438,
-      "section": "set.limits",
+      "section": "church.waste_store",
       "user": 7
      },
      "id": 438
@@ -618,15 +580,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 439,
-      "section": "set.spec",
+      "section": "church.waste_prod",
       "user": 7
      },
      "before": {
-      "can_add": false,
+      "can_add": true,
       "can_edit": false,
       "can_view": true,
       "id": 439,
-      "section": "set.spec",
+      "section": "church.waste_prod",
       "user": 7
      },
      "id": 439
@@ -636,84 +598,8 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
-      "id": 440,
-      "section": "set.reasons",
-      "user": 7
-     },
-     "before": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": true,
-      "id": 440,
-      "section": "set.reasons",
-      "user": 7
-     },
-     "id": 440
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 441,
-      "section": "set.cnumber",
-      "user": 7
-     },
-     "before": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": true,
-      "id": 441,
-      "section": "set.cnumber",
-      "user": 7
-     },
-     "id": 441
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 442,
-      "section": "set.lists",
-      "user": 7
-     },
-     "before": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": true,
-      "id": 442,
-      "section": "set.lists",
-      "user": 7
-     },
-     "id": 442
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 443,
-      "section": "rep.reports",
-      "user": 7
-     },
-     "before": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": true,
-      "id": 443,
-      "section": "rep.reports",
-      "user": 7
-     },
-     "id": 443
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
       "id": 444,
-      "section": "rep.records",
+      "section": "set.limits",
       "user": 7
      },
      "before": {
@@ -721,7 +607,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 444,
-      "section": "rep.records",
+      "section": "set.limits",
       "user": 7
      },
      "id": 444
@@ -732,7 +618,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 445,
-      "section": "rep.search",
+      "section": "set.spec",
       "user": 7
      },
      "before": {
@@ -740,7 +626,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 445,
-      "section": "rep.search",
+      "section": "set.spec",
       "user": 7
      },
      "id": 445
@@ -751,7 +637,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 446,
-      "section": "rep.activity",
+      "section": "set.reasons",
       "user": 7
      },
      "before": {
@@ -759,7 +645,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 446,
-      "section": "rep.activity",
+      "section": "set.reasons",
       "user": 7
      },
      "id": 446
@@ -769,8 +655,27 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
+      "id": 447,
+      "section": "set.cnumber",
+      "user": 7
+     },
+     "before": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": true,
+      "id": 447,
+      "section": "set.cnumber",
+      "user": 7
+     },
+     "id": 447
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
       "id": 448,
-      "section": "gcc.GCC1.home",
+      "section": "set.lists",
       "user": 7
      },
      "before": {
@@ -778,7 +683,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 448,
-      "section": "gcc.GCC1.home",
+      "section": "set.lists",
       "user": 7
      },
      "id": 448
@@ -789,15 +694,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 449,
-      "section": "gcc.GCC1.shift",
+      "section": "rep.reports",
       "user": 7
      },
      "before": {
-      "can_add": true,
-      "can_edit": true,
+      "can_add": false,
+      "can_edit": false,
       "can_view": true,
       "id": 449,
-      "section": "gcc.GCC1.shift",
+      "section": "rep.reports",
       "user": 7
      },
      "id": 449
@@ -808,15 +713,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 450,
-      "section": "gcc.GCC1.production",
+      "section": "rep.records",
       "user": 7
      },
      "before": {
-      "can_add": true,
-      "can_edit": true,
+      "can_add": false,
+      "can_edit": false,
       "can_view": true,
       "id": 450,
-      "section": "gcc.GCC1.production",
+      "section": "rep.records",
       "user": 7
      },
      "id": 450
@@ -827,15 +732,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 451,
-      "section": "gcc.GCC1.delivery",
+      "section": "rep.search",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 451,
-      "section": "gcc.GCC1.delivery",
+      "section": "rep.search",
       "user": 7
      },
      "id": 451
@@ -846,15 +751,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 452,
-      "section": "gcc.GCC1.packing",
+      "section": "rep.activity",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 452,
-      "section": "gcc.GCC1.packing",
+      "section": "rep.activity",
       "user": 7
      },
      "id": 452
@@ -864,54 +769,16 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
-      "id": 453,
-      "section": "gcc.GCC1.preparation",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": false,
-      "can_view": true,
-      "id": 453,
-      "section": "gcc.GCC1.preparation",
-      "user": 7
-     },
-     "id": 453
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
-      "id": 454,
-      "section": "gcc.GCC1.loading",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": false,
-      "can_view": true,
-      "id": 454,
-      "section": "gcc.GCC1.loading",
-      "user": 7
-     },
-     "id": 454
-    },
-    {
-     "after": {
-      "can_add": false,
-      "can_edit": false,
-      "can_view": false,
       "id": 455,
-      "section": "gcc.GCC1.returns_store",
+      "section": "gcc.GCC1.home",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 455,
-      "section": "gcc.GCC1.returns_store",
+      "section": "gcc.GCC1.home",
       "user": 7
      },
      "id": 455
@@ -922,15 +789,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 456,
-      "section": "gcc.GCC1.returns_customer",
+      "section": "gcc.GCC1.shift",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 456,
-      "section": "gcc.GCC1.returns_customer",
+      "section": "gcc.GCC1.shift",
       "user": 7
      },
      "id": 456
@@ -940,16 +807,35 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
-      "id": 458,
-      "section": "gcc.GCC1.reports",
+      "id": 457,
+      "section": "gcc.GCC1.production",
       "user": 7
      },
      "before": {
+      "can_add": true,
+      "can_edit": true,
+      "can_view": true,
+      "id": 457,
+      "section": "gcc.GCC1.production",
+      "user": 7
+     },
+     "id": 457
+    },
+    {
+     "after": {
       "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 458,
+      "section": "gcc.GCC1.delivery",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
       "can_edit": false,
       "can_view": true,
       "id": 458,
-      "section": "gcc.GCC1.reports",
+      "section": "gcc.GCC1.delivery",
       "user": 7
      },
      "id": 458
@@ -960,15 +846,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 459,
-      "section": "gcc.GCC2.home",
+      "section": "gcc.GCC1.packing",
       "user": 7
      },
      "before": {
-      "can_add": false,
+      "can_add": true,
       "can_edit": false,
       "can_view": true,
       "id": 459,
-      "section": "gcc.GCC2.home",
+      "section": "gcc.GCC1.packing",
       "user": 7
      },
      "id": 459
@@ -979,15 +865,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 460,
-      "section": "gcc.GCC2.shift",
+      "section": "gcc.GCC1.preparation",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": true,
+      "can_edit": false,
       "can_view": true,
       "id": 460,
-      "section": "gcc.GCC2.shift",
+      "section": "gcc.GCC1.preparation",
       "user": 7
      },
      "id": 460
@@ -998,15 +884,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 461,
-      "section": "gcc.GCC2.production",
+      "section": "gcc.GCC1.loading",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": true,
+      "can_edit": false,
       "can_view": true,
       "id": 461,
-      "section": "gcc.GCC2.production",
+      "section": "gcc.GCC1.loading",
       "user": 7
      },
      "id": 461
@@ -1017,7 +903,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 462,
-      "section": "gcc.GCC2.delivery",
+      "section": "gcc.GCC1.returns_store",
       "user": 7
      },
      "before": {
@@ -1025,7 +911,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 462,
-      "section": "gcc.GCC2.delivery",
+      "section": "gcc.GCC1.returns_store",
       "user": 7
      },
      "id": 462
@@ -1036,7 +922,7 @@
       "can_edit": false,
       "can_view": false,
       "id": 463,
-      "section": "gcc.GCC2.packing",
+      "section": "gcc.GCC1.returns_customer",
       "user": 7
      },
      "before": {
@@ -1044,7 +930,7 @@
       "can_edit": false,
       "can_view": true,
       "id": 463,
-      "section": "gcc.GCC2.packing",
+      "section": "gcc.GCC1.returns_customer",
       "user": 7
      },
      "id": 463
@@ -1054,35 +940,16 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
-      "id": 464,
-      "section": "gcc.GCC2.preparation",
+      "id": 465,
+      "section": "gcc.GCC1.reports",
       "user": 7
      },
      "before": {
-      "can_add": true,
-      "can_edit": false,
-      "can_view": true,
-      "id": 464,
-      "section": "gcc.GCC2.preparation",
-      "user": 7
-     },
-     "id": 464
-    },
-    {
-     "after": {
       "can_add": false,
       "can_edit": false,
-      "can_view": false,
-      "id": 465,
-      "section": "gcc.GCC2.loading",
-      "user": 7
-     },
-     "before": {
-      "can_add": true,
-      "can_edit": false,
       "can_view": true,
       "id": 465,
-      "section": "gcc.GCC2.loading",
+      "section": "gcc.GCC1.reports",
       "user": 7
      },
      "id": 465
@@ -1093,15 +960,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 466,
-      "section": "gcc.GCC2.returns_store",
+      "section": "gcc.GCC2.home",
       "user": 7
      },
      "before": {
-      "can_add": true,
+      "can_add": false,
       "can_edit": false,
       "can_view": true,
       "id": 466,
-      "section": "gcc.GCC2.returns_store",
+      "section": "gcc.GCC2.home",
       "user": 7
      },
      "id": 466
@@ -1112,15 +979,15 @@
       "can_edit": false,
       "can_view": false,
       "id": 467,
-      "section": "gcc.GCC2.returns_customer",
+      "section": "gcc.GCC2.shift",
       "user": 7
      },
      "before": {
       "can_add": true,
-      "can_edit": false,
+      "can_edit": true,
       "can_view": true,
       "id": 467,
-      "section": "gcc.GCC2.returns_customer",
+      "section": "gcc.GCC2.shift",
       "user": 7
      },
      "id": 467
@@ -1130,7 +997,140 @@
       "can_add": false,
       "can_edit": false,
       "can_view": false,
+      "id": 468,
+      "section": "gcc.GCC2.production",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": true,
+      "can_view": true,
+      "id": 468,
+      "section": "gcc.GCC2.production",
+      "user": 7
+     },
+     "id": 468
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
       "id": 469,
+      "section": "gcc.GCC2.delivery",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 469,
+      "section": "gcc.GCC2.delivery",
+      "user": 7
+     },
+     "id": 469
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 470,
+      "section": "gcc.GCC2.packing",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 470,
+      "section": "gcc.GCC2.packing",
+      "user": 7
+     },
+     "id": 470
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 471,
+      "section": "gcc.GCC2.preparation",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 471,
+      "section": "gcc.GCC2.preparation",
+      "user": 7
+     },
+     "id": 471
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 472,
+      "section": "gcc.GCC2.loading",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 472,
+      "section": "gcc.GCC2.loading",
+      "user": 7
+     },
+     "id": 472
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 473,
+      "section": "gcc.GCC2.returns_store",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 473,
+      "section": "gcc.GCC2.returns_store",
+      "user": 7
+     },
+     "id": 473
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 474,
+      "section": "gcc.GCC2.returns_customer",
+      "user": 7
+     },
+     "before": {
+      "can_add": true,
+      "can_edit": false,
+      "can_view": true,
+      "id": 474,
+      "section": "gcc.GCC2.returns_customer",
+      "user": 7
+     },
+     "id": 474
+    },
+    {
+     "after": {
+      "can_add": false,
+      "can_edit": false,
+      "can_view": false,
+      "id": 476,
       "section": "gcc.GCC2.reports",
       "user": 7
      },
@@ -1138,11 +1138,11 @@
       "can_add": false,
       "can_edit": false,
       "can_view": true,
-      "id": 469,
+      "id": 476,
       "section": "gcc.GCC2.reports",
       "user": 7
      },
-     "id": 469
+     "id": 476
     }
    ],
    "removed": []

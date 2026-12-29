@@ -46,6 +46,7 @@ class UrlListTests(SimpleTestCase):
             "set_language",
             "dcp:sales_notices_seen",
             "dcp:sales_notice_open",
+            "portal:backup_download",
         }
         # ``dcp:home`` still exists in dcp/urls.py and still reverses to "/",
         # but "/" is the plant chooser now, so no scenario path reaches it.
