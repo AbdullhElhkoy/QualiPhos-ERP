@@ -152,7 +152,7 @@ def _records_rows(section, flt):
         rows = []
         bags = list(
             Bag.objects.filter(flt["matches"]).select_related("cycle", "report", "group")
-            .order_by("report__date", "number"))
+            .order_by("-report__date", "-number", "-pk"))
         sample_map, bag_map = item_tools.sheet_maps(bags)
         for index, bag in enumerate(bags, 1):
             rows.append([
@@ -171,7 +171,7 @@ def _records_rows(section, flt):
                    _t("الوزن (طن)"), _t("باتش التعبئة"), _t("التصنيف")]
         rows = []
         groups = SackGroup.objects.filter(flt["matches"]).select_related(
-            "source_bag", "source_bag__cycle", "report").order_by("opened_at")
+            "source_bag", "source_bag__cycle", "report").order_by("-opened_at", "-pk")
         for index, group in enumerate(groups, 1):
             source = group.source_bag
             rows.append([
@@ -193,7 +193,7 @@ def _records_rows(section, flt):
                    _t("السايلو"), _t("رقم C"), _t("العميل"), _t("الكنسة (طن)")]
         rows = []
         deliveries = Delivery.objects.filter(flt["matches"]).select_related("report").prefetch_related(
-            "lines__bag__cycle", "lines__sack_group__source_bag__cycle").order_by("delivered_at")
+            "lines__bag__cycle", "lines__sack_group__source_bag__cycle").order_by("-delivered_at", "-pk")
         index = 0
         for delivery in deliveries:
             report = delivery.report if delivery.report_id else None
@@ -232,7 +232,7 @@ def _records_rows(section, flt):
     if section == "return-store":
         columns = ["#", _t("النوع"), _t("رقم الطن"), _t("رقم C"), _t("الباتش"), _t("عدد الشكاير"), _t("الكمية (طن)")]
         rows = []
-        returns = WarehouseReturn.objects.filter(flt["matches"]).select_related("report").order_by("returned_at")
+        returns = WarehouseReturn.objects.filter(flt["matches"]).select_related("report").order_by("-returned_at", "-pk")
         for index, item in enumerate(returns, 1):
             rows.append([
                 index,
@@ -248,7 +248,7 @@ def _records_rows(section, flt):
     if section == "return-customers":
         columns = ["#", _t("العميل"), _t("تاريخ المرتجع"), _t("الكمية (طن)"), _t("اتصرف"), _t("الباقي"), _t("ملاحظة")]
         rows = []
-        returns = CustomerReturn.objects.filter(flt["matches"]).select_related("report").order_by("created_at")
+        returns = CustomerReturn.objects.filter(flt["matches"]).select_related("report").order_by("-created_at", "-pk")
         for index, item in enumerate(returns, 1):
             rows.append([
                 index,
@@ -266,7 +266,7 @@ def _records_rows(section, flt):
                    _t("القسم"), _t("الإخطار"), _t("PI"), _t("باتش التعبئة"), _t("عدد الشكاير")]
         rows = []
         preps = Preparation.objects.filter(flt["matches"]).select_related(
-            "bag", "bag__cycle", "notification", "instalment", "report").order_by("prepared_at")
+            "bag", "bag__cycle", "notification", "instalment", "report").order_by("-prepared_at", "-pk")
         for index, prep in enumerate(preps, 1):
             rows.append([
                 index,
@@ -321,7 +321,7 @@ def _records_export(request, section, kind):
 
     if section == "production":
         reports = list(
-            DcpReport.objects.filter(_records_report_q(flt)).order_by("date", "shift_group", "shift_no")
+            DcpReport.objects.filter(_records_report_q(flt)).order_by("-date", "-shift_group", "-shift_no", "-pk")
         )
         if kind == "pdf":
             content = pdf.bags_pdf(reports, title=name)
@@ -388,7 +388,7 @@ def records_section(request, section):
         for child in flt["matches"].children:
             if isinstance(child, tuple):
                 report_q &= Q(**{child[0].replace("report__", "", 1): child[1]})
-        reports = DcpReport.objects.filter(report_q).order_by("date", "shift_group", "shift_no")
+        reports = DcpReport.objects.filter(report_q).order_by("-date", "-shift_group", "-shift_no", "-pk")
         for report in reports:
             _bags, grid_rows, orphans = _classify_rows(report, False, False)
             if not grid_rows and not orphans:
@@ -449,7 +449,7 @@ def records_loading_section(request, section):
         slips = ExportBagsLoading.objects.filter(flt["matches"], section="bags_export").select_related(
             "notification", "instalment"
         ).prefetch_related("containers")
-        for index, slip in enumerate(slips.order_by("created_at"), 1):
+        for index, slip in enumerate(slips.order_by("-created_at", "-pk"), 1):
             row = [
                 index,
                 _clock(slip.created_at),
