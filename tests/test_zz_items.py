@@ -126,3 +126,27 @@ class AnalysisItemEntry(TestCase):
 
         saved = SampleResult.objects.get(sample=group, item=item)
         self.assertEqual(saved.value, Decimal("2"))
+
+
+class TonStory(TestCase):
+    """قصة الطن: صفحة /ton/?ton=<رقم> بتعرض الإنتاج والتحليل والتعبئة والتسليم."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def test_the_page_opens_with_a_bag_story(self):
+        from dcp.models import Bag
+
+        bag = Bag.objects.select_related("cycle").order_by("pk").first()
+        admin = client_for(self.fx["users"]["manager"], language="ar")
+        r = admin.get(reverse("portal:ton_story"), {"ton": bag.number})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "قصة الطن")
+        self.assertContains(r, f"طن {bag.number}")
+
+    def test_an_unknown_number_says_so(self):
+        client = client_for(self.fx["users"]["manager"], language="ar")
+        r = client.get(reverse("portal:ton_story"), {"ton": "999999"})
+        self.assertContains(r, "مفيش طن بالرقم ده")

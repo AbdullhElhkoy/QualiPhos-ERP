@@ -1582,5 +1582,15 @@
   "location": "/",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
+ },
+ "ton_story": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 17631,
+  "location": "",
+  "sha256": "9b75a3a743de6c232267edc71521b37ac864e7a834cc2cc55a120ab2c5f4115e",
+  "status": 200
  }
 }

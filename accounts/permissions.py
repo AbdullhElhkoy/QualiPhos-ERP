@@ -73,6 +73,7 @@ TREE = [
         ("rep.records", "البيانات المسجلة", "v", "records records_loading records_loading_section records_section records_section_xlsx records_section_pdf"),
         ("rep.search", "البحث والقوايم", "v", "search listing listing_xlsx listing_print"),
         ("rep.activity", "سجل النشاط", "v", "activity_feed"),
+        ("rep.ton_story", "قصة الطن", "v", "ton_story"),
     ]),
     ("الإدارة", [
         ("admin.users", "المستخدمين والصلاحيات", "vae", "users user_new edit_user set_password toggle_user"),
