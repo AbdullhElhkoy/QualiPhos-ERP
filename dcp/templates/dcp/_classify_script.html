@@ -45,18 +45,26 @@
       wc = wc.filter(function (x) { return x !== "F"; });
     }
 
-    var marks = ["im", "over", "color"].map(function (k) {
-      var inp = tr.querySelector('input[name$="_' + k + '"]');
-      return inp ? inp.value : "";
-    });
+    // علامات العناصر الفيزيائية: كل عنصر عمود اختياري W/R، واسم العمود هو
+    // اللي بيتكتب في R-C و W-C — زي السيرفر.
+    var headRow = table.tHead ? table.tHead.rows[0] : null;
+    var itemMarks = Array.prototype.map.call(
+      tr.querySelectorAll("td.pc-mark [data-mark]"),
+      function (inp) {
+        var cell = inp.closest("td");
+        var th = headRow && cell ? headRow.cells[cell.cellIndex] : null;
+        return { name: th ? th.textContent.trim() : "", level: inp.value || "" };
+      }
+    );
+    var marks = itemMarks.map(function (x) { return x.level; });
     // ترتيب القفزان: أي سبب للاحمر يغلب، وبعده أي سبب للأبيض، وبعده الكيمياء.
     var hasRed = chemical === "R" || marks.indexOf("R") >= 0;
     var hasWhite = chemical === "W" || marks.indexOf("W") >= 0;
     var finalCls = hasRed ? "R" : (hasWhite ? "W" : chemical);
     if (finalCls === "R") wc = [];
     else if (finalCls === "W") rc = [];
-    ["IM", "OVER", "COLOR"].forEach(function (name, i) {
-      if (marks[i] === "R") rc.push(name); else if (marks[i] === "W") wc.push(name);
+    itemMarks.forEach(function (x) {
+      if (x.level === "R") rc.push(x.name); else if (x.level === "W") wc.push(x.name);
     });
     if (finalCls === "R") wc = [];
     else if (finalCls === "W") rc = [];
@@ -66,7 +74,8 @@
     var wrapEl = table.closest(".pc-wrap");
     var lockText = wrapEl ? (wrapEl.getAttribute("data-wlock") || "") : "";
     var whiteLock = finalCls === "R";
-    Array.prototype.forEach.call(tr.querySelectorAll(".pc-mark .pg-w"), function (b) {
+    // «الأبيض» مقفول طول ما البجزة حمرا: مربع W بيتقفل في كل عنصر فيزيائي.
+    Array.prototype.forEach.call(tr.querySelectorAll('td.pc-mark button[data-v="W"]'), function (b) {
       var ro = b.getAttribute("data-ro") === "1";
       b.disabled = ro || whiteLock;
       b.title = (!ro && whiteLock) ? lockText : "";
@@ -100,7 +109,7 @@
 
   table.addEventListener("click", function (e) {
     var btn = e.target.closest(".pc-mark button");
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     var cell = btn.closest("td.pc-mark");
     var input = cell.querySelector("input");
     var value = btn.getAttribute("data-v");
@@ -160,10 +169,7 @@
 
   Array.prototype.forEach.call(table.querySelectorAll("tr[data-bag]"), function (tr) {
     paintHeight(tr);
-    tr.querySelectorAll(".pc-mark button").forEach(function (b) {
-      var inp = b.closest("td.pc-mark").querySelector("input");
-      b.classList.toggle("is-on", b.getAttribute("data-v") === inp.value);
-    });
+
   });
 })();
 </script>

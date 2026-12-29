@@ -753,15 +753,22 @@ def reclassify_bag(bag):
     """
     from dcp.classification import compose_codes, final_classification, height_for_pick
 
+    from dcp import items as item_tools
+
     values = bag.values
     height = height_for_pick(bag.height_pick) or bag.height_cm
+    # عناصر التحليل المضافة بتتحسب هنا زي شاشة الإدخال — تعديل تحليل العينة
+    # مش بيلغي علامة R على عنصر فيزيائي.
+    extra_levels, extra_values = item_tools.bag_extra(bag)
     # نفس أرقام الصف (تحاليل البجزة، ولو فاضية تحاليل عينتها) للتصنيف وللأسباب.
     classification = final_classification(
         values, height, bag.im_mark, bag.over_mark, bag.color_mark,
         bag.classification_override or "",
+        extra=extra_values, extra_levels=extra_levels,
     )
     rc_codes, wc_codes = compose_codes(
-        values, height, bag.im_mark, bag.over_mark, bag.color_mark
+        values, height, bag.im_mark, bag.over_mark, bag.color_mark,
+        extra=extra_values, extra_levels=extra_levels,
     )
     # حكم الطبيعة مش سبب كيميائي: لو التصنيف R أو W من العلامات، سطر الأسباب
     # القديم بيفضل زي ما هو بدل ما يتفضّى.

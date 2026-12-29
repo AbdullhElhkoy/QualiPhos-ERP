@@ -22,7 +22,7 @@
           <th class="c-height">{% translate "الارتفاع" %}</th>
           <th>{% translate "التصنيف" %}</th>
           <th>R-C</th><th>W-C</th>
-          {% for item in phys_items %}<th title="{{ item.code }}">{{ item.label }}</th>{% endfor %}
+          {% for item in phys_items %}<th title="{{ item.code }}">{{ item.label|default:item.code }}</th>{% endfor %}
           <th class="c-note">{% translate "ملاحظة كيميائية" %}</th>
           <th class="c-note2">{% translate "ملاحظات أخرى" %}</th>
         </tr>
@@ -75,11 +75,7 @@
           {% for item, level in bag.extra_cells %}
           <td class="pc-mark">
             {% pv posted "x_"|cat:bag.pk|cat:"_"|cat:item.pk level as xv %}
-            <select name="x_{{ bag.pk }}_{{ item.pk }}" {% if not row.can_edit %}disabled{% endif %}>
-              <option value="" {% if xv != "W" and xv != "R" %}selected{% endif %}>—</option>
-              <option value="W" {% if xv == "W" %}selected{% endif %}>W</option>
-              <option value="R" {% if xv == "R" %}selected{% endif %}>R</option>
-            </select>
+            <input type="hidden" data-mark name="x_{{ bag.pk }}_{{ item.pk }}" value="{{ xv }}" {% if not row.can_edit %}disabled{% endif %}><button type="button" class="pc-mk pc-mk-r{% if xv == 'R' %} is-on{% endif %}" data-v="R" data-ro="{% if row.can_edit %}0{% else %}1{% endif %}" {% if not row.can_edit %}disabled{% endif %}>R</button><button type="button" class="pc-mk pc-mk-w{% if xv == 'W' %} is-on{% endif %}" data-v="W" data-ro="{% if row.can_edit %}0{% else %}1{% endif %}" {% if not row.can_edit %}disabled{% endif %}>W</button>
           </td>
           {% endfor %}
           <td class="pc-note pc-bag-note">{{ row.group.note|default:'' }}</td>
