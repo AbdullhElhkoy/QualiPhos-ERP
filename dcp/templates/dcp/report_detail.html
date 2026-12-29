@@ -99,7 +99,6 @@
           <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
           <th>{% translate "الارتفاع" %}</th><th>{% translate "التصنيف" %}</th>
           <th>R-C</th><th>W-C</th>
-          <th>IM</th><th>OVER</th><th>COLOR</th>
           <th>{% translate "ملاحظة كيميائية" %}</th><th>{% translate "ملاحظات أخرى" %}</th>
         </tr>
       </thead>
@@ -129,9 +128,6 @@
           <td><span class="rs-h">{% if bag.height_pick == 'Y' %}<span class="arr">↑</span>105{% elif bag.height_pick == 'G' %}<span class="arr">↓</span>105{% else %}—{% endif %}</span></td>
           <td class="rs-class">{{ bag.classification|class_label }}</td>
           <td class="rs-codes">{{ bag.rc_codes|default:"—" }}</td><td class="rs-codes">{{ bag.wc_codes|default:"—" }}</td>
-          <td class="rs-mark">{{ bag.im_mark|default:"—" }}</td>
-          <td class="rs-mark">{{ bag.over_mark|default:"—" }}</td>
-          <td class="rs-mark">{{ bag.color_mark|default:"—" }}</td>
           <td class="rs-note"></td>
           <td class="rs-note">{{ bag.open_note|default:"" }}</td>
         </tr>
@@ -146,9 +142,6 @@
           <td><span class="rs-h">{% if bag.height_pick == 'Y' %}<span class="arr">↑</span>105{% elif bag.height_pick == 'G' %}<span class="arr">↓</span>105{% else %}—{% endif %}</span></td>
           <td class="rs-class">{{ bag.classification|class_label }}</td>
           <td class="rs-codes">{{ bag.rc_codes|default:"—" }}</td><td class="rs-codes">{{ bag.wc_codes|default:"—" }}</td>
-          <td class="rs-mark">{{ bag.im_mark|default:"—" }}</td>
-          <td class="rs-mark">{{ bag.over_mark|default:"—" }}</td>
-          <td class="rs-mark">{{ bag.color_mark|default:"—" }}</td>
           <td class="rs-note"></td>
           <td class="rs-note">{{ bag.open_note|default:"" }}</td>
         </tr>
