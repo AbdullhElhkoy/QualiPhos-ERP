@@ -1,0 +1,36 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{{ section.name_ar }}{% endblock %}
+{% block extrahead %}
+<style>
+  /* مربعين التركيز: مربع فعلًا (نفس عرضه) جنب بعض */
+  .pa-grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-inline-size: 640px; margin-block-start: 6px; }
+  .pa-grade { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+  .pa-grade__pct { font-size: 40px; font-weight: 800; color: #2c4a1e; line-height: 1; }
+  .pa-grade__note { font-size: 12.5px; color: #64748b; }
+  @media (max-width: 560px) { .pa-grade__pct { font-size: 30px; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+    <h1 class="dcp-h1">{{ section.name_ar }}</h1>
+    <p class="dcp-sub">{% if section.tiles %}{% translate "القسم لسه فاضي — التركيزين بس، من غير بيانات." %}{% else %}{% translate "القسم لسه فاضي." %}{% endif %}</p>
+  </div>
+</div>
+{% if section.tiles %}
+<div class="pa-grades">
+  {% for grade in grades %}
+  <div class="dcp-tile pa-grade">
+    <span class="pa-grade__pct">{{ grade }}</span>
+    <span class="pa-grade__note">{% translate "مفيش بيانات لسه." %}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<section class="dcp-card">
+  <p class="dcp-empty">{% translate "مفيش حاجة في القسم ده لحد الآن." %}</p>
+</section>
+{% endif %}
+{% endblock %}
