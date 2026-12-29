@@ -66,6 +66,7 @@ urlpatterns = [
     path("entry/delivery/sacks/edit/", views.delivery_sacks_edit, name="delivery_sacks_edit"),
     path("entry/delivery/sacks/done/", views.delivery_sacks_done, name="delivery_sacks_done"),
     path("entry/sacks/", views.sacks_entry, name="sacks"),
+    path("settings/analysis-items/", views.analysis_items, name="analysis_items"),
     path("spec/packing/", views.packing_spec, name="packing_spec"),
     path("packing/classify/", views.packing_classify, name="packing_classify"),
     path("packing/shift/", views.packing_shift, name="packing_shift"),

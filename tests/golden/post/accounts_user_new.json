@@ -7,7 +7,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 681,
+     "id": 691,
      "section": "prod.entry",
      "user": 11
     },
@@ -15,7 +15,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 682,
+     "id": 692,
      "section": "prod.classify",
      "user": 11
     },
@@ -23,7 +23,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 683,
+     "id": 693,
      "section": "prod.bags",
      "user": 11
     },
@@ -31,7 +31,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 684,
+     "id": 694,
      "section": "pack.sacks",
      "user": 11
     },
@@ -39,7 +39,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 685,
+     "id": 695,
      "section": "pack.classify",
      "user": 11
     },
@@ -47,7 +47,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 686,
+     "id": 696,
      "section": "pack.shift",
      "user": 11
     },
@@ -55,7 +55,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 687,
+     "id": 697,
      "section": "pack.data",
      "user": 11
     },
@@ -63,7 +63,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 688,
+     "id": 698,
      "section": "pack.batches",
      "user": 11
     },
@@ -71,7 +71,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 689,
+     "id": 699,
      "section": "pack.spec",
      "user": 11
     },
@@ -79,7 +79,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 690,
+     "id": 700,
      "section": "dlv.bags",
      "user": 11
     },
@@ -87,7 +87,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 691,
+     "id": 701,
      "section": "dlv.sacks",
      "user": 11
     },
@@ -95,7 +95,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 692,
+     "id": 702,
      "section": "prep.bags_export",
      "user": 11
     },
@@ -103,7 +103,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 693,
+     "id": 703,
      "section": "prep.sacks_export",
      "user": 11
     },
@@ -111,7 +111,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 694,
+     "id": 704,
      "section": "prep.sacks_local",
      "user": 11
     },
@@ -119,7 +119,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 695,
+     "id": 705,
      "section": "load.bags_export",
      "user": 11
     },
@@ -127,7 +127,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 696,
+     "id": 706,
      "section": "load.sacks_export",
      "user": 11
     },
@@ -135,7 +135,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 697,
+     "id": 707,
      "section": "load.sacks_local",
      "user": 11
     },
@@ -143,7 +143,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 698,
+     "id": 708,
      "section": "load.bags_local",
      "user": 11
     },
@@ -151,7 +151,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 699,
+     "id": 709,
      "section": "load.bulk",
      "user": 11
     },
@@ -159,7 +159,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 700,
+     "id": 710,
      "section": "ret.store_bags",
      "user": 11
     },
@@ -167,7 +167,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 701,
+     "id": 711,
      "section": "ret.store_sacks",
      "user": 11
     },
@@ -175,7 +175,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 702,
+     "id": 712,
      "section": "ret.customers",
      "user": 11
     },
@@ -183,7 +183,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 703,
+     "id": 713,
      "section": "ret.dispose",
      "user": 11
     },
@@ -191,7 +191,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 704,
+     "id": 714,
      "section": "store.stock",
      "user": 11
     },
@@ -199,7 +199,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 705,
+     "id": 715,
      "section": "store.waste",
      "user": 11
     },
@@ -207,7 +207,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 706,
+     "id": 716,
      "section": "church.production",
      "user": 11
     },
@@ -215,7 +215,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 707,
+     "id": 717,
      "section": "church.conversion",
      "user": 11
     },
@@ -223,7 +223,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 708,
+     "id": 718,
      "section": "church.issue",
      "user": 11
     },
@@ -231,7 +231,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 709,
+     "id": 719,
      "section": "church.acid",
      "user": 11
     },
@@ -239,7 +239,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 710,
+     "id": 720,
      "section": "church.waste_store",
      "user": 11
     },
@@ -247,7 +247,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 711,
+     "id": 721,
      "section": "church.waste_prod",
      "user": 11
     },
@@ -255,7 +255,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 712,
+     "id": 722,
      "section": "sales.export",
      "user": 11
     },
@@ -263,7 +263,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 713,
+     "id": 723,
      "section": "sales.local",
      "user": 11
     },
@@ -271,7 +271,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 714,
+     "id": 724,
      "section": "sales.orders",
      "user": 11
     },
@@ -279,7 +279,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 715,
+     "id": 725,
      "section": "sales.list",
      "user": 11
     },
@@ -287,7 +287,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 716,
+     "id": 726,
      "section": "set.limits",
      "user": 11
     },
@@ -295,7 +295,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 717,
+     "id": 727,
      "section": "set.spec",
      "user": 11
     },
@@ -303,7 +303,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 718,
+     "id": 728,
      "section": "set.reasons",
      "user": 11
     },
@@ -311,7 +311,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 719,
+     "id": 729,
      "section": "set.cnumber",
      "user": 11
     },
@@ -319,7 +319,7 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 720,
+     "id": 730,
      "section": "set.lists",
      "user": 11
     },
@@ -327,88 +327,8 @@
      "can_add": false,
      "can_edit": false,
      "can_view": false,
-     "id": 721,
-     "section": "rep.reports",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 722,
-     "section": "rep.records",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 723,
-     "section": "rep.search",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 724,
-     "section": "rep.activity",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 725,
-     "section": "admin.users",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 726,
-     "section": "admin.backup",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 727,
-     "section": "gcc.GCC1.home",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 728,
-     "section": "gcc.GCC1.shift",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 729,
-     "section": "gcc.GCC1.production",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
-     "id": 730,
-     "section": "gcc.GCC1.delivery",
-     "user": 11
-    },
-    {
-     "can_add": false,
-     "can_edit": false,
-     "can_view": false,
      "id": 731,
-     "section": "gcc.GCC1.packing",
+     "section": "set.items",
      "user": 11
     },
     {
@@ -416,7 +336,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 732,
-     "section": "gcc.GCC1.preparation",
+     "section": "rep.reports",
      "user": 11
     },
     {
@@ -424,7 +344,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 733,
-     "section": "gcc.GCC1.loading",
+     "section": "rep.records",
      "user": 11
     },
     {
@@ -432,7 +352,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 734,
-     "section": "gcc.GCC1.returns_store",
+     "section": "rep.search",
      "user": 11
     },
     {
@@ -440,7 +360,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 735,
-     "section": "gcc.GCC1.returns_customer",
+     "section": "rep.activity",
      "user": 11
     },
     {
@@ -448,7 +368,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 736,
-     "section": "gcc.GCC1.sales",
+     "section": "admin.users",
      "user": 11
     },
     {
@@ -456,7 +376,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 737,
-     "section": "gcc.GCC1.reports",
+     "section": "admin.backup",
      "user": 11
     },
     {
@@ -464,7 +384,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 738,
-     "section": "gcc.GCC2.home",
+     "section": "gcc.GCC1.home",
      "user": 11
     },
     {
@@ -472,7 +392,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 739,
-     "section": "gcc.GCC2.shift",
+     "section": "gcc.GCC1.shift",
      "user": 11
     },
     {
@@ -480,7 +400,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 740,
-     "section": "gcc.GCC2.production",
+     "section": "gcc.GCC1.production",
      "user": 11
     },
     {
@@ -488,7 +408,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 741,
-     "section": "gcc.GCC2.delivery",
+     "section": "gcc.GCC1.delivery",
      "user": 11
     },
     {
@@ -496,7 +416,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 742,
-     "section": "gcc.GCC2.packing",
+     "section": "gcc.GCC1.packing",
      "user": 11
     },
     {
@@ -504,7 +424,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 743,
-     "section": "gcc.GCC2.preparation",
+     "section": "gcc.GCC1.preparation",
      "user": 11
     },
     {
@@ -512,7 +432,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 744,
-     "section": "gcc.GCC2.loading",
+     "section": "gcc.GCC1.loading",
      "user": 11
     },
     {
@@ -520,7 +440,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 745,
-     "section": "gcc.GCC2.returns_store",
+     "section": "gcc.GCC1.returns_store",
      "user": 11
     },
     {
@@ -528,7 +448,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 746,
-     "section": "gcc.GCC2.returns_customer",
+     "section": "gcc.GCC1.returns_customer",
      "user": 11
     },
     {
@@ -536,7 +456,7 @@
      "can_edit": false,
      "can_view": false,
      "id": 747,
-     "section": "gcc.GCC2.sales",
+     "section": "gcc.GCC1.sales",
      "user": 11
     },
     {
@@ -544,6 +464,94 @@
      "can_edit": false,
      "can_view": false,
      "id": 748,
+     "section": "gcc.GCC1.reports",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 749,
+     "section": "gcc.GCC2.home",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 750,
+     "section": "gcc.GCC2.shift",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 751,
+     "section": "gcc.GCC2.production",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 752,
+     "section": "gcc.GCC2.delivery",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 753,
+     "section": "gcc.GCC2.packing",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 754,
+     "section": "gcc.GCC2.preparation",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 755,
+     "section": "gcc.GCC2.loading",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 756,
+     "section": "gcc.GCC2.returns_store",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 757,
+     "section": "gcc.GCC2.returns_customer",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 758,
+     "section": "gcc.GCC2.sales",
+     "user": 11
+    },
+    {
+     "can_add": false,
+     "can_edit": false,
+     "can_view": false,
+     "id": 759,
      "section": "gcc.GCC2.reports",
      "user": 11
     }

@@ -103,6 +103,16 @@
   "sha256": null,
   "status": 200
  },
+ "analysis_items": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 17883,
+  "location": "",
+  "sha256": "2813751d360cbdfaead721d3cfe905e1f0b9e355f6362ed01e768a00ecaf4181",
+  "status": 200
+ },
  "backup_page": {
   "content_type": "text/html",
   "cookies": [
@@ -1502,9 +1512,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17501,
+  "length": 17967,
   "location": "",
-  "sha256": "9f17a1a46a629a1facae2e57ee0664a5481bcf70bb46b803c2a4e2fa775f429c",
+  "sha256": "86fad15c7a7514021b89bb7ee246e63ecdabc34ccd1d3cbe0147ab4d7297c0e7",
   "status": 200
  },
  "spec_bags": {

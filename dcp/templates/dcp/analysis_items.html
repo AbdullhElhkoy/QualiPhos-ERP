@@ -1,0 +1,65 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "عناصر التحليل" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "الإعدادات" %}</p>
+    <h1 class="dcp-h1">{% translate "عناصر التحليل" %}</h1>
+    <p class="dcp-sub">{% translate "كل عنصر بتضيفه هنا بيبقى عمود في شاشة التصنيف: الكيميائي خانة رقم على العينة، والفيزيائي اختيار فاضي / W / R على البجزة. العناصر الستة الأصلية (M.C, P2O5, F, Cl, B.D, Ca) مالهاش علاقة بالصفحة دي." %}</p>
+  </div>
+</div>
+
+<section class="dcp-card">
+  <h2 class="dcp-card__title">{% translate "العناصر" %}</h2>
+  <div class="dcp-table-wrap"><table class="dcp-table">
+    <thead><tr>
+      <th>{% translate "النوع" %}</th><th>{% translate "الكود" %}</th><th>{% translate "الاسم" %}</th>
+      <th>{% translate "الوحدة" %}</th><th>{% translate "الترتيب" %}</th><th>{% translate "شغال" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.get_kind_display }}</td>
+        <td dir="ltr">{{ item.code }}</td>
+        <td>{{ item.label }}</td>
+        <td>{{ item.unit|default:"—" }}</td>
+        <td>{{ item.position }}</td>
+        <td>
+          {% if item.is_active %}{% translate "شغال" %}{% else %}{% translate "موقوف" %}{% endif %}
+          {% if can_edit %}
+            <form method="post" style="display:inline;">{% csrf_token %}
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="item" value="{{ item.pk }}">
+              <button class="dcp-btn dcp-btn--ghost dcp-btn--sm" type="submit">
+                {% if item.is_active %}{% translate "وقّف" %}{% else %}{% translate "شغّله" %}{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="dcp-empty">{% translate "مفيش عناصر لسه." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="dcp-card__hint">{% translate "مفيش مسح: اللي بيوقف عمود الإدخال بس، والقيم القديمة تفضل في السجلات." %}</p>
+</section>
+
+{% if can_edit %}
+<form method="post" class="dcp-card">{% csrf_token %}
+  <h2 class="dcp-card__title">{% translate "أضف عنصر" %}</h2>
+  <p>
+    <label>{% translate "النوع" %}
+      <select name="kind">{% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    </label>
+  </p>
+  <p><label>{% translate "الكود" %} <input name="code" size="10" dir="ltr" required></label></p>
+  <p><label>{% translate "الاسم" %} <input name="label" size="24" required></label></p>
+  <p><label>{% translate "الوحدة" %} <input name="unit" size="8" dir="ltr"></label></p>
+  <p><label>{% translate "الترتيب" %} <input name="position" size="4" inputmode="numeric"></label></p>
+  <div class="dcp-actions"><button class="dcp-btn dcp-btn--primary" type="submit">{% translate "أضف" %}</button></div>
+  <p class="dcp-card__hint">{% translate "الكود بحروف إنجليزي وأرقام بس، وثابت بعد الإنشاء، ومش من أكواد العناصر الأصلية." %} ({{ reserved|join:", " }})</p>
+</form>
+{% endif %}
+{% endblock %}

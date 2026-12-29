@@ -4,6 +4,11 @@ Every model and constant is re-exported explicitly so ``dcp.models.<name>``
 keeps working for the rest of the project.
 """
 
+from .analysis import (
+    AnalysisItem,
+    SampleResult,
+    BagResult,
+)
 from .chat import (
     settings,
     models,
@@ -104,6 +109,9 @@ from .sales import (
 )
 
 __all__ = [
+    "AnalysisItem",
+    "SampleResult",
+    "BagResult",
     "settings",
     "models",
     "timezone",

@@ -401,6 +401,7 @@ from .sales_views import (
     sales_local_delete,
 )
 from .spec_views import (
+    analysis_items,
     SpecSheet,
     spec_bags,
     spec_sheet,
@@ -787,6 +788,7 @@ __all__ = [
     "sales_local_delete",
     "SpecSheet",
     "spec_bags",
+    "analysis_items",
     "spec_sheet",
     "limits",
     "reasons",
