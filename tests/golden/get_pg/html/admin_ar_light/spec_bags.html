@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مواصفة بجزات ثنائي فوسفات الكاسيوم · QualiPhos ERP</title>
+<title>مواصفة البجزات · QualiPhos ERP</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
 <link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
 <link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228d">
@@ -150,295 +150,133 @@
 <main class="dcp-main">
   
   
-
-<div class="dcp-head">
-  <div>
-    <p class="dcp-eyebrow">المواصفة · حدود الخواص</p>
-    <h1 class="dcp-h1">مواصفة بجزات ثنائي فوسفات الكاسيوم</h1>
-    <p class="dcp-sub">حد واحد للصنف كله، مش لكل تصنيف. كل تعديل بيتحفظ بتاريخ سريان، فالقديم مايتكتبش فوقه، وأي تحليل بيستخدم الحدود السارية على تاريخ العينة نفسها.</p>
-  </div>
-  <div class="dcp-actions">
-    <a class="dcp-btn dcp-btn--ghost" href="/spec/">كل المواصفات</a>
-  </div>
-</div>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">ورقة المواصفة</h2>
-      <p class="dcp-card__hint">قواعد تصنيف البجزة زي ما اتفقنا عليها.</p>
-    </div>
-  </div>
-  <img src="/spec/sheet.png?v=20261225100000"
-       alt="ورقة المواصفة" style="inline-size:100%; max-inline-size:760px; block-size:auto; border:1px solid var(--line); border-radius:10px; background:#fff;">
-  
-  <form method="post" enctype="multipart/form-data" class="dcp-form" style="margin-block-start:12px;">
-    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-    <input type="hidden" name="action" value="sheet">
-    <div class="dcp-field">
-      <label for="sheet">استبدل صورة المواصفة</label>
-      <input id="sheet" name="sheet" type="file" accept="image/*">
-    </div>
-    <div class="dcp-actions">
-      <button class="dcp-btn dcp-btn--sm" type="submit">حدّث الصورة</button>
-    </div>
-  </form>
-  
+<div class="dcp-head"><h1 class="dcp-h1">مواصفة تصنيف البجزة</h1></div>
+<form method="post" class="dcp-card"><input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+  <div class="dcp-table-wrap"><table class="dcp-table">
+    <thead><tr><th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
+    <tbody>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" selected>M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="4" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" selected>M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="3" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" selected>أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="39" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" selected>لحد</option></select></td>
+        <td><input name="number" value="40.5" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="40.5" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" selected>G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" selected>Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="27" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" >R</option><option value="W" >W</option><option value="B" selected>B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" selected>Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" selected>أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="26" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" selected>G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" selected>Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="1" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" selected>F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="1800" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" selected>F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" selected>من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="1600" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+      <tr>
+        <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
+        <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
+        <td><input name="number" value="" inputmode="decimal" size="8" ></td>
+        <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G أو Y حسب الارتفاع</option></select></td>
+      </tr>
+    
+    </tbody>
+  </table></div>
+  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة.</p>
+  <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="105" size="6" ></p>
+  <p>سارية من: <input type="date" name="effective_from" value="2026-12-25" ></p>
+  <label><input type="checkbox" name="ca_f" checked > لو Ca طلّع B و F طلّع W تبقى R</label>
+  <div class="dcp-actions"><button class="dcp-btn dcp-btn--primary" type="submit">احفظ المواصفة</button></div>
+</form>
+<form method="post" class="dcp-card"><input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>"><input type="hidden" name="action" value="limits">
+  <h2 class="dcp-card__title">حدود شاشة التحليل</h2>
+  <table class="dcp-table"><thead><tr><th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
+  <tr><td>M.C</td>
+    <td><input name="min_MC" value="0,0000" size="8" inputmode="decimal" ></td>
+    <td><input name="max_MC" value="3,0000" size="8" inputmode="decimal" ></td></tr><tr><td>P2O5</td>
+    <td><input name="min_P2O5" value="39,0000" size="8" inputmode="decimal" ></td>
+    <td><input name="max_P2O5" value="41,5000" size="8" inputmode="decimal" ></td></tr><tr><td>F</td>
+    <td><input name="min_F" value="0,0000" size="8" inputmode="decimal" ></td>
+    <td><input name="max_F" value="1600,0000" size="8" inputmode="decimal" ></td></tr><tr><td>Cl</td>
+    <td><input name="min_CL" value="0,0000" size="8" inputmode="decimal" ></td>
+    <td><input name="max_CL" value="1,0000" size="8" inputmode="decimal" ></td></tr><tr><td>B.D</td>
+    <td><input name="min_BD" value="0,0000" size="8" inputmode="decimal" ></td>
+    <td><input name="max_BD" value="1,1000" size="8" inputmode="decimal" ></td></tr><tr><td>Ca</td>
+    <td><input name="min_CA" value="26,0000" size="8" inputmode="decimal" ></td>
+    <td><input name="max_CA" value="27,0000" size="8" inputmode="decimal" ></td></tr>
+  </tbody></table>
+  <div class="dcp-actions"><button class="dcp-btn" type="submit">احفظ الحدود</button></div>
+</form>
+<section class="dcp-card"><h2 class="dcp-card__title">آخر التعديلات</h2>
+  <ul><li>القيم الأصلية</li></ul>
 </section>
-
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">حد جديد</h2>
-      <p class="dcp-card__hint">لو حد أدنى أو أقصى مش موجود، سيبه فاضي.</p>
-    </div>
-  </div>
-  <form method="post" class="dcp-form">
-    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-    <div class="dcp-grid">
-      <div class="dcp-field">
-        <label for="property">الخاصية</label>
-        <select id="property" name="property" required>
-          
-          <option value="MC">M.C (%)</option>
-          
-          <option value="P2O5">P2O5 (%)</option>
-          
-          <option value="F">F (ppm)</option>
-          
-          <option value="CL">Cl (%)</option>
-          
-          <option value="BD">B.D</option>
-          
-          <option value="CA">Ca (%)</option>
-          
-        </select>
-      </div>
-      <div class="dcp-field">
-        <label for="min_value">حد أدنى</label>
-        <input id="min_value" name="min_value" inputmode="decimal">
-      </div>
-      <div class="dcp-field">
-        <label for="max_value">حد أقصى</label>
-        <input id="max_value" name="max_value" inputmode="decimal">
-      </div>
-      <div class="dcp-field">
-        <label for="effective_from">تاريخ السريان</label>
-        <input id="effective_from" type="date" name="effective_from" value="25 ديسمبر، 2026" required>
-      </div>
-      <div class="dcp-field">
-        <label for="note">ملاحظة</label>
-        <input id="note" name="note" placeholder="اختياري">
-      </div>
-    </div>
-    <div class="dcp-actions">
-      <button class="dcp-btn dcp-btn--primary" type="submit">احفظ الحد</button>
-    </div>
-  </form>
-</section>
-
-
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">M.C <span class="dcp-prop__unit">(%)</span></h2>
-      <p class="dcp-card__hint">
-        الساري النهارده:
-        
-          من 0,0000 إلى 3,0000
-          (من 1 يناير، 2026)
-        
-      </p>
-    </div>
-  </div>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>تاريخ السريان</th><th class="num">حد أدنى</th><th class="num">حد أقصى</th><th>ملاحظة</th><th>اللي سجّله</th></tr></thead>
-      <tbody>
-      
-        <tr>
-          <td>1 يناير، 2026 <span class="dcp-chip dcp-chip--ok">ساري</span></td>
-          <td class="num">0,0000</td>
-          <td class="num">3,0000</td>
-          <td>حدود التشغيل</td>
-          <td>رئيس القسم</td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
-  
-</section>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">P2O5 <span class="dcp-prop__unit">(%)</span></h2>
-      <p class="dcp-card__hint">
-        الساري النهارده:
-        
-          من 39,0000 إلى 41,5000
-          (من 1 يناير، 2026)
-        
-      </p>
-    </div>
-  </div>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>تاريخ السريان</th><th class="num">حد أدنى</th><th class="num">حد أقصى</th><th>ملاحظة</th><th>اللي سجّله</th></tr></thead>
-      <tbody>
-      
-        <tr>
-          <td>1 يناير، 2026 <span class="dcp-chip dcp-chip--ok">ساري</span></td>
-          <td class="num">39,0000</td>
-          <td class="num">41,5000</td>
-          <td>حدود التشغيل</td>
-          <td>رئيس القسم</td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
-  
-</section>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">F <span class="dcp-prop__unit">(ppm)</span></h2>
-      <p class="dcp-card__hint">
-        الساري النهارده:
-        
-          من 0,0000 إلى 1600,0000
-          (من 1 يناير، 2026)
-        
-      </p>
-    </div>
-  </div>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>تاريخ السريان</th><th class="num">حد أدنى</th><th class="num">حد أقصى</th><th>ملاحظة</th><th>اللي سجّله</th></tr></thead>
-      <tbody>
-      
-        <tr>
-          <td>1 يناير، 2026 <span class="dcp-chip dcp-chip--ok">ساري</span></td>
-          <td class="num">0,0000</td>
-          <td class="num">1600,0000</td>
-          <td>حدود التشغيل</td>
-          <td>رئيس القسم</td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
-  
-</section>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">Cl <span class="dcp-prop__unit">(%)</span></h2>
-      <p class="dcp-card__hint">
-        الساري النهارده:
-        
-          من 0,0000 إلى 1,0000
-          (من 1 يناير، 2026)
-        
-      </p>
-    </div>
-  </div>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>تاريخ السريان</th><th class="num">حد أدنى</th><th class="num">حد أقصى</th><th>ملاحظة</th><th>اللي سجّله</th></tr></thead>
-      <tbody>
-      
-        <tr>
-          <td>1 يناير، 2026 <span class="dcp-chip dcp-chip--ok">ساري</span></td>
-          <td class="num">0,0000</td>
-          <td class="num">1,0000</td>
-          <td>حدود التشغيل</td>
-          <td>رئيس القسم</td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
-  
-</section>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">B.D</h2>
-      <p class="dcp-card__hint">
-        الساري النهارده:
-        
-          من 0,0000 إلى 1,1000
-          (من 1 يناير، 2026)
-        
-      </p>
-    </div>
-  </div>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>تاريخ السريان</th><th class="num">حد أدنى</th><th class="num">حد أقصى</th><th>ملاحظة</th><th>اللي سجّله</th></tr></thead>
-      <tbody>
-      
-        <tr>
-          <td>1 يناير، 2026 <span class="dcp-chip dcp-chip--ok">ساري</span></td>
-          <td class="num">0,0000</td>
-          <td class="num">1,1000</td>
-          <td>حدود التشغيل</td>
-          <td>رئيس القسم</td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
-  
-</section>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">Ca <span class="dcp-prop__unit">(%)</span></h2>
-      <p class="dcp-card__hint">
-        الساري النهارده:
-        
-          من 26,0000 إلى 27,0000
-          (من 1 يناير، 2026)
-        
-      </p>
-    </div>
-  </div>
-  
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>تاريخ السريان</th><th class="num">حد أدنى</th><th class="num">حد أقصى</th><th>ملاحظة</th><th>اللي سجّله</th></tr></thead>
-      <tbody>
-      
-        <tr>
-          <td>1 يناير، 2026 <span class="dcp-chip dcp-chip--ok">ساري</span></td>
-          <td class="num">26,0000</td>
-          <td class="num">27,0000</td>
-          <td>حدود التشغيل</td>
-          <td>رئيس القسم</td>
-        </tr>
-      
-      </tbody>
-    </table>
-  </div>
-  
-</section>
-
-
 
 </main>
 
