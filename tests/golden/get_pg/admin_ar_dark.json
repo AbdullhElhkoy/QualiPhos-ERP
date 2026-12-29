@@ -4,9 +4,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 46179,
+  "length": 46422,
   "location": "",
-  "sha256": "b32de437e9fc04e03049a099e60224d1c637d8beaca331183c704ca930b2aade",
+  "sha256": "c1eb669ba417674dc4c84d7d996eb66c6ab83a324fdd36d5ddb51c364ea3b51a",
   "status": 200
  },
  "accounts_own_password": {
@@ -48,9 +48,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 45006,
+  "length": 45241,
   "location": "",
-  "sha256": "d690c429d7da9ef2a253462a5f9d4461cde7efe64bc7d1e66b5fdc5d5a2bcebb",
+  "sha256": "f18d6a08011c0c911cd8dd64f9aa345237cafdbfe31ac896e139df23346d367c",
   "status": 200
  },
  "accounts_users": {
@@ -1576,5 +1576,15 @@
   "location": "/",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
+ },
+ "ton_story": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 15339,
+  "location": "",
+  "sha256": "227d2d65152a1a4c97170f08ee4b4533d12dd4f36121cfd5ac62d9684f3d982e",
+  "status": 200
  }
 }
