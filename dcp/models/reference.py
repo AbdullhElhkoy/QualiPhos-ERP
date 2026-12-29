@@ -108,6 +108,14 @@ class SpecLimit(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ("-effective_from", "-pk")
+        verbose_name = "قواعد التصنيف"
+        verbose_name_plural = "قواعد التصنيف"
+
+    def __str__(self):
+        return f"قواعد {self.effective_from}"
+
+    class Meta:
         ordering = ["property", "-effective_from"]
         unique_together = (("property", "effective_from"),)
 
@@ -186,3 +194,19 @@ class Reason(models.Model):
     def __str__(self):
         return self.code
 
+
+
+class ClassRules(models.Model):
+    """قواعد تصنيف البجزة: نسخة لكل تاريخ سريان.
+
+    البجزة بتتحاكم على النسخة السارية في تاريخ إنتاجها، والنسخة الجديدة
+    مابتغيّرش أي بجزة قديمة.
+    """
+
+    effective_from = models.DateField("تاريخ السريان")
+    rows = models.JSONField()  # [[الخاصية, العلامة, القيمة, النتيجة], ...] بالترتيب
+    height_limit = models.DecimalField(max_digits=6, decimal_places=1)
+    ca_f_is_red = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)

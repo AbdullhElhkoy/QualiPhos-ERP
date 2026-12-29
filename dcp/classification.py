@@ -11,6 +11,8 @@ R، وبعده W، وبعده G+Y أو B، وبعده G أو Y.
 
 from decimal import Decimal
 
+from dcp.class_rules import OP_LABELS, OPS, current, for_date
+
 
 LEVEL_R = "R"
 LEVEL_W = "W"
@@ -30,93 +32,46 @@ def _num(value):
         return None
 
 
-def rule_mc(mc):
-    if mc is None:
+NAMES = {"MC": "M.C", "P2O5": "P2O5", "CA": "Ca", "CL": "Cl", "F": "F", "BD": "B.D"}
+RULES = [(code, None) for code in ("MC", "P2O5", "CA", "CL", "F", "BD")]
+
+
+def apply_rules(code, value, height_cm, rows, limit):
+    """أول صف ينطبق على الخاصية هو اللي بيحكم."""
+    if value is None:
         return LEVEL_NONE, "من غير قيمة"
-    if mc > 4:
-        return LEVEL_R, f"M.C {mc} أكبر من 4"
-    if mc > 3:
-        return LEVEL_W, f"M.C {mc} بين 3 و4"
-    return LEVEL_NONE, f"M.C {mc} لحد 3 — طبيعي"
+    name = NAMES[code]
+    for prop, op, number, result in rows:
+        if prop != code or not OPS[op](value, Decimal(number)):
+            continue
+        text = f"{name} {value} {OP_LABELS[op]} {number}"
+        if result == "GH":
+            result = LEVEL_Y if height_cm is not None and height_cm > limit else LEVEL_G
+            text += f" — {result}"
+        return result, text
+    return LEVEL_NONE, f"{name} {value} — طبيعي"
 
 
-def rule_p2o5(p2o5, height_cm):
-    if p2o5 is None:
-        return LEVEL_NONE, "من غير قيمة"
-    if p2o5 < 39:
-        return LEVEL_R, f"P2O5 {p2o5} أقل من 39"
-    if p2o5 <= Decimal("40.5"):
-        return LEVEL_W, f"P2O5 {p2o5} بين 39 و40.5"
-    if height_cm is None:
-        return LEVEL_G, f"P2O5 {p2o5} أكبر من 40.5 والارتفاع مش مسجّل — G"
-    if height_cm > 105:
-        return LEVEL_Y, f"P2O5 {p2o5} أكبر من 40.5 والارتفاع {height_cm} سم أكبر من 105 — Y"
-    return LEVEL_G, f"P2O5 {p2o5} أكبر من 40.5 والارتفاع {height_cm} سم لحد 105 — G"
-
-
-def rule_ca(ca):
-    if ca is None:
-        return LEVEL_NONE, "من غير قيمة"
-    if ca > 27:
-        return LEVEL_B, f"Ca {ca} أكبر من 27"
-    if ca < 26:
-        return LEVEL_GY, f"Ca {ca} أقل من 26"
-    return LEVEL_NONE, f"Ca {ca} بين 26 و27 — طبيعي"
-
-
-def rule_cl(cl):
-    if cl is None:
-        return LEVEL_NONE, "من غير قيمة"
-    if cl > 1:
-        return LEVEL_R, f"Cl {cl} أكبر من 1"
-    return LEVEL_NONE, f"Cl {cl} لحد 1 — طبيعي"
-
-
-def rule_f(f_ppm):
-    if f_ppm is None:
-        return LEVEL_NONE, "من غير قيمة"
-    if f_ppm > 1800:
-        return LEVEL_R, f"F {f_ppm} أكبر من 1800"
-    if f_ppm >= 1600:
-        return LEVEL_W, f"F {f_ppm} بين 1600 و1800"
-    return LEVEL_NONE, f"F {f_ppm} أقل من 1600 — طبيعي"
-
-
-def rule_bd(bd):
-    return LEVEL_NONE, "B.D من غير حد"
-
-
-RULES = [
-    ("MC", rule_mc),
-    ("P2O5", rule_p2o5),
-    ("CA", rule_ca),
-    ("CL", rule_cl),
-    ("F", rule_f),
-    ("BD", rule_bd),
-]
-
-
-def evaluate(values, height_cm=None):
+def evaluate(values, height_cm=None, on_date=None):
     """يرجّع (التصنيف, تفصيل كل خاصية).
 
     values: dict بمفاتيح MC, P2O5, F, CL, BD, CA
+    on_date: تاريخ الإنتاج — القواعد السارية فيه هي اللي بتحكم.
     """
     height = _num(height_cm)
     detail = {}
     levels = {}
 
-    for code, rule in RULES:
+    rows, limit, ca_f_is_red = for_date(on_date) if on_date is not None else current()
+    for code, _unused in RULES:
         value = _num(values.get(code))
-        if code == "P2O5":
-            level, text = rule(value, height)
-        else:
-            level, text = rule(value)
+        level, text = apply_rules(code, value, height, rows, limit)
         levels[code] = level
         detail[code] = {"level": level, "text": text, "value": value}
 
     # قاعدة التركيب: Ca طلّع B و F طلّع W في نفس البجزة ← R
     combined = False
-    if levels.get("CA") == LEVEL_B and levels.get("F") == LEVEL_W:
+    if ca_f_is_red and levels.get("CA") == LEVEL_B and levels.get("F") == LEVEL_W:
         combined = True
         detail["combination"] = "Ca طلّع B و F طلّع W في نفس البجزة — النتيجة R"
 
@@ -139,15 +94,21 @@ def evaluate(values, height_cm=None):
 
 
 # اختيار G أو Y في شاشة التصنيف بدل رقم الارتفاع: G يعني لحد 105، وY يعني فوق 105.
-PICK_HEIGHT = {"G": Decimal("105"), "Y": Decimal("110")}
 
 
 def height_for_pick(pick):
-    return PICK_HEIGHT.get((pick or "").strip().upper())
+    pick = (pick or "").strip().upper()
+    if pick not in ("G", "Y"):
+        return None
+    limit = current()[1]
+    return limit if pick == "G" else limit + 5
 
 
 def classify_bag(bag):
-    """تصنيف البجزة من العينة الممثلة، بنفس ترتيب القفزان (أحمر ← أبيض ← كيمياء)."""
+    """تصنيف البجزة من العينة الممثلة، بنفس ترتيب القفزان (أحمر ← أبيض ← كيمياء).
+
+    القواعد السارية في تاريخ إنتاج البجزة هي اللي بتحكم، مش أحدث نسخة.
+    """
     group = bag.group
     if group is None:
         return LEVEL_NONE
@@ -157,6 +118,7 @@ def classify_bag(bag):
         group.values, height,
         bag.im_mark, bag.over_mark, bag.color_mark,
         bag.classification_override or "",
+        on_date=bag.report.date if bag.report_id else None,
     )
 
 
@@ -209,14 +171,14 @@ def marks_choice(im="", over="", color=""):
     return ""
 
 
-def final_classification(values, height_cm=None, im="", over="", color="", override=""):
+def final_classification(values, height_cm=None, im="", over="", color="", override="", on_date=None):
     """ترتيب القفزان: أحمر، وبعده أبيض، وبعده اللون الكيميائي.
 
     أي سبب للاحمر (كيمياء أو علامة R أو حكم طبيعة R) بيخلي البجزة R، ومفيش
     حاجة تلغيه. لو مفيش أحمر خالص، أي سبب للأبيض بيخليها W. غير كده اللون
     زي ما الكيمياء طلّعته.
     """
-    chemical, _detail = evaluate(values, height_cm)
+    chemical, _detail = evaluate(values, height_cm, on_date)
     override = (override or "").strip().upper()
     if chemical == LEVEL_R or "R" in (im, over, color) or override == LEVEL_R:
         return LEVEL_R

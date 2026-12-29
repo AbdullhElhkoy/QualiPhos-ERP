@@ -191,3 +191,5 @@ from .waste import (
     wasted_numbers, wasted_tons, BAG_CATEGORIES,
     RAW_SACK_CATEGORIES, PREPARED_SACK_CATEGORIES,
 )
+
+from .reference import ClassRules  # noqa: E402,F401

@@ -1,5 +1,5 @@
 {% extends "dcp/base.html" %}
-{% load i18n %}
+{% load i18n dcp_numbers %}
 {% block title %}{% translate "التحليل" %}{% endblock %}
 {% block content %}
 
@@ -132,8 +132,8 @@
           <td class="num">{{ prop.stats.min|floatformat:3|default:"—" }}</td>
           <td class="num">{{ prop.stats.max|floatformat:3|default:"—" }}</td>
           <td class="num">{{ prop.stats.range|floatformat:3|default:"—" }}</td>
-          <td class="num">{% if prop.limit %}{{ prop.limit.min_value|default_if_none:"—" }}{% else %}—{% endif %}</td>
-          <td class="num">{% if prop.limit %}{{ prop.limit.max_value|default_if_none:"—" }}{% else %}—{% endif %}</td>
+          <td class="num">{% if prop.limit %}{{ prop.limit.min_value|default_if_none:"—"|trimnum }}{% else %}—{% endif %}</td>
+          <td class="num">{% if prop.limit %}{{ prop.limit.max_value|default_if_none:"—"|trimnum }}{% else %}—{% endif %}</td>
           <td>
             {% if prop.suff.level == 'insufficient' %}
               <span class="dcp-chip dcp-chip--bad">{{ prop.suff.label }}</span>
@@ -220,8 +220,8 @@
         {% for code, limit in data.limits.items %}
           <tr>
             <td>{{ code }}</td>
-            <td class="num">{{ limit.min_value|default_if_none:"—" }}</td>
-            <td class="num">{{ limit.max_value|default_if_none:"—" }}</td>
+            <td class="num">{{ limit.min_value|default_if_none:"—"|trimnum }}</td>
+            <td class="num">{{ limit.max_value|default_if_none:"—"|trimnum }}</td>
             <td>{{ limit.effective_from }}</td>
           </tr>
         {% empty %}

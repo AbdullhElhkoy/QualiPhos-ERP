@@ -1,125 +1,82 @@
 {% extends "dcp/base.html" %}
-{% load i18n static %}
-{% block title %}{% translate "مواصفة بجزات ثنائي فوسفات الكاسيوم" %}{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "مواصفة البجزات" %}{% endblock %}
 {% block content %}
-
-<div class="dcp-head">
-  <div>
-    <p class="dcp-eyebrow">{% translate "المواصفة · حدود الخواص" %}</p>
-    <h1 class="dcp-h1">{% translate "مواصفة بجزات ثنائي فوسفات الكاسيوم" %}</h1>
-    <p class="dcp-sub">{% translate "حد واحد للصنف كله، مش لكل تصنيف. كل تعديل بيتحفظ بتاريخ سريان، فالقديم مايتكتبش فوقه، وأي تحليل بيستخدم الحدود السارية على تاريخ العينة نفسها." %}</p>
-  </div>
-  <div class="dcp-actions">
-    <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:spec' %}">{% translate "كل المواصفات" %}</a>
-  </div>
-</div>
-
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">{% translate "ورقة المواصفة" %}</h2>
-      <p class="dcp-card__hint">{% translate "قواعد تصنيف البجزة زي ما اتفقنا عليها." %}</p>
-    </div>
-  </div>
-  <img src="{% if sheet %}{% url 'dcp:spec_sheet' %}?v={{ sheet.updated_at|date:'YmdHis' }}{% else %}{% static 'branding/spec/class-rules.png' %}{% endif %}"
-       alt="{% translate 'ورقة المواصفة' %}" style="inline-size:100%; max-inline-size:760px; block-size:auto; border:1px solid var(--line); border-radius:10px; background:#fff;">
-  {% if can_edit_spec %}
-  <form method="post" enctype="multipart/form-data" class="dcp-form" style="margin-block-start:12px;">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="sheet">
-    <div class="dcp-field">
-      <label for="sheet">{% translate "استبدل صورة المواصفة" %}</label>
-      <input id="sheet" name="sheet" type="file" accept="image/*">
-    </div>
-    <div class="dcp-actions">
-      <button class="dcp-btn dcp-btn--sm" type="submit">{% translate "حدّث الصورة" %}</button>
-    </div>
-  </form>
-  {% endif %}
+<style>
+  /* على الموبايل: خانات الجدول تفضل مقروءة، والتصنيف ما يتقصّش */
+  .spec-rules select, .spec-rules input { inline-size: 100%; min-inline-size: 0; }
+  .spec-rules td:nth-child(4) { min-inline-size: 58px; }
+  .spec-rules td:nth-child(5) { min-inline-size: 84px; }
+  .spec-rules td { padding: 3px 2px; }
+  .spec-move { inline-size: 30px; white-space: nowrap; }
+  .spec-move button { display: block; min-inline-size: 0; inline-size: 28px; margin: 0 auto 2px; padding: 1px 0; line-height: 1.05; font-size: 14px; }
+</style>
+<div class="dcp-head"><h1 class="dcp-h1">{% translate "مواصفة تصنيف البجزة" %}</h1></div>
+<form method="post" class="dcp-card">{% csrf_token %}
+  <div class="dcp-table-wrap"><table class="dcp-table spec-rules">
+    <thead><tr>{% if can_edit_spec %}<th>{% translate "ترتيب" %}</th>{% endif %}<th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
+    <tbody>
+    {% for prop, op, number, result in rows %}
+      <tr>
+        {% if can_edit_spec %}<td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="{% translate 'طلّع القاعدة فوق' %}" title="{% translate 'فوق' %}">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="{% translate 'نزّل القاعدة تحت' %}" title="{% translate 'تحت' %}">↓</button></td>{% endif %}
+        <td><select name="prop" {% if not can_edit_spec %}disabled{% endif %}>{% for code, label, unit in properties %}<option value="{{ code }}" {% if code == prop %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+        <td><select name="op" {% if not can_edit_spec %}disabled{% endif %}>{% for value, label in ops %}<option value="{{ value }}" {% if value == op %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+        <td><input name="number" value="{{ number }}" inputmode="decimal" size="6" {% if not can_edit_spec %}disabled{% endif %}></td>
+        <td><select name="result" {% if not can_edit_spec %}disabled{% endif %}>{% for value, label in results %}<option value="{{ value }}" {% if value == result %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم — رتّب الصفوف بالأسهم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
+  {% if can_edit_spec %}<p><button class="dcp-btn dcp-btn--ghost" type="button" id="add-rule">+ أضف صف</button></p>{% endif %}
+  <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="{{ height_limit }}" size="6" {% if not can_edit_spec %}disabled{% endif %}></p>
+  <p>سارية من: <input type="date" name="effective_from" value="{{ today|date:'Y-m-d' }}" {% if not can_edit_spec %}disabled{% endif %}></p>
+  <label><input type="checkbox" name="ca_f" {% if ca_f %}checked{% endif %} {% if not can_edit_spec %}disabled{% endif %}> لو Ca طلّع B و F طلّع W تبقى R</label>
+  {% if can_edit_spec %}<div class="dcp-actions"><button class="dcp-btn dcp-btn--primary" type="submit">احفظ المواصفة</button></div>{% endif %}
+</form>
+<form method="post" class="dcp-card">{% csrf_token %}<input type="hidden" name="action" value="limits">
+  <h2 class="dcp-card__title">حدود شاشة التحليل</h2>
+  <p class="dcp-card__hint">الحدود دي بتتستخدم في شاشة التحليل بس — بتحدد أكمل/أنقص من الحد، ومنها Cp/Cpk. مش بترفض أي قيمة وقت الإدخال في شاشات التسجيل.</p>
+  <table class="dcp-table"><thead><tr>{% if can_edit_spec %}<th>{% translate "ترتيب" %}</th>{% endif %}<th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
+  {% for code, label, min_value, max_value in limits %}<tr><td>{{ label }}</td>
+    <td><input name="min_{{ code }}" value="{{ min_value }}" size="8" inputmode="decimal" dir="ltr" {% if not can_edit_spec %}disabled{% endif %}></td>
+    <td><input name="max_{{ code }}" value="{{ max_value }}" size="8" inputmode="decimal" dir="ltr" {% if not can_edit_spec %}disabled{% endif %}></td></tr>{% endfor %}
+  </tbody></table>
+  {% if can_edit_spec %}<div class="dcp-actions"><button class="dcp-btn" type="submit">احفظ الحدود</button></div>{% endif %}
+</form>
+<section class="dcp-card"><h2 class="dcp-card__title">آخر التعديلات</h2>
+  <ul>{% for h in history %}<li>سارية من {{ h.effective_from|date:"d/m/Y" }} — {{ h.created_by.username|default:"—" }}</li>{% empty %}<li>القيم الأصلية</li>{% endfor %}</ul>
 </section>
-
 {% if can_edit_spec %}
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">{% translate "حد جديد" %}</h2>
-      <p class="dcp-card__hint">{% translate "لو حد أدنى أو أقصى مش موجود، سيبه فاضي." %}</p>
-    </div>
-  </div>
-  <form method="post" class="dcp-form">
-    {% csrf_token %}
-    <div class="dcp-grid">
-      <div class="dcp-field">
-        <label for="property">{% translate "الخاصية" %}</label>
-        <select id="property" name="property" required>
-          {% for code, label, unit in properties %}
-          <option value="{{ code }}">{{ label }}{% if unit %} ({{ unit }}){% endif %}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="dcp-field">
-        <label for="min_value">{% translate "حد أدنى" %}</label>
-        <input id="min_value" name="min_value" inputmode="decimal">
-      </div>
-      <div class="dcp-field">
-        <label for="max_value">{% translate "حد أقصى" %}</label>
-        <input id="max_value" name="max_value" inputmode="decimal">
-      </div>
-      <div class="dcp-field">
-        <label for="effective_from">{% translate "تاريخ السريان" %}</label>
-        <input id="effective_from" type="date" name="effective_from" value="{{ today }}" required>
-      </div>
-      <div class="dcp-field">
-        <label for="note">{% translate "ملاحظة" %}</label>
-        <input id="note" name="note" placeholder="{% translate 'اختياري' %}">
-      </div>
-    </div>
-    <div class="dcp-actions">
-      <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "احفظ الحد" %}</button>
-    </div>
-  </form>
-</section>
-{% else %}
-<div class="dcp-note dcp-note--warn" style="margin-block-end:20px;">{% translate "المواصفة بيعدّلها المدير بس. انت شايف الحدود السارية." %}</div>
+<script>
+(function () {
+  var body = document.querySelector('table.spec-rules tbody');
+  if (!body) return;
+  // أسهم الترتيب: الصف بيتحرك لفوق أو لتحت، والترتيب بيتحفظ مع النسخة.
+  body.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-move]');
+    if (!button || !body.contains(button)) return;
+    var row = button.closest('tr');
+    if (button.dataset.move === 'up' && row.previousElementSibling) {
+      body.insertBefore(row, row.previousElementSibling);
+    } else if (button.dataset.move === 'down' && row.nextElementSibling) {
+      body.insertBefore(row.nextElementSibling, row);
+    }
+    var again = row.querySelector('[data-move="' + button.dataset.move + '"]');
+    if (again) again.focus();
+  });
+  var add = document.getElementById('add-rule');
+  if (!add) return;
+  add.addEventListener('click', function () {
+    var last = body.querySelector('tr:last-child');
+    var row = last.cloneNode(true);
+    row.querySelectorAll('input').forEach(function (input) { input.value = ''; });
+    row.querySelectorAll('select').forEach(function (select) { select.selectedIndex = 0; });
+    body.appendChild(row);
+    var first = row.querySelector('select');
+    if (first) first.focus();
+  });
+})();
+</script>
 {% endif %}
-
-{% for row in rows %}
-<section class="dcp-card">
-  <div class="dcp-card__head">
-    <div>
-      <h2 class="dcp-card__title">{{ row.label }}{% if row.unit %} <span class="dcp-prop__unit">({{ row.unit }})</span>{% endif %}</h2>
-      <p class="dcp-card__hint">
-        {% translate "الساري النهارده:" %}
-        {% if row.current %}
-          {% translate "من" %} {{ row.current.min_value|default_if_none:"—" }} {% translate "إلى" %} {{ row.current.max_value|default_if_none:"—" }}
-          ({% translate "من" %} {{ row.current.effective_from }})
-        {% else %}
-          {% translate "مفيش حد ساري" %}
-        {% endif %}
-      </p>
-    </div>
-  </div>
-  {% if row.history %}
-  <div class="dcp-table-wrap">
-    <table class="dcp-table">
-      <thead><tr><th>{% translate "تاريخ السريان" %}</th><th class="num">{% translate "حد أدنى" %}</th><th class="num">{% translate "حد أقصى" %}</th><th>{% translate "ملاحظة" %}</th><th>{% translate "اللي سجّله" %}</th></tr></thead>
-      <tbody>
-      {% for limit in row.history %}
-        <tr>
-          <td>{{ limit.effective_from }}{% if limit == row.current %} <span class="dcp-chip dcp-chip--ok">{% translate "ساري" %}</span>{% endif %}</td>
-          <td class="num">{{ limit.min_value|default_if_none:"—" }}</td>
-          <td class="num">{{ limit.max_value|default_if_none:"—" }}</td>
-          <td>{{ limit.note|default:"—" }}</td>
-          <td>{% firstof limit.created_by.get_full_name limit.created_by.username "—" %}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="dcp-empty">{% translate "مفيش تاريخ لحد" %} {{ row.label }} {% translate "لسه." %}</p>
-  {% endif %}
-</section>
-{% endfor %}
-
 {% endblock %}
