@@ -1,4 +1,4 @@
-"""شاشات زيادة: نسخة كاملة من البيانات ينزّلها الأدمن على جهازه."""
+"""شاشات زيادة: نسخة كاملة من البيانات ينزّلها صاحب صلاحية النسخة الاحتياطية."""
 
 import gzip
 from io import StringIO
@@ -13,8 +13,12 @@ from django.views.decorators.http import require_POST
 
 
 def _can_backup(user):
-    """النسخة الكاملة للأدمن بس."""
-    return user.is_authenticated and user.can("admin.backup", "view")
+    """النسخة الكاملة لصاحب صلاحية «نسخة احتياطية» — أي حساب، مش الأدمن بس.
+
+    مفيش أي فحص دور هنا: اللي الصلاحية متفتحالة في فورم المستخدم بيدخل،
+    واللي متقفلة عنه بياخد 403.
+    """
+    return bool(user.is_authenticated and user.can("admin.backup", "view"))
 
 
 @login_required(login_url="dcp:login")

@@ -54,6 +54,29 @@ class BackupAccessTests(TestCase):
         self.assertEqual(client.get("/backup/").status_code, 200)
         self.assertEqual(client.post("/backup/download/").status_code, 200)
 
+    def test_any_user_with_the_box_ticked_can_use_it(self):
+        """الصلاحية قابلة للتفعيل لأي حساب، مش الأدمن بس."""
+        user = self.fx["users"]["specialist"]
+        Permission.objects.update_or_create(
+            user=user, section="admin.backup",
+            defaults={"can_view": True, "can_add": True, "can_edit": False},
+        )
+        client = client_for(user, language="ar")
+        self.assertEqual(client.get("/backup/").status_code, 200)
+        response = client.post("/backup/download/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/gzip")
+
+    def test_the_same_user_loses_it_when_the_box_is_unticked(self):
+        user = self.fx["users"]["specialist"]
+        Permission.objects.update_or_create(
+            user=user, section="admin.backup",
+            defaults={"can_view": False, "can_add": False, "can_edit": False},
+        )
+        client = client_for(user, language="ar")
+        self.assertEqual(client.get("/backup/").status_code, 403)
+        self.assertEqual(client.post("/backup/download/").status_code, 403)
+
     def test_a_manager_does_not_get_the_backup(self):
         manager = self.fx["users"]["manager"]
         self.assertFalse(manager.can("admin.backup", "view"))
