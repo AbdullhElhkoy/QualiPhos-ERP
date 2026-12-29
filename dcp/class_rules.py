@@ -4,7 +4,7 @@ from decimal import Decimal
 
 OPS = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
 OP_LABELS = {">": "أكبر من", ">=": "من أول", "<": "أقل من", "<=": "لحد"}
-RESULTS = [("R", "R"), ("W", "W"), ("B", "B"), ("GY", "G+Y"), ("GH", "G أو Y حسب الارتفاع")]
+RESULTS = [("R", "R"), ("W", "W"), ("B", "B"), ("GY", "G+Y"), ("GH", "G/Y")]
 DEFAULT_ROWS = [
     ["MC", ">", "4", "R"], ["MC", ">", "3", "W"],
     ["P2O5", "<", "39", "R"], ["P2O5", "<=", "40.5", "W"], ["P2O5", ">", "40.5", "GH"],

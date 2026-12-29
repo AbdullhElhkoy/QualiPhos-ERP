@@ -2,9 +2,16 @@
 {% load i18n %}
 {% block title %}{% translate "مواصفة البجزات" %}{% endblock %}
 {% block content %}
+<style>
+  /* على الموبايل: خانات الجدول تفضل مقروءة، والتصنيف ما يتقصّش */
+  .spec-rules select, .spec-rules input { inline-size: 100%; min-inline-size: 0; }
+  .spec-rules td:nth-child(3) { min-inline-size: 66px; }
+  .spec-rules td:nth-child(4) { min-inline-size: 112px; }
+  .spec-rules td { padding: 3px 2px; }
+</style>
 <div class="dcp-head"><h1 class="dcp-h1">{% translate "مواصفة تصنيف البجزة" %}</h1></div>
 <form method="post" class="dcp-card">{% csrf_token %}
-  <div class="dcp-table-wrap"><table class="dcp-table">
+  <div class="dcp-table-wrap"><table class="dcp-table spec-rules">
     <thead><tr><th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
     <tbody>
     {% for prop, op, number, result in rows %}
@@ -17,7 +24,7 @@
     {% endfor %}
     </tbody>
   </table></div>
-  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة.</p>
+  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
   <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="{{ height_limit }}" size="6" {% if not can_edit_spec %}disabled{% endif %}></p>
   <p>سارية من: <input type="date" name="effective_from" value="{{ today|date:'Y-m-d' }}" {% if not can_edit_spec %}disabled{% endif %}></p>
   <label><input type="checkbox" name="ca_f" {% if ca_f %}checked{% endif %} {% if not can_edit_spec %}disabled{% endif %}> لو Ca طلّع B و F طلّع W تبقى R</label>
