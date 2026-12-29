@@ -399,8 +399,24 @@ def all_bags(request):
             "can_edit_note": rotation.can_edit_chemical_note(request.user, group_bags[0].report),
         })
 
+    # عناصر التحليل: نفس الأعمدة اللي في شاشة الوردية
+    from dcp import items as item_tools
+
+    chem_items = item_tools.chem_items()
+    phys_items = item_tools.phys_items()
+    sample_saved = item_tools.sample_values([b.group for b in page_bags if b.group_id])
+    bag_saved = item_tools.bag_levels(page_bags)
+    for bag in page_bags:
+        saved_levels = bag_saved.get(bag.pk, {})
+        bag.extra_cells = [(item, saved_levels.get(item.pk, "")) for item in phys_items]
+    for row in rows:
+        saved = sample_saved.get(row["group"].pk, {})
+        row["extra_cells"] = [(item, saved.get(item.pk)) for item in chem_items]
+
     return render(request, "dcp/all_bags.html", {
         "rows": rows,
+        "chem_items": chem_items,
+        "phys_items": phys_items,
         "orphans": orphans,
         "page": page,
         "total_bags": totals["count"] or 0,

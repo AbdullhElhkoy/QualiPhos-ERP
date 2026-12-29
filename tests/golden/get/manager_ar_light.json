@@ -82,15 +82,15 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 65156,
+  "length": 72655,
   "location": "",
-  "sha256": "df88421d7c01109adf5842f5087772db8c10abf625800094d50ba5dca003a27f",
+  "sha256": "cb64de04521561a4e27b107e1b558e6ae51905e43b5f3443e5e29ed2f6624252",
   "status": 200
  },
  "all_bags_export": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 6612,
+  "length": 6602,
   "location": "",
   "sha256": null,
   "status": 200
@@ -98,7 +98,7 @@
  "all_bags_export_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 42024,
+  "length": 41635,
   "location": "",
   "sha256": null,
   "status": 200
@@ -264,7 +264,7 @@
  "classify_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 37285,
+  "length": 37146,
   "location": "",
   "sha256": null,
   "status": 200
@@ -272,7 +272,7 @@
  "classify_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 6248,
+  "length": 6241,
   "location": "",
   "sha256": null,
   "status": 200
@@ -534,9 +534,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 23737,
+  "length": 23985,
   "location": "",
-  "sha256": "50acba811a5039dece7be8f7c5e55fefa64f03a143c42157b647c40c1dc92802",
+  "sha256": "cfa45e6ea7b0040012caac27dafb55b324bfd4f14626d9b2d0d80626382df578",
   "status": 200
  },
  "listing_print": {
@@ -544,15 +544,15 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 21156,
+  "length": 21404,
   "location": "",
-  "sha256": "d0fd1beaa4330f531fad549bc99787b71487a7b76f6426786eada2cd749523f3",
+  "sha256": "4648b44ebdcfc776b70990d5cc3ccf5e36091e8e0e35185a03bad890cbc3702b",
   "status": 200
  },
  "listing_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 6779,
+  "length": 6833,
   "location": "",
   "sha256": null,
   "status": 200
@@ -1070,7 +1070,7 @@
  "records_production_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 37284,
+  "length": 37145,
   "location": "",
   "sha256": null,
   "status": 200
@@ -1078,7 +1078,7 @@
  "records_production_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 6213,
+  "length": 6198,
   "location": "",
   "sha256": null,
   "status": 200
@@ -1500,9 +1500,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 23669,
+  "length": 23917,
   "location": "",
-  "sha256": "5a69afa1dd8e5a2f05b5fdec18e3895c2fc78d062e5dca9339955e4e7510a02c",
+  "sha256": "6c6e8488b7dd642e6925ca0f8e0ca29b6238795a0611c3e7881f61310f125c15",
   "status": 200
  },
  "spec": {

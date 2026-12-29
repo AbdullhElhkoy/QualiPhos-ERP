@@ -188,3 +188,33 @@ def sample_extra(values, items):
             if value is not None:
                 extra[item.code] = (item.label, value)
     return extra
+
+
+def column_headers():
+    """رؤوس أعمدة عناصر التحليل في الشيتات: الكيميائي، وبعده الفيزيائي."""
+    chem, phys = chem_items(), phys_items()
+    return [item.label for item in chem] + [item.label for item in phys]
+
+
+def sheet_cells(bag, sample_map=None, bag_map=None):
+    """قيم العناصر لصف واحد: الكيميائي رقم (من البجزة أو عينتها)، والفيزيائي W/R."""
+    chem, phys = chem_items(), phys_items()
+    sample_map = sample_map or {}
+    bag_map = bag_map or {}
+    own = bag_map.get(bag.pk, {})
+    from_sample = sample_map.get(bag.group_id, {}) if bag.group_id else {}
+    cells = []
+    for item in chem:
+        value = own.get(item.pk, (None, ""))[0]
+        if value is None:
+            value = from_sample.get(item.pk)
+        cells.append("" if value is None else str(value))
+    for item in phys:
+        cells.append(own.get(item.pk, (None, ""))[1] or "")
+    return cells
+
+
+def sheet_maps(bags):
+    """خرايط قيم العناصر لدفعة بجزات مرة واحدة."""
+    groups = [bag.group for bag in bags if bag.group_id]
+    return sample_values(groups), bag_values(bags)
