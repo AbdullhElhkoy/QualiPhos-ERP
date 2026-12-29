@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div>
     <p class="dcp-eyebrow">مصنع DCP · البيانات المسجلة</p>
     <h1 class="dcp-h1">التسليم للمخزن</h1>
-    <p class="dcp-sub">A-1 · 25/12/2026 · الشيفت الحالي</p>
+    <p class="dcp-sub">كل البيانات المسجلة</p>
   </div>
 </div>
 
@@ -294,6 +294,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <label class="rec-f rec-f--view"><span>العرض</span>
       <select name="view" id="rec-view">
         
+        <option value="all" selected>كل البيانات</option>
+        
         <option value="A" >A</option>
         
         <option value="B" >B</option>
@@ -302,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <option value="D" >D</option>
         
-        <option value="current" selected>الشيفت الحالي</option>
+        <option value="current" >الشيفت الحالي</option>
         
         <option value="day" >اليوم كله</option>
         
@@ -341,7 +343,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div class="shift-topbar dcp-noprint">
   
-  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=current&amp;date=2026-12-25">البيانات المسجلة</a>
+  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=all">البيانات المسجلة</a>
 </div>
 
 
@@ -353,9 +355,9 @@ document.addEventListener('DOMContentLoaded', function () {
     </thead>
     <tbody>
       
-      <tr><td class="pk-cell">1</td><td class="pk-cell num">المخزن</td><td class="pk-cell num">بجزة</td><td class="pk-cell num">2</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">شركة أكمي</td><td class="pk-cell num">0.12</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
+      <tr><td class="pk-cell">1</td><td class="pk-cell num">المخزن</td><td class="pk-cell num">شكاير</td><td class="pk-cell num">3</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">—</td><td class="pk-cell num">0.06</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
       
-      <tr><td class="pk-cell">2</td><td class="pk-cell num">المخزن</td><td class="pk-cell num">شكاير</td><td class="pk-cell num">3</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">—</td><td class="pk-cell num">0.06</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
+      <tr><td class="pk-cell">2</td><td class="pk-cell num">المخزن</td><td class="pk-cell num">بجزة</td><td class="pk-cell num">2</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">شركة أكمي</td><td class="pk-cell num">0.12</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
       
     </tbody>
   </table>
@@ -540,6 +542,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

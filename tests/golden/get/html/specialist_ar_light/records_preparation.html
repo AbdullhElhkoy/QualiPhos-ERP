@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div>
     <p class="dcp-eyebrow">مصنع DCP · البيانات المسجلة</p>
     <h1 class="dcp-h1">التجهيز</h1>
-    <p class="dcp-sub">A-1 · 25/12/2026 · الشيفت الحالي</p>
+    <p class="dcp-sub">كل البيانات المسجلة</p>
   </div>
 </div>
 
@@ -294,6 +294,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <label class="rec-f rec-f--view"><span>العرض</span>
       <select name="view" id="rec-view">
         
+        <option value="all" selected>كل البيانات</option>
+        
         <option value="A" >A</option>
         
         <option value="B" >B</option>
@@ -302,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <option value="D" >D</option>
         
-        <option value="current" selected>الشيفت الحالي</option>
+        <option value="current" >الشيفت الحالي</option>
         
         <option value="day" >اليوم كله</option>
         
@@ -341,11 +343,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div class="shift-topbar dcp-noprint">
   
-  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=current&amp;date=2026-12-25">البيانات المسجلة</a>
+  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=all">البيانات المسجلة</a>
 </div>
 
 
-<p class="rec-sum">المسجل في الوردية <b>2</b></p>
+<p class="rec-sum">المسجل في الوردية <b>3</b></p>
 <div class="pk-wrap">
   <table class="pk dv-sheet rec-sheet" style="min-inline-size: 888px">
     <thead>
@@ -353,9 +355,11 @@ document.addEventListener('DOMContentLoaded', function () {
     </thead>
     <tbody>
       
-      <tr><td class="pk-cell">1</td><td class="pk-cell num">1</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">بجزات التصدير</td><td class="pk-cell num">1</td><td class="pk-cell num">G115</td><td class="pk-cell num">OV W 1126</td><td class="pk-cell num">40</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
+      <tr><td class="pk-cell">1</td><td class="pk-cell num">8</td><td class="pk-cell num">B</td><td class="pk-cell num">12</td><td class="pk-cell num">شكاير المحلي</td><td class="pk-cell num">—</td><td class="pk-cell num">—</td><td class="pk-cell num">OV W 0127</td><td class="pk-cell num">20</td><td class="pk-cell num">B-2</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
       
       <tr><td class="pk-cell">2</td><td class="pk-cell num">3</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">شكاير التصدير</td><td class="pk-cell num">1</td><td class="pk-cell num">G115</td><td class="pk-cell num">OV W 1126</td><td class="pk-cell num">40</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
+      
+      <tr><td class="pk-cell">3</td><td class="pk-cell num">1</td><td class="pk-cell num">A</td><td class="pk-cell num">12</td><td class="pk-cell num">بجزات التصدير</td><td class="pk-cell num">1</td><td class="pk-cell num">G115</td><td class="pk-cell num">OV W 1126</td><td class="pk-cell num">40</td><td class="pk-cell num">A-1</td><td class="pk-cell num">25/12/2026</td><td class="pk-cell num">10:00</td></tr>
       
     </tbody>
   </table>
@@ -540,6 +544,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

@@ -350,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <a class="dcp-btn dcp-btn--ghost" href="/entry/loading/">قائمة التحميل</a>
 </div>
 
-<form method="post" id="eb-form">
+<form method="post" id="eb-form" data-confirm="هتسجل تحميل سايب" data-draft="loading-bulk" data-user="7">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
 
   <div class="dcp-card" style="margin-block-end:14px;">
@@ -664,6 +664,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

@@ -166,7 +166,7 @@
     <p class="dcp-sub">ستة أقسام، كل قسم واللي اتحمّل فيه — للقراءة بس.</p>
   </div>
   <div class="dcp-actions">
-    <span class="dcp-chip">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="dcp-chip">كل البيانات المسجلة</span>
   </div>
 </div>
 
@@ -203,6 +203,8 @@
     <label class="rec-f rec-f--view"><span>العرض</span>
       <select name="view" id="rec-view">
         
+        <option value="all" selected>كل البيانات</option>
+        
         <option value="A" >A</option>
         
         <option value="B" >B</option>
@@ -211,7 +213,7 @@
         
         <option value="D" >D</option>
         
-        <option value="current" selected>الشيفت الحالي</option>
+        <option value="current" >الشيفت الحالي</option>
         
         <option value="day" >اليوم كله</option>
         
@@ -244,39 +246,39 @@
 
 
 <div class="shift-topbar dcp-noprint">
-  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=current&amp;date=2026-12-25">البيانات المسجلة</a>
+  <a class="dcp-btn dcp-btn--ghost" href="/records/?view=all">البيانات المسجلة</a>
 </div>
 
 <div class="rec-tiles">
   
-  <a class="dcp-tile" href="/records/loading/bags-export/?view=current&amp;date=2026-12-25">
+  <a class="dcp-tile" href="/records/loading/bags-export/?view=all">
     <h2 class="dcp-tile__title">بجزات تصدير</h2>
-    <span class="rec-tile__when">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="rec-tile__when">كل البيانات المسجلة</span>
   </a>
   
-  <a class="dcp-tile" href="/records/loading/sacks-export/?view=current&amp;date=2026-12-25">
+  <a class="dcp-tile" href="/records/loading/sacks-export/?view=all">
     <h2 class="dcp-tile__title">شكاير تصدير</h2>
-    <span class="rec-tile__when">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="rec-tile__when">كل البيانات المسجلة</span>
   </a>
   
-  <a class="dcp-tile" href="/records/loading/bulk-export/?view=current&amp;date=2026-12-25">
+  <a class="dcp-tile" href="/records/loading/bulk-export/?view=all">
     <h2 class="dcp-tile__title">بالك تصدير</h2>
-    <span class="rec-tile__when">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="rec-tile__when">كل البيانات المسجلة</span>
   </a>
   
-  <a class="dcp-tile" href="/records/loading/bags-local/?view=current&amp;date=2026-12-25">
+  <a class="dcp-tile" href="/records/loading/bags-local/?view=all">
     <h2 class="dcp-tile__title">بجزات محلى</h2>
-    <span class="rec-tile__when">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="rec-tile__when">كل البيانات المسجلة</span>
   </a>
   
-  <a class="dcp-tile" href="/records/loading/bags-industrial/?view=current&amp;date=2026-12-25">
+  <a class="dcp-tile" href="/records/loading/bags-industrial/?view=all">
     <h2 class="dcp-tile__title">بجزات صناعى</h2>
-    <span class="rec-tile__when">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="rec-tile__when">كل البيانات المسجلة</span>
   </a>
   
-  <a class="dcp-tile" href="/records/loading/sacks-local/?view=current&amp;date=2026-12-25">
+  <a class="dcp-tile" href="/records/loading/sacks-local/?view=all">
     <h2 class="dcp-tile__title">شكاير محلى</h2>
-    <span class="rec-tile__when">A-1 · 25/12/2026 · الشيفت الحالي</span>
+    <span class="rec-tile__when">كل البيانات المسجلة</span>
   </a>
   
 </div>
@@ -459,6 +461,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

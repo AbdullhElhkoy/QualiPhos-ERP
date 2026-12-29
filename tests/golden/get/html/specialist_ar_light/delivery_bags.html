@@ -327,7 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <a class="dcp-btn dcp-btn--ghost" href="/entry/delivery/">التسليم للمخزن</a>
 </div>
 
-<form method="post" id="dv-form">
+<form method="post" id="dv-form" data-confirm="هتسجل تسليم بجزات" data-draft="delivery-bags" data-user="7">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
   <input type="hidden" name="report" value="1">
   <div class="dv-headrow">
@@ -817,6 +817,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

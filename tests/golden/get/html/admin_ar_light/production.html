@@ -238,7 +238,7 @@
   <div class="pg-hint" id="pg-paste-note" style="display:none;"></div>
 </form>
 
-<form method="post" id="pg-form">
+<form method="post" id="pg-form" data-confirm="هتسجل إنتاج" data-draft="production" data-user="1">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
   <div class="pg-wrap">
     <table class="pg" id="pg-table" data-cycle="12C" data-cycle-number="12" data-step="10000" data-first="251">
@@ -698,6 +698,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 

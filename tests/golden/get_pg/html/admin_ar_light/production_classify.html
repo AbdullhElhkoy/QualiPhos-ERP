@@ -312,7 +312,7 @@
 </div>
 
 
-<form id="pc-form" method="post">
+<form id="pc-form" method="post" data-confirm="هتصنّف البجزات" data-draft="classify" data-user="1">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
   <input type="hidden" name="report" value="1">
   <div class="pc-step">الخطوة ٢ من ٢ — التصنيف والعلامات</div>
@@ -1018,6 +1018,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 
