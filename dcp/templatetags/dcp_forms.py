@@ -25,9 +25,8 @@ def _first(posted, name):
 def pv(posted, name, default=""):
     """قيمة الخانة اللي اتكتبت في الحفظ المرفوض، وإلا القيمة الأصلية."""
     value = _first(posted, name)
-    if value is None or value == "":
-        return default
-    return value
+    # الفاضي قيمة مقصودة: اللي مسح الخانة لازم تفضل ممسوحة بعد رفض الحفظ.
+    return default if value is None else value
 
 
 @register.simple_tag(takes_context=True)
@@ -42,6 +41,6 @@ def pvn(context, posted, name, default=""):
     values = getter(name) or []
     if isinstance(values, str):
         values = [values]
-    if index < len(values) and values[index] not in (None, ""):
+    if index < len(values) and values[index] is not None:
         return values[index]
     return default

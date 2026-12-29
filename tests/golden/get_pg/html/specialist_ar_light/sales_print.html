@@ -1,310 +1,356 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+
+
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>اخطار تصدير 1</title>
-<style>
-  @page { size: A4 portrait; margin: 10mm; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #e9e9e9; font-family: "Cairo", "Tajawal", "Segoe UI", Arial, sans-serif; color: #111; }
-  .sheet {
-    inline-size: 210mm; min-block-size: 297mm; margin: 8mm auto; background: #fff;
-    padding: 10mm 9mm; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.18);
-  }
-  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 5mm; }
-  .brand { flex: none; }
-  .brand img { block-size: 17mm; inline-size: auto; max-inline-size: 52mm; display: block; }
-  .title { flex: none; }
-  .title {
-    border: 1.6pt solid #111; border-radius: 10mm; padding: 3mm 14mm; text-align: center;
-    font-size: 21pt; font-weight: 800; line-height: 1.1;
-  }
-  .title span { display: block; font-size: 13pt; font-weight: 800; letter-spacing: .06em; margin-block-start: 1mm; }
-  .org { text-align: start; font-size: 8.5pt; line-height: 1.7; inline-size: 42mm; flex: none; }
-  .org b { font-size: 9pt; }
-  .rule { border-block-start: 1pt solid #111; margin-block: 3mm 4mm; }
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الصفحة محتاجة تحديث · QualiPhos ERP</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
+<link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
+<link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228d">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#07160f">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/branding/evergrow/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QualiPhos ERP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  table { inline-size: 100%; border-collapse: collapse; }
-  .fields td { padding: 1.6mm 1mm; font-size: 9.5pt; vertical-align: bottom; }
-  .fields .lbl { font-weight: 700; white-space: nowrap; inline-size: 1%; }
-  .fields .val { border-block-end: .8pt dotted #666; font-weight: 600; direction: ltr; text-align: right; unicode-bidi: isolate; }
-  .fields .colon { padding-inline-end: 2mm; }
-
-  .items { margin-block-start: 3mm; }
-  .items th, .items td { border: .8pt solid #111; padding: 1.8mm 1.5mm; font-size: 9pt; text-align: center; }
-  .items th { background: #f2f2f2; font-weight: 800; }
-
-  .band { margin-block-start: 4mm; }
-  .band td { border: .8pt solid #111; padding: 1.8mm 2mm; font-size: 9pt; }
-  .band .cap { background: #f2f2f2; font-weight: 800; text-align: center; inline-size: 34mm; }
-
-  .opts { margin-block-start: 4mm; }
-  .opts td { border: .8pt solid #111; padding: 1.8mm 2mm; font-size: 9pt; text-align: center; }
-  .opts .cap { background: #f2f2f2; font-weight: 800; inline-size: 30mm; }
-  .sticker-cell { text-align: center; padding: 2mm; }
-  .sticker-cell .sticker-link { color: #0b57d0; font-weight: 800; font-size: 9.5pt; text-decoration: underline; }
-  .sticker-cell .sticker-url { direction: ltr; font-size: 7.5pt; color: #333; margin-block-start: 1mm; word-break: break-all; }
-  .sticker-cap { color: #0b57d0; text-decoration: underline; }
-
-  .notes { margin-block-start: 4mm; }
-  .notes .cap { font-weight: 800; font-size: 9.5pt; }
-  .notes .line { border-block-end: .8pt solid #111; block-size: 6mm; }
-  .notes .hint { font-size: 8pt; color: #333; text-align: end; }
-
-  .batch { margin-block-start: 5mm; display: flex; flex-direction: column; align-items: flex-start; gap: 1.5mm; font-size: 12pt; font-weight: 700; direction: ltr; }
-  .batch div { display: flex; gap: 3mm; }
-  .batch .v { direction: ltr; unicode-bidi: isolate; }
-  .batch .k { min-inline-size: 22mm; }
-
-  .sign { margin-block-start: 26mm; display: flex; justify-content: space-between; gap: 10mm; }
-  .sign .box { text-align: center; font-size: 9.5pt; font-weight: 700; min-inline-size: 50mm; }
-  .sign .box .line { border-block-end: .8pt solid #111; block-size: 14mm; }
-  .copies { font-size: 8.5pt; line-height: 1.8; text-align: center; }
-  .copies b { display: block; }
-
-  .foot { position: absolute; inset-inline: 9mm; inset-block-end: 8mm; }
-  .foot table td { border: .8pt solid #111; padding: 1.4mm 2mm; font-size: 7.5pt; text-align: center; }
-  .foot .stamp { display: flex; justify-content: space-between; font-size: 8pt; margin-block-start: 2mm; }
-  .dcp-inst-tag { position: absolute; inset-inline-start: 9mm; inset-block-start: 4mm; font-size: 8pt; font-weight: 800; color: #444; }
-  .noprint { text-align: center; padding: 6mm; }
-  .noprint button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid #333; background: #fff; cursor: pointer; }
-  @media print { body { background: #fff; } .sheet { margin: 0; box-shadow: none; inline-size: auto; min-block-size: auto; padding: 0; } .noprint { display: none; } .foot { position: static; margin-block-start: 8mm; } }
-</style>
 </head>
-<body>
-<div class="noprint"><button onclick="window.print()">اطبع / احفظ PDF</button></div>
-
-
-<div class="sheet">
-  <div class="dcp-inst-tag">دفعة 1 / 2</div>
-  <div class="top">
-    <div class="org">
-      <div><b>القطاع التجاري</b></div>
-      <div>ادارة المبيعات</div>
-      <div>كود الفرع : 1100</div>
-      <div>اسم الفرع : Sadat Plant</div>
-    </div>
-    <div class="title">اخطار تصدير<span>SAP</span></div>
-    <div class="brand"><img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW"></div>
-  </div>
-  <div class="rule"></div>
-
-  <table class="fields">
-    <tr>
-      <td class="lbl">التاريخ <span class="colon">:</span></td><td class="val">25 December 2026</td>
-      <td class="lbl">اخطار رقم <span class="colon">:</span></td><td class="val">1</td>
-      <td class="lbl">قطاع <span class="colon">:</span></td><td class="val">DCP</td>
-    </tr>
-    <tr>
-      <td class="lbl">كود العميل <span class="colon">:</span></td><td class="val">C-01</td>
-      <td class="lbl">اسم العميل <span class="colon">:</span></td><td class="val">شركة أكمي</td>
-      <td class="lbl">الدولة <span class="colon">:</span></td><td class="val">السعودية</td>
-      
-    </tr>
-    <tr>
-      <td class="lbl">طلب شراء <span class="colon">:</span></td><td class="val">&nbsp;</td>
-      <td class="lbl">امر بيع <span class="colon">:</span></td><td class="val">&nbsp;</td>
-      <td class="lbl">PI <span class="colon">:</span></td><td class="val">G115</td>
-      
-    </tr>
-  </table>
-
-  <table class="items">
-    <colgroup><col style="width:18%"><col style="width:36%"><col style="width:12%"><col style="width:10%"><col style="width:24%"></colgroup>
-    <thead><tr><th>كود الصنف</th><th>اسم الصنف</th><th>الكمية</th><th>الوحدة</th><th>ملاحظات</th></tr></thead>
-    <tbody>
-      
-      <tr><td>400001076</td><td>ثنائي فوسفات الكالسيوم</td><td>80</td><td>TO</td><td></td></tr>
-      
-      <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
-    </tbody>
-  </table>
-
-  <table class="band">
-    <tr>
-      <td class="cap">كود التعبئة</td><td style="inline-size:34mm;"></td>
-      <td class="cap" style="inline-size:44mm;">وصف كود التعبئة</td>
-      <td></td>
-    </tr>
-  </table>
-
-  <table class="opts">
+<body class="dcp">
+<header class="dcp-top">
+  <div class="dcp-top__inner">
+    <div class="dcp-top__lead">
     
-    <tr>
-      
-      <td class="cap">الاستيكر</td>
-      <td style="inline-size:34mm;">لا يوجد</td>
-      <td colspan="3" class="sticker-cell">&nbsp;</td>
-      
-    </tr>
+    <button type="button" class="dcp-back" aria-label="رجوع"
+            onclick="if (history.length > 1) { history.back(); } else { location.href='/'; }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     
-    <tr>
-      <td class="cap">البالتات</td><td>رص على بالات</td>
-      <td colspan="3">سعة الحاوية 20</td>
-    </tr>
-    <tr>
-      <td class="cap">الشكائر</td><td>500</td>
-      <td class="cap" style="inline-size:44mm;">الباجزات</td><td colspan="2">20</td>
-    </tr>
-  </table>
-
-  <div class="notes">
-    <div class="cap">ملاحظات :-</div>
-    <div class="hint">BATCH NO . 190126 : يرجى استخدام رقم الباتش</div>
-    <div class="line">شحنة أولى</div>
-  </div>
-
-  <div class="batch">
-    <div><span class="k">Batch No:</span><span class="v">OV W 1126</span></div>
-    <div><span class="k">Pro Date:</span><span class="v"></span></div>
-    <div><span class="k">Exp Date:</span><span class="v"></span></div>
-    <div><span class="k">Qty:</span><span class="v">40 TO</span></div>
-  </div>
-
-  <div class="sign">
-    <div class="box"><div class="line"></div>مدير المبيعات</div>
-    <div class="copies">
-      <b>صورة الى :-</b>
-      <div>التخطيط والمتابعة</div>
-      <div>المكتب الفني</div>
-      <div>المخازن</div>
-      <div>الادارة</div>
+    <a class="dcp-brand" href="/">
+      <img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW">
+      <span class="dcp-brand__name">QualiPhos ERP</span>
+    </a>
     </div>
-    <div class="box"><div class="line"></div>مشرف مبيعات</div>
-  </div>
-
-  <div class="foot">
-    <table>
-      <tr>
-        <td style="width:22%">EV-MS-P-14-F-07</td>
-        <td style="width:14%">رقم الصفحات : 1/1</td>
-        <td style="width:24%">تاريخ الاصدار : 10/06/2018</td>
-        <td style="width:24%">تاريخ التعديل : 01/03/2023</td>
-        <td style="width:16%">اصدار / تعديل رقم : 2/2</td>
-      </tr>
-    </table>
-    <div class="stamp">
-      <span>Date : 25 December 2026</span>
-      <span>Time : 10:00 AM</span>
+    
+    <form class="dcp-search" method="get" action="/search/" role="search">
+      <input type="search" name="number" inputmode="numeric" autocomplete="off"
+             placeholder="بحث في النظام..." aria-label="بحث في النظام">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </form>
+    <a class="dcp-bell dcp-chat-link" href="/chat/" aria-label="الشات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      
+    </a>
+    <a class="dcp-bell" href="/activity/" aria-label="سجل النشاط">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </a>
+    <form class="dcp-lang" method="post" action="/i18n/setlang/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+      <input type="hidden" name="next" value="/sales/1/print/">
+      
+      <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+      
+    </form>
+    <div class="dcp-user">
+      <a class="dcp-avatar" href="/account/password/" title="تغيير كلمة السر">
+        <span aria-hidden="true">أ</span>
+      </a>
+      <a class="dcp-user__name" href="/account/password/" title="تغيير كلمة السر">أخصائي أ</a>
+      <button type="button" class="dcp-theme" id="theme-toggle"
+              aria-label="تبديل الثيم" title="تبديل الثيم"
+              data-theme-url="/theme/">
+        <svg class="dcp-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="dcp-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="dcp-user__out" href="/logout/">خروج</a>
     </div>
+    
+  </div>
+  
+<style>
+/* شريط التنقل: تابات زي الكمبيوتر + مسار الصفحة + أزرار رجوع/تقدم/لأعلى/تحديث */
+.dcp-nav { display: flex; flex-direction: column; gap: 6px; padding: 7px 10px 9px; border-top: 1px solid var(--line); background: var(--surface); }
+.dcp-nav__path { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.dcp-nav__btns { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dcp-nav__btns button { inline-size: 28px; block-size: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; }
+.dcp-nav__btns button:hover:not([disabled]) { background: var(--surface); color: var(--ink); }
+.dcp-nav__btns button[disabled] { opacity: .4; cursor: default; }
+.dcp-nav__btns svg { inline-size: 15px; block-size: 15px; }
+.dcp-crumbs { display: flex; align-items: center; gap: 4px; min-inline-size: 0; flex: 1 1 auto; overflow: hidden; font-size: 15px; font-weight: 600; }
+.dcp-crumb { color: var(--ink-3, #6b7280); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 260px; padding: 2px 4px; border-radius: 6px; }
+.dcp-crumb:hover { color: var(--ink); background: var(--surface-2); text-decoration: none; }
+.dcp-crumb.is-here { color: var(--ink); font-weight: 700; flex: 0 0 auto; max-inline-size: none; }
+.dcp-crumb__sep { color: var(--muted); flex: 0 0 auto; font-size: 15px; }
+@media (max-width: 640px) {
+  .dcp-nav { padding: 6px 8px 8px; gap: 5px; }
+  /* المسار على الموبايل: خط أكبر، ولو مش داخل سطر واحد بيلف على سطرين — من غير قص */
+  .dcp-crumbs { font-size: 14px; flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+  .dcp-crumb { max-inline-size: none; flex: 0 0 auto; }
+  .dcp-crumb.is-here { max-inline-size: none; }
+  .dcp-crumb__sep { font-size: 14px; }
+  .dcp-nav__btns button { inline-size: 28px; block-size: 28px; }
+}
+</style>
+<nav class="dcp-nav" id="dcp-nav"
+     data-up="/dcp/"
+     aria-label="شريط التنقل">
+  <div class="dcp-nav__path">
+    <div class="dcp-nav__btns">
+      <button type="button" data-back title="رجوع" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-fwd title="تقدم" aria-label="تقدم">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-up-btn title="لأعلى مستوى" aria-label="لأعلى مستوى">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" data-refresh title="تحديث" aria-label="تحديث">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4.5V10h-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="dcp-crumbs">
+      
+        
+        <a class="dcp-crumb" href="/">الرئيسية</a>
+      
+        <span class="dcp-crumb__sep">›</span>
+        <a class="dcp-crumb" href="/dcp/">DCP</a>
+      
+        <span class="dcp-crumb__sep">›</span>
+        <span class="dcp-crumb is-here">print</span>
+      
+    </div>
+  </div>
+</nav>
+<script>
+// أزرار الشريط: رجوع/تقدم/لأعلى/تحديث. المسار فوق بيفضل زي ما هو.
+(function () {
+  var bar = document.getElementById('dcp-nav');
+  if (!bar) return;
+  var back = bar.querySelector('[data-back]');
+  var fwd = bar.querySelector('[data-fwd]');
+  var refresh = bar.querySelector('[data-refresh]');
+  var upBtn = bar.querySelector('[data-up-btn]');
+  if (back) back.addEventListener('click', function () { history.back(); });
+  if (fwd) fwd.addEventListener('click', function () { history.forward(); });
+  if (refresh) refresh.addEventListener('click', function () { location.reload(); });
+  var up = bar.getAttribute('data-up');
+  if (upBtn && up) upBtn.addEventListener('click', function () { location.href = up; });
+})();
+</script>
+
+</header>
+
+<main class="dcp-main">
+  
+  
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">خطأ 403</p>
+    <h1 class="dcp-h1">الصفحة محتاجة تحديث</h1>
+    <p class="dcp-sub">الصفحة اللي فتحتها بقت قديمة، أو المتصفح مش بيحفظ كوكيز الموقع، فالسيرفر رفض العملية.</p>
   </div>
 </div>
 
-<div class="sheet">
-  <div class="dcp-inst-tag">دفعة 2 / 2</div>
-  <div class="top">
-    <div class="org">
-      <div><b>القطاع التجاري</b></div>
-      <div>ادارة المبيعات</div>
-      <div>كود الفرع : 1100</div>
-      <div>اسم الفرع : Sadat Plant</div>
+<section class="dcp-card">
+  <div class="dcp-card__head">
+    <div>
+      <h2 class="dcp-card__title">اعمل إيه</h2>
     </div>
-    <div class="title">اخطار تصدير<span>SAP</span></div>
-    <div class="brand"><img src="/static/branding/evergrow/evergrow-logo.svg" alt="EVERGROW"></div>
   </div>
-  <div class="rule"></div>
-
-  <table class="fields">
-    <tr>
-      <td class="lbl">التاريخ <span class="colon">:</span></td><td class="val">25 December 2026</td>
-      <td class="lbl">اخطار رقم <span class="colon">:</span></td><td class="val">1</td>
-      <td class="lbl">قطاع <span class="colon">:</span></td><td class="val">DCP</td>
-    </tr>
-    <tr>
-      <td class="lbl">كود العميل <span class="colon">:</span></td><td class="val">C-01</td>
-      <td class="lbl">اسم العميل <span class="colon">:</span></td><td class="val">شركة أكمي</td>
-      <td class="lbl">الدولة <span class="colon">:</span></td><td class="val">السعودية</td>
-      
-    </tr>
-    <tr>
-      <td class="lbl">طلب شراء <span class="colon">:</span></td><td class="val">&nbsp;</td>
-      <td class="lbl">امر بيع <span class="colon">:</span></td><td class="val">&nbsp;</td>
-      <td class="lbl">PI <span class="colon">:</span></td><td class="val">G116</td>
-      
-    </tr>
-  </table>
-
-  <table class="items">
-    <colgroup><col style="width:18%"><col style="width:36%"><col style="width:12%"><col style="width:10%"><col style="width:24%"></colgroup>
-    <thead><tr><th>كود الصنف</th><th>اسم الصنف</th><th>الكمية</th><th>الوحدة</th><th>ملاحظات</th></tr></thead>
-    <tbody>
-      
-      <tr><td>400001076</td><td>ثنائي فوسفات الكالسيوم</td><td>80</td><td>TO</td><td></td></tr>
-      
-      <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
-    </tbody>
-  </table>
-
-  <table class="band">
-    <tr>
-      <td class="cap">كود التعبئة</td><td style="inline-size:34mm;"></td>
-      <td class="cap" style="inline-size:44mm;">وصف كود التعبئة</td>
-      <td></td>
-    </tr>
-  </table>
-
-  <table class="opts">
-    
-    <tr>
-      
-      <td class="cap">الاستيكر</td>
-      <td style="inline-size:34mm;">لا يوجد</td>
-      <td colspan="3" class="sticker-cell">&nbsp;</td>
-      
-    </tr>
-    
-    <tr>
-      <td class="cap">البالتات</td><td>رص على بالات</td>
-      <td colspan="3">سعة الحاوية 20</td>
-    </tr>
-    <tr>
-      <td class="cap">الشكائر</td><td>500</td>
-      <td class="cap" style="inline-size:44mm;">الباجزات</td><td colspan="2">20</td>
-    </tr>
-  </table>
-
-  <div class="notes">
-    <div class="cap">ملاحظات :-</div>
-    <div class="hint">BATCH NO . 190126 : يرجى استخدام رقم الباتش</div>
-    <div class="line">شحنة أولى</div>
-  </div>
-
-  <div class="batch">
-    <div><span class="k">Batch No:</span><span class="v">OV W 1126</span></div>
-    <div><span class="k">Pro Date:</span><span class="v"></span></div>
-    <div><span class="k">Exp Date:</span><span class="v"></span></div>
-    <div><span class="k">Qty:</span><span class="v">40 TO</span></div>
-  </div>
-
-  <div class="sign">
-    <div class="box"><div class="line"></div>مدير المبيعات</div>
-    <div class="copies">
-      <b>صورة الى :-</b>
-      <div>التخطيط والمتابعة</div>
-      <div>المكتب الفني</div>
-      <div>المخازن</div>
-      <div>الادارة</div>
+  <div class="dcp-card__body">
+    <ol style="margin:0; padding-inline-start:20px; line-height:2;">
+      <li>اضغط «تحديث الصفحة» وجرّب العملية تاني.</li>
+      <li>لو بتفتح التطبيق من جوه تيليجرام أو واتساب أو فيسبوك، افتح الرابط في كروم أو سفاري.</li>
+      <li>اتأكد إن المتصفح مش في وضع التصفح المتخفي وإن الكوكيز مسموحة للموقع.</li>
+    </ol>
+    <div class="dcp-actions" style="margin-block-start:16px;">
+      <a class="dcp-btn dcp-btn--primary" href="/">تحديث الصفحة</a>
+      <a class="dcp-btn dcp-btn--ghost" href="/login/">صفحة الدخول</a>
     </div>
-    <div class="box"><div class="line"></div>مشرف مبيعات</div>
   </div>
+</section>
 
-  <div class="foot">
-    <table>
-      <tr>
-        <td style="width:22%">EV-MS-P-14-F-07</td>
-        <td style="width:14%">رقم الصفحات : 1/1</td>
-        <td style="width:24%">تاريخ الاصدار : 10/06/2018</td>
-        <td style="width:24%">تاريخ التعديل : 01/03/2023</td>
-        <td style="width:16%">اصدار / تعديل رقم : 2/2</td>
-      </tr>
-    </table>
-    <div class="stamp">
-      <span>Date : 25 December 2026</span>
-      <span>Time : 10:00 AM</span>
+</main>
+
+
+<div class="sales-notice" id="sales-notice"
+     data-ids="1"
+     data-seen-url="/sales/notices/seen/"
+     data-csrf="<CSRF>">
+  <div class="sales-notice__card" role="dialog" aria-modal="true" aria-labelledby="sales-notice-title">
+    <div class="sales-notice__top">
+      <span class="sales-notice__tag">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        إشعارات جديدة
+      </span>
+      <span class="sales-notice__count">1 تغيير</span>
+    </div>
+    <h2 class="sales-notice__title" id="sales-notice-title">التغييرات اللي حصلت وانت مش فاتح</h2>
+    <div class="sales-notice__list">
+      
+      <div class="sales-notice__item">
+        <div class="sales-notice__item-top">
+          <span class="sales-notice__item-title"><span class="sales-notice__kind sales-notice__kind--add">اضافة</span>إخطار تصدير 1</span>
+          <span class="sales-notice__time">8:00 AM</span>
+        </div>
+        <div class="sales-notice__body">شركة أكمي · 80 طن</div>
+        <div class="sales-notice__body">إضافة إخطار</div>
+        <div class="sales-notice__who">بواسطة مشرف إخطارات</div>
+      </div>
+      
+    </div>
+    <div class="sales-notice__foot">
+      <button class="dcp-btn dcp-btn--primary" type="button" id="sales-notice-ok" disabled>تم</button>
     </div>
   </div>
 </div>
+<script>
+(function () {
+  var box = document.getElementById('sales-notice');
+  if (!box) return;
+  var ok = document.getElementById('sales-notice-ok');
+  var left = 20;
+  function paint() {
+    ok.textContent = left > 0 ? 'تم (' + left + ')' : 'تم';
+    ok.disabled = left > 0;
+  }
+  paint();
+  var timer = setInterval(function () {
+    left -= 1;
+    paint();
+    if (left <= 0) { clearInterval(timer); }
+  }, 1000);
+  ok.addEventListener('click', function () {
+    if (left > 0) return;
+    var body = new FormData();
+    body.append('ids', box.dataset.ids);
+    fetch(box.dataset.seenUrl, {
+      method: 'POST',
+      body: body,
+      headers: { 'X-CSRFToken': box.dataset.csrf, 'X-Requested-With': 'fetch' },
+      credentials: 'same-origin'
+    }).catch(function () {}).then(function () { box.remove(); });
+  });
+})();
+</script>
 
+
+
+<footer class="dcp-foot">
+  <span>QualiPhos ERP · مصنع DCP · إيفرجرو</span>
+  <span>EV-QC-P-10-F-31 · EV-QC-P-10-F-08 · C-1-10</span>
+</footer>
+
+<script>
+// تبديل الثيم: بيتبدّل في الصفحة على طول، وبيتحفظ على المستخدم.
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function paint(theme) {
+    root.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#07160f' : '#ffffff');
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    paint(next);
+    var body = new FormData();
+    body.append('theme', next);
+    fetch(btn.dataset.themeUrl, {
+      method: 'POST',
+      body: body,
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': '<CSRF>' },
+      credentials: 'same-origin'
+    }).catch(function () {
+      var form = document.createElement('form');
+      form.method = 'post';
+      form.action = btn.dataset.themeUrl;
+      var input = document.createElement('input');
+      input.type = 'hidden'; input.name = 'theme'; input.value = next;
+      form.appendChild(input);
+      document.body.appendChild(form);
+      form.submit();
+    });
+  });
+})();
+</script>
+<style>
+  /* وميض الرقم اللي اتفتح من سجل النشاط: ١٠ ثواني وبعدها يهدى لوحده */
+  @keyframes dcp-focus-flash {
+    0%, 100% { background-image: none; }
+    50% { background-image: linear-gradient(color-mix(in srgb, var(--primary) 42%, transparent), color-mix(in srgb, var(--primary) 42%, transparent)); }
+  }
+  tr.is-focus > td { animation: dcp-focus-flash 1.1s ease-in-out 9; }
+  .is-focus { scroll-margin-block: 40vh; }
+</style>
+<script>
+// القفز للرقم اللي جاي من سجل النشاط ووميضه ١٠ ثواني
+(function () {
+  // بندوّر على أقرب حاوية بتتزحلق (شيت الطن مثلًا) ونوسّط الصف جواها،
+  // عشان الصفحة نفسها ما تنطش والهيدر يفضل مكانه.
+  function scrollerOf(el) {
+    var node = el.parentElement;
+    while (node && node !== document.body) {
+      var style = window.getComputedStyle(node);
+      var scrollable = /(auto|scroll)/.test(style.overflowY) || /(auto|scroll)/.test(style.overflow);
+      if (scrollable && node.scrollHeight > node.clientHeight + 4) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function jump() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id) return;
+    // focus-batch-<key>: المرتجع الجماعي كله بيتعلّم مرة واحدة
+    var targets = [];
+    if (id.indexOf('focus-batch-') === 0) {
+      var key = id.slice('focus-batch-'.length);
+      targets = Array.prototype.slice.call(
+        document.querySelectorAll('tr[data-batch="' + key.replace(/"/g, '') + '"]')
+      );
+    } else {
+      var el = document.getElementById(id);
+      if (el) targets = [el];
+    }
+    if (!targets.length) return;
+    // بنشيل الـ# من الرابط بعد ما مسكناه، عشان المتصفح ما يعملش قفزة تانية لوحده
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    var first = targets[0];
+    var box = scrollerOf(first);
+    if (box) {
+      var boxRect = box.getBoundingClientRect();
+      var elRect = first.getBoundingClientRect();
+      box.scrollTop += (elRect.top - boxRect.top) - (box.clientHeight / 2) + (elRect.height / 2);
+    } else {
+      first.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+    targets.forEach(function (node) { node.classList.add('is-focus'); });
+    setTimeout(function () {
+      targets.forEach(function (node) { node.classList.remove('is-focus'); });
+    }, 10000);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', jump);
+  } else {
+    jump();
+  }
+})();
+</script>
+<script>
+// تسجيل الـservice worker: بيخزّن الملفات الثابتة بس، وصفحة «لا يوجد اتصال».
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
 

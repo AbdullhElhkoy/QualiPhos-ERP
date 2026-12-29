@@ -144,11 +144,29 @@
 <main class="dcp-main">
   
   
+<script>
+document.addEventListener("change", function (event) {
+  if (!event.target.classList.contains("all")) return;
+  var group = event.target.closest(".perm-group");
+  if (!group) return;
+  group.querySelectorAll('input[name="perm"]').forEach(function (box) {
+    box.checked = event.target.checked;
+  });
+});
+</script>
 <style>
   .um-checks { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 24px; }
   .um-checks label { display: flex; gap: 8px; align-items: center; font-weight: 700; }
   .um-checks input { inline-size: 18px; block-size: 18px; }
   .um-wide { grid-column: 1 / -1; }
+  .perm-group { border: 1px solid var(--line, #d5d9e2); border-radius: 10px; padding: 8px 12px; margin-block: 8px; }
+  .perm-group > summary { font-weight: 800; cursor: pointer; padding-block: 4px; }
+  .perm-all { display: flex; gap: 8px; align-items: center; font-weight: 700; padding-block: 4px; }
+  .perm-table { inline-size: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .perm-table th, .perm-table td { border-block-end: 1px solid var(--line, #e6e8ee); padding: 4px 6px; text-align: start; }
+  .perm-table th { font-size: 12.5px; color: var(--muted, #667); }
+  .perm-table td:nth-child(n+2), .perm-table th:nth-child(n+2) { inline-size: 74px; text-align: center; }
+  .perm-table input { inline-size: 17px; block-size: 17px; }
 </style>
 
 <div class="dcp-head">
@@ -225,6 +243,796 @@
         </label>
         
       </div>
+    </div>
+    <div class="dcp-field um-wide">
+      <h2 class="dcp-h2">الصلاحيات</h2>
+      <p class="dcp-sub">قراءة / إضافة / تعديل لكل شاشة. الشاشات اللي مش متسجلة بتبان هنا تلقائي.</p>
+      
+      <details class="perm-group" open>
+        <summary>الإنتاج</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>إنتاج البجزات</td>
+            <td><input type="checkbox" name="perm" value="prod.entry:view"></td>
+            <td><input type="checkbox" name="perm" value="prod.entry:add"></td>
+            <td><input type="checkbox" name="perm" value="prod.entry:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التصنيف والتحليل</td>
+            <td><input type="checkbox" name="perm" value="prod.classify:view"></td>
+            <td><input type="checkbox" name="perm" value="prod.classify:add"></td>
+            <td><input type="checkbox" name="perm" value="prod.classify:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>كل البجزات</td>
+            <td><input type="checkbox" name="perm" value="prod.bags:view"></td>
+            <td><input type="checkbox" name="perm" value="prod.bags:add"></td>
+            <td><input type="checkbox" name="perm" value="prod.bags:edit"></td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>تعبئة الشكاير</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>شيت التعبئة</td>
+            <td><input type="checkbox" name="perm" value="pack.sacks:view"></td>
+            <td><input type="checkbox" name="perm" value="pack.sacks:add"></td>
+            <td><input type="checkbox" name="perm" value="pack.sacks:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>تصنيف الشكاير</td>
+            <td><input type="checkbox" name="perm" value="pack.classify:view"></td>
+            <td><input type="checkbox" name="perm" value="pack.classify:add"></td>
+            <td><input type="checkbox" name="perm" value="pack.classify:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>بجزات الوردية</td>
+            <td><input type="checkbox" name="perm" value="pack.shift:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>بيانات الشكاير</td>
+            <td><input type="checkbox" name="perm" value="pack.data:view"></td>
+            <td><input type="checkbox" name="perm" value="pack.data:add"></td>
+            <td><input type="checkbox" name="perm" value="pack.data:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>باتشات الشكاير</td>
+            <td><input type="checkbox" name="perm" value="pack.batches:view"></td>
+            <td><input type="checkbox" name="perm" value="pack.batches:add"></td>
+            <td><input type="checkbox" name="perm" value="pack.batches:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مواصفة التعبئة</td>
+            <td><input type="checkbox" name="perm" value="pack.spec:view"></td>
+            <td><input type="checkbox" name="perm" value="pack.spec:add"></td>
+            <td><input type="checkbox" name="perm" value="pack.spec:edit"></td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>التسليم</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>تسليم البجزات</td>
+            <td><input type="checkbox" name="perm" value="dlv.bags:view"></td>
+            <td><input type="checkbox" name="perm" value="dlv.bags:add"></td>
+            <td><input type="checkbox" name="perm" value="dlv.bags:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>تسليم الشكاير</td>
+            <td><input type="checkbox" name="perm" value="dlv.sacks:view"></td>
+            <td><input type="checkbox" name="perm" value="dlv.sacks:add"></td>
+            <td><input type="checkbox" name="perm" value="dlv.sacks:edit"></td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>التجهيز</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>بجزات تصدير</td>
+            <td><input type="checkbox" name="perm" value="prep.bags_export:view"></td>
+            <td><input type="checkbox" name="perm" value="prep.bags_export:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>شكاير تصدير</td>
+            <td><input type="checkbox" name="perm" value="prep.sacks_export:view"></td>
+            <td><input type="checkbox" name="perm" value="prep.sacks_export:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>شكاير محلي</td>
+            <td><input type="checkbox" name="perm" value="prep.sacks_local:view"></td>
+            <td><input type="checkbox" name="perm" value="prep.sacks_local:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>التحميل</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>بجزات تصدير</td>
+            <td><input type="checkbox" name="perm" value="load.bags_export:view"></td>
+            <td><input type="checkbox" name="perm" value="load.bags_export:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>شكاير تصدير</td>
+            <td><input type="checkbox" name="perm" value="load.sacks_export:view"></td>
+            <td><input type="checkbox" name="perm" value="load.sacks_export:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>شكاير محلي</td>
+            <td><input type="checkbox" name="perm" value="load.sacks_local:view"></td>
+            <td><input type="checkbox" name="perm" value="load.sacks_local:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>بجزات محلي</td>
+            <td><input type="checkbox" name="perm" value="load.bags_local:view"></td>
+            <td><input type="checkbox" name="perm" value="load.bags_local:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>بالك تصدير</td>
+            <td><input type="checkbox" name="perm" value="load.bulk:view"></td>
+            <td><input type="checkbox" name="perm" value="load.bulk:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>المرتجعات والمخزن</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>مرتجع مخزن: بجزات</td>
+            <td><input type="checkbox" name="perm" value="ret.store_bags:view"></td>
+            <td><input type="checkbox" name="perm" value="ret.store_bags:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مرتجع مخزن: شكاير</td>
+            <td><input type="checkbox" name="perm" value="ret.store_sacks:view"></td>
+            <td><input type="checkbox" name="perm" value="ret.store_sacks:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مرتجع العملاء</td>
+            <td><input type="checkbox" name="perm" value="ret.customers:view"></td>
+            <td><input type="checkbox" name="perm" value="ret.customers:add"></td>
+            <td><input type="checkbox" name="perm" value="ret.customers:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التصرف في المرتجع</td>
+            <td><input type="checkbox" name="perm" value="ret.dispose:view"></td>
+            <td><input type="checkbox" name="perm" value="ret.dispose:add"></td>
+            <td><input type="checkbox" name="perm" value="ret.dispose:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>أرصدة المخزن</td>
+            <td><input type="checkbox" name="perm" value="store.stock:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>هادر المخزن</td>
+            <td><input type="checkbox" name="perm" value="store.waste:view"></td>
+            <td><input type="checkbox" name="perm" value="store.waste:add"></td>
+            <td><input type="checkbox" name="perm" value="store.waste:edit"></td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>إنتاج الكنسة</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>الإنتاج</td>
+            <td><input type="checkbox" name="perm" value="church.production:view"></td>
+            <td><input type="checkbox" name="perm" value="church.production:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التحويل</td>
+            <td><input type="checkbox" name="perm" value="church.conversion:view"></td>
+            <td><input type="checkbox" name="perm" value="church.conversion:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>صرف الصناعي</td>
+            <td><input type="checkbox" name="perm" value="church.issue:view"></td>
+            <td><input type="checkbox" name="perm" value="church.issue:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>صرف الحامض</td>
+            <td><input type="checkbox" name="perm" value="church.acid:view"></td>
+            <td><input type="checkbox" name="perm" value="church.acid:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>كنسة المخزن</td>
+            <td><input type="checkbox" name="perm" value="church.waste_store:view"></td>
+            <td><input type="checkbox" name="perm" value="church.waste_store:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>كنسة الإنتاج</td>
+            <td><input type="checkbox" name="perm" value="church.waste_prod:view"></td>
+            <td><input type="checkbox" name="perm" value="church.waste_prod:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>الإخطارات</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>إخطارات التصدير</td>
+            <td><input type="checkbox" name="perm" value="sales.export:view"></td>
+            <td><input type="checkbox" name="perm" value="sales.export:add"></td>
+            <td><input type="checkbox" name="perm" value="sales.export:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>إخطارات المحلي</td>
+            <td><input type="checkbox" name="perm" value="sales.local:view"></td>
+            <td><input type="checkbox" name="perm" value="sales.local:add"></td>
+            <td><input type="checkbox" name="perm" value="sales.local:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>متابعة الطلبيات</td>
+            <td><input type="checkbox" name="perm" value="sales.orders:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>قايمة الإخطارات</td>
+            <td><input type="checkbox" name="perm" value="sales.list:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>المواصفات والقوايم</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>حدود التشغيل</td>
+            <td><input type="checkbox" name="perm" value="set.limits:view"></td>
+            <td>—</td>
+            <td><input type="checkbox" name="perm" value="set.limits:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>المواصفة</td>
+            <td><input type="checkbox" name="perm" value="set.spec:view"></td>
+            <td><input type="checkbox" name="perm" value="set.spec:add"></td>
+            <td><input type="checkbox" name="perm" value="set.spec:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الأسباب</td>
+            <td><input type="checkbox" name="perm" value="set.reasons:view"></td>
+            <td><input type="checkbox" name="perm" value="set.reasons:add"></td>
+            <td><input type="checkbox" name="perm" value="set.reasons:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>رقم C</td>
+            <td><input type="checkbox" name="perm" value="set.cnumber:view"></td>
+            <td>—</td>
+            <td><input type="checkbox" name="perm" value="set.cnumber:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>العملاء والدول</td>
+            <td><input type="checkbox" name="perm" value="set.lists:view"></td>
+            <td><input type="checkbox" name="perm" value="set.lists:add"></td>
+            <td><input type="checkbox" name="perm" value="set.lists:edit"></td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>التقارير والسجلات</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>التقارير</td>
+            <td><input type="checkbox" name="perm" value="rep.reports:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>البيانات المسجلة</td>
+            <td><input type="checkbox" name="perm" value="rep.records:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>البحث والقوايم</td>
+            <td><input type="checkbox" name="perm" value="rep.search:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>سجل النشاط</td>
+            <td><input type="checkbox" name="perm" value="rep.activity:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>الإدارة</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>المستخدمين والصلاحيات</td>
+            <td><input type="checkbox" name="perm" value="admin.users:view"></td>
+            <td><input type="checkbox" name="perm" value="admin.users:add"></td>
+            <td><input type="checkbox" name="perm" value="admin.users:edit"></td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>كلوريد الكالسيوم المحبب 1</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>الرئيسية</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.home:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الوردية</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.shift:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.shift:add"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.shift:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الإنتاج</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.production:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.production:add"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.production:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التسليم</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.delivery:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.delivery:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التعبئة</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.packing:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.packing:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التجهيز</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.preparation:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.preparation:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التحميل</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.loading:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.loading:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مرتجع المخزن</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.returns_store:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.returns_store:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مرتجع العملاء</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.returns_customer:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.returns_customer:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الإخطارات</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.sales:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.sales:add"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.sales:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التقارير</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC1.reports:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
+      <details class="perm-group" open>
+        <summary>كلوريد الكالسيوم المحبب 2</summary>
+        <label class="perm-all"><input type="checkbox" class="all"> تحديد الكل</label>
+        <table class="perm-table">
+          <tr>
+            <th>الشاشة</th>
+            <th>قراءة</th>
+            <th>إضافة</th>
+            <th>تعديل</th>
+          </tr>
+          
+          
+          <tr>
+            <td>الرئيسية</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.home:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الوردية</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.shift:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.shift:add"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.shift:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الإنتاج</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.production:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.production:add"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.production:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التسليم</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.delivery:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.delivery:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التعبئة</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.packing:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.packing:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التجهيز</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.preparation:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.preparation:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التحميل</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.loading:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.loading:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مرتجع المخزن</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.returns_store:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.returns_store:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>مرتجع العملاء</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.returns_customer:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.returns_customer:add"></td>
+            <td>—</td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>الإخطارات</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.sales:view"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.sales:add"></td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.sales:edit"></td>
+          </tr>
+          
+          
+          
+          <tr>
+            <td>التقارير</td>
+            <td><input type="checkbox" name="perm" value="gcc.GCC2.reports:view"></td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          
+          
+        </table>
+      </details>
+      
     </div>
     <div class="dcp-actions">
       <button class="dcp-btn dcp-btn--primary" type="submit">حفظ</button>

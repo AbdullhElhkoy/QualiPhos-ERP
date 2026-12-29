@@ -11,7 +11,6 @@ from django.urls import reverse
 from django.utils import timezone
 from dcp import rotation, testdata
 from dcp.models import CNumberSettings, CLASS_LABELS, PROPERTY_CODES, Bag, DcpReport, Reason, SpecLimit
-from .common_views import can_manage
 
 
 @login_required(login_url="dcp:login")
@@ -46,7 +45,7 @@ def home(request):
                      [("G", ""), ("Y", ""), ("GY", ""), ("B", ""), ("W", ""), ("R", "")]],
         "recent": recent,
         "limits_missing": limits_missing,
-        "can_manage": can_manage(request.user),
+        "can_manage": request.user.can("set.lists", "edit"),
         "open_limits": SpecLimit.objects.count() == 0,
         "current_shift": current_shift,
         "listing_bags": Bag.objects.count(),
@@ -179,7 +178,7 @@ def entry_screen(request, slug):
 @login_required(login_url="dcp:login")
 def test_data(request):
     """زرع ومسح بيانات إنتاج تجريبية — لرئيس القسم أو المدير بس."""
-    if not can_manage(request.user):
+    if not request.user.can("set.lists", "edit"):
         messages.error(request, _t("بيانات الاختبار لرئيس القسم أو المدير."))
         return redirect("dcp:home")
 

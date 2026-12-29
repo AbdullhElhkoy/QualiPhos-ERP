@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp.exports import records_workbook
 from dcp.models.sales import trim_decimal
-from dcp.models import ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport, LocalLoading, LoadingLine, Preparation, SalesInstalment
+from dcp.models import WarehouseWasteReturn, ChurchBagProduction, ChurchAcidIssue, CHURCH_ACID_SOURCES, ChurchIndustrialConversion, ChurchIndustrialIssue, DeliveryLine, SackGroup, WarehouseReturn, Bag, DcpReport, LocalLoading, LoadingLine, Preparation, SalesInstalment
 
 
 @login_required(login_url="dcp:login")
@@ -61,7 +61,11 @@ def _church_totals():
     acid_floor = acid.get("floor", 0)
     # هادر المخزن وبجزات أرضية الإنتاج: كل واحد رصيد منفصل لوحده، ولسه مفيش
     # تسجيل بيدخّل عليهم، فالمتاح منهم صفر لحد ما مصدرهم يتحدد.
-    store_waste_in = 0
+    # مرتجع الهادر للكنسة بيدخل الرصيد كسطر لوحده جانب إنتاج الكنسة.
+    store_waste_in = (
+        WarehouseWasteReturn.objects.filter(destination="kansa")
+        .aggregate(total=Sum("quantity"))["total"] or 0
+    )
     floor_in = 0
     return {
         "production_total": production_total,

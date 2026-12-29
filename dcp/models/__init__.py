@@ -185,3 +185,9 @@ __all__ = [
     "SalesNotice",
     "SalesNoticeSeen",
 ]
+
+from .waste import (
+    WarehouseWaste, WarehouseWasteReturn,
+    wasted_numbers, wasted_tons, BAG_CATEGORIES,
+    RAW_SACK_CATEGORIES, PREPARED_SACK_CATEGORIES,
+)

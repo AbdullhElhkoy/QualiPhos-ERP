@@ -10,14 +10,13 @@ from django.utils.translation import gettext as _t
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from dcp.models import LoadingLine, Preparation, SALES_KINDS, SALES_ITEM_CODE, SALES_ITEM_NAME, SALES_PALLETS, SALES_SECTOR, SALES_UNIT_LABELS, SALES_UNITS, SalesNotice, SalesNoticeSeen, SalesInstalment, SalesNotification, SalesNotificationItem, trim_decimal
-from .common_views import can_manage
 from .returns_views import CUSTOMER_RETURN_EDIT_ROLES
 
 
 @login_required(login_url="dcp:login")
 def sales_orders(request):
     """إخطارات المبيعات: الصفحة جاهزة، والتفاصيل هتتضاف لما يقول."""
-    if not can_manage(request.user):
+    if not (request.user.can("sales.export", "view") or request.user.can("sales.local", "view")):
         messages.error(request, _t("إخطارات المبيعات لرئيس القسم والمدير."))
         return redirect("dcp:home")
     return render(request, "dcp/sales_orders.html", {})
@@ -62,7 +61,7 @@ SALES_FORM_FIELDS = [
 def _sales_guard(request):
     """إخطارات المبيعات لرئيس القسم والمدير — زي ما كانت."""
     user = request.user
-    if can_manage(user) or getattr(user, "can_enter_notices", False) or getattr(user, "is_superuser", False):
+    if user.can("sales.export", "view") or user.can("sales.local", "view"):
         return None
     messages.error(request, _t("إخطارات المبيعات محتاجة صلاحية «إدخال وتعديل الإخطارات»."))
     return redirect("dcp:home")
@@ -414,10 +413,10 @@ SALES_EDIT_ROLES = CUSTOMER_RETURN_EDIT_ROLES
 
 
 def _sales_edit_perm(user):
-    """إدخال الإخطارات وتعديلها: صلاحية «إدخال وتعديل الإخطارات» على الحساب نفسه."""
+    """إدخال الإخطارات وتعديلها: صلاحية التعديل على شاشة الإخطارات."""
     if not getattr(user, "is_authenticated", False):
         return False
-    return bool(getattr(user, "is_superuser", False) or getattr(user, "can_enter_notices", False))
+    return bool(user.can("sales.export", "edit") or user.can("sales.local", "edit"))
 
 
 

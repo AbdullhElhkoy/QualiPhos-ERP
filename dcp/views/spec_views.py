@@ -9,13 +9,13 @@ from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from dcp.models import CNumberSettings, PackingSpec, PROPERTIES, PROPERTY_CODES, PROPERTY_LABELS, PROPERTY_UNITS, Bag, Cycle, Reason, SpecLimit, SpecSheet
-from .common_views import can_manage, _dec
+from .common_views import _dec
 
 
 @login_required(login_url="dcp:login")
 def spec(request):
     """المواصفة: ورقة المواصفة فوق، وتحتها كارتين — البجزات، وتعبئة الشكاير."""
-    can_edit = can_manage(request.user)
+    can_edit = request.user.can("set.spec", "edit")
 
     if request.method == "POST":
         if not can_edit:
@@ -49,7 +49,7 @@ def spec(request):
 @login_required(login_url="dcp:login")
 def spec_bags(request):
     """المواصفة: كل الأدوار تقراها، والأدمن والمدير ورئيس القسم بس هما اللي بيغيّروا فيها."""
-    can_edit = can_manage(request.user)
+    can_edit = request.user.can("set.spec", "edit")
 
     if request.method == "POST":
         if not can_edit:
@@ -149,7 +149,7 @@ def limits(request):
 @login_required(login_url="dcp:login")
 def reasons(request):
     if request.method == "POST":
-        if not can_manage(request.user):
+        if not request.user.can("set.reasons", "edit"):
             messages.error(request, _t("قايمة الأسباب بيحدّثها رئيس القسم."))
             return redirect("dcp:reasons")
         kind = (request.POST.get("kind") or "").strip()
@@ -173,7 +173,7 @@ def reasons(request):
             (_t("أسباب فيزيائية"), Reason.objects.filter(kind=Reason.KIND_PHYS).order_by("code")),
         ],
         "kind_choices": Reason.KIND_CHOICES,
-        "can_manage": can_manage(request.user),
+        "can_manage": request.user.can("set.reasons", "edit"),
     })
 
 
@@ -183,7 +183,7 @@ def cnumber_settings(request):
     """إعداد ترقيم رقم C: رقم البداية، الرقم الحالي، وكل كام طن يزيد."""
     counter = CNumberSettings.load()
     if request.method == "POST":
-        if not can_manage(request.user):
+        if not request.user.can("set.cnumber", "edit"):
             messages.error(request, _t("إعداد الترقيم بيظبطه رئيس القسم."))
             return redirect("dcp:cnumber_settings")
         try:
@@ -224,7 +224,7 @@ def cnumber_settings(request):
         "remaining": f"{remaining:g}",
         "counted": f"{float(counter.tons_counted or 0):g}",
         "total_tons": f"{float(total_tons) / 1000.0:g}",
-        "can_manage": can_manage(request.user),
+        "can_manage": request.user.can("set.cnumber", "edit"),
         "by_number": (
             Bag.objects.values("c_number")
             .annotate(total=Count("id"))

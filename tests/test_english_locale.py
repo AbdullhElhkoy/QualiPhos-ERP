@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.utils import translation
 
 from accounts.models import User
+from accounts.permissions import grant_defaults
 
 
 class EnglishLocaleTests(TestCase):
@@ -16,6 +17,7 @@ class EnglishLocaleTests(TestCase):
         self.user = User.objects.create_user(
             username="en_check", password="Passw0rd!2026", role=User.ROLE_MANAGER
         )
+        grant_defaults(self.user)
 
     def test_catalog_is_readable_and_translates(self):
         with translation.override("en"):

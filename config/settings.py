@@ -15,8 +15,15 @@ def _env(name, default=""):
     return os.environ.get(name, default).strip()
 
 
-SECRET_KEY = _env("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = _env("DJANGO_DEBUG", "0") == "1"
+
+# المفتاح من البيئة. على السيرفر (قاعدة بيانات حقيقية وDEBUG مقفول) مفيش
+# قيمة احتياطية: التطبيق بيقف بدل ما يشتغل بمفتاح معروف.
+SECRET_KEY = _env("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG and _env("DATABASE_URL"):
+        raise RuntimeError("DJANGO_SECRET_KEY is missing")
+    SECRET_KEY = "dev-only-insecure-key-change-me"
 
 ALLOWED_HOSTS = [h for h in _env("DJANGO_ALLOWED_HOSTS", "*").split(",") if h]
 
@@ -43,6 +50,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "gcc.middleware.PlantMiddleware",
+    "accounts.permissions.PermissionMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

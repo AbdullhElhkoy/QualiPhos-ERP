@@ -15,7 +15,7 @@ from dcp import pdf, production, rotation
 from dcp.classification import classify_bag, compose_codes, evaluate, height_for_pick, missing_reasons
 from dcp.exports import classify_workbook
 from dcp.models import ExportBagsLoading, LoadingLine, Preparation, PROPERTIES, SILO_CHOICES, Bag, Cycle, DcpReport, Reason, SampleGroup, trim_decimal
-from .common_views import can_manage, _shift_report, _day_shift, _report_or_current
+from .common_views import _shift_report, _day_shift, _report_or_current
 from .loading_views import LOADING_SECTION_LIST
 
 
@@ -69,7 +69,7 @@ def report_list(request):
     return render(request, "dcp/reports.html", {
         "reports": reports[:200],
         "filters": q,
-        "can_manage": can_manage(request.user),
+        "can_manage": request.user.can("set.lists", "edit"),
     })
 
 
@@ -192,7 +192,7 @@ def report_detail(request, report_id):
         "reasons_w": Reason.objects.filter(kind=Reason.KIND_W, is_active=True),
         "physical": Reason.objects.filter(kind=Reason.KIND_PHYS, is_active=True),
         "batches": report.batches.all(),
-        "can_manage": can_manage(request.user),
+        "can_manage": request.user.can("set.lists", "edit"),
         "properties": PROPERTIES,
         "edit_open": can_edit,
         "edit_reason": cannot_reason,
