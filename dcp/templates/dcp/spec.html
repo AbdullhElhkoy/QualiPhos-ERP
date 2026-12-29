@@ -34,16 +34,6 @@
   <label><input type="checkbox" name="ca_f" {% if ca_f %}checked{% endif %} {% if not can_edit_spec %}disabled{% endif %}> لو Ca طلّع B و F طلّع W تبقى R</label>
   {% if can_edit_spec %}<div class="dcp-actions"><button class="dcp-btn dcp-btn--primary" type="submit">احفظ المواصفة</button></div>{% endif %}
 </form>
-<form method="post" class="dcp-card">{% csrf_token %}<input type="hidden" name="action" value="limits">
-  <h2 class="dcp-card__title">حدود شاشة التحليل</h2>
-  <p class="dcp-card__hint">الحدود دي بتتستخدم في شاشة التحليل بس — بتحدد أكمل/أنقص من الحد، ومنها Cp/Cpk. مش بترفض أي قيمة وقت الإدخال في شاشات التسجيل.</p>
-  <table class="dcp-table"><thead><tr>{% if can_edit_spec %}<th>{% translate "ترتيب" %}</th>{% endif %}<th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
-  {% for code, label, min_value, max_value in limits %}<tr><td>{{ label }}</td>
-    <td><input name="min_{{ code }}" value="{{ min_value }}" size="8" inputmode="decimal" dir="ltr" {% if not can_edit_spec %}disabled{% endif %}></td>
-    <td><input name="max_{{ code }}" value="{{ max_value }}" size="8" inputmode="decimal" dir="ltr" {% if not can_edit_spec %}disabled{% endif %}></td></tr>{% endfor %}
-  </tbody></table>
-  {% if can_edit_spec %}<div class="dcp-actions"><button class="dcp-btn" type="submit">احفظ الحدود</button></div>{% endif %}
-</form>
 <section class="dcp-card"><h2 class="dcp-card__title">آخر التعديلات</h2>
   <ul>{% for h in history %}<li>سارية من {{ h.effective_from|date:"d/m/Y" }} — {{ h.created_by.username|default:"—" }}</li>{% empty %}<li>القيم الأصلية</li>{% endfor %}</ul>
 </section>

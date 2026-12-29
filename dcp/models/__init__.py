@@ -92,7 +92,6 @@ from .production import (
 )
 from .reference import (
     CNumberSettings,
-    SpecLimit,
     SpecSheet,
 )
 from .returns import (
@@ -182,7 +181,6 @@ __all__ = [
     "ChemistryEdit",
     "SampleGroup",
     "CNumberSettings",
-    "SpecLimit",
     "SpecSheet",
     "CustomerReturn",
     "CustomerReturnDisposal",

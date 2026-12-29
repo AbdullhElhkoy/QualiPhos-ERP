@@ -10,7 +10,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp import rotation, testdata
-from dcp.models import CNumberSettings, CLASS_LABELS, PROPERTY_CODES, Bag, DcpReport, Reason, SpecLimit
+from dcp.models import CNumberSettings, CLASS_LABELS, PROPERTY_CODES, Bag, DcpReport, Reason
 
 
 @login_required(login_url="dcp:login")
@@ -33,7 +33,6 @@ def home(request):
 
     recent = DcpReport.objects.select_related("created_by").order_by("-date", "-shift_no")[:8]
 
-    limits_missing = [code for code in PROPERTY_CODES if SpecLimit.for_date(code, today) is None]
 
     context = {
         "today": today,
@@ -44,9 +43,7 @@ def home(request):
         "by_class": [(code, CLASS_LABELS[code], by_class.get(code, 0)) for code, _l in
                      [("G", ""), ("Y", ""), ("GY", ""), ("B", ""), ("W", ""), ("R", "")]],
         "recent": recent,
-        "limits_missing": limits_missing,
         "can_manage": request.user.can("set.lists", "edit"),
-        "open_limits": SpecLimit.objects.count() == 0,
         "current_shift": current_shift,
         "listing_bags": Bag.objects.count(),
         "user_count": User.objects.filter(is_active=True).count(),

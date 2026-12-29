@@ -57,7 +57,6 @@ from dcp.models import (
     SalesNotification,
     SalesNotificationItem,
     SampleGroup,
-    SpecLimit,
     SpecSheet,
     WarehouseReturn,
 )
@@ -116,14 +115,6 @@ def build_fixtures():
     cnumber.tons_per_step = 10000
     cnumber.tons_counted = Decimal("250.50")
     cnumber.save()
-    for code, low, high in (
-        ("MC", "0", "3"), ("P2O5", "39", "41.5"), ("F", "0", "1600"),
-        ("CL", "0", "1"), ("BD", "0", "1.1"), ("CA", "26", "27"),
-    ):
-        SpecLimit.objects.create(
-            property=code, min_value=Decimal(low), max_value=Decimal(high),
-            effective_from=date(2026, 1, 1), note="حدود التشغيل", created_by=dept_head,
-        )
     SpecSheet.objects.create(image=SPEC_SHEET_PNG, content_type="image/png", uploaded_by=manager)
 
     reason_rc = Reason.objects.create(kind="R", code="M.C", label="رطوبة عالية")

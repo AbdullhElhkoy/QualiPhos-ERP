@@ -35,8 +35,8 @@
         <td class="num">{{ prop.stats.min|floatformat:3|default:"—" }}</td>
         <td class="num">{{ prop.stats.max|floatformat:3|default:"—" }}</td>
         <td class="num">{{ prop.stats.range|floatformat:3|default:"—" }}</td>
-        <td class="num">{% if prop.limit %}{{ prop.limit.min_value|default_if_none:"—"|trimnum }}{% else %}—{% endif %}</td>
-        <td class="num">{% if prop.limit %}{{ prop.limit.max_value|default_if_none:"—"|trimnum }}{% else %}—{% endif %}</td>
+        <td class="num">{% if prop.lsl is not None %}{{ prop.lsl|trimnum }}{% else %}—{% endif %}</td>
+        <td class="num">{% if prop.usl is not None %}{{ prop.usl|trimnum }}{% else %}—{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>

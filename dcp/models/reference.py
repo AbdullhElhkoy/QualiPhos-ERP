@@ -90,59 +90,6 @@ class CNumberSettings(models.Model):
 
 
 
-class SpecLimit(models.Model):
-    """حدود المواصفة، بتاريخ سريان. القديم مايتكتبش فوقه.
-
-    أي تحليل بيستخدم الحدود السارية على تاريخ العينة نفسها.
-    """
-
-    property = models.CharField(max_length=8, choices=[(c, l) for c, l, _u in PROPERTIES])
-    min_value = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
-    max_value = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
-    effective_from = models.DateField()
-    note = models.CharField(max_length=200, blank=True)
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, null=True, blank=True,
-        on_delete=models.SET_NULL, related_name="dcp_spec_limits",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ("-effective_from", "-pk")
-        verbose_name = "قواعد التصنيف"
-        verbose_name_plural = "قواعد التصنيف"
-
-    def __str__(self):
-        return f"قواعد {self.effective_from}"
-
-    class Meta:
-        ordering = ["property", "-effective_from"]
-        unique_together = (("property", "effective_from"),)
-
-    def __str__(self):
-        return f"{self.property} من {self.effective_from}"
-
-    @classmethod
-    def for_date(cls, property_code, on_date):
-        if on_date is None:
-            return None
-        return (
-            cls.objects.filter(property=property_code, effective_from__lte=on_date)
-            .order_by("-effective_from")
-            .first()
-        )
-
-    @classmethod
-    def limits_for_date(cls, on_date):
-        limits = {}
-        for code in PROPERTY_CODES:
-            limit = cls.for_date(code, on_date)
-            if limit is not None:
-                limits[code] = limit
-        return limits
-
-
-
 class SpecSheet(models.Model):
     """صورة المواصفة اللي بتتعرض في أول صفحة المواصفة.
 
