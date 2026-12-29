@@ -53,7 +53,7 @@
   <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:preparation' %}">{% translate "التجهيز" %}</a>
 </div>
 
-<form method="post" id="prep-form">
+<form method="post" id="prep-form" data-confirm="هتسجل تجهيز" data-draft="preparation" data-user="{{ request.user.pk }}">
   {% csrf_token %}
 
   <div class="dcp-card" style="margin-block-end:14px;">

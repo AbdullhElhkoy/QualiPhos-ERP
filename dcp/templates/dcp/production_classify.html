@@ -39,7 +39,7 @@
   <a class="dcp-btn dcp-btn--primary" href="{% url 'dcp:production' %}">{% translate "خطوة التحاليل" %}</a>
 </div>
 {% else %}
-<form id="pc-form" method="post">
+<form id="pc-form" method="post" data-confirm="هتصنّف البجزات" data-draft="classify" data-user="{{ request.user.pk }}">
   {% csrf_token %}
   <input type="hidden" name="report" value="{{ report.pk }}">
   <div class="pc-step">{% translate "الخطوة ٢ من ٢ — التصنيف والعلامات" %}</div>

@@ -23,7 +23,7 @@
 <div class="dcp-note dcp-note--warn" style="margin-block-end:14px;">{% translate "مفيش بجزات على الوردية دي لسه. سجّل التحاليل في الخطوة الأولى الأول." %}</div>
 {% else %}
 
-<form method="post" id="dv-edit-form">
+<form method="post" id="dv-edit-form" data-confirm="هتعدّل تسليم بجزات" data-draft="delivery-bags-edit" data-user="{{ request.user.pk }}">
   {% csrf_token %}
   <div class="dv-headrow">
     <div class="dv-squares dcp-noprint">

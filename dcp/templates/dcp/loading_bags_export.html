@@ -45,7 +45,7 @@
   <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading' %}">{% translate "قائمة التحميل" %}</a>
 </div>
 
-<form method="post" id="eb-form">
+<form method="post" id="eb-form" data-confirm="هتسجل تحميل بجزات تصدير" data-draft="loading-bags-export" data-user="{{ request.user.pk }}">
   {% csrf_token %}
 
   <div class="dcp-card" style="margin-block-end:14px;">

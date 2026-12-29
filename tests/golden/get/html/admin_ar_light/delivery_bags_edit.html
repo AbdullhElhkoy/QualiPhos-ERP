@@ -325,7 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-<form method="post" id="dv-edit-form">
+<form method="post" id="dv-edit-form" data-confirm="هتعدّل تسليم بجزات" data-draft="delivery-bags-edit" data-user="1">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
   <div class="dv-headrow">
     <div class="dv-squares dcp-noprint">
@@ -591,6 +591,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script src="/static/dcp/confirm.js"></script>
+<script src="/static/dcp/draft.js"></script>
 </body>
 </html>
 
