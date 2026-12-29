@@ -62,7 +62,7 @@ class SpecVersioning(TestCase):
         # 2026-12-05: النسخة الأولى (MC أكبر من 5)
         self.assertEqual(evaluate({"MC": "3"}, None, on_date=date(2026, 12, 5))[0], "")
         # 2026-12-25: النسخة التانية (MC أكبر من 2) → R
-        self.assertEqual(evaluate({"MC": "3"}, None, on_date=date(2026, 12, 25))[0], "R")
+        self.assertEqual(evaluate({"MC": "3"}, None, on_date=TODAY)[0], "R")
 
     def test_saving_the_table_with_a_date_creates_a_version(self):
         from dcp.models import ClassRules
@@ -89,3 +89,107 @@ class SpecVersioning(TestCase):
         manager.post(reverse("dcp:spec_bags"), payload)
         self.assertEqual(ClassRules.objects.count(), before)
         self.assertEqual(ClassRules.objects.get(effective_from="2026-12-01").rows, [["MC", ">", "6", "R"]])
+
+
+from django.utils import timezone as _tz
+
+TODAY = _tz.localdate()
+
+
+class SpecLimits(TestCase):
+    """حدود شاشة التحليل: بالنقطة، والحفظ بيرجع القيم زي ما هي من غير مسح."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def _client(self):
+        return client_for(self.fx["users"]["manager"], language="ar")
+
+    def _form(self, client):
+        """قيم خانات الحدود زي ما الشاشة طلعتها."""
+        import re
+
+        html = client.get(reverse("dcp:spec_bags")).content.decode()
+        return {
+            name: value for name, value in re.findall(
+                r'name="((?:min|max)_[A-Z0-9]+)" value="([^"]*)"', html)
+        }
+
+    def test_limits_are_shown_with_a_dot(self):
+        from dcp.models import SpecLimit
+
+        client = self._client()
+        html = client.get(reverse("dcp:spec_bags")).content.decode()
+        mc = SpecLimit.for_date("MC", TODAY)
+        self.assertIn(f'name="min_MC" value="{mc.min_value.normalize():f}"', html)
+        p2o5 = SpecLimit.for_date("P2O5", TODAY)
+        self.assertIn('name="max_P2O5" value="41.5"', html)
+        self.assertNotIn(",", self._form(client).get("max_P2O5", ""))
+        self.assertTrue(p2o5.max_value == Decimal("41.5"))
+
+    def test_saving_the_screen_unchanged_keeps_every_value(self):
+        from dcp.models import SpecLimit
+
+        client = self._client()
+        before = {
+            code: (SpecLimit.for_date(code, TODAY).min_value,
+                   SpecLimit.for_date(code, TODAY).max_value)
+            for code in ("MC", "P2O5", "F", "CL", "BD", "CA")
+        }
+        form = self._form(client)
+        self.assertTrue(form)
+        r = client.post(reverse("dcp:spec_bags"), {**form, "action": "limits"}, follow=True)
+        self.assertNotContains(r, "بالنقطة")
+        after = {
+            code: (SpecLimit.for_date(code, TODAY).min_value,
+                   SpecLimit.for_date(code, TODAY).max_value)
+            for code in before
+        }
+        self.assertEqual(before, after)
+
+    def test_a_comma_does_not_wipe_the_limit(self):
+        from dcp.models import SpecLimit
+
+        client = self._client()
+        form = self._form(client)
+        form["min_MC"] = "3,0000"
+        r = client.post(reverse("dcp:spec_bags"), {**form, "action": "limits"}, follow=True)
+        self.assertContains(r, "بالنقطة")
+        limit = SpecLimit.for_date("MC", TODAY)
+        self.assertEqual(limit.min_value, Decimal("0"))
+        self.assertEqual(limit.max_value, Decimal("3"))
+
+    def test_a_changed_limit_saves_and_shows_back(self):
+        from dcp.models import SpecLimit
+
+        client = self._client()
+        form = self._form(client)
+        form["min_MC"] = "0.5"
+        r = client.post(reverse("dcp:spec_bags"), {**form, "action": "limits"}, follow=True)
+        self.assertContains(r, "الحدود اتحفظت")
+        limit = SpecLimit.for_date("MC", TODAY)
+        self.assertEqual(limit.min_value, Decimal("0.5"))
+        # والحفظ التاني بنفس الشاشة ما بيرجعش القيمة صفر
+        self.assertEqual(self._form(client)["min_MC"], "0.5")
+
+    def test_the_row_order_is_saved_with_the_version(self):
+        from dcp.models import ClassRules
+
+        client = self._client()
+        client.post(reverse("dcp:spec_bags"), {
+            "prop": ["F", "MC", "CL"], "op": [">", ">", ">"],
+            "number": ["1800", "4", "1"], "result": ["R", "W", "B"],
+            "height_limit": "105", "effective_from": "2026-12-20",
+        })
+        rules = ClassRules.objects.get(effective_from=date(2026, 12, 20))
+        self.assertEqual([row[0] for row in rules.rows], ["F", "MC", "CL"])
+        # نفس الصفوف بترتيب تاني = ترتيب تاني محفوظ
+        client.post(reverse("dcp:spec_bags"), {
+            "prop": ["MC", "F", "CL"], "op": [">", ">", ">"],
+            "number": ["4", "1800", "1"], "result": ["W", "R", "B"],
+            "height_limit": "105", "effective_from": "2026-12-20",
+        })
+        rules = ClassRules.objects.get(effective_from=date(2026, 12, 20))
+        self.assertEqual([row[0] for row in rules.rows], ["MC", "F", "CL"])

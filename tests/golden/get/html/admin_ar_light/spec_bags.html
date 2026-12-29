@@ -153,110 +153,125 @@
 <style>
   /* على الموبايل: خانات الجدول تفضل مقروءة، والتصنيف ما يتقصّش */
   .spec-rules select, .spec-rules input { inline-size: 100%; min-inline-size: 0; }
-  .spec-rules td:nth-child(3) { min-inline-size: 66px; }
-  .spec-rules td:nth-child(4) { min-inline-size: 112px; }
+  .spec-rules td:nth-child(4) { min-inline-size: 58px; }
+  .spec-rules td:nth-child(5) { min-inline-size: 84px; }
   .spec-rules td { padding: 3px 2px; }
+  .spec-move { inline-size: 30px; white-space: nowrap; }
+  .spec-move button { display: block; min-inline-size: 0; inline-size: 28px; margin: 0 auto 2px; padding: 1px 0; line-height: 1.05; font-size: 14px; }
 </style>
 <div class="dcp-head"><h1 class="dcp-h1">مواصفة تصنيف البجزة</h1></div>
 <form method="post" class="dcp-card"><input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
   <div class="dcp-table-wrap"><table class="dcp-table spec-rules">
-    <thead><tr><th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
+    <thead><tr><th>ترتيب</th><th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
     <tbody>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" selected>M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="4" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="4" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" selected>M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="3" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="3" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" selected>أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="39" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="39" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" selected>لحد</option></select></td>
-        <td><input name="number" value="40.5" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="40.5" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" selected>P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="40.5" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="40.5" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" selected>G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" selected>Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="27" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="27" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" >R</option><option value="W" >W</option><option value="B" selected>B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" selected>Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" selected>أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="26" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="26" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" >R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" selected>G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" selected>Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="1" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="1" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" selected>F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="1800" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="1800" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" selected>F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" >أكبر من</option><option value="&gt;=" selected>من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="1600" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="1600" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" >R</option><option value="W" selected>W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
       <tr>
+        <td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="طلّع القاعدة فوق" title="فوق">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="نزّل القاعدة تحت" title="تحت">↓</button></td>
         <td><select name="prop" ><option value="MC" >M.C</option><option value="P2O5" >P2O5</option><option value="F" >F</option><option value="CL" >Cl</option><option value="BD" >B.D</option><option value="CA" >Ca</option></select></td>
         <td><select name="op" ><option value="&gt;" selected>أكبر من</option><option value="&gt;=" >من أول</option><option value="&lt;" >أقل من</option><option value="&lt;=" >لحد</option></select></td>
-        <td><input name="number" value="" inputmode="decimal" size="8" ></td>
+        <td><input name="number" value="" inputmode="decimal" size="6" ></td>
         <td><select name="result" ><option value="R" selected>R</option><option value="W" >W</option><option value="B" >B</option><option value="GY" >G+Y</option><option value="GH" >G/Y</option></select></td>
       </tr>
     
     </tbody>
   </table></div>
-  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
+  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم — رتّب الصفوف بالأسهم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
   <p><button class="dcp-btn dcp-btn--ghost" type="button" id="add-rule">+ أضف صف</button></p>
   <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="105" size="6" ></p>
   <p>سارية من: <input type="date" name="effective_from" value="2026-12-25" ></p>
@@ -265,20 +280,21 @@
 </form>
 <form method="post" class="dcp-card"><input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>"><input type="hidden" name="action" value="limits">
   <h2 class="dcp-card__title">حدود شاشة التحليل</h2>
-  <table class="dcp-table"><thead><tr><th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
+  <p class="dcp-card__hint">الحدود دي بتتستخدم في شاشة التحليل بس — بتحدد أكمل/أنقص من الحد، ومنها Cp/Cpk. مش بترفض أي قيمة وقت الإدخال في شاشات التسجيل.</p>
+  <table class="dcp-table"><thead><tr><th>ترتيب</th><th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
   <tr><td>M.C</td>
-    <td><input name="min_MC" value="0,0000" size="8" inputmode="decimal" ></td>
-    <td><input name="max_MC" value="3,0000" size="8" inputmode="decimal" ></td></tr><tr><td>P2O5</td>
-    <td><input name="min_P2O5" value="39,0000" size="8" inputmode="decimal" ></td>
-    <td><input name="max_P2O5" value="41,5000" size="8" inputmode="decimal" ></td></tr><tr><td>F</td>
-    <td><input name="min_F" value="0,0000" size="8" inputmode="decimal" ></td>
-    <td><input name="max_F" value="1600,0000" size="8" inputmode="decimal" ></td></tr><tr><td>Cl</td>
-    <td><input name="min_CL" value="0,0000" size="8" inputmode="decimal" ></td>
-    <td><input name="max_CL" value="1,0000" size="8" inputmode="decimal" ></td></tr><tr><td>B.D</td>
-    <td><input name="min_BD" value="0,0000" size="8" inputmode="decimal" ></td>
-    <td><input name="max_BD" value="1,1000" size="8" inputmode="decimal" ></td></tr><tr><td>Ca</td>
-    <td><input name="min_CA" value="26,0000" size="8" inputmode="decimal" ></td>
-    <td><input name="max_CA" value="27,0000" size="8" inputmode="decimal" ></td></tr>
+    <td><input name="min_MC" value="0" size="8" inputmode="decimal" dir="ltr" ></td>
+    <td><input name="max_MC" value="3" size="8" inputmode="decimal" dir="ltr" ></td></tr><tr><td>P2O5</td>
+    <td><input name="min_P2O5" value="39" size="8" inputmode="decimal" dir="ltr" ></td>
+    <td><input name="max_P2O5" value="41.5" size="8" inputmode="decimal" dir="ltr" ></td></tr><tr><td>F</td>
+    <td><input name="min_F" value="0" size="8" inputmode="decimal" dir="ltr" ></td>
+    <td><input name="max_F" value="1600" size="8" inputmode="decimal" dir="ltr" ></td></tr><tr><td>Cl</td>
+    <td><input name="min_CL" value="0" size="8" inputmode="decimal" dir="ltr" ></td>
+    <td><input name="max_CL" value="1" size="8" inputmode="decimal" dir="ltr" ></td></tr><tr><td>B.D</td>
+    <td><input name="min_BD" value="0" size="8" inputmode="decimal" dir="ltr" ></td>
+    <td><input name="max_BD" value="1.1" size="8" inputmode="decimal" dir="ltr" ></td></tr><tr><td>Ca</td>
+    <td><input name="min_CA" value="26" size="8" inputmode="decimal" dir="ltr" ></td>
+    <td><input name="max_CA" value="27" size="8" inputmode="decimal" dir="ltr" ></td></tr>
   </tbody></table>
   <div class="dcp-actions"><button class="dcp-btn" type="submit">احفظ الحدود</button></div>
 </form>
@@ -288,10 +304,24 @@
 
 <script>
 (function () {
-  var button = document.getElementById('add-rule');
-  if (!button) return;
-  button.addEventListener('click', function () {
-    var body = document.querySelector('table.spec-rules tbody');
+  var body = document.querySelector('table.spec-rules tbody');
+  if (!body) return;
+  // أسهم الترتيب: الصف بيتحرك لفوق أو لتحت، والترتيب بيتحفظ مع النسخة.
+  body.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-move]');
+    if (!button || !body.contains(button)) return;
+    var row = button.closest('tr');
+    if (button.dataset.move === 'up' && row.previousElementSibling) {
+      body.insertBefore(row, row.previousElementSibling);
+    } else if (button.dataset.move === 'down' && row.nextElementSibling) {
+      body.insertBefore(row.nextElementSibling, row);
+    }
+    var again = row.querySelector('[data-move="' + button.dataset.move + '"]');
+    if (again) again.focus();
+  });
+  var add = document.getElementById('add-rule');
+  if (!add) return;
+  add.addEventListener('click', function () {
     var last = body.querySelector('tr:last-child');
     var row = last.cloneNode(true);
     row.querySelectorAll('input').forEach(function (input) { input.value = ''; });

@@ -5,26 +5,29 @@
 <style>
   /* على الموبايل: خانات الجدول تفضل مقروءة، والتصنيف ما يتقصّش */
   .spec-rules select, .spec-rules input { inline-size: 100%; min-inline-size: 0; }
-  .spec-rules td:nth-child(3) { min-inline-size: 66px; }
-  .spec-rules td:nth-child(4) { min-inline-size: 112px; }
+  .spec-rules td:nth-child(4) { min-inline-size: 58px; }
+  .spec-rules td:nth-child(5) { min-inline-size: 84px; }
   .spec-rules td { padding: 3px 2px; }
+  .spec-move { inline-size: 30px; white-space: nowrap; }
+  .spec-move button { display: block; min-inline-size: 0; inline-size: 28px; margin: 0 auto 2px; padding: 1px 0; line-height: 1.05; font-size: 14px; }
 </style>
 <div class="dcp-head"><h1 class="dcp-h1">{% translate "مواصفة تصنيف البجزة" %}</h1></div>
 <form method="post" class="dcp-card">{% csrf_token %}
   <div class="dcp-table-wrap"><table class="dcp-table spec-rules">
-    <thead><tr><th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
+    <thead><tr>{% if can_edit_spec %}<th>{% translate "ترتيب" %}</th>{% endif %}<th>الخاصية</th><th>الشرط</th><th>القيمة</th><th>التصنيف</th></tr></thead>
     <tbody>
     {% for prop, op, number, result in rows %}
       <tr>
+        {% if can_edit_spec %}<td class="spec-move"><button type="button" class="dcp-btn dcp-btn--ghost" data-move="up" aria-label="{% translate 'طلّع القاعدة فوق' %}" title="{% translate 'فوق' %}">↑</button> <button type="button" class="dcp-btn dcp-btn--ghost" data-move="down" aria-label="{% translate 'نزّل القاعدة تحت' %}" title="{% translate 'تحت' %}">↓</button></td>{% endif %}
         <td><select name="prop" {% if not can_edit_spec %}disabled{% endif %}>{% for code, label, unit in properties %}<option value="{{ code }}" {% if code == prop %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
         <td><select name="op" {% if not can_edit_spec %}disabled{% endif %}>{% for value, label in ops %}<option value="{{ value }}" {% if value == op %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
-        <td><input name="number" value="{{ number }}" inputmode="decimal" size="8" {% if not can_edit_spec %}disabled{% endif %}></td>
+        <td><input name="number" value="{{ number }}" inputmode="decimal" size="6" {% if not can_edit_spec %}disabled{% endif %}></td>
         <td><select name="result" {% if not can_edit_spec %}disabled{% endif %}>{% for value, label in results %}<option value="{{ value }}" {% if value == result %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
       </tr>
     {% endfor %}
     </tbody>
   </table></div>
-  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
+  <p>لكل خاصية، أول صف من فوق ينطبق هو اللي بيحكم — رتّب الصفوف بالأسهم. لمسح صف فضّي القيمة. «G/Y» بيتحدد من حد الارتفاع تحت.</p>
   {% if can_edit_spec %}<p><button class="dcp-btn dcp-btn--ghost" type="button" id="add-rule">+ أضف صف</button></p>{% endif %}
   <p>حد ارتفاع G/Y (سم): <input name="height_limit" value="{{ height_limit }}" size="6" {% if not can_edit_spec %}disabled{% endif %}></p>
   <p>سارية من: <input type="date" name="effective_from" value="{{ today|date:'Y-m-d' }}" {% if not can_edit_spec %}disabled{% endif %}></p>
@@ -33,10 +36,11 @@
 </form>
 <form method="post" class="dcp-card">{% csrf_token %}<input type="hidden" name="action" value="limits">
   <h2 class="dcp-card__title">حدود شاشة التحليل</h2>
-  <table class="dcp-table"><thead><tr><th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
-  {% for code, label, limit in limits %}<tr><td>{{ label }}</td>
-    <td><input name="min_{{ code }}" value="{{ limit.min_value|default_if_none:'' }}" size="8" inputmode="decimal" {% if not can_edit_spec %}disabled{% endif %}></td>
-    <td><input name="max_{{ code }}" value="{{ limit.max_value|default_if_none:'' }}" size="8" inputmode="decimal" {% if not can_edit_spec %}disabled{% endif %}></td></tr>{% endfor %}
+  <p class="dcp-card__hint">الحدود دي بتتستخدم في شاشة التحليل بس — بتحدد أكمل/أنقص من الحد، ومنها Cp/Cpk. مش بترفض أي قيمة وقت الإدخال في شاشات التسجيل.</p>
+  <table class="dcp-table"><thead><tr>{% if can_edit_spec %}<th>{% translate "ترتيب" %}</th>{% endif %}<th>الخاصية</th><th>أدنى</th><th>أقصى</th></tr></thead><tbody>
+  {% for code, label, min_value, max_value in limits %}<tr><td>{{ label }}</td>
+    <td><input name="min_{{ code }}" value="{{ min_value }}" size="8" inputmode="decimal" dir="ltr" {% if not can_edit_spec %}disabled{% endif %}></td>
+    <td><input name="max_{{ code }}" value="{{ max_value }}" size="8" inputmode="decimal" dir="ltr" {% if not can_edit_spec %}disabled{% endif %}></td></tr>{% endfor %}
   </tbody></table>
   {% if can_edit_spec %}<div class="dcp-actions"><button class="dcp-btn" type="submit">احفظ الحدود</button></div>{% endif %}
 </form>
@@ -46,10 +50,24 @@
 {% if can_edit_spec %}
 <script>
 (function () {
-  var button = document.getElementById('add-rule');
-  if (!button) return;
-  button.addEventListener('click', function () {
-    var body = document.querySelector('table.spec-rules tbody');
+  var body = document.querySelector('table.spec-rules tbody');
+  if (!body) return;
+  // أسهم الترتيب: الصف بيتحرك لفوق أو لتحت، والترتيب بيتحفظ مع النسخة.
+  body.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-move]');
+    if (!button || !body.contains(button)) return;
+    var row = button.closest('tr');
+    if (button.dataset.move === 'up' && row.previousElementSibling) {
+      body.insertBefore(row, row.previousElementSibling);
+    } else if (button.dataset.move === 'down' && row.nextElementSibling) {
+      body.insertBefore(row.nextElementSibling, row);
+    }
+    var again = row.querySelector('[data-move="' + button.dataset.move + '"]');
+    if (again) again.focus();
+  });
+  var add = document.getElementById('add-rule');
+  if (!add) return;
+  add.addEventListener('click', function () {
     var last = body.querySelector('tr:last-child');
     var row = last.cloneNode(true);
     row.querySelectorAll('input').forEach(function (input) { input.value = ''; });

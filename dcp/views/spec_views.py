@@ -1,7 +1,7 @@
 """spec_views: moved verbatim out of dcp/views.py."""
 
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
@@ -33,14 +33,47 @@ def _effective_date(raw):
         return None
 
 
+def _plain(value):
+    """الرقم زي ما بيتكتب في الخانة: بالنقطة، من غير أصفار زيادة ولا فواصل عربية."""
+    if value is None or value == "":
+        return ""
+    number = Decimal(str(value)).normalize()
+    if number == number.to_integral_value():
+        return str(number.quantize(Decimal(1)))
+    return format(number, "f")
+
+
+def _limit_value(raw):
+    """(الخانة اتكتب فيها؟، القيمة). الفاضي = مفيش حد، والمش رقم = رفض من غير مسح."""
+    raw = (raw or "").strip()
+    if not raw:
+        return True, None
+    try:
+        value = Decimal(raw.replace("٫", "."))
+    except (InvalidOperation, ArithmeticError):
+        return False, None
+    if not value.is_finite():
+        return False, None
+    return True, value
+
+
 def _save_limits(request):
-    """حدود شاشة التحليل: الخانة اللي اتغيرت بس بتتسجل بتاريخ النهارده."""
+    """حدود شاشة التحليل: الخانة اللي اتغيرت بس بتتسجل بتاريخ النهارده.
+
+    الخانة اللي فيها كلام مش رقم بتترفض والشاشة بتقول — القيمة القديمة ما تتسمحش.
+    """
     today = timezone.localdate()
-    for code in PROPERTY_CODES:
-        low, high = (_dec(request.POST.get(f"{side}_{code}")) for side in ("min", "max"))
-        if any(v is not None and not v.is_finite() for v in (low, high)) or (
-                low is not None and high is not None and low > high):
-            messages.error(request, _t("ما اتحفظش — ") + code)
+    saved_any = False
+    for code, label, _unit in PROPERTIES:
+        got = [_limit_value(request.POST.get(f"{side}_{code}")) for side in ("min", "max")]
+        if not all(ok for ok, _v in got):
+            messages.error(
+                request,
+                _t("ما اتحفظش — {label}: اكتب الأرقام بالنقطة، زي 3.5.").format(label=label))
+            continue
+        low, high = (value for _ok, value in got)
+        if low is not None and high is not None and low > high:
+            messages.error(request, _t("ما اتحفظش — {label}: الأدنى أكبر من الأقصى.").format(label=label))
             continue
         old = SpecLimit.for_date(code, today)
         if (low, high) == ((old.min_value, old.max_value) if old else (None, None)):
@@ -48,6 +81,8 @@ def _save_limits(request):
         SpecLimit.objects.update_or_create(
             property=code, effective_from=today,
             defaults={"min_value": low, "max_value": high, "created_by": request.user})
+        saved_any = True
+    if saved_any:
         messages.success(request, _t("الحدود اتحفظت."))
 
 
@@ -96,11 +131,18 @@ def spec_bags(request):
         return redirect("dcp:spec_bags")
 
     rows, height, ca_f = current()
+    today = timezone.localdate()
+    limits = []
+    for code, label, _unit in PROPERTIES:
+        limit = SpecLimit.for_date(code, today)
+        limits.append((code, label,
+                       _plain(limit.min_value if limit else None),
+                       _plain(limit.max_value if limit else None)))
     return render(request, "dcp/spec.html", {
         "rows": rows + ([["", ">", "", "R"]] * 3 if can_edit else []),
-        "height_limit": height, "ca_f": ca_f, "can_edit_spec": can_edit,
+        "height_limit": _plain(height), "ca_f": ca_f, "can_edit_spec": can_edit,
         "properties": PROPERTIES, "ops": OP_LABELS.items(), "results": RESULTS,
-        "limits": [(c, label, SpecLimit.for_date(c, timezone.localdate())) for c, label, _u in PROPERTIES],
+        "limits": limits,
         "history": ClassRules.objects.select_related("created_by").order_by("-effective_from", "-pk")[:10],
         "today": timezone.localdate(),
     })
