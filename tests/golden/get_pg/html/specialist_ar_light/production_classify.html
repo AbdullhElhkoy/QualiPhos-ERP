@@ -321,9 +321,10 @@
         <col class="c-bag"><col class="c-silo"><col class="c-cycle">
         <col class="c-mc"><col class="c-p2o5"><col class="c-f">
         <col class="c-cl"><col class="c-bd"><col class="c-ca">
+        
         <col class="c-height"><col class="c-class">
         <col class="c-rc"><col class="c-wc">
-        <col class="c-im"><col class="c-over"><col class="c-color">
+        <col class="c-im"><col class="c-im"><col class="c-im">
         <col class="c-note"><col class="c-note2">
       </colgroup>
       <thead>
@@ -332,10 +333,11 @@
           <th>السايلو</th>
           <th class="c-cycle">رقم C</th>
           <th>M.C</th><th>P2O5</th><th>F</th><th>Cl</th><th>B.D</th><th>Ca</th>
+          
           <th class="c-height">الارتفاع</th>
           <th>التصنيف</th>
           <th>R-C</th><th>W-C</th>
-          <th>IM</th><th>OVER</th><th>COLOR</th>
+          <th title="COLOR"></th><th title="IM"></th><th title="OVER"></th>
           <th class="c-note">ملاحظة كيميائية</th>
           <th class="c-note2">ملاحظات أخرى</th>
         </tr>
@@ -358,6 +360,7 @@
           <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="1" name="group1_bd" value="1" ></td>
           
           <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="1" name="group1_ca" value="26.5" ></td>
+          
           
           <td></td>
           <td></td>
@@ -392,18 +395,34 @@
           <td class="pc-class" data-class>G</td>
           <td class="pc-codes" data-rc>—</td>
           <td class="pc-codes" data-wc>—</td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag1_im" value="" >
+            
+            <select name="x_1_1" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag1_over" value="" >
+            
+            <select name="x_1_2" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag1_color" value="" >
+            
+            <select name="x_1_3" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-note pc-bag-note">عينة الصبح</td>
           <td class="pc-note2"><textarea class="pc-note" data-note name="bag1_open_note" rows="2" ></textarea></td>
         </tr>
@@ -432,18 +451,34 @@
           <td class="pc-class" data-class>G</td>
           <td class="pc-codes" data-rc>—</td>
           <td class="pc-codes" data-wc>—</td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag2_im" value="" >
+            
+            <select name="x_2_1" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag2_over" value="" >
+            
+            <select name="x_2_2" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag2_color" value="" >
+            
+            <select name="x_2_3" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-note pc-bag-note">عينة الصبح</td>
           <td class="pc-note2"><textarea class="pc-note" data-note name="bag2_open_note" rows="2" ></textarea></td>
         </tr>
@@ -472,18 +507,34 @@
           <td class="pc-class" data-class>G</td>
           <td class="pc-codes" data-rc>—</td>
           <td class="pc-codes" data-wc>—</td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag3_im" value="" >
+            
+            <select name="x_3_1" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag3_over" value="" >
+            
+            <select name="x_3_2" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag3_color" value="" >
+            
+            <select name="x_3_3" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-note pc-bag-note">عينة الصبح</td>
           <td class="pc-note2"><textarea class="pc-note" data-note name="bag3_open_note" rows="2" ></textarea></td>
         </tr>
@@ -512,18 +563,34 @@
           <td class="pc-class" data-class>G</td>
           <td class="pc-codes" data-rc>—</td>
           <td class="pc-codes" data-wc>—</td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag4_im" value="" >
+            
+            <select name="x_4_1" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag4_over" value="" >
+            
+            <select name="x_4_2" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag4_color" value="" >
+            
+            <select name="x_4_3" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-note pc-bag-note">عينة الصبح</td>
           <td class="pc-note2"><textarea class="pc-note" data-note name="bag4_open_note" rows="2" ></textarea></td>
         </tr>
@@ -545,6 +612,7 @@
           <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="BD" data-group="2" name="group2_bd" value="1.05" ></td>
           
           <td class="num pc-chem-cell"><input class="pc-chem__input" type="text" inputmode="decimal" data-chem="CA" data-group="2" name="group2_ca" value="26.2" ></td>
+          
           
           <td></td>
           <td></td>
@@ -579,18 +647,34 @@
           <td class="pc-class" data-class>Y</td>
           <td class="pc-codes" data-rc>—</td>
           <td class="pc-codes" data-wc>—</td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag5_im" value="" >
+            
+            <select name="x_5_1" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag5_over" value="" >
+            
+            <select name="x_5_2" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag5_color" value="" >
+            
+            <select name="x_5_3" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-note pc-bag-note"></td>
           <td class="pc-note2"><textarea class="pc-note" data-note name="bag5_open_note" rows="2" ></textarea></td>
         </tr>
@@ -619,18 +703,34 @@
           <td class="pc-class" data-class>Y</td>
           <td class="pc-codes" data-rc>—</td>
           <td class="pc-codes" data-wc>—</td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag6_im" value="" >
+            
+            <select name="x_6_1" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag6_over" value="" >
+            
+            <select name="x_6_2" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-mark">
-            <button type="button" class="pg-w" data-v="W" data-ro="0" >W</button><button type="button" class="pg-r" data-v="R" data-ro="0" >R</button>
-            <input type="hidden" name="bag6_color" value="" >
+            
+            <select name="x_6_3" >
+              <option value="" selected>—</option>
+              <option value="W" >W</option>
+              <option value="R" >R</option>
+            </select>
           </td>
+          
           <td class="pc-note pc-bag-note"></td>
           <td class="pc-note2"><textarea class="pc-note" data-note name="bag6_open_note" rows="2" ></textarea></td>
         </tr>
