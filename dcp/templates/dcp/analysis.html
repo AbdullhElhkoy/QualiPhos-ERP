@@ -71,7 +71,7 @@
 
 {% if not has_data %}
 <div class="dcp-card">
-  <p class="dcp-empty">{% translate "مفيش بجزات في الفترة والفلاتر دي. سجّل وردية من" %}<a href="{% url 'dcp:report_new' %}">{% translate "تقرير المصنع" %}</a>{% translate "، أو شوف" %}<a href="{% url 'dcp:analysis' %}?demo=1">{% translate "معاينة ببيانات تجريبية" %}</a>.
+  <p class="dcp-empty">{% translate "مفيش بجزات في الفترة والفلاتر دي. سجّل وردية من" %}<a href="{% url 'dcp:report_new' %}">{% translate "تقرير المصنع" %}</a>{% translate "، أو شوف" %}<a href="{% url 'dcp:reports' %}?demo=1">{% translate "معاينة ببيانات تجريبية" %}</a>.
   </p>
 </div>
 {% else %}
