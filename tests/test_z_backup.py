@@ -8,6 +8,8 @@ from pathlib import Path
 from django.core.management import call_command
 from django.test import TestCase, TransactionTestCase
 
+from accounts.models import Permission, User
+from accounts.permissions import backfill_missing_permissions
 from dcp.models import Bag, DeliveryLine
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, reset_sequences, seed_random
@@ -39,6 +41,40 @@ class BackupAccessTests(TestCase):
     def test_a_non_admin_cannot_download(self):
         client = client_for(self.fx["users"]["specialist"], language="ar")
         self.assertEqual(client.post("/backup/download/").status_code, 403)
+
+    def test_an_admin_that_is_not_a_superuser_still_gets_in(self):
+        """الزر للأدمن بدوره، مش للـsuperuser بس."""
+        boss = User.objects.create_user(
+            username="boss_admin", password="Passw0rd!2026", role=User.ROLE_ADMIN
+        )
+        backfill_missing_permissions()
+        self.assertFalse(boss.is_superuser)
+        self.assertTrue(boss.can("admin.backup", "view"))
+        client = client_for(boss, language="ar")
+        self.assertEqual(client.get("/backup/").status_code, 200)
+        self.assertEqual(client.post("/backup/download/").status_code, 200)
+
+    def test_a_manager_does_not_get_the_backup(self):
+        manager = self.fx["users"]["manager"]
+        self.assertFalse(manager.can("admin.backup", "view"))
+        client = client_for(manager, language="ar")
+        self.assertEqual(client.get("/backup/").status_code, 403)
+
+    def test_a_new_permission_key_is_backfilled_without_touching_the_rest(self):
+        target = self.fx["users"]["specialist"]
+        Permission.objects.filter(user=target, section="admin.backup").delete()
+        # صلاحية ظبطها حد من الفورم: لازم تفضل زي ما هي
+        Permission.objects.filter(user=target, section="prod.entry").update(can_edit=False)
+        self.assertFalse(target.can("admin.backup", "view"))
+        added = backfill_missing_permissions()
+        self.assertGreater(added, 0)
+        self.assertFalse(target.can("admin.backup", "view"))   # الأخصائي مش أدمن
+        self.assertFalse(target.can("prod.entry", "edit"))     # التعديل اللي اتشال فضل مشال
+        self.assertTrue(target.can("prod.entry", "view"))
+        admin = self.fx["users"]["admin"]
+        Permission.objects.filter(user=admin, section="admin.backup").delete()
+        backfill_missing_permissions()
+        self.assertTrue(admin.can("admin.backup", "view"))
 
     def test_the_download_is_a_json_gz_with_the_right_name(self):
         client = client_for(self.fx["users"]["admin"], language="ar")

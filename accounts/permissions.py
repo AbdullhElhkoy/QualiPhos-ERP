@@ -266,6 +266,36 @@ def auto_sections():
     return [(auto_key(name), auto_label(name)) for name in unmapped_names()]
 
 
+def backfill_missing_permissions():
+    """يكمّل أي مفتاح جديد في الشجرة للحسابات اللي لسه مالهاش صف.
+
+    مابيلمسش صف موجود بالقصد: الصلاحيات اللي اتظبطت من الفورم تفضل زي ما هي.
+    بترجّع عدد الصفوف اللي اتضافت.
+    """
+    from accounts.models import Permission, User
+    from gcc.models import Plant
+
+    plants = list(Plant.objects.filter(is_dcp=False, is_active=True))
+    added = 0
+    for user in User.objects.filter(is_active=True):
+        codes = [plant.code for plant in plants if plant.allows(user)]
+        existing = set(
+            Permission.objects.filter(user=user).values_list("section", flat=True)
+        )
+        missing = [row for row in default_grants(user, codes) if row[0] not in existing]
+        if not missing:
+            continue
+        Permission.objects.bulk_create(
+            [
+                Permission(user=user, section=key, can_view=view, can_add=add, can_edit=edit)
+                for key, view, add, edit in missing
+            ],
+            ignore_conflicts=True,
+        )
+        added += len(missing)
+    return added
+
+
 def ensure_auto_sections(names=None):
     """يعمل صلاحية مقفولة لكل شاشة جديدة، لكل حساب مفعّل. بترجّع المفاتيح اللي اتضافت.
 
@@ -273,6 +303,7 @@ def ensure_auto_sections(names=None):
     """
     from accounts.models import Permission, User
 
+    backfill_missing_permissions()
     added = []
     for name in (unmapped_names() if names is None else names):
         key = auto_key(name)
