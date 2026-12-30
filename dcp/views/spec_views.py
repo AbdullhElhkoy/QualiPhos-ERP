@@ -104,7 +104,9 @@ def spec_sheet(request):
     sheet = SpecSheet.latest()
     if sheet is None:
         return redirect("/static/branding/spec/class-rules.png")
-    response = HttpResponse(bytes(sheet.image), content_type=sheet.content_type or "image/png")
+    # النوع ثابت: العمود في القاعدة مش مصدر ثقة لنوع المحتوى اللي المتصفح
+    # بيفسّره، ولو النوع اتغيّر لـHTML تبقى الصفحة دي XSS.
+    response = HttpResponse(bytes(sheet.image), content_type="image/png")
     response["Cache-Control"] = "no-cache"
     return response
 

@@ -14,12 +14,24 @@ import re
 
 from accounts.models import User
 from accounts.permissions import ensure_auto_sections, form_groups, granted_set, save_perms
+from auditlog import services as security
+from auditlog.models import AuditEvent
 
 
 def _has_manager():
     return User.objects.filter(
         Q(role__in=User.MANAGING_ROLES) | Q(is_superuser=True), is_active=True
     ).exists()
+
+
+def _needs_setup():
+    """شاشة أول حساب بتتفتح بس لما مفيش أي حساب خالص.
+
+    قبل كده كانت بتتفتح لما مفيش «مدير نشط»، فلو كل المدراء اتعملهم إيقاف
+    (أو اتنقلوا لأدوار تانية) الشاشة كانت تفتح للنت كله ويعمل حد حساب رئيس
+    قسم. دلوقتي: فيه حسابات = مفيش شاشة إعداد.
+    """
+    return not User.objects.exists()
 
 
 # Django 5.2 غيّر نص «كلمة السر قصيرة» ومافيش ترجمة عربية ليه في كتالوجه،
@@ -48,8 +60,8 @@ def _check_password(password, user=None):
 
 
 def setup(request):
-    """أول حساب: بيشتغل مرة واحدة بس، ولحد ما يبقى فيه مدير."""
-    if _has_manager():
+    """أول حساب: بيشتغل مرة واحدة بس، ولحد ما يبقى فيه أي حساب."""
+    if not _needs_setup():
         return redirect("dcp:login")
 
     error = ""
@@ -85,6 +97,10 @@ def setup(request):
                     first_name=full_name, role=User.ROLE_DEPARTMENT_HEAD,
                 )
                 login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+                security.record(
+                    request, AuditEvent.KIND_SETUP,
+                    f"أول حساب: {user.username}",
+                )
                 messages.success(
                     request,
                     "تم. انت دلوقتي رئيس القسم، وتقدر تعمل باقي الحسابات من شاشة المستخدمين.",
@@ -155,6 +171,11 @@ def user_new(request):
                 can_enter_notices=form["can_enter_notices"],
             )
             save_perms(request, created)
+            security.require_change(created)
+            security.record(
+                request, AuditEvent.KIND_USER,
+                f"حساب جديد: {created.username} ({created.role_label})",
+            )
             messages.success(request, f"الحساب {form['full_name']} اتضاف.")
             return redirect("accounts:users")
 
@@ -236,6 +257,14 @@ def edit_user(request, user_id):
                 changed.append("password")
             target.save(update_fields=changed)
             save_perms(request, target)
+            if password:
+                security.require_change(target)
+            security.record(
+                request, AuditEvent.KIND_USER,
+                f"تعديل حساب: {target.username} ({target.role_label})"
+                + (" + كلمة سر" if password else "")
+                + (" + صلاحيات" if request.POST.getlist("perm") else ""),
+            )
             if password and target.pk == request.user.pk:
                 update_session_auth_hash(request, target)
             messages.success(request, f"بيانات {form['full_name']} اتحدثت.")
@@ -270,6 +299,11 @@ def set_password(request, user_id):
         else:
             target.set_password(password)
             target.save(update_fields=["password"])
+            security.require_change(target)
+            security.record(
+                request, AuditEvent.KIND_USER,
+                f"كلمة سر جديدة: {target.username}",
+            )
             messages.success(request, f"كلمة سر {target.first_name or target.username} اتغيرت.")
     return redirect("accounts:users")
 
@@ -286,6 +320,10 @@ def toggle_user(request, user_id):
     else:
         target.is_active = not target.is_active
         target.save(update_fields=["is_active"])
+        security.record(
+            request, AuditEvent.KIND_USER,
+            f"{'تفعيل' if target.is_active else 'إيقاف'} حساب: {target.username}",
+        )
         messages.success(
             request,
             f"{target.first_name or target.username}: "
@@ -313,6 +351,7 @@ def own_password(request):
                 request.user.set_password(password)
                 request.user.save(update_fields=["password"])
                 update_session_auth_hash(request, request.user)
+                security.clear_change(request.user)
                 messages.success(request, "كلمة السر اتغيرت.")
                 return redirect("dcp:home")
     return render(request, "accounts/password.html", {"error": error})

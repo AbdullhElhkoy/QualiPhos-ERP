@@ -1,12 +1,36 @@
 """Common helpers shared by the view modules (moved verbatim)."""
 
+import json
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from accounts.models import User
 from django.utils.translation import gettext as _t
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from dcp import rotation
 from dcp.models import DeliveryLine, SackGroup, DcpReport, trim_decimal
+
+
+def json_for_script(value):
+    """JSON آمن للوضع جوه <script>.
+
+    json.dumps ما بيهرّبش علامة <، فأي نص فيه </script> (اسم عميل، رقم PI،
+    كود باتش) بيقفل التاج ويكمّل HTML — يعني كود بيتنفذ في متصفح اللي بيفتح
+    الشاشة. بنكتب < كـ \\u003C، وJSON بيرجّعها < عادي.
+    """
+    return json.dumps(value, ensure_ascii=False, default=str).replace("<", "\\u003C")
+
+
+def safe_next(request, default="dcp:home", source=None):
+    """الوجهة بعد العملية: من الطلب لو على نفس الموقع، وإلا الافتراضي."""
+    values = source if source is not None else request.POST
+    target = (values.get("next") or "").strip()
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return target
+    return default
+
 
 
 def is_department_head(user):

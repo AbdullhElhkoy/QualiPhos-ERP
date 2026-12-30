@@ -1,6 +1,5 @@
 """preparation_views: moved verbatim out of dcp/views.py."""
 
-import json
 import re
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
@@ -13,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from dcp import rotation
 from dcp.models import wasted_numbers, DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, WarehouseWaste, WarehouseWasteReturn, trim_decimal
-from .common_views import _shift_guard, _shift_report, sacks_tons, _ton_rows
+from .common_views import json_for_script, _shift_guard, _shift_report, sacks_tons, _ton_rows
 from dcp.services import preparation as prep_service
 
 
@@ -237,8 +236,8 @@ def preparation_section(request, section):
         "shift": rotation.shift_at(timezone.now()),
         "info": dict(info, label=_t(info["name"]), hint_label=_t(info["hint"])),
         "sections": [{"key": key, "name": value["name"]} for key, value in PREP_SECTIONS.items()],
-        "ton_json": json.dumps(_prep_ton_rows(bags), ensure_ascii=False),
-        "notice_json": json.dumps(_prep_notice_json(), ensure_ascii=False, default=str),
+        "ton_json": json_for_script(_prep_ton_rows(bags)),
+        "notice_json": json_for_script(_prep_notice_json()),
         "rows": recent,
         "sheet_rows": sheet,
         "form": form or {"notice": "", "pi": ""},

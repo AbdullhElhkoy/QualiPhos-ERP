@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -169,6 +170,14 @@ def _activity_stream(limit=240):
             f"{notification.customer_name} · {notification.quantity_label}",
             reverse("dcp:sales_print", args=[notification.pk]))
 
+    # سجل الأمان: نسخ احتياطية، وحسابات، وأقفال دخول. مفيش صفوف منه في
+    # بيانات الأساس، فالشاشة زي ما هي لحد ما يحصل حدث فعلاً.
+    from auditlog import services as security
+
+    for event in security.recent(20):
+        add(event.created_at, "accounts", event.actor, event.verb_label,
+            event.detail, event.ip or "", reverse("accounts:users"))
+
     for notice in SalesNotice.objects.select_related("actor").filter(kind="edit").order_by("-created_at")[:30]:
         add(notice.created_at, "sales", notice.actor, _t("عدّل"), notice.title,
             notice.change_summary or notice.customer, "")
@@ -206,8 +215,12 @@ def _chat_rooms(user):
     rooms = [ChatRoom.general()]
     if getattr(user, "shift_group", ""):
         rooms.append(ChatRoom.shift(user.shift_group))
+    # المفتاح شكله «رقم-رقم». البحث بـcontains كان بيلاقي ١ جوه «11-12»،
+    # فالمستخدم كان بيشوف كروت محادثات مش بتاعته (وبتدي 403 لما يفتحها).
     rooms.extend(
-        ChatRoom.objects.filter(kind=ChatRoom.KIND_DM, dm_key__contains=str(user.pk))
+        ChatRoom.objects.filter(kind=ChatRoom.KIND_DM).filter(
+            Q(dm_key__startswith=f"{user.pk}-") | Q(dm_key__endswith=f"-{user.pk}")
+        )
     )
     rows = []
     for room in rooms:

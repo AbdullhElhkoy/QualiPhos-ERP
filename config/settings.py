@@ -17,15 +17,25 @@ def _env(name, default=""):
 
 DEBUG = _env("DJANGO_DEBUG", "0") == "1"
 
-# المفتاح من البيئة. على السيرفر (قاعدة بيانات حقيقية وDEBUG مقفول) مفيش
-# قيمة احتياطية: التطبيق بيقف بدل ما يشتغل بمفتاح معروف.
+# المفتاح من البيئة. مفيش قيمة احتياطية بره وضع التطوير: التطبيق بيقف بدل
+# ما يشتغل بمفتاح معروف حد يعمله جلسات مزوّرة. قبل كده كان بيقف بس لو
+# DATABASE_URL موجود، فمتغير ناقص على السيرفر كان بيفتحه بمفتاح معروف.
 SECRET_KEY = _env("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
-    if not DEBUG and _env("DATABASE_URL"):
+    if not DEBUG:
         raise RuntimeError("DJANGO_SECRET_KEY is missing")
     SECRET_KEY = "dev-only-insecure-key-change-me"
 
-ALLOWED_HOSTS = [h for h in _env("DJANGO_ALLOWED_HOSTS", "*").split(",") if h]
+# نفس فكرة المفتاح: قايمة مضبوطة افتراضيًا، مش "*".
+_DEFAULT_HOSTS = ",".join((
+    "dcp-evergrow.onrender.com",
+    "qualiphos-erp.onrender.com",
+    "qualiphos-proxy.abdullhelkholy149.workers.dev",
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+))
+ALLOWED_HOSTS = [h for h in _env("DJANGO_ALLOWED_HOSTS", _DEFAULT_HOSTS).split(",") if h]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -38,10 +48,13 @@ INSTALLED_APPS = [
     "gcc",
     "pa",
     "portal",
+    "auditlog",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # الباب: لو ORIGIN_SHARED_SECRET مضبوط، أي طلب من غير هيدر الوكيل بيرجع 404.
+    "config.middleware.OriginSecretMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "config.middleware.ArabicDefaultLocaleMiddleware",
@@ -50,6 +63,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "config.middleware.SecurityHeadersMiddleware",
+    "auditlog.middleware.PasswordChangeMiddleware",
     "gcc.middleware.PlantMiddleware",
     "accounts.permissions.PermissionMiddleware",
 ]
@@ -166,3 +181,29 @@ if not DEBUG:
 
 SESSION_COOKIE_AGE = 60 * 60 * 12
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+# --- الأمان -------------------------------------------------------------------
+
+# سياسة المحتوى: بتمنع السكربتات من بره، وتمنع الصفحة إنها تتحط في إطار.
+# الـ'inline' لازمة لأن الشاشات فيها سكربت وستايل جوه الصفحة نفسها.
+CONTENT_SECURITY_POLICY = _env("DJANGO_CSP", (
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
+    "form-action 'self'; img-src 'self' data: blob:; font-src 'self' data:; "
+    "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+    "connect-src 'self'; manifest-src 'self'; worker-src 'self'"
+))
+
+# سر مشترك بين الوكيل على Cloudflare والتطبيق. فاضي = مقفول (مفيش فحص)،
+# ولما يتضبط في الاتنين، الأصل على onrender ما يبقاش باب تاني.
+ORIGIN_SHARED_SECRET = _env("ORIGIN_SHARED_SECRET")
+# فحص صحة Render بيمر على /login/ من غير الهيدر، فهو مسموح بـGET/HEAD بس.
+ORIGIN_OPEN_PATHS = ("/login/",)
+
+# عدّاد الدخول: ٥ محاولات غلط، وبعدها قفل ١٥ دقيقة بيفتح لوحده.
+LOGIN_MAX_FAILURES = int(_env("LOGIN_MAX_FAILURES", "5"))
+LOGIN_LOCK_MINUTES = int(_env("LOGIN_LOCK_MINUTES", "15"))
+LOGIN_WINDOW_MINUTES = int(_env("LOGIN_WINDOW_MINUTES", "15"))
+
+# علامة «لازم تغيّر كلمة السر» بعد ما الأدمن يعملها. مطفية افتراضيًا: لو
+# اتفتحت، كل حساب جديد أو متصفّر كلمة سره بيتحول على شاشة كلمة السر أول دخول.
+FORCE_PASSWORD_CHANGE = _env("DJANGO_FORCE_PASSWORD_CHANGE", "0") == "1"
