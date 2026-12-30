@@ -1,0 +1,19 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "استلام البيجزات" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+  <h1 class="dcp-h1">{% translate "استلام البيجزات" %}</h1>
+  <p class="dcp-sub">{% translate "عرض فقط." %}</p>
+</div></div>
+{% include "pa/tabs.html" %}
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "النوع" %}</th><th>{% translate "عدد البيجزات" %}</th></tr></thead>
+  <tbody>
+    <tr><td>{% translate "كنسة" %}</td><td>4</td></tr>
+    <tr><td>{% translate "صناعي" %}</td><td>2</td></tr>
+  </tbody>
+</table></div>
+{% endblock %}

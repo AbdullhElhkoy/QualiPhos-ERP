@@ -1,0 +1,21 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "عربيات لم يتم تحميلها" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+  <h1 class="dcp-h1">{% translate "عربيات لم يتم تحميلها" %}</h1>
+</div></div>
+{% include "pa/tabs.html" %}
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "رقم العربية" %}</th><th>{% translate "التركيز" %}</th><th>{% translate "الوزن" %}</th><th>{% translate "السبب" %}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr><td>{{ row.record.number }}</td><td>{{ row.record.get_grade_display }}</td><td>0</td><td>{{ row.reason }}</td></tr>
+  {% empty %}
+    <tr><td colspan="4">{% translate "مفيش عربيات مرفوضة." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

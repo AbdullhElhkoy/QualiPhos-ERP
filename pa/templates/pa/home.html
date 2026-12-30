@@ -1,6 +1,7 @@
 {% extends "pa/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "حمض الفسفوريك" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
 {% block content %}
 <div class="dcp-head">
   <div>
@@ -9,9 +10,10 @@
     <p class="dcp-sub">{% translate "أقسام المصنع — كل قسم بيتفتح لوحده." %}</p>
   </div>
 </div>
+{% include "pa/tabs.html" %}
 <div class="dcp-tiles">
   {% for key, name_ar, name_en, tiles in sections %}
-  <a class="dcp-tile" href="{% url 'pa:pa_section' key %}">
+  <a class="dcp-tile" href="{% if key == 'receive-dcp' %}{% url 'pa:pa_receive' %}{% else %}{% url 'pa:pa_section' key %}{% endif %}">
     <h2 class="dcp-tile__title">{{ name_ar }}</h2>
     <p class="dcp-tile__hint">{% translate "فاضي لحد ما يتفتح." %}</p>
   </a>

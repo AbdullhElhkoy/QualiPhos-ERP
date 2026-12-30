@@ -1,0 +1,20 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "الأرضية" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+  <h1 class="dcp-h1">{% translate "الأرضية" %}</h1>
+  <p class="dcp-sub">{% translate "الموجود على الأرضية — المطابق فقط." %}</p>
+</div></div>
+{% include "pa/tabs.html" %}
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "النوع" %}</th>{% for g in grades %}<th>{{ g }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in table %}
+    <tr><td>{{ row.name }}</td>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

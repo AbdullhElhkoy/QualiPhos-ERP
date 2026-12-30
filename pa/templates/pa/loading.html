@@ -1,0 +1,52 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "التحميل" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+  <h1 class="dcp-h1">{% translate "التحميل" %}</h1>
+</div></div>
+{% include "pa/tabs.html" %}
+{% if messages %}{% for m in messages %}<p class="pa-msg">{{ m }}</p>{% endfor %}{% endif %}
+<h2 class="dcp-h2">{% translate "العربيات" %}</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "رقم العربية" %}</th><th>{% translate "التركيز" %}</th><th>{% translate "الوزن" %}</th><th>{% translate "صاحب القرار" %}</th><th>{% translate "الوقت" %}</th></tr></thead>
+  <tbody>
+  {% for r in cars %}
+    <tr><td>{{ r.number }}</td><td>{{ r.get_grade_display }}</td><td>{{ r.unit_weight|default_if_none:"" }}</td><td>{{ r.decided_by }}</td><td>{{ r.decided_at|date:"d/m/Y H:i" }}</td></tr>
+  {% empty %}
+    <tr><td colspan="5">{% translate "مفيش عربيات مطابقة." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<h2 class="dcp-h2">{% translate "إجمالي المكعبات والجراكن المحملة" %}</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "النوع" %}</th>{% for g in grades %}<th>{{ g }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in loaded_totals %}<tr><td>{{ row.name }}</td>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+<h2 class="dcp-h2">{% translate "متاح للتحميل" %}</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "النوع" %}</th><th>{% translate "رقم العينة" %}</th><th>{% translate "التركيز" %}</th><th>{% translate "المتاح" %}</th><th>{% translate "تحميل" %}</th></tr></thead>
+  <tbody>
+  {% for r in available %}
+    <tr>
+      <td>{{ r.get_kind_display }}</td>
+      <td>{{ r.number }}</td>
+      <td>{{ r.get_grade_display }}</td>
+      <td>{{ r.remaining }}</td>
+      <td>
+        <form method="post" action="{% url 'pa:pa_load' %}" style="display:flex;gap:6px;justify-content:center">
+          {% csrf_token %}
+          <input type="hidden" name="id" value="{{ r.pk }}">
+          <input type="number" name="qty" min="1" max="{{ r.remaining }}" style="min-width:70px">
+          <button class="pa-btn small" type="submit">{% translate "تحميل" %}</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">{% translate "مفيش حاجة مطابقة متاحة للتحميل." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}
