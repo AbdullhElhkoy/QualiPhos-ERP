@@ -140,7 +140,12 @@ CSRF_TRUSTED_ORIGINS = [
     origin for origin in _env("DJANGO_CSRF_TRUSTED_ORIGINS").split(",") if origin
 ]
 # الرابط اللي التطبيق شغال عليه، حتى لو المتغير مش مضبوط على السيرفر.
-for _origin in ("https://dcp-evergrow.onrender.com", "https://qualiphos-erp.onrender.com"):
+for _origin in (
+    "https://dcp-evergrow.onrender.com",
+    "https://qualiphos-erp.onrender.com",
+    # الوكيل على Cloudflare Workers — بيوصل للبرنامج من شبكات بتحجب onrender.com
+    "https://qualiphos-proxy.abdullhelkholy149.workers.dev",
+):
     if _origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(_origin)
 
