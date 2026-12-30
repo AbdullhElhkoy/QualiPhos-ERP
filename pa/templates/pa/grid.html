@@ -1,5 +1,5 @@
 {% extends "pa/base.html" %}
-{% load i18n %}
+{% load i18n l10n %}
 {% block title %}{{ section.name_ar }} · {{ grade_label }}{% endblock %}
 {% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
 {% block content %}
@@ -76,13 +76,13 @@
           {% endif %}
         </td>
         {% with s=line.sample %}
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_0" value="{{ s.ca|default_if_none:'' }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_1" value="{{ s.so4|default_if_none:'' }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_2" value="{{ s.p2o5|default_if_none:'' }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_3" value="{{ s.density|default_if_none:'' }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_0" value="{{ s.ca|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_1" value="{{ s.so4|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_2" value="{{ s.p2o5|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_3" value="{{ s.density|default_if_none:''|unlocalize }}"></td>
         {% endwith %}
         {% if forloop.first %}
-        <td rowspan="{{ car.lines|length }}"><input form="f{{ r.pk }}" type="number" step="any" name="unit_weight" value="{{ r.unit_weight|default_if_none:'' }}"></td>
+        <td rowspan="{{ car.lines|length }}"><input form="f{{ r.pk }}" type="number" step="any" name="unit_weight" value="{{ r.unit_weight|default_if_none:''|unlocalize }}"></td>
         <td rowspan="{{ car.lines|length }}">
           <select form="f{{ r.pk }}" name="decision">
             <option value="">—</option>
@@ -132,15 +132,15 @@
     <tbody>
       <tr>
         <td><input form="f{{ r.pk }}" type="text" name="number" value="{{ r.number }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" name="qty" value="{{ r.qty|default_if_none:'' }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" name="qty" value="{{ r.qty|default_if_none:''|unlocalize }}"></td>
         {% if kind == "jerry" %}
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="unit_weight" value="{{ r.unit_weight|default_if_none:'' }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="unit_weight" value="{{ r.unit_weight|default_if_none:''|unlocalize }}"></td>
         <td>{{ r.total_weight|default_if_none:"" }}</td>
         {% endif %}
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="ca" value="{{ r.ca|default_if_none:'' }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="so4" value="{{ r.so4|default_if_none:'' }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="p2o5" value="{{ r.p2o5|default_if_none:'' }}"></td>
-        <td><input form="f{{ r.pk }}" type="number" step="any" name="density" value="{{ r.density|default_if_none:'' }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="ca" value="{{ r.ca|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="so4" value="{{ r.so4|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="p2o5" value="{{ r.p2o5|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="density" value="{{ r.density|default_if_none:''|unlocalize }}"></td>
         <td>
           <select form="f{{ r.pk }}" name="decision">
             <option value="">—</option>
