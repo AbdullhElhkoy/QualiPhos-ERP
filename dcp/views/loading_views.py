@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _t
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
+from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, ExportTruck, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
 from .common_views import stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 from .delivery_views import _lock_delivery_tons
 
@@ -31,6 +31,31 @@ def loading_hub(request):
     """قائمة التحميل: الستة أقسام، كل واحد صفحة لوحده."""
     return render(request, "dcp/loading_hub.html", {"sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST]})
 
+
+
+
+def _export_trucks_from_post(request):
+    """عربيات قائمة التصدير من الفورم: رقم العربية ووزنها القائم والصافي.
+
+    بترجّع (قائمة العربيات، رسالة المشكلة). العربية من غير رقم ولا وزن بتتخطى.
+    """
+    trucks = []
+    cars = request.POST.getlist("truck_car")
+    grosses = request.POST.getlist("truck_gross")
+    nets = request.POST.getlist("truck_net")
+    for index, car in enumerate(cars):
+        car = (car or "").strip()
+        gross = (grosses[index] if index < len(grosses) else "").strip()
+        net = (nets[index] if index < len(nets) else "").strip()
+        if not (car or gross or net):
+            continue
+        try:
+            gross_value = Decimal(gross or "0")
+            net_value = Decimal(net or "0")
+        except InvalidOperation:
+            return None, f"عربية {index + 1}: الأوزان أرقام بس."
+        trucks.append({"car_number": car[:40], "gross": gross_value, "net": net_value})
+    return trucks, None
 
 
 @login_required(login_url="dcp:login")
@@ -66,10 +91,16 @@ def loading_bags_export(request):
                 if instalment is None:
                     problems.append(f"PI {pi} مش في الإخطار {notice_no}.")
 
+        trucks, truck_problem = _export_trucks_from_post(request)
+        if truck_problem:
+            problems.append(truck_problem)
+        truck_count = len(trucks or [])
+
         containers = []
         touched_rows = False
         first_numbers = request.POST.getlist("row_container")
         second_numbers = request.POST.getlist("row_container2")
+        truck_indexes = request.POST.getlist("row_truck")
         for index, container_no in enumerate(first_numbers):
             container_no = (container_no or "").strip()
             container_no_2 = (
@@ -89,11 +120,16 @@ def loading_bags_export(request):
             except InvalidOperation:
                 problems.append(f"سطر {index + 1}: الأوزان أرقام بس.")
                 continue
+            raw_truck = (truck_indexes[index] if index < len(truck_indexes) else "").strip()
+            truck_index = int(raw_truck) if raw_truck.isdigit() else None
+            if truck_index is not None and not (0 <= truck_index < truck_count):
+                truck_index = None
             containers.append({
                 "container_no": container_no,
                 "container_no_2": container_no_2,
                 "gross": gross_value,
                 "net": net_value,
+                "truck_index": truck_index,
             })
         if not containers and not touched_rows:
             problems.append("اكتب حاوية واحدة على الأقل برقمها ووزنها.")
@@ -125,9 +161,22 @@ def loading_bags_export(request):
                 qc_chemist_name=_person_name(chemist),
                 qc_chemist_role=chemist.role if chemist else "",
             )
+            saved_trucks = []
+            for position, truck in enumerate(trucks or []):
+                saved_trucks.append(
+                    ExportTruck.objects.create(
+                        loading=slip,
+                        car_number=truck["car_number"],
+                        gross_wt=truck["gross"],
+                        net_wt=truck["net"],
+                        position=position,
+                    )
+                )
             for position, container in enumerate(containers):
+                index = container.get("truck_index")
                 ExportBagsContainer.objects.create(
                     loading=slip,
+                    truck=saved_trucks[index] if index is not None else None,
                     container_no=container["container_no"],
                     container_no_2=container["container_no_2"],
                     gross_wt=container["gross"],
@@ -248,10 +297,16 @@ def loading_sacks_export(request):
                 if instalment is None:
                     problems.append(f"PI {pi} مش في الإخطار {notice_no}.")
 
+        trucks, truck_problem = _export_trucks_from_post(request)
+        if truck_problem:
+            problems.append(truck_problem)
+        truck_count = len(trucks or [])
+
         containers = []
         touched_rows = False
         first_numbers = request.POST.getlist("row_container")
         second_numbers = request.POST.getlist("row_container2")
+        truck_indexes = request.POST.getlist("row_truck")
         for index, container_no in enumerate(first_numbers):
             container_no = (container_no or "").strip()
             container_no_2 = (
@@ -271,11 +326,16 @@ def loading_sacks_export(request):
             except InvalidOperation:
                 problems.append(f"سطر {index + 1}: الأوزان أرقام بس.")
                 continue
+            raw_truck = (truck_indexes[index] if index < len(truck_indexes) else "").strip()
+            truck_index = int(raw_truck) if raw_truck.isdigit() else None
+            if truck_index is not None and not (0 <= truck_index < truck_count):
+                truck_index = None
             containers.append({
                 "container_no": container_no,
                 "container_no_2": container_no_2,
                 "gross": gross_value,
                 "net": net_value,
+                "truck_index": truck_index,
             })
         if not containers and not touched_rows:
             problems.append("اكتب حاوية واحدة على الأقل برقمها ووزنها.")
@@ -307,9 +367,22 @@ def loading_sacks_export(request):
                 qc_chemist_name=_person_name(chemist),
                 qc_chemist_role=chemist.role if chemist else "",
             )
+            saved_trucks = []
+            for position, truck in enumerate(trucks or []):
+                saved_trucks.append(
+                    ExportTruck.objects.create(
+                        loading=slip,
+                        car_number=truck["car_number"],
+                        gross_wt=truck["gross"],
+                        net_wt=truck["net"],
+                        position=position,
+                    )
+                )
             for position, container in enumerate(containers):
+                index = container.get("truck_index")
                 ExportBagsContainer.objects.create(
                     loading=slip,
+                    truck=saved_trucks[index] if index is not None else None,
                     container_no=container["container_no"],
                     container_no_2=container["container_no_2"],
                     gross_wt=container["gross"],
@@ -829,6 +902,9 @@ def loading_bags_local(request):
                 customer=customer,
                 customer_name=customer.name,
                 car_number=(request.POST.get("car_number") or "").strip()[:40],
+                # أرقام البجزات اللي اتحمّلت على العربية دي — بتتقرا من نفس
+                # الأرقام اللي اتحمّلت فوق، عشان تظهر في البيانات المسجلة.
+                numbers="، ".join(str(bag.number) for bag in chosen)[:400],
                 qc_specialist_name=_person_name(request.user),
                 created_by=request.user,
             )

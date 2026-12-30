@@ -849,11 +849,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "records_loading_bags-export_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bags-export/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_bags-export_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bags-export/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "records_loading_bags-industrial": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/records/loading/bags-industrial/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_bags-industrial_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bags-industrial/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_bags-industrial_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bags-industrial/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
@@ -865,11 +897,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "records_loading_bags-local_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bags-local/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_bags-local_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bags-local/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "records_loading_bulk-export": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/records/loading/bulk-export/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_bulk-export_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bulk-export/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_bulk-export_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/bulk-export/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
@@ -889,11 +953,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "records_loading_sacks-export_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/sacks-export/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_sacks-export_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/sacks-export/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "records_loading_sacks-local": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/records/loading/sacks-local/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_sacks-local_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/sacks-local/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "records_loading_sacks-local_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/records/loading/sacks-local/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },

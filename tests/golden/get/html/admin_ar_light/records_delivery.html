@@ -115,6 +115,8 @@ document.addEventListener('DOMContentLoaded', function () {
   .rec-sum { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-block: 4px 10px; }
   .rec-sum b { color: var(--ink); font-size: 15px; }
   .rec-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+  /* أقسام التحميل فيها خانات طويلة (أرقام حاويات وأوزان عربيات) — بتلف بدل ما تتقص. */
+  table.pk td.pk-cell.wrap { white-space: normal; overflow: visible; line-height: 1.35; padding: 4px 5px; }
 </style>
 <style>
 </style>

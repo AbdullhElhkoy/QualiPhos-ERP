@@ -29,6 +29,16 @@ urlpatterns = [
         views.records_loading_section,
         name="records_loading_section",
     ),
+    path(
+        "records/loading/<slug:section>/export.xlsx",
+        views.records_loading_xlsx,
+        name="records_loading_xlsx",
+    ),
+    path(
+        "records/loading/<slug:section>/export.pdf",
+        views.records_loading_pdf,
+        name="records_loading_pdf",
+    ),
     path("records/<slug:section>/", views.records_section, name="records_section"),
     path("records/<slug:section>/export.xlsx", views.records_section_xlsx, name="records_section_xlsx"),
     path("records/<slug:section>/export.pdf", views.records_section_pdf, name="records_section_pdf"),

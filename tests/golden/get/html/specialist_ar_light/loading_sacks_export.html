@@ -401,13 +401,53 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
   <p class="eb-total" id="bags-total"></p>
 
-  <div class="eb-sect">الحاويات</div>
+  <div class="eb-sect">العربيات</div>
   <div class="pk-wrap">
     <table class="pk dv-sheet">
-      <colgroup><col class="c-rowno"><col><col><col><col></colgroup>
+      <colgroup><col class="c-rowno"><col><col><col></colgroup>
       <thead>
         <tr>
           <th>#</th>
+          <th>رقم العربية</th>
+          <th>Gross WT</th>
+          <th>Net WT</th>
+        </tr>
+      </thead>
+      <tbody id="truck-body">
+        
+        <tr class="eb-truck">
+          <td class="pk-rowno">1</td>
+          <td><input class="eb-car" name="truck_car" autocomplete="off" value=""></td>
+          <td><input name="truck_gross" inputmode="decimal" autocomplete="off" value=""></td>
+          <td><input name="truck_net" inputmode="decimal" autocomplete="off" value=""></td>
+        </tr>
+        
+        <tr class="eb-truck">
+          <td class="pk-rowno">2</td>
+          <td><input class="eb-car" name="truck_car" autocomplete="off" value=""></td>
+          <td><input name="truck_gross" inputmode="decimal" autocomplete="off" value=""></td>
+          <td><input name="truck_net" inputmode="decimal" autocomplete="off" value=""></td>
+        </tr>
+        
+        <tr class="eb-truck">
+          <td class="pk-rowno">3</td>
+          <td><input class="eb-car" name="truck_car" autocomplete="off" value=""></td>
+          <td><input name="truck_gross" inputmode="decimal" autocomplete="off" value=""></td>
+          <td><input name="truck_net" inputmode="decimal" autocomplete="off" value=""></td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+  <div class="eb-sect">الحاويات</div>
+  <div class="pk-wrap">
+    <table class="pk dv-sheet">
+      <colgroup><col class="c-rowno"><col><col><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>العربية</th>
           <th>كونتينر 1</th>
           <th>كونتينر 2</th>
           <th>Gross WT</th>
@@ -418,6 +458,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <tr class="eb-new">
           <td class="pk-rowno">1</td>
+          <td><select name="row_truck" class="eb-truck-sel"><option value="">—</option></select></td>
           <td><input class="eb-cont" name="row_container" autocomplete="off" value=""></td>
           <td><input class="eb-cont" name="row_container2" autocomplete="off" value=""></td>
           <td><input name="row_gross_0" inputmode="decimal" autocomplete="off" value=""></td>
@@ -426,6 +467,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <tr class="eb-new">
           <td class="pk-rowno">2</td>
+          <td><select name="row_truck" class="eb-truck-sel"><option value="">—</option></select></td>
           <td><input class="eb-cont" name="row_container" autocomplete="off" value=""></td>
           <td><input class="eb-cont" name="row_container2" autocomplete="off" value=""></td>
           <td><input name="row_gross_1" inputmode="decimal" autocomplete="off" value=""></td>
@@ -434,6 +476,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <tr class="eb-new">
           <td class="pk-rowno">3</td>
+          <td><select name="row_truck" class="eb-truck-sel"><option value="">—</option></select></td>
           <td><input class="eb-cont" name="row_container" autocomplete="off" value=""></td>
           <td><input class="eb-cont" name="row_container2" autocomplete="off" value=""></td>
           <td><input name="row_gross_2" inputmode="decimal" autocomplete="off" value=""></td>
@@ -542,6 +585,45 @@ document.addEventListener('DOMContentLoaded', function () {
   if (noticeInput) noticeInput.addEventListener('input', paint);
   if (piInput) piInput.addEventListener('input', paint);
   paint();
+
+  var truckBody = document.getElementById('truck-body');
+
+  function refreshTruckSelects() {
+    if (!truckBody) return;
+    var cars = [];
+    truckBody.querySelectorAll('input[name="truck_car"]').forEach(function (field) {
+      cars.push((field.value || '').trim());
+    });
+    document.querySelectorAll('select.eb-truck-sel').forEach(function (sel) {
+      var keep = sel.value;
+      while (sel.options.length > 1) sel.remove(1);
+      cars.forEach(function (car, index) {
+        if (!car) return;
+        var opt = document.createElement('option');
+        opt.value = String(index);
+        opt.textContent = car;
+        sel.appendChild(opt);
+      });
+      sel.value = keep;
+    });
+  }
+
+  if (truckBody) {
+    truckBody.addEventListener('input', function (event) {
+      var row = event.target.closest('tr');
+      if (row && row === truckBody.querySelector('tr.eb-truck:last-child') && (event.target.value || '').trim()) {
+        var clone = row.cloneNode(true);
+        clone.querySelectorAll('input').forEach(function (field) { field.value = ''; });
+      var clonedSelect = clone.querySelector('select.eb-truck-sel');
+      if (clonedSelect) clonedSelect.value = '';
+      refreshTruckSelects();
+        clone.querySelector('.pk-rowno').textContent = truckBody.querySelectorAll('tr').length + 1;
+        truckBody.appendChild(clone);
+      }
+      refreshTruckSelects();
+    });
+    refreshTruckSelects();
+  }
 
   contBody.addEventListener('input', function (event) {
     var row = event.target.closest('tr');

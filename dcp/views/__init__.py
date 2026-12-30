@@ -303,6 +303,8 @@ from .records_views import (
     records_section_pdf,
     records_section,
     records_loading_section,
+    records_loading_xlsx,
+    records_loading_pdf,
 )
 from .reports_views import (
     IntegrityError,
@@ -693,6 +695,8 @@ __all__ = [
     "records_section_pdf",
     "records_section",
     "records_loading_section",
+    "records_loading_xlsx",
+    "records_loading_pdf",
     "IntegrityError",
     "ProtectedError",
     "Max",
