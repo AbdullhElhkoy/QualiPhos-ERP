@@ -5,10 +5,12 @@
 """
 
 from collections import OrderedDict
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.utils.translation import gettext as _t
 from dcp.models import CLASS_LABELS, Bag, DcpReport, NoteEdit, PROPERTY_LABELS
+from dcp.production import normalize_number_text
 
 
 HEADERS = [
@@ -71,26 +73,58 @@ def filters_from(request):
     }
 
 
+def _whole_number(value):
+    """الرقم الصحيح اللي في خانة الفلتر، أو None لو الخانة فيها كلام مش رقم.
+
+    الفلتر بالكلام على خانة رقمية كان بيرمي ValueError جوه الاستعلام ويرجّع
+    500 (زي /search/?number=abc). دلوقتي بيرجّع None، والفلتر اللي مالوش رقم
+    صحيح بيرجّع نتيجة فاضية بدل ما الصفحة تقع.
+    """
+    text = normalize_number_text(value)
+    if not text:
+        return None
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _filter_date(value):
+    """التاريخ من خانة الفلتر (yyyy-mm-dd)، أو None لو الخانة مش تاريخ."""
+    text = normalize_number_text(value)
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text)
+    except (TypeError, ValueError):
+        return None
+
+
 def build(filters):
     """يرجّع صفوف الشيت بالترتيب: صف العينة، وبعده بجزاتها."""
     qs = Bag.objects.select_related(
         "report", "group", "cycle", "rc_reason", "wc_reason", "physical_cause"
     )
     if filters.get("date_from"):
-        qs = qs.filter(report__date__gte=filters["date_from"])
+        start = _filter_date(filters["date_from"])
+        qs = qs.none() if start is None else qs.filter(report__date__gte=start)
     if filters.get("date_to"):
-        qs = qs.filter(report__date__lte=filters["date_to"])
+        end = _filter_date(filters["date_to"])
+        qs = qs.none() if end is None else qs.filter(report__date__lte=end)
     if filters.get("cycle"):
-        qs = qs.filter(cycle__number=filters["cycle"])
+        cycle_number = _whole_number(filters["cycle"])
+        qs = qs.none() if cycle_number is None else qs.filter(cycle__number=cycle_number)
     if filters.get("shift_no"):
-        qs = qs.filter(report__shift_no=filters["shift_no"])
+        shift_no = _whole_number(filters["shift_no"])
+        qs = qs.none() if shift_no is None else qs.filter(report__shift_no=shift_no)
     if filters.get("silo"):
         qs = qs.filter(silo=filters["silo"])
     # رقم البجزة لوحده مش كفاية: بيتقري مع رقم الـ C، لأن نفس الرقم بيتكرر في دورة تانية.
     if filters.get("number") and not filters.get("cycle"):
         qs = qs.none()
     elif filters.get("number"):
-        qs = qs.filter(number=filters["number"])
+        number = _whole_number(filters["number"])
+        qs = qs.none() if number is None else qs.filter(number=number)
 
     qs = qs.order_by("report__date", "report__shift_no", "cycle__number", "number")
 
@@ -265,15 +299,19 @@ def _gcc_rows(filters, plant):
     try:
         qs = gcc_models.Bag.objects.select_related("report", "group")
         if filters.get("date_from"):
-            qs = qs.filter(report__date__gte=filters["date_from"])
+            start = _filter_date(filters["date_from"])
+            qs = qs.none() if start is None else qs.filter(report__date__gte=start)
         if filters.get("date_to"):
-            qs = qs.filter(report__date__lte=filters["date_to"])
+            end = _filter_date(filters["date_to"])
+            qs = qs.none() if end is None else qs.filter(report__date__lte=end)
         if filters.get("shift_no"):
-            qs = qs.filter(report__shift_no=filters["shift_no"])
+            shift_no = _whole_number(filters["shift_no"])
+            qs = qs.none() if shift_no is None else qs.filter(report__shift_no=shift_no)
         if filters.get("silo"):
             qs = qs.filter(silo=filters["silo"])
         if filters.get("number"):
-            qs = qs.filter(number=filters["number"])
+            number = _whole_number(filters["number"])
+            qs = qs.none() if number is None else qs.filter(number=number)
         qs = qs.order_by("report__date", "report__shift_no", "number")
 
         rows = []
