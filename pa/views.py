@@ -160,6 +160,8 @@ def row_save(request):
         if kind == PaSample.KIND_CAR:
             record.qty = None
             record.unit_weight = _num(request.POST.get("unit_weight"))
+            # لازم السجل يتحفظ الأول: الفلترة على عينات سجل مش محفوظ بترمي ValueError.
+            record.save()
             for pos in POSITIONS:
                 values = [_num(request.POST.get(f"s_{pos}_{slot}_{i}"))
                           for slot in range(3) for i in range(4)]

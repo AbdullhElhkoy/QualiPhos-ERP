@@ -81,6 +81,16 @@ class PaSectionsTests(TestCase):
         self.assertEqual(row.status, "✅ مطابق")
         self.assertFalse(row.saved)
 
+    def test_new_blank_row_can_be_created(self):
+        """زرار «سطر جديد»: POST من غير id بيعمل سطر فاضي."""
+        c = self._client()
+        r = c.post("/pa/row/save/", {"kind": "car", "grade": "61.5",
+                                     "back": "/pa/trucks/?grade=61.5"})
+        self.assertEqual(r.status_code, 302)
+        car = PaSample.objects.get(kind="car", grade="61.5")
+        self.assertEqual(car.number, "")
+        self.assertEqual(car.status, "انتظار")
+
     def test_commit_saves_complete_rows_only(self):
         PaSample.objects.create(kind="cube", grade="43", number="C-1", qty=5,
                                 ca=Decimal("1"), so4=Decimal("1"), p2o5=Decimal("43"),
