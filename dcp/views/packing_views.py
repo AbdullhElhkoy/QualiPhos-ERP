@@ -1,6 +1,5 @@
 """packing_views: moved verbatim out of dcp/views.py."""
 
-import json
 import os
 import re
 from collections import OrderedDict
@@ -18,7 +17,7 @@ from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp import exports
 from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesNotification, trim_decimal
-from .common_views import _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
+from .common_views import json_for_script, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
 from .production_views import ALL_BAGS_PER_PAGE
 from .spec_views import spec
 from .delivery_views import _bag_for_edit, _lock_delivery_tons
@@ -122,7 +121,7 @@ def sacks_entry(request):
         "new_rows": new_rows,
         "blank_rows": [row["index"] for row in new_rows],
         "empty": not Bag.objects.exists(),
-        "ton_json": json.dumps(_ton_rows(bags), ensure_ascii=False),
+        "ton_json": json_for_script(_ton_rows(bags)),
         })
 
     if request.method == "POST":
@@ -390,7 +389,7 @@ def packing_shift(request):
         "report": report,
         "shift": current,
         "rows": rows,
-        "batch_kinds": json.dumps(_batch_kinds_map(), ensure_ascii=False),
+        "batch_kinds": json_for_script(_batch_kinds_map()),
         "total_tons": _shift_tons(report),
         "total_sacks": sum(row["sacks"] for row in rows),
         "total_sack_tons": trim_decimal(sum((row["tons_value"] for row in rows), Decimal("0"))),

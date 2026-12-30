@@ -13,6 +13,9 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 from django.views.decorators.http import require_POST
 
+from auditlog import services as security
+from auditlog.models import AuditEvent
+
 
 def _can_backup(user):
     """النسخة الكاملة لصاحب صلاحية «نسخة احتياطية» — أي حساب، مش الأدمن بس.
@@ -42,6 +45,7 @@ def backup_download(request):
         exclude=["contenttypes", "auth.permission", "sessions"],
         stdout=out,
     )
+    security.record(request, AuditEvent.KIND_BACKUP, "تنزيل نسخة كاملة (json.gz)")
     name = f"qualiphos_{timezone.localtime():%Y-%m-%d_%H%M}.json.gz"
     response = HttpResponse(
         gzip.compress(out.getvalue().encode("utf-8")), content_type="application/gzip"
@@ -67,6 +71,7 @@ def backup_excel(request):
             _t("الباك أب وقف — الملف اللي فشل: ") + f"{exc.name} ({exc.detail})",
         )
         return redirect("portal:backup_page")
+    security.record(request, AuditEvent.KIND_BACKUP, "تنزيل باك أب إكسل (zip)")
     name = f"backup-excel-{timezone.localdate():%Y-%m-%d}.zip"
     response = HttpResponse(content, content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="{name}"'

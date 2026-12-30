@@ -1,6 +1,5 @@
 """loading_views: moved verbatim out of dcp/views.py."""
 
-import json
 import re
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
@@ -11,7 +10,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, ExportTruck, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
-from .common_views import stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
+from .common_views import json_for_script, stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 from .delivery_views import _lock_delivery_tons
 
 
@@ -246,8 +245,8 @@ def loading_bags_export(request):
     return render(request, "dcp/loading_bags_export.html", {
         "posted": pop_post(request, "loading_bags_export"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bags-export"]),
-        "notice_json": json.dumps(notices, ensure_ascii=False),
-        "prepared_json": json.dumps(prepared, ensure_ascii=False),
+        "notice_json": json_for_script(notices),
+        "prepared_json": json_for_script(prepared),
         "specialist_name": _person_name(request.user),
         "chemists": [
             {"id": person.pk, "label": f"{_person_name(person)} — {person.role_label}"}
@@ -453,8 +452,8 @@ def loading_sacks_export(request):
     return render(request, "dcp/loading_sacks_export.html", {
         "posted": pop_post(request, "loading_sacks_export"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["sacks-export"]),
-        "notice_json": json.dumps(notices, ensure_ascii=False),
-        "prepared_json": json.dumps(prepared, ensure_ascii=False),
+        "notice_json": json_for_script(notices),
+        "prepared_json": json_for_script(prepared),
         "specialist_name": _person_name(request.user),
         "chemists": [
             {"id": person.pk, "label": f"{_person_name(person)} — {person.role_label}"}
@@ -941,7 +940,7 @@ def loading_bags_local(request):
         "section_name": _t(dict(LOADING_SECTION_LIST)["bags-local"]),
         "customers": Customer.objects.filter(is_active=True).order_by("name"),
         "kinds": LOCAL_LOADING_KINDS,
-        "eligible_json": json.dumps(eligible_rows, ensure_ascii=False),
+        "eligible_json": json_for_script(eligible_rows),
         "eligible_count": len(eligible_rows),
         "specialist_name": _person_name(request.user),
         "chemists": [
@@ -1088,7 +1087,7 @@ def loading_bulk(request):
         "posted": pop_post(request, "loading_bulk"),
         "section_name": _t(dict(LOADING_SECTION_LIST)["bulk-export"]),
         "notices": _export_notice_options(),
-        "eligible_json": json.dumps(eligible_rows, ensure_ascii=False),
+        "eligible_json": json_for_script(eligible_rows),
         "eligible_count": len(eligible_rows),
         "blank_rows": range(3),
         "recent": LocalLoading.objects.filter(section="bulk_export").select_related(

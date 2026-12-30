@@ -10,6 +10,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from dcp import rotation, testdata
+from .common_views import safe_next
 from dcp.models import CNumberSettings, CLASS_LABELS, PROPERTY_CODES, Bag, DcpReport, Reason
 
 
@@ -66,8 +67,7 @@ def set_theme(request):
     request.session["theme"] = theme
     if request.headers.get("x-requested-with") == "fetch" or request.content_type == "application/json":
         return JsonResponse({"theme": theme})
-    nxt = request.POST.get("next") or reverse("dcp:home")
-    return redirect(nxt)
+    return redirect(safe_next(request, default=reverse("dcp:home")))
 
 
 

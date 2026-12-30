@@ -9,6 +9,8 @@ database stays SQLite; ``DATABASE_URL`` is never read here.
 import os
 
 os.environ.setdefault("DJANGO_DEBUG", "0")
+# مفتاح للاختبار بس: الإعدادات بترفض تشتغل من غيره بره وضع التطوير.
+os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-key-not-used-anywhere")
 
 from config.settings import *  # noqa: F401,F403,E402
 

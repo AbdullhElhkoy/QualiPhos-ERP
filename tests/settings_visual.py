@@ -8,6 +8,8 @@ test database.  Nothing here changes the app.
 import os
 
 os.environ.setdefault("DJANGO_DEBUG", "0")
+# مفتاح للاختبار بس: الإعدادات بترفض تشتغل من غيره بره وضع التطوير.
+os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-key-not-used-anywhere")
 
 from config.settings import *  # noqa: F401,F403,E402
 

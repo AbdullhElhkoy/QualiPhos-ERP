@@ -28,6 +28,8 @@
   .fields td { padding: 1.6mm 1mm; font-size: 9.5pt; vertical-align: bottom; }
   .fields .lbl { font-weight: 700; white-space: nowrap; inline-size: 1%; }
   .fields .val { border-block-end: .8pt dotted #666; font-weight: 600; direction: ltr; text-align: right; unicode-bidi: isolate; }
+  /* الخانة الفاضية تفضل بخط منقّط زي ما كانت، من غير ما نكتب &nbsp; من الفيو. */
+  .fields .val:empty::before { content: "\00a0"; }
   .fields .colon { padding-inline-end: 2mm; }
 
   .items { margin-block-start: 3mm; }
@@ -102,8 +104,8 @@
       
     </tr>
     <tr>
-      <td class="lbl">طلب شراء <span class="colon">:</span></td><td class="val">&nbsp;</td>
-      <td class="lbl">امر بيع <span class="colon">:</span></td><td class="val">&nbsp;</td>
+      <td class="lbl">طلب شراء <span class="colon">:</span></td><td class="val"></td>
+      <td class="lbl">امر بيع <span class="colon">:</span></td><td class="val"></td>
       <td class="lbl">PI <span class="colon">:</span></td><td class="val">G115</td>
       
     </tr>
@@ -217,8 +219,8 @@
       
     </tr>
     <tr>
-      <td class="lbl">طلب شراء <span class="colon">:</span></td><td class="val">&nbsp;</td>
-      <td class="lbl">امر بيع <span class="colon">:</span></td><td class="val">&nbsp;</td>
+      <td class="lbl">طلب شراء <span class="colon">:</span></td><td class="val"></td>
+      <td class="lbl">امر بيع <span class="colon">:</span></td><td class="val"></td>
       <td class="lbl">PI <span class="colon">:</span></td><td class="val">G116</td>
       
     </tr>

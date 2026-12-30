@@ -8,12 +8,16 @@
 ```bash
 cd dcp-evergrow
 python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # للأدوات بس: requirements.txt
+export DJANGO_DEBUG=1                 # أو حط DJANGO_SECRET_KEY
 python manage.py migrate
 python manage.py runserver
 ```
 
 من غير `DATABASE_URL` بيشتغل على SQLite محلي. في الإنتاج لازم `DATABASE_URL`.
+
+من غير `DJANGO_DEBUG=1` التطبيق بيرفض يقوم لو `DJANGO_SECRET_KEY` مش موجود —
+عن قصد: مفتاح معروف معناه جلسات مزوّرة.
 
 ## أول مرة
 

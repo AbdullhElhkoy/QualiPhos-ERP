@@ -28,6 +28,8 @@
   .fields td { padding: 1.6mm 1mm; font-size: 9.5pt; vertical-align: bottom; }
   .fields .lbl { font-weight: 700; white-space: nowrap; inline-size: 1%; }
   .fields .val { border-block-end: .8pt dotted #666; font-weight: 600; direction: ltr; text-align: right; unicode-bidi: isolate; }
+  /* الخانة الفاضية تفضل بخط منقّط زي ما كانت، من غير ما نكتب &nbsp; من الفيو. */
+  .fields .val:empty::before { content: "\00a0"; }
   .fields .colon { padding-inline-end: 2mm; }
 
   .items { margin-block-start: 3mm; }
@@ -96,15 +98,15 @@
       <td class="lbl">{% translate "قطاع" %} <span class="colon">:</span></td><td class="val">{{ n.sector }}</td>
     </tr>
     <tr>
-      <td class="lbl">{% translate "كود العميل" %} <span class="colon">:</span></td><td class="val">{{ n.customer_code|default:"&nbsp;"|safe }}</td>
+      <td class="lbl">{% translate "كود العميل" %} <span class="colon">:</span></td><td class="val">{{ n.customer_code|default:"" }}</td>
       <td class="lbl">{% translate "اسم العميل" %} <span class="colon">:</span></td><td class="val">{{ n.customer_name }}</td>
-      {% if n.kind == "export" %}<td class="lbl">{% translate "الدولة" %} <span class="colon">:</span></td><td class="val">{{ n.country|default:"&nbsp;"|safe }}</td>
+      {% if n.kind == "export" %}<td class="lbl">{% translate "الدولة" %} <span class="colon">:</span></td><td class="val">{{ n.country|default:"" }}</td>
       {% else %}<td class="lbl">&nbsp;</td><td class="val">&nbsp;</td>{% endif %}
     </tr>
     <tr>
-      <td class="lbl">{% translate "طلب شراء" %} <span class="colon">:</span></td><td class="val">{{ n.purchase_request|default:"&nbsp;"|safe }}</td>
-      <td class="lbl">{% translate "امر بيع" %} <span class="colon">:</span></td><td class="val">{{ n.sales_order|default:"&nbsp;"|safe }}</td>
-      {% if n.kind == "export" %}<td class="lbl">PI <span class="colon">:</span></td><td class="val">{{ s.pi|default:"&nbsp;"|safe }}</td>
+      <td class="lbl">{% translate "طلب شراء" %} <span class="colon">:</span></td><td class="val">{{ n.purchase_request|default:"" }}</td>
+      <td class="lbl">{% translate "امر بيع" %} <span class="colon">:</span></td><td class="val">{{ n.sales_order|default:"" }}</td>
+      {% if n.kind == "export" %}<td class="lbl">PI <span class="colon">:</span></td><td class="val">{{ s.pi|default:"" }}</td>
       {% else %}<td class="lbl">&nbsp;</td><td class="val">&nbsp;</td>{% endif %}
     </tr>
   </table>

@@ -9,3 +9,6 @@ _shots/
 # نسخ البيانات الكاملة ما تترفعش على GitHub
 qualiphos_*.json.gz
 *.json.gz
+
+# قاعدة الاختبار المحلية
+test-local.sqlite3

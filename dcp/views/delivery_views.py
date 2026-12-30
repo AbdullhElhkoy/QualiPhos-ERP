@@ -1,6 +1,5 @@
 """delivery_views: moved verbatim out of dcp/views.py."""
 
-import json
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -10,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 from dcp import rotation
 from dcp.models import DELIVERY_DESTINATIONS, Delivery, DeliveryLine, SackGroup, Bag, DcpReport, trim_decimal
-from .common_views import stash_post, pop_post, pop_post_rows, _shift_guard, _shift_report, _person_name, sacks_tons, _ton_rows
+from .common_views import json_for_script, stash_post, pop_post, pop_post_rows, _shift_guard, _shift_report, _person_name, sacks_tons, _ton_rows
 
 
 def _row_messages(problems):
@@ -443,7 +442,7 @@ def delivery_bags_entry(request):
         # الشيت بيبدأ بقليل من الصفوف ويزيد لوحده مع كل طن بيتكتب — مفيش عدد ثابت.
         "blank_rows": list(range(len(saved), len(saved) + DELIVERY_START_ROWS)),
         "empty": not Bag.objects.exists(),
-        "ton_json": json.dumps(_delivery_ton_rows(bags), ensure_ascii=False),
+        "ton_json": json_for_script(_delivery_ton_rows(bags)),
     })
 
 
@@ -521,7 +520,7 @@ def delivery_sacks_entry(request):
         # الشيت بيبدأ بقليل من الصفوف ويزيد لوحده مع كل طن بيتكتب — مفيش عدد ثابت.
         "blank_rows": list(range(len(saved), len(saved) + DELIVERY_START_ROWS)),
         "empty": not Bag.objects.exists(),
-        "ton_json": json.dumps(_delivery_ton_rows(bags), ensure_ascii=False),
+        "ton_json": json_for_script(_delivery_ton_rows(bags)),
     })
 
 
@@ -721,7 +720,7 @@ def delivery_bags_edit(request):
         "window": window,
         "edit_note": _delivery_edit_note(can_edit, cannot_reason),
         "empty": not Bag.objects.exists(),
-        "ton_json": json.dumps(_delivery_ton_rows(bags), ensure_ascii=False),
+        "ton_json": json_for_script(_delivery_ton_rows(bags)),
     })
 
 
@@ -778,6 +777,6 @@ def delivery_sacks_edit(request):
         "window": window,
         "edit_note": _delivery_edit_note(can_edit, cannot_reason),
         "empty": not Bag.objects.exists(),
-        "ton_json": json.dumps(_delivery_ton_rows(bags), ensure_ascii=False),
+        "ton_json": json_for_script(_delivery_ton_rows(bags)),
     })
 

@@ -138,7 +138,6 @@ from .common_views import (
     _ton_rows,
 )
 from .delivery_views import (
-    json,
     transaction,
     DELIVERY_DESTINATIONS,
     delivery_hub,
@@ -544,7 +543,6 @@ __all__ = [
     "_delivery_when",
     "_colour_reason",
     "_ton_rows",
-    "json",
     "transaction",
     "DELIVERY_DESTINATIONS",
     "delivery_hub",
