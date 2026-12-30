@@ -55,16 +55,23 @@ class PaSectionsTests(TestCase):
     def _client(self):
         return client_for(self.fx["users"]["admin"], language="ar")
 
-    def test_the_home_shows_the_four_section_cards(self):
+    def test_the_home_shows_seven_section_cards(self):
+        """الرئيسية بقت سبع كروت مربعة — التبويبات القديمة اتشالت."""
         r = self._client().get("/pa/")
         for href, name in (
-            ("/pa/receive-dcp/", "استلام بجزات من DCP"),
-            ("/pa/trucks/", "تحميل عربيات"),
-            ("/pa/jerrycans/", "تعبئة جراكن"),
-            ("/pa/cubes/", "تعبئة مكعبات"),
+            ("/pa/trucks/", "عربيات"),
+            ("/pa/cubes/", "مكعبات"),
+            ("/pa/jerrycans/", "جراكن"),
+            ("/pa/floor/", "الأرضية"),
+            ("/pa/loading/", "التحميل"),
+            ("/pa/unloaded/", "عربيات لم يتم تحميلها"),
+            ("/pa/receive/", "استلام البجزات"),
         ):
             self.assertContains(r, f'href="{href}"')
             self.assertContains(r, name)
+        # الكروت القديمة راحت
+        self.assertNotContains(r, "استلام بجزات من DCP")
+        self.assertNotContains(r, "فاضي لحد ما يتفتح")
 
     def test_the_three_packing_sections_offer_the_two_concentrations(self):
         """كل قسم تعبئة بيفتح على التركيزين، والتركيز بيفتح على جدول الإدخال."""

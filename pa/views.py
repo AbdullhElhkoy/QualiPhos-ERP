@@ -64,11 +64,30 @@ def _tabs(active):
     return [{"key": key, "name": name, "active": key == active} for key, name in pa_sections.TABS]
 
 
+def _home_cards():
+    """كروت الأقسام السبعة على الصفحة الرئيسية — زي كروت المصنع القديمة."""
+    cards = []
+    for key, name in pa_sections.TABS:
+        if key in ("trucks", "cubes", "jerrycans"):
+            url = reverse("pa:pa_section", kwargs={"section": key})
+            hint = _("تركيز 61.5% و43% — إدخال التحليل والقرار.")
+        elif key == "floor":
+            url, hint = reverse("pa:pa_floor"), _("المطابق المتاح على الأرضية.")
+        elif key == "loading":
+            url, hint = reverse("pa:pa_loading"), _("تحميل من المطابق المتاح.")
+        elif key == "unloaded":
+            url, hint = reverse("pa:pa_unloaded"), _("العربيات المرفوضة وأسبابها.")
+        else:
+            url, hint = reverse("pa:pa_receive"), _("البجزات الجاية من DCP — عرض فقط.")
+        cards.append({"key": key, "name": name, "url": url, "hint": hint})
+    return cards
+
+
 @login_required(login_url="dcp:login")
 def home(request):
-    """الصفحة الرئيسية للمصنع: كروت الأقسام الأربعة."""
+    """الصفحة الرئيسية للمصنع: كروت الأقسام السبعة."""
     return render(request, "pa/home.html", {
-        "sections": pa_sections.SECTIONS,
+        "cards": _home_cards(),
         "tabs": _tabs(None),
         "nav_crumbs": [(_("الرئيسية"), "/"), (_("حمض الفسفوريك"), None)],
         "nav_up": "/",
