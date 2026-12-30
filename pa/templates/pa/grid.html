@@ -1,0 +1,162 @@
+{% extends "pa/base.html" %}
+{% load i18n l10n %}
+{% block title %}{{ section.name_ar }} · {{ grade_label }}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+    <h1 class="dcp-h1">{{ section.name_ar }} · {{ grade_label }}</h1>
+  </div>
+</div>
+{% include "pa/tabs.html" %}
+<p>
+  <a class="pa-btn ghost" href="{% url 'pa:pa_section' section.key %}">{% translate "رجوع" %}</a>
+  <form method="post" action="{% url 'pa:pa_commit' %}" style="display:inline">
+    {% csrf_token %}
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <input type="hidden" name="grade" value="{{ grade }}">
+    <input type="hidden" name="back" value="{{ request.get_full_path }}">
+    <button class="pa-btn" type="submit">{% translate "حفظ" %}</button>
+  </form>
+  <a class="pa-btn ghost" href="{% url 'pa:pa_history' section.key %}?grade={{ grade }}">{% translate "نتائج سابقة" %}</a>
+</p>
+{% if messages %}{% for m in messages %}<p class="pa-msg">{{ m }}</p>{% endfor %}{% endif %}
+
+{% if kind == "car" %}
+<div class="pa-hide" hidden>
+  {% for car in cars %}
+  <form id="f{{ car.record.pk }}" method="post" action="{% url 'pa:pa_row_save' %}">
+    {% csrf_token %}
+    <input type="hidden" name="id" value="{{ car.record.pk }}">
+    <input type="hidden" name="kind" value="car">
+    <input type="hidden" name="grade" value="{{ grade }}">
+    <input type="hidden" name="back" value="{{ request.get_full_path }}">
+  </form>
+  {% endfor %}
+</div>
+<div class="pa-wrap">
+  <table class="pa-table">
+    <thead>
+      <tr>
+        <th>{% translate "رقم العربية" %}</th>
+        <th>{% translate "العينة" %}</th>
+        <th>Ca%</th><th>SO4%</th><th>P2O5%</th><th>Density</th>
+        <th>{% translate "الوزن" %}</th>
+        <th>{% translate "المطابقة" %}</th>
+        <th>{% translate "صاحب القرار" %}</th>
+        <th>{% translate "الحالة" %}</th>
+      </tr>
+    </thead>
+    {% for car in cars %}
+    {% with r=car.record %}
+    <tbody>
+      {% for line in car.lines %}
+      <tr>
+        {% if forloop.first %}
+        <td rowspan="{{ car.lines|length }}">
+          <input form="f{{ r.pk }}" type="text" name="number" value="{{ r.number }}" placeholder="{% translate 'رقم العربية' %}">
+          <label style="display:block;font-size:12px">
+            <input form="f{{ r.pk }}" type="checkbox" name="not_analyzed" {% if r.not_analyzed %}checked{% endif %}>
+            {% translate "غير مطابق ولم يتم التحليل" %}
+          </label>
+        </td>
+        {% endif %}
+        <td>
+          {{ line.label }}{% if line.extra %} {{ line.slot }}{% endif %}
+          {% if not line.extra and line.slot == 0 %}
+          <form method="post" action="{% url 'pa:pa_row_extra' %}" style="display:inline">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ r.pk }}">
+            <input type="hidden" name="pos" value="{{ line.pos }}">
+            <input type="hidden" name="action" value="add">
+            <input type="hidden" name="back" value="{{ request.get_full_path }}">
+            <button class="pa-btn ghost small" type="submit">+ {% translate "استثنائية" %}</button>
+          </form>
+          {% endif %}
+        </td>
+        {% with s=line.sample %}
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_0" value="{{ s.ca|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_1" value="{{ s.so4|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_2" value="{{ s.p2o5|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="s_{{ line.pos }}_{{ line.slot }}_3" value="{{ s.density|default_if_none:''|unlocalize }}"></td>
+        {% endwith %}
+        {% if forloop.first %}
+        <td rowspan="{{ car.lines|length }}"><input form="f{{ r.pk }}" type="number" step="any" name="unit_weight" value="{{ r.unit_weight|default_if_none:''|unlocalize }}"></td>
+        <td rowspan="{{ car.lines|length }}">
+          <select form="f{{ r.pk }}" name="decision">
+            <option value="">—</option>
+            <option value="ok" {% if r.decision == "ok" %}selected{% endif %}>{% translate "مطابق" %}</option>
+            <option value="no" {% if r.decision == "no" %}selected{% endif %}>{% translate "غير مطابق" %}</option>
+          </select>
+        </td>
+        <td rowspan="{{ car.lines|length }}"><input form="f{{ r.pk }}" type="text" name="decided_by" value="{{ r.decided_by }}"></td>
+        <td rowspan="{{ car.lines|length }}" class="pa-status">{{ r.status }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+      <tr><td colspan="10"><button form="f{{ r.pk }}" class="pa-btn small" type="submit">{% translate "احفظ السطر" %}</button></td></tr>
+    </tbody>
+    {% endwith %}
+    {% empty %}
+    <tbody><tr><td colspan="10">{% translate "مفيش عربيات مسجلة على التركيز ده." %}</td></tr></tbody>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="pa-hide" hidden>
+  {% for r in rows %}
+  <form id="f{{ r.pk }}" method="post" action="{% url 'pa:pa_row_save' %}">
+    {% csrf_token %}
+    <input type="hidden" name="id" value="{{ r.pk }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <input type="hidden" name="grade" value="{{ grade }}">
+    <input type="hidden" name="back" value="{{ request.get_full_path }}">
+  </form>
+  {% endfor %}
+</div>
+<div class="pa-wrap">
+  <table class="pa-table">
+    <thead>
+      <tr>
+        <th>{% translate "رقم العينة" %}</th>
+        <th>{% translate "العدد" %}</th>
+        {% if kind == "jerry" %}<th>{% translate "وزن الجركن" %}</th><th>{% translate "الوزن الكلي" %}</th>{% endif %}
+        <th>Ca%</th><th>SO4%</th><th>P2O5%</th><th>Density</th>
+        <th>{% translate "المطابقة" %}</th>
+        <th>{% translate "صاحب القرار" %}</th>
+        <th>{% translate "الحالة" %}</th>
+      </tr>
+    </thead>
+    {% for r in rows %}
+    <tbody>
+      <tr>
+        <td><input form="f{{ r.pk }}" type="text" name="number" value="{{ r.number }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" name="qty" value="{{ r.qty|default_if_none:''|unlocalize }}"></td>
+        {% if kind == "jerry" %}
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="unit_weight" value="{{ r.unit_weight|default_if_none:''|unlocalize }}"></td>
+        <td>{{ r.total_weight|default_if_none:"" }}</td>
+        {% endif %}
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="ca" value="{{ r.ca|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="so4" value="{{ r.so4|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="p2o5" value="{{ r.p2o5|default_if_none:''|unlocalize }}"></td>
+        <td><input form="f{{ r.pk }}" type="number" step="any" name="density" value="{{ r.density|default_if_none:''|unlocalize }}"></td>
+        <td>
+          <select form="f{{ r.pk }}" name="decision">
+            <option value="">—</option>
+            <option value="ok" {% if r.decision == "ok" %}selected{% endif %}>{% translate "مطابق" %}</option>
+            <option value="no" {% if r.decision == "no" %}selected{% endif %}>{% translate "غير مطابق" %}</option>
+          </select>
+        </td>
+        <td><input form="f{{ r.pk }}" type="text" name="decided_by" value="{{ r.decided_by }}"></td>
+        <td class="pa-status">{{ r.status }}</td>
+      </tr>
+      <tr><td colspan="{% if kind == 'jerry' %}10{% else %}9{% endif %}"><button form="f{{ r.pk }}" class="pa-btn small" type="submit">{% translate "احفظ السطر" %}</button></td></tr>
+    </tbody>
+    {% empty %}
+    <tbody><tr><td colspan="10">{% translate "مفيش سطور مسجلة على التركيز ده." %}</td></tr></tbody>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

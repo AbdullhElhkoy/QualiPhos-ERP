@@ -1,0 +1,39 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "نتائج سابقة" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+  <h1 class="dcp-h1">{% translate "نتائج سابقة" %} · {{ section.name_ar }} · {{ grade_label }}</h1>
+</div></div>
+{% include "pa/tabs.html" %}
+<p><a class="pa-btn ghost" href="{{ nav_up }}">{% translate "رجوع" %}</a></p>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr>
+    <th>{% translate "الرقم" %}</th><th>{% translate "العينة" %}</th>
+    <th>Ca%</th><th>SO4%</th><th>P2O5%</th><th>Density</th>
+    <th>{% translate "المطابقة" %}</th><th>{% translate "صاحب القرار" %}</th><th>{% translate "الوقت" %}</th>
+  </tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr>
+      <td>{{ line.record.number }}</td>
+      <td>{% if line.label %}{{ line.label.get_position_display }}{% if line.label.slot %} {{ line.label.slot }}{% endif %}{% else %}—{% endif %}</td>
+      {% if line.label %}
+        <td>{{ line.label.ca|default_if_none:"" }}</td><td>{{ line.label.so4|default_if_none:"" }}</td>
+        <td>{{ line.label.p2o5|default_if_none:"" }}</td><td>{{ line.label.density|default_if_none:"" }}</td>
+      {% else %}
+        <td>{{ line.record.ca|default_if_none:"" }}</td><td>{{ line.record.so4|default_if_none:"" }}</td>
+        <td>{{ line.record.p2o5|default_if_none:"" }}</td><td>{{ line.record.density|default_if_none:"" }}</td>
+      {% endif %}
+      <td>{% if line.record.not_analyzed %}{% translate "لم تحلل" %}{% elif line.record.decision == "ok" %}{% translate "مطابق" %}{% else %}{% translate "غير مطابق" %}{% endif %}</td>
+      <td>{{ line.record.decided_by }}</td>
+      <td>{{ line.record.decided_at|date:"d/m/Y H:i" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="9">{% translate "مفيش نتائج محفوظة." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

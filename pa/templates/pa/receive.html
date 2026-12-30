@@ -1,0 +1,62 @@
+{% extends "pa/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "استلام البجزات" %}{% endblock %}
+{% block extrahead %}{% include "pa/_style.html" %}{% endblock %}
+{% block content %}
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">{% translate "مصنع حمض الفسفوريك" %} · PA</p>
+  <h1 class="dcp-h1">{% translate "استلام البجزات" %}</h1>
+  <p class="dcp-sub">{% translate "قراءة فقط من حركات DCP — زي ما هي، من غير أي جمع بين الحركتين." %}</p>
+</div></div>
+{% include "pa/tabs.html" %}
+
+<h2 class="dcp-h2">{% translate "صرف البجزات لمصنع حمض الفسفوريك" %}</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "المصدر" %}</th><th>{% translate "عدد التسجيلات" %}</th><th>{% translate "إجمالي البجزات" %}</th><th>{% translate "آخر تاريخ" %}</th></tr></thead>
+  <tbody>
+  {% for row in source_rows %}
+    <tr><td>{{ row.label }}</td><td>{{ row.count }}</td><td>{{ row.quantity }}</td><td>{{ row.last|date:"d/m/Y" }}</td></tr>
+  {% empty %}
+    <tr><td colspan="4">{% translate "مفيش صرف مسجل لمصنع حمض الفسفوريك." %}</td></tr>
+  {% endfor %}
+  </tbody>
+  {% if source_rows %}<tfoot><tr><th colspan="2">{% translate "الإجمالي" %}</th><th>{{ issues_total }}</th><th></th></tr></tfoot>{% endif %}
+</table></div>
+
+<h2 class="dcp-h2">{% translate "كل التسجيلات" %}</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr>
+    <th>{% translate "التاريخ" %}</th><th>{% translate "المصدر" %}</th><th>{% translate "الكمية" %}</th>
+    <th>{% translate "الوردية" %}</th><th>{% translate "رقم C" %}</th><th>{% translate "أرقام البجزات" %}</th><th>{% translate "ملاحظات" %}</th>
+  </tr></thead>
+  <tbody>
+  {% for issue in issues %}
+    <tr>
+      <td>{{ issue.date|date:"d/m/Y" }}</td>
+      <td>{{ issue.source_label }}</td>
+      <td>{{ issue.quantity }}</td>
+      <td>{{ issue.shift_group|default:"—" }}-{{ issue.shift_no }}</td>
+      <td>{{ issue.c_number|default:"" }}</td>
+      <td>{{ issue.bag_numbers|default:"" }}</td>
+      <td>{{ issue.note }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7">{% translate "مفيش تسجيلات." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2 class="dcp-h2">{% translate "تسليم البجزات الصناعى للمخزن" %}</h2>
+<p class="dcp-sub">{% translate "حركة تانية في DCP — بتغذّي رصيد الصناعى في المخزن، مش استلام مباشر للمصنع. معروضة لوحدها من غير جمع." %}</p>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>{% translate "التاريخ" %}</th><th>{% translate "الكمية" %}</th><th>{% translate "الوردية" %}</th><th>{% translate "ملاحظات" %}</th></tr></thead>
+  <tbody>
+  {% for row in deliveries %}
+    <tr><td>{{ row.date|date:"d/m/Y" }}</td><td>{{ row.quantity }}</td><td>{{ row.shift_label }}</td><td>{{ row.note }}</td></tr>
+  {% empty %}
+    <tr><td colspan="4">{% translate "مفيش تسليم صناعى مسجل." %}</td></tr>
+  {% endfor %}
+  </tbody>
+  {% if deliveries %}<tfoot><tr><th>{% translate "الإجمالي" %}</th><th>{{ deliveries_total }}</th><th></th><th></th></tr></tfoot>{% endif %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load i18n %}
+<nav class="pa-tabs" aria-label="{% translate 'أقسام المصنع' %}">
+  {% for tab in tabs %}
+  <a class="pa-tab{% if tab.active %} on{% endif %}"
+     href="{% if tab.key == 'floor' %}{% url 'pa:pa_floor' %}{% elif tab.key == 'loading' %}{% url 'pa:pa_loading' %}{% elif tab.key == 'unloaded' %}{% url 'pa:pa_unloaded' %}{% elif tab.key == 'receive-dcp' %}{% url 'pa:pa_receive' %}{% else %}{% url 'pa:pa_section' tab.key %}{% endif %}">{{ tab.name }}</a>
+  {% endfor %}
+</nav>

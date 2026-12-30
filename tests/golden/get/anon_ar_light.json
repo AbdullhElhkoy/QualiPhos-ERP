@@ -593,6 +593,30 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "pa_cubes_grade": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/cubes/%3Fgrade%3D61.5",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "pa_floor": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/floor/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "pa_history": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/trucks/history/%3Fgrade%3D61.5",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "pa_home": {
   "content_type": "text/html",
   "cookies": [],
@@ -609,6 +633,30 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "pa_jerrycans_grade": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/jerrycans/%3Fgrade%3D43",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "pa_loading": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/loading/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "pa_receive": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/receive/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "pa_receive_dcp": {
   "content_type": "text/html",
   "cookies": [],
@@ -622,6 +670,22 @@
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/pa/trucks/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "pa_trucks_grade": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/trucks/%3Fgrade%3D61.5",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "pa_unloaded": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/pa/unloaded/",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
