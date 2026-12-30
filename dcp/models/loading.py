@@ -64,12 +64,52 @@ class ExportBagsLoading(models.Model):
 
 
 
+class ExportTruck(models.Model):
+    """عربية في قائمة تحميل التصدير: رقمها ووزنها القائم والصافي، والحاويات تحتها.
+
+    العربية هي اللي بتشيل الحاويات، فوزن العربية هو اللي بيتسجل هنا، ووزن كل
+    حاوية بيتسجل على الحاوية نفسها.
+    """
+
+    loading = models.ForeignKey(
+        ExportBagsLoading, on_delete=models.CASCADE, related_name="trucks",
+        verbose_name=_("قائمة التحميل"),
+    )
+    car_number = models.CharField(_("رقم العربية"), max_length=40, blank=True)
+    gross_wt = models.DecimalField(
+        _("Gross WT"), max_digits=12, decimal_places=2, default=Decimal("0")
+    )
+    net_wt = models.DecimalField(
+        _("Net WT"), max_digits=12, decimal_places=2, default=Decimal("0")
+    )
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+        verbose_name = _("عربية تحميل تصدير")
+        verbose_name_plural = _("عربيات تحميل التصدير")
+
+    def __str__(self):
+        return self.car_number or "—"
+
+    @property
+    def containers_total(self):
+        """عدد أرقام الحاويات اللي على العربية."""
+        return sum(1 for row in self.containers.all() if row.container_no) + sum(
+            1 for row in self.containers.all() if row.container_no_2
+        )
+
+
 class ExportBagsContainer(models.Model):
-    """حاوية في قائمة بجزات التصدير: رقمها ووزنها القائم والصافي."""
+    """حاوية في قائمة بجزات التصدير: رقمها ووزنها القائم والصافي، وتحت العربية بتاعتها."""
 
     loading = models.ForeignKey(
         ExportBagsLoading, on_delete=models.CASCADE, related_name="containers",
         verbose_name=_("قائمة التحميل"),
+    )
+    truck = models.ForeignKey(
+        "ExportTruck", null=True, blank=True, on_delete=models.CASCADE,
+        related_name="containers", verbose_name=_("العربية"),
     )
     container_no = models.CharField(_("رقم الحاوية"), max_length=40, blank=True)
     container_no_2 = models.CharField(_("رقم الحاوية التاني"), max_length=40, blank=True)
@@ -119,6 +159,10 @@ class LocalLoading(models.Model):
     )
     customer_name = models.CharField(_("اسم العميل"), max_length=120, blank=True)
     car_number = models.CharField(_("عربية"), max_length=40, blank=True)
+    numbers = models.CharField(
+        _("أرقام البجزات المحمّلة"), max_length=400, blank=True, default="",
+        help_text=_("أرقام البجزات اللي اتحمّلت على العربية دي — بتتكتب لوحدها من الأرقام اللي اتحمّلت."),
+    )
     notification = models.ForeignKey(
         "SalesNotification", null=True, blank=True, on_delete=models.SET_NULL,
         related_name="local_loadings", verbose_name=_("إخطار التصدير"),

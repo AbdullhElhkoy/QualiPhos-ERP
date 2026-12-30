@@ -431,6 +431,286 @@ def records_section(request, section):
 
 
 
+def _export_loading_table(section, flt):
+    """جدول قسم تصدير في البيانات المسجلة: الإخطار والـ PI، والعربيات والحاويات.
+
+    كل قائمة تحميل بتظهر في سطر: أرقام الحاويات، وعربياتها بأوزانها، وإجمالي
+    الأوزان اللي على الحاويات.
+    """
+    columns = ["#"]
+    if flt["mode"] != "shift":
+        columns.append(_t("التاريخ"))
+    columns += [
+        _t("الوقت"), _t("الإخطار"), "PI",
+        _t("أرقام الحاويات"), _t("عدد العربيات"), _t("أرقام العربيات"),
+        _t("أوزان العربيات (Gross / Net)"),
+        _t("Net WT (طن)"), _t("Gross WT (طن)"),
+        "QC Specialist", "QC Chemist",
+    ]
+    rows = []
+    slips = (
+        ExportBagsLoading.objects.filter(flt["matches"], section=section)
+        .select_related("notification", "instalment")
+        .prefetch_related("containers", "trucks__containers")
+        .order_by("-created_at", "-pk")
+    )
+    for index, slip in enumerate(slips, 1):
+        containers = list(slip.containers.all())
+        trucks = list(slip.trucks.all())
+        container_numbers = []
+        for row in containers:
+            for number in (row.container_no, row.container_no_2):
+                if number:
+                    container_numbers.append(number)
+        truck_numbers = [truck.car_number or "—" for truck in trucks]
+        truck_weights = [
+            f"{truck.car_number or '—'}: {trim_decimal(truck.gross_wt)} / {trim_decimal(truck.net_wt)}"
+            for truck in trucks
+        ]
+        net_total = sum((row.net_wt for row in containers), Decimal("0"))
+        gross_total = sum((row.gross_wt for row in containers), Decimal("0"))
+        row = [index]
+        if flt["mode"] != "shift":
+            row.append(slip.date.strftime("%d/%m/%Y") if slip.date else "—")
+        row += [
+            _clock(slip.created_at),
+            slip.notification.number,
+            slip.instalment.pi or "—",
+            "، ".join(container_numbers) or "—",
+            len(trucks) or "—",
+            "، ".join(truck_numbers) or "—",
+            " · ".join(truck_weights) or "—",
+            trim_decimal(net_total),
+            trim_decimal(gross_total),
+            slip.qc_specialist_name or "—",
+            slip.qc_chemist_name or "—",
+        ]
+        rows.append(row)
+    label = _t(dict(LOADING_SECTION_LIST).get(section, ""))
+    empty = _t("مفيش تحميل {a1} مسجل في الوردية دي.").format(a1=label) if label else _t("مفيش تحميل مسجل في الوردية دي.")
+    return columns, rows, empty
+
+
+def _local_loading_table(section, flt):
+    """جدول قسم محلي: كل عربية في سطر — رقمها وأرقامها ووزنها.
+
+    العربية هي رأس قائمة التحميل، فالسطر هنا = قائمة تحميل = عربية واحدة.
+    """
+    columns = ["#"]
+    if flt["mode"] != "shift":
+        columns.append(_t("التاريخ"))
+    columns += [
+        _t("الوقت"), _t("العميل"), _t("العربية"), _t("الأرقام"),
+        _t("نوع التحميل"), _t("Net WT (طن)"), _t("Gross WT (طن)"),
+        _t("اللي سجّلها"), _t("كيميائي الوردية"),
+    ]
+    rows = []
+    loadings = (
+        LocalLoading.objects.filter(flt["matches"], section=section)
+        .select_related("customer", "created_by", "qc_chemist")
+        .prefetch_related("rows")
+        .order_by("-created_at", "-pk")
+    )
+    for index, loading in enumerate(loadings, 1):
+        lines = list(loading.rows.all())
+        kinds = []
+        for line in lines:
+            kind = line.loading_type or ""
+            if kind and kind not in kinds:
+                kinds.append(kind)
+        row_numbers = [line.numbers for line in lines if (line.numbers or "").strip()]
+        numbers = (loading.numbers or "").strip() or "، ".join(row_numbers)
+        row = [index]
+        if flt["mode"] != "shift":
+            row.append(loading.date.strftime("%d/%m/%Y") if loading.date else "—")
+        row += [
+            _clock(loading.created_at),
+            loading.customer_name or (loading.customer.name if loading.customer_id else "—"),
+            loading.car_number or "—",
+            numbers or "—",
+            " / ".join(kinds) or "—",
+            trim_decimal(loading.net_total),
+            trim_decimal(loading.gross_total),
+            _person_name(loading.created_by) if loading.created_by_id else "—",
+            loading.qc_chemist_name or "—",
+        ]
+        rows.append(row)
+    label = _t(dict(LOADING_SECTION_LIST).get(section, ""))
+    empty = _t("مفيش تحميل {a1} مسجل في الوردية دي.").format(a1=label) if label else _t("مفيش تحميل مسجل في الوردية دي.")
+    return columns, rows, empty
+
+
+def _bulk_loading_table(flt):
+    """جدول تحميل البالك: الإخطار والـ PI والوزن القائم."""
+    columns = ["#"]
+    if flt["mode"] != "shift":
+        columns.append(_t("التاريخ"))
+    columns += [_t("الوقت"), _t("الإخطار"), "PI", _t("Gross WT (طن)"), _t("ملاحظات")]
+    rows = []
+    loadings = (
+        LocalLoading.objects.filter(flt["matches"], section="bulk_export")
+        .select_related("notification", "instalment")
+        .prefetch_related("rows")
+        .order_by("-created_at", "-pk")
+    )
+    for index, loading in enumerate(loadings, 1):
+        gross = sum((line.gross_wt for line in loading.rows.all()), Decimal("0"))
+        row = [index]
+        if flt["mode"] != "shift":
+            row.append(loading.date.strftime("%d/%m/%Y") if loading.date else "—")
+        row += [
+            _clock(loading.created_at),
+            loading.notification.number if loading.notification_id else "—",
+            loading.instalment.pi if loading.instalment_id else "—",
+            trim_decimal(gross),
+            loading.note or "—",
+        ]
+        rows.append(row)
+    return columns, rows, _t("مفيش تحميل بالك مسجل في الوردية دي.")
+
+
+def loading_section_table(section, flt):
+    """(الأعمدة، السطور، رسالة الفراغ) لقسم من أقسام قائمة التحميل في البيانات المسجلة."""
+    if section in ("bags-export", "sacks-export"):
+        return _export_loading_table(section.replace("-", "_"), flt)
+    if section in ("bags-local", "sacks-local"):
+        return _local_loading_table(section.replace("-", "_"), flt)
+    if section == "bulk-export":
+        return _bulk_loading_table(flt)
+    return [], [], _t("القسم ده لسه بيتحدد — بياناته هتيجي مع قسم الإدخال بتاعه.")
+
+
+@login_required(login_url="dcp:login")
+def records_loading_section(request, section):
+    """قسم من أقسام قائمة التحميل في البيانات المسجلة."""
+    name = _t(dict(LOADING_SECTION_LIST).get(section) or "")
+    if not name:
+        messages.error(request, _t("القسم ده مش موجود."))
+        return redirect("dcp:records_section", section="loading")
+    day = _day_shift()
+    flt = _records_filter(request)
+    columns, rows, empty = loading_section_table(section, flt)
+    return render(request, "dcp/records_section.html", {
+        "section_name": name,
+        "section": section,
+        "day": day,
+        "flt": flt,
+        "filter_action": reverse("dcp:records_loading_section", kwargs={"section": section}),
+        "filter_views": RECORD_FILTER_VIEWS,
+        "shift_choices": SHIFT_CHOICES,
+        "columns": columns,
+        "rows": rows,
+        "empty_note": empty,
+        "sheet_min": 74 * max(len(columns), 6),
+        "loading_section": section,
+        "export_xlsx": reverse("dcp:records_loading_xlsx", kwargs={"section": section}),
+        "export_pdf": reverse("dcp:records_loading_pdf", kwargs={"section": section}),
+    })
+
+
+def _records_loading_export(request, section, kind):
+    """تصدير قسم تحميل — إكسل أو PDF — بنفس الأعمدة اللي على الشاشة."""
+    name = _t(dict(LOADING_SECTION_LIST).get(section) or "")
+    if not name:
+        raise Http404("لا يوجد شيء هنا.")
+    flt = _records_filter(request)
+    columns, rows, _empty = loading_section_table(section, flt)
+    subtitle = flt["label"].replace(" · ", " — ")
+    stamp = timezone.localdate().strftime("%Y%m%d")
+    base = f"dcp-loading-{section}-{stamp}"
+    if kind == "pdf":
+        content = pdf.table_pdf(name, columns, rows, subtitle=subtitle)
+        content_type = "application/pdf"
+        filename = base + ".pdf"
+    else:
+        content = exports.records_workbook(name, columns, rows, subtitle=subtitle)
+        content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        filename = base + ".xlsx"
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required(login_url="dcp:login")
+def records_loading_xlsx(request, section):
+    return _records_loading_export(request, section, "xlsx")
+
+
+@login_required(login_url="dcp:login")
+def records_loading_pdf(request, section):
+    return _records_loading_export(request, section, "pdf")
+
+
+@login_required(login_url="dcp:login")
+def records_section(request, section):
+    """قسم من البيانات المسجلة: اللي اتسجل في اليوم والوردية، للقراءة بس."""
+    name = dict(RECORD_SECTION_LIST).get(section)
+    if name is None:
+        messages.error(request, _t("القسم ده مش موجود."))
+        return redirect("dcp:records")
+    flt = _records_filter(request)
+    if section == "loading":
+        return render(request, "dcp/records_loading_hub.html", {
+            "sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST],
+            "day": _day_shift(),
+            "flt": flt,
+            "filter_action": reverse("dcp:records_section", kwargs={"section": "loading"}),
+            "filter_views": RECORD_FILTER_VIEWS,
+            "shift_choices": SHIFT_CHOICES,
+        })
+    if section == "production":
+        # إنتاج البجزات: نفس جدول شاشة الإدخال بالظبط (نفس الصفوف والأعمدة
+        # والشكل)، بس للعرض من غير تعديل.
+        blocks = []
+        # فلتر الأقسام مبني على «report__…» (البجزات والشكاير)، وهنا الفلتر
+        # على الورديات نفسها، فبنشيل البادئة.
+        report_q = Q()
+        for child in flt["matches"].children:
+            if isinstance(child, tuple):
+                report_q &= Q(**{child[0].replace("report__", "", 1): child[1]})
+        reports = DcpReport.objects.filter(report_q).order_by("-date", "-shift_group", "-shift_no", "-pk")
+        for report in reports:
+            _bags, grid_rows, orphans = _classify_rows(report, False, False)
+            if not grid_rows and not orphans:
+                continue
+            blocks.append({"report": report, "rows": grid_rows, "orphans": orphans})
+        from dcp import items as item_tools
+
+        return render(request, "dcp/records_production.html", {
+            "chem_items": item_tools.chem_items(),
+            "phys_items": item_tools.phys_items(),
+            "section_name": _t(name),
+            "section": section,
+            "day": _day_shift(),
+            "flt": flt,
+            "filter_action": reverse("dcp:records_section", kwargs={"section": section}),
+            "filter_views": RECORD_FILTER_VIEWS,
+            "shift_choices": SHIFT_CHOICES,
+            "blocks": blocks,
+            "empty_note": _t("مفيش بجزات مسجلة في الوردية دي."),
+            "export_xlsx": reverse("dcp:records_section_xlsx", kwargs={"section": section}),
+            "export_pdf": reverse("dcp:records_section_pdf", kwargs={"section": section}),
+        })
+
+    columns, rows, empty = _records_rows(section, flt)
+    return render(request, "dcp/records_section.html", {
+        "section_name": _t(name),
+        "section": section,
+        "day": _day_shift(),
+        "flt": flt,
+        "filter_action": reverse("dcp:records_section", kwargs={"section": section}),
+        "filter_views": RECORD_FILTER_VIEWS,
+        "shift_choices": SHIFT_CHOICES,
+        "columns": columns,
+        "rows": rows,
+        "empty_note": empty,
+        "sheet_min": 74 * max(len(columns), 6),
+        "export_xlsx": reverse("dcp:records_section_xlsx", kwargs={"section": section}),
+        "export_pdf": reverse("dcp:records_section_pdf", kwargs={"section": section}),
+    })
+
+
+
 @login_required(login_url="dcp:login")
 def records_loading_section(request, section):
     """قسم من أقسام قائمة التحميل في البيانات المسجلة."""
