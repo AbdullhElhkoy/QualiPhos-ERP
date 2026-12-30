@@ -708,9 +708,39 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17439,
+  "length": 19472,
   "location": "",
-  "sha256": "6aa92208b22f43dbab08689bb7b6278e0da9e1deadd5ea097b809b11b8cebbc9",
+  "sha256": "e19582c9061f54862253361a553055ffd343b2482f7f6572365ae086ede8a5c0",
+  "status": 200
+ },
+ "pa_cubes_grade": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 20195,
+  "location": "",
+  "sha256": "1380bdfebe01570aa5d66d8b67f7f7b785f335f97924f07d214e4111167baa62",
+  "status": 200
+ },
+ "pa_floor": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 19383,
+  "location": "",
+  "sha256": "d987a7ee2d4f67bea93d75f3315fa779a6eac5b10d444a8327d5d578dc578147",
+  "status": 200
+ },
+ "pa_history": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 19688,
+  "location": "",
+  "sha256": "10c8bfb5bacc564a070ff89a37aeaab2ea310d57cf5ca67fac870159b66c59e3",
   "status": 200
  },
  "pa_home": {
@@ -718,9 +748,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17089,
+  "length": 19788,
   "location": "",
-  "sha256": "cd13f36dca4466bc198c7bb90b26dc71d902ad9351731f653753decaa95648ee",
+  "sha256": "33e878ab13af9546f5a79a59447610646b4c79cc4799a3f323b74026364a96db",
   "status": 200
  },
  "pa_jerrycans": {
@@ -728,9 +758,39 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17437,
+  "length": 19470,
   "location": "",
-  "sha256": "fdaed72b53905446b90dd9f1b5b19b95fbdcd664d4dede706bb896ac314527a3",
+  "sha256": "4907c485c1e80e5262cb3abb219c10a18e18f63b304be1b617be269bf927d4d2",
+  "status": 200
+ },
+ "pa_jerrycans_grade": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 20252,
+  "location": "",
+  "sha256": "25a51a0b06625852f5bdaf2b664acddce34a414efa7c6951fbc558d8b25548bd",
+  "status": 200
+ },
+ "pa_loading": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 20073,
+  "location": "",
+  "sha256": "e068d8ddf3ca86c37d9bf3e39a7f1efe74a51d26f2171f19e851c8ba61502980",
+  "status": 200
+ },
+ "pa_receive": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 21159,
+  "location": "",
+  "sha256": "73e09e8f456a9cf9635c9cd993d492f378352d7dbac445aa2bfcf60c7399d413",
   "status": 200
  },
  "pa_receive_dcp": {
@@ -738,9 +798,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17184,
+  "length": 21163,
   "location": "",
-  "sha256": "56aa227a93c32f84b602af9adc0c0c82286f0ea77b7749c6271dd49f33e298d2",
+  "sha256": "2cc2cb323a07a63241322c5f2074146d351642667273d6223a63e7735908f999",
   "status": 200
  },
  "pa_trucks": {
@@ -748,9 +808,29 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 17440,
+  "length": 19473,
   "location": "",
-  "sha256": "b0a216972a0d0d515a09ad2a8a1d2605df132338788b17e276bad41322d0563e",
+  "sha256": "285dd7777736986e0bfc116392462904387bd21d920ac8a2a3d46c3d07b53868",
+  "status": 200
+ },
+ "pa_trucks_grade": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 20225,
+  "location": "",
+  "sha256": "85ada1266ea860ad9362c36d182ad8e8bddc84c99cee65adbacd8d1e7320080e",
+  "status": 200
+ },
+ "pa_unloaded": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 19377,
+  "location": "",
+  "sha256": "cf07f500be457f76ab6d34809a2c10aad75b2c52a2f9ace59c4e601525f99cdd",
   "status": 200
  },
  "packing_batches": {

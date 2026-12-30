@@ -139,6 +139,26 @@ class PaSectionsTests(TestCase):
                                   "back": "/pa/trucks/?grade=61.5"})
         self.assertEqual(car.samples.filter(position="start").count(), 0)
 
+    def test_receiving_reads_real_dcp_movements(self):
+        """استلام البيجزات بيقرا حركتين DCP حقيقيتين، كل واحدة لوحدها."""
+        from datetime import date
+        from dcp.models.church import ChurchAcidIssue, ChurchIndustrialIssue
+
+        ChurchAcidIssue.objects.create(date=date(2026, 12, 28), source="broom", quantity=7, shift_no=2)
+        ChurchAcidIssue.objects.create(date=date(2026, 12, 29), source="industrial", quantity=3, shift_no=1)
+        ChurchIndustrialIssue.objects.create(date=date(2026, 12, 27), quantity=11, shift_no=1)
+        before = ChurchAcidIssue.objects.count()
+        r = self._client().get("/pa/receive/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "رصيد الكنسة")
+        self.assertContains(r, "رصيد الصناعى")
+        self.assertContains(r, "28/12/2026")
+        self.assertContains(r, "29/12/2026")
+        self.assertContains(r, "تسليم البجزات الصناعى للمخزن")
+        self.assertContains(r, "27/12/2026")
+        # قراءة بس: الشاشة ما بتكتبش في DCP
+        self.assertEqual(ChurchAcidIssue.objects.count(), before)
+
     def test_dcp_is_not_touched(self):
         """الشاشات الجديدة جوّه PA بس — مفيش أي رابط لـDCP."""
         r = self._client().get("/pa/trucks/?grade=61.5")

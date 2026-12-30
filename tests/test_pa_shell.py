@@ -66,31 +66,32 @@ class PaSectionsTests(TestCase):
             self.assertContains(r, f'href="{href}"')
             self.assertContains(r, name)
 
-    def test_the_three_packing_sections_have_the_two_empty_tiles(self):
-        for path, name in (
-            ("/pa/trucks/", "تحميل عربيات"),
-            ("/pa/jerrycans/", "تعبئة جراكن"),
-            ("/pa/cubes/", "تعبئة مكعبات"),
+    def test_the_three_packing_sections_offer_the_two_concentrations(self):
+        """كل قسم تعبئة بيفتح على التركيزين، والتركيز بيفتح على جدول الإدخال."""
+        for path, name, grade in (
+            ("/pa/trucks/", "تحميل عربيات", "61.5"),
+            ("/pa/jerrycans/", "تعبئة جراكن", "43"),
+            ("/pa/cubes/", "تعبئة مكعبات", "61.5"),
         ):
             r = self._client().get(path)
             self.assertEqual(r.status_code, 200, path)
             self.assertContains(r, name)
             self.assertContains(r, "61.5%")
             self.assertContains(r, "43%")
-            self.assertContains(r, "مفيش بيانات لسه")
-            # فاضي: مفيش جدول ولا خانة إدخال جوه القسم
+            self.assertContains(r, f"?grade={grade}")
+            # مربعات التركيز بس — الجدول بيظهر بعد اختيار التركيز
             self.assertNotContains(r, "<table")
-            self.assertNotContains(r, 'name="save"')
+            grid = self._client().get(f"{path}?grade={grade}")
+            self.assertEqual(grid.status_code, 200)
+            self.assertContains(grid, "<table")
 
-    def test_the_receiving_section_stays_empty(self):
-        """قسم استلام البجزات فاضي بالكامل: مفيش مربعات تركيز جواه."""
+    def test_the_receiving_section_reads_dcp_without_concentration_tiles(self):
+        """استلام البجزات بيقرا حركات DCP — من غير مربعات تركيز."""
         r = self._client().get("/pa/receive-dcp/")
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "استلام بجزات من DCP")
-        self.assertContains(r, "مفيش حاجة في القسم ده لحد الآن")
+        self.assertContains(r, "استلام البيجزات")
         self.assertNotContains(r, "61.5%")
         self.assertNotContains(r, "43%")
-        self.assertNotContains(r, "<table")
 
     def test_an_unknown_section_is_a_404(self):
         self.assertEqual(self._client().get("/pa/unknown/").status_code, 404)

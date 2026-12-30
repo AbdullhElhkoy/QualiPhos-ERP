@@ -13,7 +13,7 @@
 {% include "pa/tabs.html" %}
 <div class="dcp-tiles">
   {% for key, name_ar, name_en, tiles in sections %}
-  <a class="dcp-tile" href="{% if key == 'receive-dcp' %}{% url 'pa:pa_receive' %}{% else %}{% url 'pa:pa_section' key %}{% endif %}">
+  <a class="dcp-tile" href="{% url 'pa:pa_section' key %}">
     <h2 class="dcp-tile__title">{{ name_ar }}</h2>
     <p class="dcp-tile__hint">{% translate "فاضي لحد ما يتفتح." %}</p>
   </a>

@@ -102,6 +102,8 @@ def _rows_for(kind, grade):
 @login_required(login_url="dcp:login")
 def section(request, section):
     """قسم: مربعين التركيز، أو جدول الإدخال لتركيز واحد."""
+    if section == "receive-dcp":
+        return receive(request)
     found = pa_sections.get(section)
     if found is None:
         raise Http404("القسم مش موجود.")
@@ -364,8 +366,31 @@ def unloaded(request):
 
 @login_required(login_url="dcp:login")
 def receive(request):
-    """استلام البيجزات من DCP — عرض فقط."""
+    """استلام البيجزات من DCP — قراءة فقط من حركات DCP نفسها.
+
+    المصدر الحقيقي في DCP حركتين، وبنعرضهم كل واحد لوحده من غير جمع:
+    «صرف البجزات لمصنع حمض الفسفوريك» (ChurchAcidIssue) بمصادره الأربعة،
+    و«تسليم البجزات الصناعى للمخزن» (ChurchIndustrialIssue) اللي بيغذّي رصيد
+    الصناعى اللي منه بيتصرف لحمض الفسفوريك. مفيش أي كتابة في جداول DCP.
+    """
+    from dcp.models.church import ChurchAcidIssue, ChurchIndustrialIssue
+
+    issues = list(ChurchAcidIssue.objects.order_by("-date", "-created_at", "-pk"))
+    source_rows = []
+    seen = {}
+    for issue in issues:
+        label = issue.source_label
+        bucket = seen.setdefault(label, {"label": label, "quantity": 0, "count": 0, "last": issue.date})
+        bucket["quantity"] += issue.quantity
+        bucket["count"] += 1
+    source_rows = sorted(seen.values(), key=lambda row: row["label"])
+    deliveries = list(ChurchIndustrialIssue.objects.order_by("-date", "-created_at", "-pk"))
     return render(request, "pa/receive.html", {
+        "issues": issues,
+        "source_rows": source_rows,
+        "issues_total": sum(issue.quantity for issue in issues),
+        "deliveries": deliveries,
+        "deliveries_total": sum(row.quantity for row in deliveries),
         "tabs": _tabs("receive-dcp"),
         "nav_crumbs": _crumbs((_("استلام البيجزات"), None)),
         "nav_up": "/pa/",

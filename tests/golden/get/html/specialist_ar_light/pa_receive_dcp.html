@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>استلام بجزات من DCP · QualiPhos ERP · PA</title>
+<title>استلام البيجزات · QualiPhos ERP · PA</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
 <link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
 <link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228d">
@@ -18,9 +18,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
-  /* مربعين التركيز: مربع فعلًا (نفس عرضه) جنب بعض */
+  .pa-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-block: 12px 4px; }
+  .pa-tab { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line, #cdd9dc); border-radius: 8px; background: var(--card, #fff); color: inherit; text-decoration: none; font-weight: 600; }
+  .pa-tab.on { background: #2c4a1e; border-color: #2c4a1e; color: #fff; }
+  .pa-wrap { overflow-x: auto; margin-block-start: 8px; border: 1px solid var(--line, #cdd9dc); border-radius: 8px; background: var(--card, #fff); }
+  .pa-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  .pa-table th, .pa-table td { border: 1px solid var(--line, #cdd9dc); padding: 4px 6px; text-align: center; vertical-align: middle; }
+  .pa-table th { background: #2c4a1e; color: #fff; font-weight: 700; padding: 8px; }
+  .pa-table input[type=number], .pa-table input[type=text], .pa-table select { width: 100%; min-width: 76px; border: 0; background: transparent; text-align: center; min-height: 30px; }
+  .pa-table tbody { border-bottom: 3px solid #2c4a1e; }
+  .pa-status { font-size: 12.5px; }
+  .pa-btn { min-height: 34px; padding: 4px 10px; border: 1px solid #2c4a1e; border-radius: 6px; background: #2c4a1e; color: #fff; cursor: pointer; font: inherit; }
+  .pa-btn.ghost { background: transparent; color: inherit; border-color: var(--line, #cdd9dc); }
+  .pa-btn.small { min-height: 26px; font-size: 12px; padding: 2px 6px; }
+  .pa-msg { min-height: 1.6em; margin: 6px 0; }
   .pa-grades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-inline-size: 640px; margin-block-start: 6px; }
-  .pa-grade { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+  .pa-grade { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; text-decoration: none; color: inherit; }
   .pa-grade__pct { font-size: 40px; font-weight: 800; color: #2c4a1e; line-height: 1; }
   .pa-grade__note { font-size: 12.5px; color: #64748b; }
   @media (max-width: 560px) { .pa-grade__pct { font-size: 30px; } }
@@ -129,7 +142,7 @@
         <a class="dcp-crumb" href="/pa/">حمض الفسفوريك</a>
       
         <span class="dcp-crumb__sep">›</span>
-        <span class="dcp-crumb is-here">استلام بجزات من DCP</span>
+        <span class="dcp-crumb is-here">استلام البيجزات</span>
       
     </div>
   </div>
@@ -156,18 +169,93 @@
 <main class="dcp-main">
   
   
-<div class="dcp-head">
-  <div>
-    <p class="dcp-eyebrow">مصنع حمض الفسفوريك · PA</p>
-    <h1 class="dcp-h1">استلام بجزات من DCP</h1>
-    <p class="dcp-sub">القسم لسه فاضي.</p>
-  </div>
-</div>
+<div class="dcp-head"><div>
+  <p class="dcp-eyebrow">مصنع حمض الفسفوريك · PA</p>
+  <h1 class="dcp-h1">استلام البيجزات</h1>
+  <p class="dcp-sub">قراءة فقط من حركات DCP — زي ما هي، من غير أي جمع بين الحركتين.</p>
+</div></div>
 
-<section class="dcp-card">
-  <p class="dcp-empty">مفيش حاجة في القسم ده لحد الآن.</p>
-</section>
+<nav class="pa-tabs" aria-label="أقسام المصنع">
+  
+  <a class="pa-tab"
+     href="/pa/trucks/">عربيات</a>
+  
+  <a class="pa-tab"
+     href="/pa/cubes/">مكعبات</a>
+  
+  <a class="pa-tab"
+     href="/pa/jerrycans/">جراكن</a>
+  
+  <a class="pa-tab"
+     href="/pa/floor/">الأرضية</a>
+  
+  <a class="pa-tab"
+     href="/pa/loading/">التحميل</a>
+  
+  <a class="pa-tab"
+     href="/pa/unloaded/">عربيات لم يتم تحميلها</a>
+  
+  <a class="pa-tab on"
+     href="/pa/receive/">استلام البيجزات</a>
+  
+</nav>
 
+
+<h2 class="dcp-h2">صرف البجزات لمصنع حمض الفسفوريك</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>المصدر</th><th>عدد التسجيلات</th><th>إجمالي البجزات</th><th>آخر تاريخ</th></tr></thead>
+  <tbody>
+  
+    <tr><td>بجزات أرضية الإنتاج</td><td>1</td><td>10</td><td>24/12/2026</td></tr>
+  
+    <tr><td>رصيد الكنسة</td><td>1</td><td>30</td><td>25/12/2026</td></tr>
+  
+  </tbody>
+  <tfoot><tr><th colspan="2">الإجمالي</th><th>40</th><th></th></tr></tfoot>
+</table></div>
+
+<h2 class="dcp-h2">كل التسجيلات</h2>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr>
+    <th>التاريخ</th><th>المصدر</th><th>الكمية</th>
+    <th>الوردية</th><th>رقم C</th><th>أرقام البجزات</th><th>ملاحظات</th>
+  </tr></thead>
+  <tbody>
+  
+    <tr>
+      <td>25/12/2026</td>
+      <td>رصيد الكنسة</td>
+      <td>30</td>
+      <td>A-1</td>
+      <td></td>
+      <td></td>
+      <td>صرف حمض</td>
+    </tr>
+  
+    <tr>
+      <td>24/12/2026</td>
+      <td>بجزات أرضية الإنتاج</td>
+      <td>10</td>
+      <td>C-1</td>
+      <td></td>
+      <td></td>
+      <td>صف قديم</td>
+    </tr>
+  
+  </tbody>
+</table></div>
+
+<h2 class="dcp-h2">تسليم البجزات الصناعى للمخزن</h2>
+<p class="dcp-sub">حركة تانية في DCP — بتغذّي رصيد الصناعى في المخزن، مش استلام مباشر للمصنع. معروضة لوحدها من غير جمع.</p>
+<div class="pa-wrap"><table class="pa-table">
+  <thead><tr><th>التاريخ</th><th>الكمية</th><th>الوردية</th><th>ملاحظات</th></tr></thead>
+  <tbody>
+  
+    <tr><td>25/12/2026</td><td>80</td><td>A-1</td><td>تسليم صناعى</td></tr>
+  
+  </tbody>
+  <tfoot><tr><th>الإجمالي</th><th>80</th><th></th><th></th></tr></tfoot>
+</table></div>
 
 </main>
 
