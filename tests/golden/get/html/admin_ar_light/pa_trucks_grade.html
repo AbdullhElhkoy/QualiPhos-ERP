@@ -210,6 +210,13 @@
     <input type="hidden" name="back" value="/pa/trucks/?grade=61.5">
     <button class="pa-btn" type="submit">حفظ</button>
   </form>
+  <form method="post" action="/pa/row/save/" style="display:inline">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+    <input type="hidden" name="kind" value="car">
+    <input type="hidden" name="grade" value="61.5">
+    <input type="hidden" name="back" value="/pa/trucks/?grade=61.5">
+    <button class="pa-btn ghost" type="submit">+ سطر جديد</button>
+  </form>
   <a class="pa-btn ghost" href="/pa/trucks/history/?grade=61.5">نتائج سابقة</a>
 </p>
 

@@ -19,6 +19,13 @@
     <input type="hidden" name="back" value="{{ request.get_full_path }}">
     <button class="pa-btn" type="submit">{% translate "حفظ" %}</button>
   </form>
+  <form method="post" action="{% url 'pa:pa_row_save' %}" style="display:inline">
+    {% csrf_token %}
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <input type="hidden" name="grade" value="{{ grade }}">
+    <input type="hidden" name="back" value="{{ request.get_full_path }}">
+    <button class="pa-btn ghost" type="submit">+ {% translate "سطر جديد" %}</button>
+  </form>
   <a class="pa-btn ghost" href="{% url 'pa:pa_history' section.key %}?grade={{ grade }}">{% translate "نتائج سابقة" %}</a>
 </p>
 {% if messages %}{% for m in messages %}<p class="pa-msg">{{ m }}</p>{% endfor %}{% endif %}

@@ -210,6 +210,13 @@
     <input type="hidden" name="back" value="/pa/jerrycans/?grade=43">
     <button class="pa-btn" type="submit">حفظ</button>
   </form>
+  <form method="post" action="/pa/row/save/" style="display:inline">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+    <input type="hidden" name="kind" value="jerry">
+    <input type="hidden" name="grade" value="43">
+    <input type="hidden" name="back" value="/pa/jerrycans/?grade=43">
+    <button class="pa-btn ghost" type="submit">+ سطر جديد</button>
+  </form>
   <a class="pa-btn ghost" href="/pa/jerrycans/history/?grade=43">نتائج سابقة</a>
 </p>
 
