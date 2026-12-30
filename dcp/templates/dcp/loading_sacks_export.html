@@ -92,13 +92,39 @@
   </div>
   <p class="eb-total" id="bags-total"></p>
 
-  <div class="eb-sect">{% translate "الحاويات" %}</div>
+  <div class="eb-sect">{% translate "العربيات" %}</div>
   <div class="pk-wrap">
     <table class="pk dv-sheet">
-      <colgroup><col class="c-rowno"><col><col><col><col></colgroup>
+      <colgroup><col class="c-rowno"><col><col><col></colgroup>
       <thead>
         <tr>
           <th>#</th>
+          <th>{% translate "رقم العربية" %}</th>
+          <th>Gross WT</th>
+          <th>Net WT</th>
+        </tr>
+      </thead>
+      <tbody id="truck-body">
+        {% for i in blank_rows %}
+        <tr class="eb-truck">
+          <td class="pk-rowno">{{ i|add:1 }}</td>
+          <td><input class="eb-car" name="truck_car" autocomplete="off" value="{% pvn posted 'truck_car' %}"></td>
+          <td><input name="truck_gross" inputmode="decimal" autocomplete="off" value="{% pvn posted 'truck_gross' %}"></td>
+          <td><input name="truck_net" inputmode="decimal" autocomplete="off" value="{% pvn posted 'truck_net' %}"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="eb-sect">{% translate "الحاويات" %}</div>
+  <div class="pk-wrap">
+    <table class="pk dv-sheet">
+      <colgroup><col class="c-rowno"><col><col><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{% translate "العربية" %}</th>
           <th>{% translate "كونتينر 1" %}</th>
           <th>{% translate "كونتينر 2" %}</th>
           <th>Gross WT</th>
@@ -109,6 +135,7 @@
         {% for i in blank_rows %}
         <tr class="eb-new">
           <td class="pk-rowno">{{ i|add:1 }}</td>
+          <td><select name="row_truck" class="eb-truck-sel"><option value="">—</option></select></td>
           <td><input class="eb-cont" name="row_container" autocomplete="off" value="{% pvn posted 'row_container' %}"></td>
           <td><input class="eb-cont" name="row_container2" autocomplete="off" value="{% pvn posted 'row_container2' %}"></td>
           <td><input name="row_gross_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off" value="{% pv posted "row_gross_"|cat:forloop.counter0 %}"></td>
@@ -217,6 +244,45 @@
   if (noticeInput) noticeInput.addEventListener('input', paint);
   if (piInput) piInput.addEventListener('input', paint);
   paint();
+
+  var truckBody = document.getElementById('truck-body');
+
+  function refreshTruckSelects() {
+    if (!truckBody) return;
+    var cars = [];
+    truckBody.querySelectorAll('input[name="truck_car"]').forEach(function (field) {
+      cars.push((field.value || '').trim());
+    });
+    document.querySelectorAll('select.eb-truck-sel').forEach(function (sel) {
+      var keep = sel.value;
+      while (sel.options.length > 1) sel.remove(1);
+      cars.forEach(function (car, index) {
+        if (!car) return;
+        var opt = document.createElement('option');
+        opt.value = String(index);
+        opt.textContent = car;
+        sel.appendChild(opt);
+      });
+      sel.value = keep;
+    });
+  }
+
+  if (truckBody) {
+    truckBody.addEventListener('input', function (event) {
+      var row = event.target.closest('tr');
+      if (row && row === truckBody.querySelector('tr.eb-truck:last-child') && (event.target.value || '').trim()) {
+        var clone = row.cloneNode(true);
+        clone.querySelectorAll('input').forEach(function (field) { field.value = ''; });
+      var clonedSelect = clone.querySelector('select.eb-truck-sel');
+      if (clonedSelect) clonedSelect.value = '';
+      refreshTruckSelects();
+        clone.querySelector('.pk-rowno').textContent = truckBody.querySelectorAll('tr').length + 1;
+        truckBody.appendChild(clone);
+      }
+      refreshTruckSelects();
+    });
+    refreshTruckSelects();
+  }
 
   contBody.addEventListener('input', function (event) {
     var row = event.target.closest('tr');

@@ -86,6 +86,8 @@ GET_PATHS = [
     ("stock_export", "/stock/export/floor-bags/xlsx/"),
     ("records_loading", "/records/loading/"),
     *[(f"records_loading_{name}", f"/records/loading/{name}/") for name in LOADING_SECTIONS],
+    *[(f"records_loading_{name}_xlsx", f"/records/loading/{name}/export.xlsx") for name in LOADING_SECTIONS],
+    *[(f"records_loading_{name}_pdf", f"/records/loading/{name}/export.pdf") for name in LOADING_SECTIONS],
     *[(f"records_{name}", f"/records/{name}/") for name in RECORD_SECTIONS],
     *[(f"records_{name}_xlsx", f"/records/{name}/export.xlsx") for name in RECORD_SECTIONS],
     *[(f"records_{name}_pdf", f"/records/{name}/export.pdf") for name in RECORD_SECTIONS],

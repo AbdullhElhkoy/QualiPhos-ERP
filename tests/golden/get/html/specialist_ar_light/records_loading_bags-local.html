@@ -115,6 +115,8 @@ document.addEventListener('DOMContentLoaded', function () {
   .rec-sum { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-block: 4px 10px; }
   .rec-sum b { color: var(--ink); font-size: 15px; }
   .rec-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+  /* أقسام التحميل فيها خانات طويلة (أرقام حاويات وأوزان عربيات) — بتلف بدل ما تتقص. */
+  table.pk td.pk-cell.wrap { white-space: normal; overflow: visible; line-height: 1.35; padding: 4px 5px; }
 </style>
 <style>
 </style>
@@ -319,6 +321,11 @@ document.addEventListener('DOMContentLoaded', function () {
     <label class="rec-f rec-f--toggle"><input type="checkbox" name="range" value="1" id="rec-range" >مدى تاريخي</label>
     <button class="dcp-btn dcp-btn--primary rec-f__go" type="submit">اعرض</button>
     
+    <span class="rec-f__x">
+      <a class="dcp-btn" href="/records/loading/bags-local/export.xlsx?" title="تصدير إكسل" aria-label="تصدير إكسل">XLS</a>
+      <a class="dcp-btn" href="/records/loading/bags-local/export.pdf?" title="تصدير PDF" aria-label="تصدير PDF">PDF</a>
+    </span>
+    
   </form>
 </div>
 <script>
@@ -341,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 
 
-<div class="dcp-card rec-empty">القسم ده لسه بيتحدد — بياناته هتيجي مع قسم الإدخال بتاعه.</div>
+<div class="dcp-card rec-empty">مفيش تحميل بجزات محلى مسجل في الوردية دي.</div>
 
 
 

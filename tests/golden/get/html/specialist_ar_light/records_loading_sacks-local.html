@@ -115,6 +115,8 @@ document.addEventListener('DOMContentLoaded', function () {
   .rec-sum { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-block: 4px 10px; }
   .rec-sum b { color: var(--ink); font-size: 15px; }
   .rec-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+  /* أقسام التحميل فيها خانات طويلة (أرقام حاويات وأوزان عربيات) — بتلف بدل ما تتقص. */
+  table.pk td.pk-cell.wrap { white-space: normal; overflow: visible; line-height: 1.35; padding: 4px 5px; }
 </style>
 <style>
 </style>
@@ -319,6 +321,11 @@ document.addEventListener('DOMContentLoaded', function () {
     <label class="rec-f rec-f--toggle"><input type="checkbox" name="range" value="1" id="rec-range" >مدى تاريخي</label>
     <button class="dcp-btn dcp-btn--primary rec-f__go" type="submit">اعرض</button>
     
+    <span class="rec-f__x">
+      <a class="dcp-btn" href="/records/loading/sacks-local/export.xlsx?" title="تصدير إكسل" aria-label="تصدير إكسل">XLS</a>
+      <a class="dcp-btn" href="/records/loading/sacks-local/export.pdf?" title="تصدير PDF" aria-label="تصدير PDF">PDF</a>
+    </span>
+    
   </form>
 </div>
 <script>
@@ -341,7 +348,19 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 
 
-<div class="dcp-card rec-empty">القسم ده لسه بيتحدد — بياناته هتيجي مع قسم الإدخال بتاعه.</div>
+<p class="rec-sum">المسجل في الوردية <b>1</b></p>
+<div class="pk-wrap">
+  <table class="pk dv-sheet rec-sheet" style="min-inline-size: 814px">
+    <thead>
+      <tr><th>#</th><th>التاريخ</th><th>الوقت</th><th>العميل</th><th>العربية</th><th>الأرقام</th><th>نوع التحميل</th><th>Net WT (طن)</th><th>Gross WT (طن)</th><th>اللي سجّلها</th><th>كيميائي الوردية</th></tr>
+    </thead>
+    <tbody>
+      
+      <tr><td class="pk-cell wrap">1</td><td class="pk-cell num wrap">25/12/2026</td><td class="pk-cell num wrap">10:00</td><td class="pk-cell num wrap">عميل محلي</td><td class="pk-cell num wrap">ABC-123</td><td class="pk-cell num wrap">—</td><td class="pk-cell num wrap">فرش / بالتات</td><td class="pk-cell num wrap">30000</td><td class="pk-cell num wrap">31500</td><td class="pk-cell num wrap">رئيس وردية أ</td><td class="pk-cell num wrap">كميائي أ</td></tr>
+      
+    </tbody>
+  </table>
+</div>
 
 
 

@@ -13,8 +13,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t, gettext_lazy as _l
 from dcp import pdf, rotation
 from dcp import exports
-from dcp.models import CustomerReturn, Delivery, ExportBagsLoading, Preparation, SackGroup, WarehouseReturn, PREPARATION_SECTIONS, SHIFT_CHOICES, Bag, DcpReport, trim_decimal
-from .common_views import _day_shift, _as_date
+from dcp.models import CustomerReturn, Delivery, ExportBagsLoading, ExportTruck, LocalLoading, Preparation, SackGroup, WarehouseReturn, PREPARATION_SECTIONS, SHIFT_CHOICES, Bag, DcpReport, trim_decimal
+from .common_views import _day_shift, _as_date, _person_name
 from .production_views import _classify_rows
 from .loading_views import LOADING_SECTION_LIST
 
@@ -431,6 +431,8 @@ def records_section(request, section):
 
 
 
+
+
 def _export_loading_table(section, flt):
     """جدول قسم تصدير في البيانات المسجلة: الإخطار والـ PI، والعربيات والحاويات.
 
@@ -486,7 +488,7 @@ def _export_loading_table(section, flt):
             slip.qc_chemist_name or "—",
         ]
         rows.append(row)
-    label = _t(dict(LOADING_SECTION_LIST).get(section, ""))
+    label = _t(dict(LOADING_SECTION_LIST).get(section.replace("_", "-"), ""))
     empty = _t("مفيش تحميل {a1} مسجل في الوردية دي.").format(a1=label) if label else _t("مفيش تحميل مسجل في الوردية دي.")
     return columns, rows, empty
 
@@ -535,7 +537,7 @@ def _local_loading_table(section, flt):
             loading.qc_chemist_name or "—",
         ]
         rows.append(row)
-    label = _t(dict(LOADING_SECTION_LIST).get(section, ""))
+    label = _t(dict(LOADING_SECTION_LIST).get(section.replace("_", "-"), ""))
     empty = _t("مفيش تحميل {a1} مسجل في الوردية دي.").format(a1=label) if label else _t("مفيش تحميل مسجل في الوردية دي.")
     return columns, rows, empty
 
@@ -639,122 +641,3 @@ def records_loading_xlsx(request, section):
 @login_required(login_url="dcp:login")
 def records_loading_pdf(request, section):
     return _records_loading_export(request, section, "pdf")
-
-
-@login_required(login_url="dcp:login")
-def records_section(request, section):
-    """قسم من البيانات المسجلة: اللي اتسجل في اليوم والوردية، للقراءة بس."""
-    name = dict(RECORD_SECTION_LIST).get(section)
-    if name is None:
-        messages.error(request, _t("القسم ده مش موجود."))
-        return redirect("dcp:records")
-    flt = _records_filter(request)
-    if section == "loading":
-        return render(request, "dcp/records_loading_hub.html", {
-            "sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST],
-            "day": _day_shift(),
-            "flt": flt,
-            "filter_action": reverse("dcp:records_section", kwargs={"section": "loading"}),
-            "filter_views": RECORD_FILTER_VIEWS,
-            "shift_choices": SHIFT_CHOICES,
-        })
-    if section == "production":
-        # إنتاج البجزات: نفس جدول شاشة الإدخال بالظبط (نفس الصفوف والأعمدة
-        # والشكل)، بس للعرض من غير تعديل.
-        blocks = []
-        # فلتر الأقسام مبني على «report__…» (البجزات والشكاير)، وهنا الفلتر
-        # على الورديات نفسها، فبنشيل البادئة.
-        report_q = Q()
-        for child in flt["matches"].children:
-            if isinstance(child, tuple):
-                report_q &= Q(**{child[0].replace("report__", "", 1): child[1]})
-        reports = DcpReport.objects.filter(report_q).order_by("-date", "-shift_group", "-shift_no", "-pk")
-        for report in reports:
-            _bags, grid_rows, orphans = _classify_rows(report, False, False)
-            if not grid_rows and not orphans:
-                continue
-            blocks.append({"report": report, "rows": grid_rows, "orphans": orphans})
-        from dcp import items as item_tools
-
-        return render(request, "dcp/records_production.html", {
-            "chem_items": item_tools.chem_items(),
-            "phys_items": item_tools.phys_items(),
-            "section_name": _t(name),
-            "section": section,
-            "day": _day_shift(),
-            "flt": flt,
-            "filter_action": reverse("dcp:records_section", kwargs={"section": section}),
-            "filter_views": RECORD_FILTER_VIEWS,
-            "shift_choices": SHIFT_CHOICES,
-            "blocks": blocks,
-            "empty_note": _t("مفيش بجزات مسجلة في الوردية دي."),
-            "export_xlsx": reverse("dcp:records_section_xlsx", kwargs={"section": section}),
-            "export_pdf": reverse("dcp:records_section_pdf", kwargs={"section": section}),
-        })
-
-    columns, rows, empty = _records_rows(section, flt)
-    return render(request, "dcp/records_section.html", {
-        "section_name": _t(name),
-        "section": section,
-        "day": _day_shift(),
-        "flt": flt,
-        "filter_action": reverse("dcp:records_section", kwargs={"section": section}),
-        "filter_views": RECORD_FILTER_VIEWS,
-        "shift_choices": SHIFT_CHOICES,
-        "columns": columns,
-        "rows": rows,
-        "empty_note": empty,
-        "sheet_min": 74 * max(len(columns), 6),
-        "export_xlsx": reverse("dcp:records_section_xlsx", kwargs={"section": section}),
-        "export_pdf": reverse("dcp:records_section_pdf", kwargs={"section": section}),
-    })
-
-
-
-@login_required(login_url="dcp:login")
-def records_loading_section(request, section):
-    """قسم من أقسام قائمة التحميل في البيانات المسجلة."""
-    name = _t(dict(LOADING_SECTION_LIST).get(section) or "")
-    if name is None:
-        messages.error(request, _t("القسم ده مش موجود."))
-        return redirect("dcp:records_section", section="loading")
-    day = _day_shift()
-    flt = _records_filter(request)
-    columns, rows = [], []
-    empty = _t("القسم ده لسه بيتحدد — بياناته هتيجي مع قسم الإدخال بتاعه.")
-    if section == "bags-export":
-        columns = ["#", _t("الوقت"), _t("الإخطار"), "PI", _t("الحاويات"), "QC Specialist", "QC Chemist"]
-        if flt["mode"] != "shift":
-            columns.insert(1, _t("التاريخ"))
-        slips = ExportBagsLoading.objects.filter(flt["matches"], section="bags_export").select_related(
-            "notification", "instalment"
-        ).prefetch_related("containers")
-        for index, slip in enumerate(slips.order_by("-created_at", "-pk"), 1):
-            row = [
-                index,
-                _clock(slip.created_at),
-                slip.notification.number,
-                slip.instalment.pi or "—",
-                slip.containers_total,
-                slip.qc_specialist_name or "—",
-                slip.qc_chemist_name or "—",
-            ]
-            if flt["mode"] != "shift":
-                row.insert(1, slip.date.strftime("%d/%m/%Y") if slip.date else "—")
-            rows.append(row)
-        empty = _t("مفيش تحميل بجزات تصدير مسجل في الوردية دي.")
-    return render(request, "dcp/records_section.html", {
-        "section_name": _t(name),
-        "section": section,
-        "day": day,
-        "flt": flt,
-        "filter_action": reverse("dcp:records_loading_section", kwargs={"section": section}),
-        "filter_views": RECORD_FILTER_VIEWS,
-        "shift_choices": SHIFT_CHOICES,
-        "columns": columns,
-        "rows": rows,
-        "empty_note": empty,
-        "sheet_min": 74 * max(len(columns), 6),
-        "loading_section": section,
-    })
-
