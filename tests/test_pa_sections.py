@@ -140,7 +140,7 @@ class PaSectionsTests(TestCase):
         self.assertEqual(car.samples.filter(position="start").count(), 0)
 
     def test_receiving_reads_real_dcp_movements(self):
-        """استلام البيجزات بيقرا حركتين DCP حقيقيتين، كل واحدة لوحدها."""
+        """استلام البجزات بيقرا حركتين DCP حقيقيتين، كل واحدة لوحدها."""
         from datetime import date
         from dcp.models.church import ChurchAcidIssue, ChurchIndustrialIssue
 

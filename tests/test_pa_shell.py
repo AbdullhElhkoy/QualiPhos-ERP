@@ -89,7 +89,7 @@ class PaSectionsTests(TestCase):
         """استلام البجزات بيقرا حركات DCP — من غير مربعات تركيز."""
         r = self._client().get("/pa/receive-dcp/")
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "استلام البيجزات")
+        self.assertContains(r, "استلام البجزات")
         self.assertNotContains(r, "61.5%")
         self.assertNotContains(r, "43%")
 

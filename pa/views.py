@@ -4,7 +4,7 @@
 على تركيز 61.5% و43%، تحليل Ca% و SO4% و P2O5% و Density، قرار مطابق/غير
 مطابق بصاحبه، وحالة بتقول الحاجة الناقصة بالاسم. الأرضية والتحميل بيعرضوا
 المطابق المتاح بس، والتحميل بينقص من المتاح. عربيات لم يتم تحميلها بأسعار
-الرفض، واستلام البيجزات عرض فقط.
+الرفض، واستلام البجزات عرض فقط.
 """
 
 from decimal import Decimal, InvalidOperation
@@ -366,7 +366,7 @@ def unloaded(request):
 
 @login_required(login_url="dcp:login")
 def receive(request):
-    """استلام البيجزات من DCP — قراءة فقط من حركات DCP نفسها.
+    """استلام البجزات من DCP — قراءة فقط من حركات DCP نفسها.
 
     المصدر الحقيقي في DCP حركتين، وبنعرضهم كل واحد لوحده من غير جمع:
     «صرف البجزات لمصنع حمض الفسفوريك» (ChurchAcidIssue) بمصادره الأربعة،
@@ -392,6 +392,6 @@ def receive(request):
         "deliveries": deliveries,
         "deliveries_total": sum(row.quantity for row in deliveries),
         "tabs": _tabs("receive-dcp"),
-        "nav_crumbs": _crumbs((_("استلام البيجزات"), None)),
+        "nav_crumbs": _crumbs((_("استلام البجزات"), None)),
         "nav_up": "/pa/",
     })
