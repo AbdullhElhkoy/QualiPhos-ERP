@@ -6,7 +6,10 @@
   .cb-dest { inline-size: 190px; }
   .cb-note { flex: 1 1 220px; min-inline-size: 160px; }
   .cb-note input { inline-size: 100%; }
-  .cb-boxes { display: grid; gap: 12px; margin-block-start: 16px; }
+  /* الأعمدة لازم تتعرف صريحة: من غيرها الجدول اللي جوه الكارت (table-layout: fixed
+     بأعمدة نسب مئوية) بياخد عرض افتراضي مليون بكسل، فالأعمدة بتتزق بره الشاشة
+     ويفضل عمود «#» بس ظاهر على الموبايل. */
+  .cb-boxes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-block-start: 16px; }
   .cb-box { margin: 0; }
   .cb-box__count { font-size: 11.5px; font-weight: 800; color: var(--ink-2); }
   .cb-box table.dcp-table { table-layout: fixed; inline-size: 100%; }
