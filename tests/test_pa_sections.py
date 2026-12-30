@@ -90,6 +90,9 @@ class PaSectionsTests(TestCase):
         car = PaSample.objects.get(kind="car", grade="61.5")
         self.assertEqual(car.number, "")
         self.assertEqual(car.status, "انتظار")
+        # السطر الفاضي بيظهر في الجدول عشان المستخدم يكتب فيه
+        grid = c.get("/pa/trucks/?grade=61.5")
+        self.assertContains(grid, "بداية")
 
     def test_commit_saves_complete_rows_only(self):
         PaSample.objects.create(kind="cube", grade="43", number="C-1", qty=5,

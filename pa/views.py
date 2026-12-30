@@ -107,6 +107,11 @@ def _car_rows(rows):
                 lines.append({"pos": pos, "slot": slot, "sample": sample,
                               "label": PaCarSample.POS_CHOICES and dict(PaCarSample.POS_CHOICES)[pos],
                               "extra": slot > 0})
+        if not lines:
+            # عربية جديدة من غير عينات: لازم يظهر لها سطر فاضي عشان المستخدم يكتب فيه.
+            lines = [{"pos": PaCarSample.POS_START, "slot": 0, "sample": None,
+                      "label": dict(PaCarSample.POS_CHOICES)[PaCarSample.POS_START],
+                      "extra": False}]
         out.append({"record": record, "lines": lines, "by_pos": by_pos})
     return out
 
