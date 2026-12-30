@@ -210,19 +210,20 @@
     <input type="hidden" name="back" value="/pa/cubes/?grade=61.5">
     <button class="pa-btn" type="submit">حفظ</button>
   </form>
-  <form method="post" action="/pa/row/save/" style="display:inline">
-    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-    <input type="hidden" name="kind" value="cube">
-    <input type="hidden" name="grade" value="61.5">
-    <input type="hidden" name="back" value="/pa/cubes/?grade=61.5">
-    <button class="pa-btn ghost" type="submit">+ سطر جديد</button>
-  </form>
   <a class="pa-btn ghost" href="/pa/cubes/history/?grade=61.5">نتائج سابقة</a>
 </p>
 
 
 
 <div class="pa-hide" hidden>
+  
+  
+  <form id="fdraft" method="post" action="/pa/row/save/">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+    <input type="hidden" name="kind" value="cube">
+    <input type="hidden" name="grade" value="61.5">
+    <input type="hidden" name="back" value="/pa/cubes/?grade=61.5">
+  </form>
   
 </div>
 <div class="pa-wrap">
@@ -239,7 +240,33 @@
       </tr>
     </thead>
     
-    <tbody><tr><td colspan="10">مفيش سطور مسجلة على التركيز ده.</td></tr></tbody>
+    
+    <tbody id="pa-draft">
+      <tr>
+        <td><input form="fdraft" type="text" name="number" value=""></td>
+        <td><input form="fdraft" type="number" name="qty"></td>
+        
+        <td><input form="fdraft" type="number" step="any" name="ca"></td>
+        <td><input form="fdraft" type="number" step="any" name="so4"></td>
+        <td><input form="fdraft" type="number" step="any" name="p2o5"></td>
+        <td><input form="fdraft" type="number" step="any" name="density"></td>
+        <td>
+          <select form="fdraft" name="decision">
+            <option value="">—</option>
+            <option value="ok">مطابق</option>
+            <option value="no">غير مطابق</option>
+          </select>
+        </td>
+        <td><input form="fdraft" type="text" name="decided_by"></td>
+        <td class="pa-status">سطر جديد — مش محفوظ</td>
+      </tr>
+      <tr>
+        <td colspan="9">
+          <button form="fdraft" class="pa-btn small" type="submit">احفظ السطر</button>
+          <button type="button" class="pa-btn ghost small" onclick="document.getElementById('pa-draft').remove()">✕ امسح السطر</button>
+        </td>
+      </tr>
+    </tbody>
     
   </table>
 </div>

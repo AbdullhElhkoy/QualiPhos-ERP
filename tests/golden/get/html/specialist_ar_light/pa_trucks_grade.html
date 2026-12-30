@@ -210,19 +210,20 @@
     <input type="hidden" name="back" value="/pa/trucks/?grade=61.5">
     <button class="pa-btn" type="submit">حفظ</button>
   </form>
-  <form method="post" action="/pa/row/save/" style="display:inline">
-    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
-    <input type="hidden" name="kind" value="car">
-    <input type="hidden" name="grade" value="61.5">
-    <input type="hidden" name="back" value="/pa/trucks/?grade=61.5">
-    <button class="pa-btn ghost" type="submit">+ سطر جديد</button>
-  </form>
   <a class="pa-btn ghost" href="/pa/trucks/history/?grade=61.5">نتائج سابقة</a>
 </p>
 
 
 
 <div class="pa-hide" hidden>
+  
+  
+  <form id="fdraft" method="post" action="/pa/row/save/">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+    <input type="hidden" name="kind" value="car">
+    <input type="hidden" name="grade" value="61.5">
+    <input type="hidden" name="back" value="/pa/trucks/?grade=61.5">
+  </form>
   
 </div>
 <div class="pa-wrap">
@@ -239,7 +240,65 @@
       </tr>
     </thead>
     
-    <tbody><tr><td colspan="10">مفيش عربيات مسجلة على التركيز ده.</td></tr></tbody>
+    
+    <tbody id="pa-draft">
+      
+      <tr>
+        
+        <td rowspan="3">
+          <input form="fdraft" type="text" name="number" value="" placeholder="رقم العربية">
+          <label style="display:block;font-size:12px">
+            <input form="fdraft" type="checkbox" name="not_analyzed">
+            غير مطابق ولم يتم التحليل
+          </label>
+        </td>
+        
+        <td>بداية</td>
+        <td><input form="fdraft" type="number" step="any" name="s_start_0_0"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_start_0_1"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_start_0_2"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_start_0_3"></td>
+        
+        <td rowspan="3"><input form="fdraft" type="number" step="any" name="unit_weight"></td>
+        <td rowspan="3">
+          <select form="fdraft" name="decision">
+            <option value="">—</option>
+            <option value="ok">مطابق</option>
+            <option value="no">غير مطابق</option>
+          </select>
+        </td>
+        <td rowspan="3"><input form="fdraft" type="text" name="decided_by"></td>
+        <td rowspan="3" class="pa-status">سطر جديد — مش محفوظ</td>
+        
+      </tr>
+      
+      <tr>
+        
+        <td>وسط</td>
+        <td><input form="fdraft" type="number" step="any" name="s_middle_0_0"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_middle_0_1"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_middle_0_2"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_middle_0_3"></td>
+        
+      </tr>
+      
+      <tr>
+        
+        <td>نهاية</td>
+        <td><input form="fdraft" type="number" step="any" name="s_end_0_0"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_end_0_1"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_end_0_2"></td>
+        <td><input form="fdraft" type="number" step="any" name="s_end_0_3"></td>
+        
+      </tr>
+      
+      <tr>
+        <td colspan="10">
+          <button form="fdraft" class="pa-btn small" type="submit">احفظ السطر</button>
+          <button type="button" class="pa-btn ghost small" onclick="document.getElementById('pa-draft').remove()">✕ امسح السطر</button>
+        </td>
+      </tr>
+    </tbody>
     
   </table>
 </div>

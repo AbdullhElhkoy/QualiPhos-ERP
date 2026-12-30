@@ -150,7 +150,14 @@ def section(request, section):
         ]
         return render(request, "pa/section.html", ctx)
     records = _rows_for(kind, grade)
+    # سطر جديد مش بيتحفظ في قاعدة البيانات: بنعرض سطر فاضي (نسخة مش محفوظة) آخر
+    # الجدول، وبيختفي لو المستخدم مشي من الصفحة. لو آخر سطر فاضي أصلًا مش بنزيد
+    # واحد تاني.
+    draft = None
+    if not records or (records[-1].number or "").strip():
+        draft = PaSample(kind=kind, grade=grade)
     ctx.update({
+        "draft": draft,
         "grade": grade,
         "grade_label": "61.5%" if grade == "61.5" else "43%",
         "kind": kind,
@@ -177,7 +184,12 @@ def row_save(request):
     with transaction.atomic():
         record_id = _int(request.POST.get("id"))
         record = PaSample.objects.filter(pk=record_id).first() if record_id else None
-        if record is None:
+        creating = record is None
+        if creating:
+            if not (request.POST.get("number") or "").strip():
+                # سطر من غير رقم مش بيتحفظ خالص — مفيش صفوف فاضية في قاعدة البيانات.
+                messages.error(request, _("اكتب رقم السطر الأول — مفيش سطر بيتحفظ من غير رقم."))
+                return redirect(back)
             record = PaSample(kind=kind, grade=grade, created_by=request.user)
         record.number = (request.POST.get("number") or "").strip()[:40]
         record.not_analyzed = bool(request.POST.get("not_analyzed"))

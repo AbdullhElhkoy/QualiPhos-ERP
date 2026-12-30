@@ -81,18 +81,32 @@ class PaSectionsTests(TestCase):
         self.assertEqual(row.status, "✅ مطابق")
         self.assertFalse(row.saved)
 
-    def test_new_blank_row_can_be_created(self):
-        """زرار «سطر جديد»: POST من غير id بيعمل سطر فاضي."""
+    def test_a_row_without_a_number_is_never_saved(self):
+        """السطر الجديد مش بيتحفظ في قاعدة البيانات غير لما يكون له رقم."""
         c = self._client()
         r = c.post("/pa/row/save/", {"kind": "car", "grade": "61.5",
                                      "back": "/pa/trucks/?grade=61.5"})
         self.assertEqual(r.status_code, 302)
-        car = PaSample.objects.get(kind="car", grade="61.5")
-        self.assertEqual(car.number, "")
-        self.assertEqual(car.status, "انتظار")
-        # السطر الفاضي بيظهر في الجدول عشان المستخدم يكتب فيه
+        self.assertEqual(PaSample.objects.filter(kind="car").count(), 0)
+        # ولما يكتب رقم، السطر بيتحفظ
+        c.post("/pa/row/save/", {"kind": "car", "grade": "61.5", "number": "أ ب ج 9",
+                                 "back": "/pa/trucks/?grade=61.5"})
+        car = PaSample.objects.get(kind="car")
+        self.assertEqual(car.number, "أ ب ج 9")
+
+    def test_the_draft_row_is_shown_but_not_stored(self):
+        """الجدول فيه سطر فاضي جاهز للكتابة، ومن غير أي صف في قاعدة البيانات."""
+        c = self._client()
         grid = c.get("/pa/trucks/?grade=61.5")
-        self.assertContains(grid, "بداية")
+        self.assertContains(grid, "سطر جديد — مش محفوظ")
+        self.assertContains(grid, "امسح السطر")
+        self.assertEqual(PaSample.objects.count(), 0)
+
+    def test_the_draft_does_not_repeat_after_a_blank_row_exists(self):
+        """لو فيه سطر محفوظ من غير رقم، مش بنضيف سطر جديد تاني."""
+        PaSample.objects.create(kind="car", grade="61.5", number="")
+        grid = self._client().get("/pa/trucks/?grade=61.5")
+        self.assertNotContains(grid, "سطر جديد — مش محفوظ")
 
     def test_commit_saves_complete_rows_only(self):
         PaSample.objects.create(kind="cube", grade="43", number="C-1", qty=5,
