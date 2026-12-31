@@ -99,6 +99,7 @@ def _write_loading_sheet(report, instalment, notification, containers, premissio
         LoadingSlipLine.objects.create(
             slip=sheet, container_no=row.container_no or "",
             net_wt=row.net_wt or Decimal("0"),
+            packing=getattr(row, "packing", "") or packing or "",
             bags_numbers=" ".join(str(number) for number in loading_alloc.container_numbers(row)),
             position=position,
         )
@@ -177,6 +178,7 @@ def loading_bags_export(request):
                 "gross": gross_value,
                 "net": net_value,
                 "truck_index": truck_index,
+                "packing": (request.POST.get("row_packing_%d" % index) or "").strip(),
             })
         if not containers and not touched_rows:
             problems.append("اكتب حاوية واحدة على الأقل برقمها ووزنها.")
@@ -229,6 +231,7 @@ def loading_bags_export(request):
                     truck=saved_trucks[index] if index is not None else None,
                     container_no=container["container_no"],
                     container_no_2=container["container_no_2"],
+                    packing=container.get("packing", ""),
                     gross_wt=container["gross"],
                     net_wt=container["net"],
                     position=position,
@@ -396,6 +399,7 @@ def loading_sacks_export(request):
                 "gross": gross_value,
                 "net": net_value,
                 "truck_index": truck_index,
+                "packing": (request.POST.get("row_packing_%d" % index) or "").strip(),
             })
         if not containers and not touched_rows:
             problems.append("اكتب حاوية واحدة على الأقل برقمها ووزنها.")
@@ -448,6 +452,7 @@ def loading_sacks_export(request):
                     truck=saved_trucks[index] if index is not None else None,
                     container_no=container["container_no"],
                     container_no_2=container["container_no_2"],
+                    packing=container.get("packing", ""),
                     gross_wt=container["gross"],
                     net_wt=container["net"],
                     position=position,

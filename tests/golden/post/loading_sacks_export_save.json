@@ -53,6 +53,7 @@
      "id": 3,
      "loading": 3,
      "net_wt": "20000.00",
+     "packing": "",
      "position": 0,
      "truck": null
     }
@@ -138,6 +139,7 @@
      "container_no": "CONT-8",
      "id": 3,
      "net_wt": "20000.00",
+     "packing": "",
      "position": 0,
      "slip": 1
     }
@@ -149,6 +151,7 @@
      "container_no": "CONT-1",
      "id": 1,
      "net_wt": null,
+     "packing": "",
      "position": 0,
      "slip": 1
     },
@@ -157,6 +160,7 @@
      "container_no": "CONT-2",
      "id": 2,
      "net_wt": null,
+     "packing": "",
      "position": 1,
      "slip": 1
     }

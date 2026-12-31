@@ -100,12 +100,11 @@ def form_data(slip, numbers=None):
         if sacks:
             lines_needed = ROWS_PER_BLOCK
         else:
-            # الرقم = طن: سطور البلوك بتكبر مع أطنان الحاوية، خمسة أرقام في السطر
-            tons = Decimal(container.net_wt if container.net_wt is not None else slip.net_wt or 0)
+            # البلوك ٢٥ خانة دايمًا (٥×٥): الحاوية ٢٢ طن بتاخد ٢٢ رقم وتسيب ٣
+            # خانات فاضية. سطر زيادة بس لو الأرقام عدّت ٢٥.
             lines_needed = max(
-                1, int((tons / NUMBERS_PER_LINE).to_integral_value(rounding="ROUND_CEILING")))
-            lines_needed = max(
-                lines_needed, (len(container_numbers) + NUMBERS_PER_LINE - 1) // NUMBERS_PER_LINE)
+                ROWS_PER_BLOCK,
+                (len(container_numbers) + NUMBERS_PER_LINE - 1) // NUMBERS_PER_LINE)
         # Net.WT وزن البجزة الواحدة (خاصية الشحنة) بيتكرر؛ Gross WT إجمالي
         # الحاوية لو مسجّل، وإلا إجمالي الشحنة مرة واحدة في أول بلوك
         gross = getattr(container, "gross_wt", None)
@@ -114,6 +113,7 @@ def form_data(slip, numbers=None):
         blocks.append({
             "container_no": container.container_no or "",
             "container_no_2": "",
+            "packing": container.packing or slip.packing or "",
             "net_wt": _num(slip.net_wt),
             "gross_wt": _num(gross) if gross not in (None, "") else "",
             "lines": _chunks(container_numbers, lines_needed) if container_numbers
@@ -138,7 +138,7 @@ def form_data(slip, numbers=None):
     return {
         "date": slip.date.strftime("%d/%m/%Y") if slip.date else "",
         "shift": report.shift_group if report is not None else "",
-        "product": slip.product or "",
+        "product": "DCP",
         "country": slip.country or "",
         "customer": slip.customer_name or "",
         "dom_exp": slip.dom_exp or "",
@@ -369,7 +369,7 @@ def render_document(forms):
                           y - line_index * row_height)
 
             values = [data["product"], data["country"], data["customer"], data["dom_exp"],
-                      data["packing"], data["bn"], block["net_wt"],
+                      block.get("packing") or data["packing"], data["bn"], block["net_wt"],
                       block.get("gross_wt", ""),
                       data["premission_no"], block["container_no"]]
             for index, value in enumerate(values):

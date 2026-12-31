@@ -105,6 +105,7 @@
           <th>{% translate "رقم العربية" %}</th>
           <th>Gross WT</th>
           <th>Net WT</th>
+          <th>{% translate "التعبئة" %}</th>
         </tr>
       </thead>
       <tbody id="truck-body">
@@ -132,6 +133,7 @@
           <th>{% translate "كونتينر 2" %}</th>
           <th>Gross WT</th>
           <th>Net WT</th>
+          <th>{% translate "التعبئة" %}</th>
         </tr>
       </thead>
       <tbody id="cont-body">
@@ -143,6 +145,7 @@
           <td><input class="eb-cont" name="row_container2" autocomplete="off" value="{% pvn posted 'row_container2' %}"></td>
           <td><input name="row_gross_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off" value="{% pv posted "row_gross_"|cat:forloop.counter0 %}"></td>
           <td><input name="row_net_{{ forloop.counter0 }}" inputmode="decimal" autocomplete="off" value="{% pv posted "row_net_"|cat:forloop.counter0 %}"></td>
+          <td><input name="row_packing_{{ forloop.counter0 }}" autocomplete="off" value="{% pv posted "row_packing_"|cat:forloop.counter0 %}"></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -296,6 +299,7 @@
       clone.querySelectorAll('input').forEach(function (field, i) {
         if (i === 2) field.name = 'row_gross_' + index;
         if (i === 3) field.name = 'row_net_' + index;
+        if (i === 4) field.name = 'row_packing_' + index;
       });
       clone.querySelector('.pk-rowno').textContent = index + 1;
       contBody.appendChild(clone);

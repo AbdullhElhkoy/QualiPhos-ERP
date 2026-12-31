@@ -582,9 +582,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 43350,
+  "length": 43690,
   "location": "",
-  "sha256": "622e0164d6daff7892878d6b9e632c597d99e0b101597e9180e82f3260622f09",
+  "sha256": "af83a28e68251281c46b388cc0cb76df97685aab0ca19f8f2e02d0a0b50e2a63",
   "status": 200
  },
  "loading_bags-industrial": {
@@ -612,9 +612,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 43350,
+  "length": 43690,
   "location": "",
-  "sha256": "622e0164d6daff7892878d6b9e632c597d99e0b101597e9180e82f3260622f09",
+  "sha256": "af83a28e68251281c46b388cc0cb76df97685aab0ca19f8f2e02d0a0b50e2a63",
   "status": 200
  },
  "loading_bags_local": {
@@ -650,15 +650,15 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 1301441,
+  "length": 22440,
   "location": "",
-  "sha256": "57cc2976ac2ba91ea999c24618a3594c807ec43c887cad4a38631726ffcb2d0b",
+  "sha256": "07c46fa6bdb821ea78ad9f5b5184c99f53389bb25c1681e4a749763c7002ad08",
   "status": 200
  },
  "loading_report_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 701804,
+  "length": 572487,
   "location": "",
   "sha256": null,
   "status": 200
@@ -666,7 +666,7 @@
  "loading_report_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 678233,
+  "length": 5940,
   "location": "",
   "sha256": null,
   "status": 200
@@ -716,15 +716,15 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 1303092,
+  "length": 24120,
   "location": "",
-  "sha256": "8f28cfdc79eb2db87317c68698162ab9a9a9ff99ee2a06838b2ac4978a6f3775",
+  "sha256": "403a5ce87338ad861481b200a5065fb17964a845866ce770ac9e74d75c57641c",
   "status": 200
  },
  "loading_shift_report_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 703350,
+  "length": 574031,
   "location": "",
   "sha256": null,
   "status": 200
@@ -732,7 +732,7 @@
  "loading_shift_report_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 679068,
+  "length": 6775,
   "location": "",
   "sha256": null,
   "status": 200

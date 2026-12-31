@@ -362,6 +362,7 @@ class LoadingSlipLine(models.Model):
         _("Net.WT"), max_digits=10, decimal_places=2, null=True, blank=True,
         help_text=_("وزن الحاوية بالطن — الرقم في الورقة بيساوي طن"),
     )
+    packing = models.CharField(_("التعبئة"), max_length=40, blank=True)
     bags_numbers = models.TextField(_("أرقام البجزات"), blank=True)
     position = models.PositiveIntegerField(default=0)
 

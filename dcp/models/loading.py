@@ -113,6 +113,7 @@ class ExportBagsContainer(models.Model):
     )
     container_no = models.CharField(_("رقم الحاوية"), max_length=40, blank=True)
     container_no_2 = models.CharField(_("رقم الحاوية التاني"), max_length=40, blank=True)
+    packing = models.CharField(_("التعبئة"), max_length=40, blank=True)
     gross_wt = models.DecimalField(
         _("Gross WT"), max_digits=12, decimal_places=2, default=Decimal("0")
     )

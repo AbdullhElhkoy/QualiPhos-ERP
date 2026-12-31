@@ -271,11 +271,14 @@ class ShiftDocumentTests(TestCase):
             packing="BULK", bn="E381226", net_wt=Decimal("22"), gross_wt=Decimal("44340"),
             premission_no="505",
         )
-        numbers = [str(7000 + offset) for offset in range(50)]
-        for index, (name, tons) in enumerate((("MSCU 1111111", 25), ("MSCU 2222222", 25))):
+        # حاوية ٢٢ طن (٢٢ رقم و٣ خانات فاضية) وحاوية ٢٥ طن، وبتعبئتين مختلفتين
+        numbers = [str(7000 + offset) for offset in range(47)]
+        for index, (name, tons, packing) in enumerate(
+                (("MSCU 1111111", 22, "BULK"), ("MSCU 2222222", 25, "SB"))):
+            start = 0 if index == 0 else 22
             LoadingSlipLine.objects.create(
-                slip=first, container_no=name, net_wt=Decimal(tons),
-                bags_numbers=" ".join(numbers[index * 25:(index + 1) * 25]), position=index,
+                slip=first, container_no=name, net_wt=Decimal(tons), packing=packing,
+                bags_numbers=" ".join(numbers[start:start + tons]), position=index,
             )
         ExportBagsLoading.objects.create(
             section="bags_export", notification=self.fx["notification"],
@@ -308,7 +311,7 @@ class ShiftDocumentTests(TestCase):
             self.assertTrue(all(cell == "" for line in block["lines"] for cell in line))
         # كل حاوية بأرقامها هي
         self.assertEqual([block["numbers"] for block in forms[0]["blocks"]],
-                         [numbers[:25], numbers[25:50]])
+                         [numbers[:22], numbers[22:47]])
         # إجمالي الوزن مرة واحدة، والباقي فاضي
         self.assertEqual([block["gross_wt"] for block in forms[0]["blocks"]], ["44340", ""])
 
@@ -324,6 +327,26 @@ class ShiftDocumentTests(TestCase):
         text = loading_form.document_text(forms) if hasattr(
             loading_form, "document_text") else ""
         self.assertEqual(len(forms), 2)
+
+    def test_twenty_two_ton_container_leaves_three_empty_cells(self):
+        """البلوك ٢٥ خانة: ٢٢ طن = ٢٢ رقم و٣ خانات فاضية، مش ٢٥ رقم."""
+        report, first, second, numbers = self._shift()
+        first.containers.filter(position=0).update(
+            net_wt=Decimal("22"), bags_numbers=" ".join(str(7000 + i) for i in range(22)))
+        forms = loading_form.shift_forms(report)
+        block = forms[0]["blocks"][0]
+        self.assertEqual(len(block["lines"]), 5)
+        self.assertEqual([len([c for c in line if c]) for line in block["lines"]], [5, 5, 5, 5, 2])
+        self.assertEqual(block["lines"][4][2:], ["", "", ""])
+        self.assertEqual(forms[0]["product"], "DCP")
+
+    def test_packing_can_differ_between_blocks(self):
+        """التعبئة لكل بلوك، مش قيمة واحدة للورقة."""
+        report, first, second, numbers = self._shift()
+        first.containers.filter(position=0).update(packing="SB")
+        first.containers.filter(position=1).update(packing="BB")
+        forms = loading_form.shift_forms(report)
+        self.assertEqual([block["packing"] for block in forms[0]["blocks"]], ["SB", "BB"])
 
     def test_one_block_per_container_and_no_padding(self):
         """بلوك لكل حاوية موجودة بس: مفيش بلوكات فاضية من عندنا."""
