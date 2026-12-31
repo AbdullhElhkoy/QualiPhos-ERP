@@ -70,7 +70,15 @@ GET_PATHS = [
     ("theme", "/theme/"),
     ("reports", "/reports/"),
     *[(f"reports_{name}", f"/reports/{name}/") for name in REPORT_SECTIONS],
+    *[(f"reports_{name}_xlsx", f"/reports/{name}/export.xlsx") for name in REPORT_SECTIONS
+      if name != "loadings"],
+    *[(f"reports_{name}_pdf", f"/reports/{name}/export.pdf") for name in REPORT_SECTIONS
+      if name != "loadings"],
     *[(f"reports_loading_{name}", f"/reports/loadings/{name}/") for name in LOADING_SECTIONS],
+    *[(f"reports_loading_{name}_xlsx", f"/reports/loadings/{name}/export.xlsx")
+      for name in LOADING_SECTIONS],
+    *[(f"reports_loading_{name}_pdf", f"/reports/loadings/{name}/export.pdf")
+      for name in LOADING_SECTIONS],
     ("limits", "/limits/"),
     ("spec", "/spec/"),
     ("spec_bags", "/spec/bags/"),

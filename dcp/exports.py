@@ -627,3 +627,82 @@ def analysis_workbook(data, filters, demo=False):
     buffer = io.BytesIO()
     wb.save(buffer)
     return buffer.getvalue()
+
+
+def report_workbook(title, blocks, subtitle=""):
+    """إكسل للتقرير: ورقة لكل بلوك، بنفس الأعمدة والصفوف اللي على الشاشة."""
+    wb = Workbook()
+    wb.remove(wb.active)
+    used = set()
+
+    for block in blocks:
+        sheet_name = (block["title"] or "ورقة")[:31]
+        base_name = sheet_name
+        suffix = 2
+        while sheet_name in used:
+            tail = f" {suffix}"
+            sheet_name = base_name[:31 - len(tail)] + tail
+            suffix += 1
+        used.add(sheet_name)
+
+        ws = wb.create_sheet(sheet_name)
+        ws.sheet_view.rightToLeft = True
+        ws["A1"] = "QualiPhos ERP — " + (title or "") + " · " + (block["title"] or "")
+        ws["A1"].font = TITLE_FONT
+        ws["A2"] = subtitle or ""
+        _header(ws, 3, block["columns"])
+
+        row_no = 4
+        for item in block["rows"]:
+            for column, value in enumerate(item, start=1):
+                if value is None:
+                    value = ""
+                elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                    pass
+                else:
+                    text = str(value)
+                    try:
+                        value = float(text) if text.strip() not in ("", "—") else text
+                    except ValueError:
+                        value = text
+                ws.cell(row=row_no, column=column, value=value)
+            row_no += 1
+
+        if not block["rows"] and block.get("empty"):
+            ws.cell(row=row_no, column=1, value=block["empty"])
+            row_no += 1
+
+        totals = block.get("totals") or []
+        if totals:
+            row_no += 1
+            column = 1
+            for label, value in totals:
+                label_cell = ws.cell(row=row_no, column=column, value=label)
+                label_cell.font = Font(bold=True)
+                label_cell.fill = PatternFill("solid", fgColor="F1F5F9")
+                label_cell.alignment = Alignment(horizontal="center")
+                value_cell = ws.cell(row=row_no, column=column + 1, value=value)
+                value_cell.font = Font(bold=True)
+                value_cell.fill = PatternFill("solid", fgColor="F1F5F9")
+                value_cell.alignment = Alignment(horizontal="center")
+                column += 2
+            row_no += 1
+
+        _content_widths(ws, minimum=8, start_row=3)
+        ws.freeze_panes = "A4"
+        ws.page_setup.orientation = "landscape"
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 0
+        ws.print_options.horizontalCentered = True
+        ws.print_title_rows = "1:3"
+        ws.page_margins.left = 0.25
+        ws.page_margins.right = 0.25
+        ws.page_margins.top = 0.35
+        ws.page_margins.bottom = 0.35
+        ws.print_area = f"A1:{get_column_letter(max(len(block['columns']), 1))}{max(row_no - 1, 4)}"
+
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()

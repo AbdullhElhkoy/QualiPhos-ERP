@@ -119,6 +119,9 @@ document.addEventListener('DOMContentLoaded', function () {
   .rl-slip__strip b { color: var(--ink); font-size: 15px; }
   .rl-sect { margin-block: 12px 6px; font-size: 13px; font-weight: 800; color: #1e448d; }
   .rl-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+  .rp-pick { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .rp-pick select { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13.5px; font-weight: 700; background: var(--surface); color: var(--ink); }
+  .rp-exports { display: flex; gap: 8px; }
 </style>
 
 </head>
@@ -263,6 +266,29 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="shift-topbar dcp-noprint">
   <a class="dcp-btn dcp-btn--ghost" href="/reports/loadings/">تقرير التحميلات</a>
   <a class="dcp-btn dcp-btn--ghost" href="/reports/">التقارير</a>
+  
+  <form class="rp-pick" method="get" action="">
+    <label for="rl-report">الوردية</label>
+    <select id="rl-report" name="report" onchange="this.form.submit()">
+      
+      <option value="2">B-2 · 25/12/2026</option>
+      
+      <option value="1" selected>A-1 · 25/12/2026</option>
+      
+      <option value="3">C-1 · 24/12/2026</option>
+      
+      <option value="4">D-3 · 23/12/2026</option>
+      
+    </select>
+    <noscript><button class="dcp-btn dcp-btn--ghost" type="submit">عرض</button></noscript>
+  </form>
+  
+  
+  <div class="rp-exports">
+    <a class="dcp-btn dcp-btn--ghost" href="/reports/loadings/bags-export/export.xlsx?report=1">XLS</a>
+    <a class="dcp-btn dcp-btn--ghost" href="/reports/loadings/bags-export/export.pdf?report=1">PDF</a>
+  </div>
+  
 </div>
 
 

@@ -323,7 +323,11 @@ from .reports_views import (
     REPORT_LIST,
     reports_hub,
     reports_section,
+    reports_section_xlsx,
+    reports_section_pdf,
     reports_loading_section,
+    reports_loading_section_xlsx,
+    reports_loading_section_pdf,
 )
 from .returns_views import (
     uuid4,
@@ -712,7 +716,11 @@ __all__ = [
     "REPORT_LIST",
     "reports_hub",
     "reports_section",
+    "reports_section_xlsx",
+    "reports_section_pdf",
     "reports_loading_section",
+    "reports_loading_section_xlsx",
+    "reports_loading_section_pdf",
     "uuid4",
     "CUSTOMER_RETURN_DISPOSALS",
     "RETURN_SECTIONS",

@@ -11,6 +11,9 @@
   .rl-slip__strip b { color: var(--ink); font-size: 15px; }
   .rl-sect { margin-block: 12px 6px; font-size: 13px; font-weight: 800; color: #1e448d; }
   .rl-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+  .rp-pick { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .rp-pick select { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13.5px; font-weight: 700; background: var(--surface); color: var(--ink); }
+  .rp-exports { display: flex; gap: 8px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -26,6 +29,23 @@
 <div class="shift-topbar dcp-noprint">
   <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports_section' 'loadings' %}">{% translate "تقرير التحميلات" %}</a>
   <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports' %}">{% translate "التقارير" %}</a>
+  {% if shift_choices %}
+  <form class="rp-pick" method="get" action="">
+    <label for="rl-report">{% translate "الوردية" %}</label>
+    <select id="rl-report" name="report" onchange="this.form.submit()">
+      {% for item in shift_choices %}
+      <option value="{{ item.pk }}"{% if report and item.pk == report.pk %} selected{% endif %}>{{ item.code }} · {{ item.date|date:"d/m/Y" }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button class="dcp-btn dcp-btn--ghost" type="submit">{% translate "عرض" %}</button></noscript>
+  </form>
+  {% endif %}
+  {% if section == "bags-export" %}
+  <div class="rp-exports">
+    <a class="dcp-btn dcp-btn--ghost" href="{{ export_xlsx }}{% if report %}?report={{ report.pk }}{% endif %}">XLS</a>
+    <a class="dcp-btn dcp-btn--ghost" href="{{ export_pdf }}{% if report %}?report={{ report.pk }}{% endif %}">PDF</a>
+  </div>
+  {% endif %}
 </div>
 
 {% if section == "bags-export" %}

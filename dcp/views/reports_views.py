@@ -6,12 +6,13 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.db.models import Max
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _t
 from django.utils.translation import gettext_lazy as _l
-from dcp import pdf, production, rotation
+from dcp import exports, pdf, production, reports as report_bodies, rotation
 from dcp.classification import classify_bag, compose_codes, evaluate, height_for_pick, missing_reasons
 from dcp.exports import classify_workbook
 from dcp.models import ExportBagsLoading, LoadingLine, Preparation, PROPERTIES, SILO_CHOICES, Bag, Cycle, DcpReport, Reason, SampleGroup, trim_decimal
@@ -291,9 +292,79 @@ def reports_hub(request):
 
 
 
+def _report_choice(request):
+    """الوردية اللي التقرير بيتحسب عليها: اللي في الرابط، وإلا وردية الساعة.
+
+    لو الوردية الحالية لسه ما اتفتحتش، بيرجع None — والتقرير بيبان فاضي بدل
+    ما الصفحة تفتح وردية من غير ما حد يطلب.
+    """
+    chosen = (request.GET.get("report") or "").strip()
+    if chosen.isdigit():
+        picked = DcpReport.objects.filter(pk=chosen).first()
+        if picked is not None:
+            return picked
+    current = rotation.shift_at(timezone.now())
+    return DcpReport.objects.filter(
+        date=current["date"], shift_no=current["slot"], shift_group=current["group"]
+    ).first()
+
+
+def _shift_choices(report):
+    """آخر عشر ورديات لاختيار التقرير عليها."""
+    choices = list(DcpReport.objects.order_by("-date", "-shift_no", "-shift_group")[:10])
+    if report is not None and all(item.pk != report.pk for item in choices):
+        choices.insert(0, report)
+    return choices
+
+
+def _shift_label(report, day):
+    """«مصنع DCP · وردية B-1 · 31/12/2026» — هيدر الشاشة والملف."""
+    when = report.date.strftime("%d/%m/%Y") if report is not None else day["date"].strftime("%d/%m/%Y")
+    if report is None:
+        return f"{_t('مصنع DCP')} · {_t('مفيش وردية مفتوحة')} · {when}"
+    return f"{_t('مصنع DCP')} · {_t('وردية')} {report.code} · {when}"
+
+
+def _report_export(request, section, kind):
+    """تصدير تقرير — إكسل أو PDF — بنفس أرقام الشاشة."""
+    name = dict(REPORT_LIST).get(section)
+    if name is None:
+        raise Http404("لا يوجد شيء هنا.")
+    name = _t(name)
+    day = _day_shift()
+    report = _report_choice(request)
+    blocks = report_bodies.build(section, report, day)
+    subtitle = _shift_label(report, day)
+    stamp = (report.date if report is not None else day["date"]).strftime("%Y%m%d")
+    base = f"dcp-report-{section}-{stamp}"
+
+    if kind == "pdf":
+        content = pdf.report_pdf(name, blocks, subtitle=subtitle)
+        content_type = "application/pdf"
+        filename = base + ".pdf"
+    else:
+        content = exports.report_workbook(name, blocks, subtitle=subtitle)
+        content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        filename = base + ".xlsx"
+
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required(login_url="dcp:login")
+def reports_section_xlsx(request, section):
+    return _report_export(request, section, "xlsx")
+
+
+@login_required(login_url="dcp:login")
+def reports_section_pdf(request, section):
+    return _report_export(request, section, "pdf")
+
+
 @login_required(login_url="dcp:login")
 def reports_section(request, section):
-    """تقرير: العنوان واليوم والوردية بس، لحد ما حقوله تتحدد."""
+    """تقرير: أرقام الوردية المختارة من السجلات، مع تصدير إكسل و PDF."""
     name = dict(REPORT_LIST).get(section)
     if name is None:
         messages.error(request, _t("التقرير ده مش موجود."))
@@ -304,9 +375,18 @@ def reports_section(request, section):
             "sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST],
             "day": _day_shift(),
         })
+    day = _day_shift()
+    report = _report_choice(request)
     return render(request, "dcp/reports_section.html", {
         "section_name": name,
-        "day": _day_shift(),
+        "section": section,
+        "day": day,
+        "report": report,
+        "shift_choices": _shift_choices(report),
+        "blocks": report_bodies.build(section, report, day),
+        "shift_label": _shift_label(report, day),
+        "export_xlsx": reverse("dcp:reports_section_xlsx", kwargs={"section": section}),
+        "export_pdf": reverse("dcp:reports_section_pdf", kwargs={"section": section}),
     })
 
 
@@ -361,5 +441,48 @@ def reports_loading_section(request, section):
                 sum((row.net_wt or Decimal("0")) for slip in slips for row in slip.containers.all())
             ),
         }
+    context["report"] = report
+    context["blocks"] = report_bodies.build("loadings", report, day)
+    context["shift_label"] = _shift_label(report, day)
+    context["shift_choices"] = _shift_choices(report)
+    context["export_xlsx"] = reverse("dcp:reports_loading_section_xlsx", kwargs={"section": section})
+    context["export_pdf"] = reverse("dcp:reports_loading_section_pdf", kwargs={"section": section})
     return render(request, "dcp/reports_loading_section.html", context)
+
+
+def _loading_export(request, section, kind):
+    """تصدير قسم من تقرير التحميلات — بنفس الأرقام اللي على الشاشة."""
+    name = dict(LOADING_SECTION_LIST).get(section)
+    if name is None:
+        raise Http404("لا يوجد شيء هنا.")
+    name = _t(name)
+    day = _day_shift()
+    report = _report_choice(request)
+    blocks = report_bodies.build("loadings", report, day)
+    subtitle = _shift_label(report, day)
+    stamp = (report.date if report is not None else day["date"]).strftime("%Y%m%d")
+    base = f"dcp-report-loadings-{section}-{stamp}"
+
+    if kind == "pdf":
+        content = pdf.report_pdf(name, blocks, subtitle=subtitle)
+        content_type = "application/pdf"
+        filename = base + ".pdf"
+    else:
+        content = exports.report_workbook(name, blocks, subtitle=subtitle)
+        content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        filename = base + ".xlsx"
+
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required(login_url="dcp:login")
+def reports_loading_section_xlsx(request, section):
+    return _loading_export(request, section, "xlsx")
+
+
+@login_required(login_url="dcp:login")
+def reports_loading_section_pdf(request, section):
+    return _loading_export(request, section, "pdf")
 

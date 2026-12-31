@@ -1203,11 +1203,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "reports_day-analysis_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/day-analysis/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_day-analysis_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/day-analysis/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "reports_loading_bags-export": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/reports/loadings/bags-export/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_bags-export_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bags-export/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_bags-export_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bags-export/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
@@ -1219,11 +1251,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "reports_loading_bags-industrial_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bags-industrial/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_bags-industrial_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bags-industrial/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "reports_loading_bags-local": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/reports/loadings/bags-local/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_bags-local_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bags-local/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_bags-local_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bags-local/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
@@ -1235,6 +1299,22 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "reports_loading_bulk-export_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bulk-export/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_bulk-export_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/bulk-export/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "reports_loading_sacks-export": {
   "content_type": "text/html",
   "cookies": [],
@@ -1243,11 +1323,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "reports_loading_sacks-export_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/sacks-export/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_sacks-export_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/sacks-export/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "reports_loading_sacks-local": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/reports/loadings/sacks-local/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_sacks-local_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/sacks-local/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_loading_sacks-local_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/loadings/sacks-local/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
@@ -1267,6 +1379,22 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "reports_production-bags_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/production-bags/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_production-bags_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/production-bags/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "reports_quantities": {
   "content_type": "text/html",
   "cookies": [],
@@ -1275,11 +1403,43 @@
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
+ "reports_quantities_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/quantities/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_quantities_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/quantities/export.xlsx",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
  "reports_sacks-delivery-prep": {
   "content_type": "text/html",
   "cookies": [],
   "length": 0,
   "location": "/login/?next=/reports/sacks-delivery-prep/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_sacks-delivery-prep_pdf": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/sacks-delivery-prep/export.pdf",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "reports_sacks-delivery-prep_xlsx": {
+  "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/login/?next=/reports/sacks-delivery-prep/export.xlsx",
   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "status": 302
  },
