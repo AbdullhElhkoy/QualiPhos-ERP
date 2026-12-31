@@ -69,6 +69,7 @@
 <div class="shift-topbar dcp-noprint">
   <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports_loading_section' 'bags-export' %}">{% translate "تقرير بجزات تصدير" %}</a>
   <div class="lf-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading_report_xlsx' slip.pk %}">XLS</a>
     <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading_report_pdf' slip.pk %}">PDF</a>
     <button class="dcp-btn dcp-btn--ghost" type="button" onclick="window.print()">{% translate "طباعة" %}</button>
   </div>

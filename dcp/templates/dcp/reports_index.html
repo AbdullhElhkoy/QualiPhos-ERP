@@ -1,0 +1,50 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{{ section_name }}{% endblock %}
+{% block extrahead %}
+{% include "dcp/_pk_style.html" %}
+<style>
+  .rx-wrap { overflow-x: auto; }
+  table.rx { border-collapse: collapse; inline-size: 100%; font-size: 14px; }
+  table.rx th, table.rx td { border: 1px solid var(--line); padding: 8px 10px; text-align: center; }
+  table.rx thead th { background: var(--surface-2); font-size: 12px; font-weight: 800; color: var(--ink-2); }
+  table.rx td.rx-shift a { font-weight: 800; color: var(--navy-600, #1e448d); text-decoration: none; }
+  table.rx td.rx-shift a:hover { text-decoration: underline; }
+  .rx-empty { padding: 24px 14px; text-align: center; color: var(--ink-2); }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التقارير" %}</p>
+    <h1 class="dcp-h1">{{ section_name }}</h1>
+    <p class="dcp-sub">{% translate "صف لكل وردية. اضغط على اسم الوردية يفتح معاينة التقرير وتنزيل إكسل و PDF." %}</p>
+  </div>
+</div>
+
+<div class="shift-topbar dcp-noprint">
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports' %}">{% translate "التقارير" %}</a>
+</div>
+
+<div class="dcp-card rx-wrap">
+  <table class="rx">
+    <thead>
+      <tr>{% for key, label in columns %}<th>{{ label }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.day }}</td>
+        <td class="rx-shift"><a href="{{ row_url }}{{ row.pk }}/">{{ row.shift|default:"—" }}</a></td>
+        <td>{{ row.qc_specialist|default:"—" }}</td>
+        <td>{{ row.qc_chemist|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td class="rx-empty" colspan="{{ columns|length }}">{% translate "مفيش تحميلات مسجلة لسه." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

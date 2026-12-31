@@ -112,13 +112,13 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <style>
-  .rl-sum { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-block: 4px 14px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
-  .rl-sum b { color: var(--ink); font-size: 15px; }
-  .rl-slip { margin-block-end: 16px; }
-  .rl-slip__strip { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 10px 12px; border-block-end: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
-  .rl-slip__strip b { color: var(--ink); font-size: 15px; }
-  .rl-sect { margin-block: 12px 6px; font-size: 13px; font-weight: 800; color: #1e448d; }
-  .rl-empty { padding: 26px 14px; text-align: center; color: var(--ink-2); font-size: 14px; }
+  .rx-wrap { overflow-x: auto; }
+  table.rx { border-collapse: collapse; inline-size: 100%; font-size: 14px; }
+  table.rx th, table.rx td { border: 1px solid var(--line); padding: 8px 10px; text-align: center; }
+  table.rx thead th { background: var(--surface-2); font-size: 12px; font-weight: 800; color: var(--ink-2); }
+  table.rx td.rx-shift a { font-weight: 800; color: var(--navy-600, #1e448d); text-decoration: none; }
+  table.rx td.rx-shift a:hover { text-decoration: underline; }
+  .rx-empty { padding: 24px 14px; text-align: center; color: var(--ink-2); }
 </style>
 
 </head>
@@ -254,107 +254,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div class="dcp-head">
   <div>
-    <p class="dcp-eyebrow">مصنع DCP · التقارير · تقرير التحميلات</p>
+    <p class="dcp-eyebrow">مصنع DCP · التقارير</p>
     <h1 class="dcp-h1">بجزات تصدير</h1>
-    <p class="dcp-sub">25/12/2026 · وردية <b>A</b> — أولى</p>
+    <p class="dcp-sub">صف لكل وردية. اضغط على اسم الوردية يفتح معاينة التقرير وتنزيل إكسل و PDF.</p>
   </div>
 </div>
 
 <div class="shift-topbar dcp-noprint">
-  <a class="dcp-btn dcp-btn--ghost" href="/reports/loadings/">تقرير التحميلات</a>
   <a class="dcp-btn dcp-btn--ghost" href="/reports/">التقارير</a>
 </div>
 
-
-  
-  <div class="rl-sum">
-    <span>عدد القوائم <b>1</b></span>
-    <span>الحاويات <b>3</b></span>
-    <span>البجزات <b>1</b></span>
-    <span>Net WT <b>40000</b></span>
-  </div>
-  
-  <section class="dcp-card rl-slip">
-    <div class="rl-slip__strip">
-      <span>الإخطار <b>1</b></span>
-      <span>PI <b>G115</b></span>
-      <span>العميل <b>شركة أكمي</b></span>
-      <span>الدولة <b>السعودية</b></span>
-      <span>QC Specialist <b>أخصائي أ</b></span>
-      <span>QC Chemist <b>كميائي أ</b></span>
-      <span class="dcp-noprint">
-        <a class="dcp-btn dcp-btn--ghost" href="/reports/loading-report/1/">ورقة التحميل</a>
-        <a class="dcp-btn dcp-btn--ghost" href="/reports/loading-report/1/export.pdf">PDF</a>
-      </span>
-    </div>
-
-    <div class="rl-sect">البجزات المتجهّزة على الدفعة</div>
-    <div class="pk-wrap">
-      <table class="pk dv-sheet">
-        <colgroup><col class="c-rowno"><col><col><col><col><col></colgroup>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>رقم البجزة</th>
-            <th>رقم C</th>
-            <th>الوزن (طن)</th>
-            <th>باتش التعبئة</th>
-            <th>الحالة</th>
-          </tr>
-        </thead>
-        <tbody>
-          
-          <tr>
-            <td class="pk-rowno">1</td>
-            <td class="pk-cell">1</td>
-            <td class="pk-cell">12</td>
-            <td class="pk-cell num">1</td>
-            <td class="pk-cell">OV W 1126</td>
-            <td class="pk-cell">—</td>
-          </tr>
-          
-        </tbody>
-      </table>
-    </div>
-
-    <div class="rl-sect">الحاويات</div>
-    <div class="pk-wrap">
-      <table class="pk dv-sheet">
-        <colgroup><col class="c-rowno"><col><col><col><col></colgroup>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>كونتينر 1</th>
-            <th>كونتينر 2</th>
-            <th>Gross WT</th>
-            <th>Net WT</th>
-          </tr>
-        </thead>
-        <tbody>
-          
-          <tr>
-            <td class="pk-rowno">1</td>
-            <td class="pk-cell">CONT-1</td>
-            <td class="pk-cell">—</td>
-            <td class="pk-cell num">21000</td>
-            <td class="pk-cell num">20000</td>
-          </tr>
-          
-          <tr>
-            <td class="pk-rowno">2</td>
-            <td class="pk-cell">CONT-2</td>
-            <td class="pk-cell">CONT-3</td>
-            <td class="pk-cell num">21000</td>
-            <td class="pk-cell num">20000</td>
-          </tr>
-          
-        </tbody>
-      </table>
-    </div>
-  </section>
-  
-  
-
+<div class="dcp-card rx-wrap">
+  <table class="rx">
+    <thead>
+      <tr><th>اليوم</th><th>الوردية</th><th>QC SPECIALIST</th><th>QC Chemist</th></tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>25/12/2026</td>
+        <td class="rx-shift"><a href="/reports/loading-report/1/">A</a></td>
+        <td>أخصائي أ</td>
+        <td>كميائي أ</td>
+      </tr>
+      
+    </tbody>
+  </table>
+</div>
 
 
 </main>

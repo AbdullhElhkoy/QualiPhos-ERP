@@ -1,0 +1,33 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{{ section_name }}{% endblock %}
+{% block content %}
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التقارير" %}</p>
+    <h1 class="dcp-h1">{{ section_name }}</h1>
+    <p class="dcp-sub">{{ shift_label }}</p>
+  </div>
+</div>
+
+<div class="shift-topbar dcp-noprint">
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports_section' section %}">{% translate "كل الورديات" %}</a>
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports' %}">{% translate "التقارير" %}</a>
+  {% if designed %}
+  <div class="lf-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{{ export_xlsx }}">XLS</a>
+    <a class="dcp-btn dcp-btn--ghost" href="{{ export_pdf }}">PDF</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="dcp-card" style="padding: 22px 16px; text-align: center; color: var(--ink-2); font-size: 14px;">
+  {% if designed %}
+  {% translate "معاينة التقرير هنا." %}
+  {% else %}
+  {% translate "تصميم التقرير ده لسه ما وصلش — أول ما ييجي بيتحط هنا بالظبط، والتنزيل بيتفعّل معاه." %}
+  {% endif %}
+</div>
+
+{% endblock %}

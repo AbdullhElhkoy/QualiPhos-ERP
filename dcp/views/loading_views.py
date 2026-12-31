@@ -1220,3 +1220,21 @@ def loading_report_pdf(request, slip_id):
     response["Content-Disposition"] = f'attachment; filename="{name}"'
     return response
 
+
+@login_required(login_url="dcp:login")
+def loading_report_xlsx(request, slip_id):
+    """نفس الورقة إكسل — من نفس الأرقام اللي على الشاشة."""
+    from dcp import loading_form
+
+    slip = get_object_or_404(
+        LoadingSlip.objects.select_related("report").prefetch_related("containers"),
+        pk=slip_id,
+    )
+    content = loading_form.render_xlsx(loading_form.form_data(slip))
+    response = HttpResponse(
+        content,
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="loading-report-{slip.pk}.xlsx"'
+    return response
+

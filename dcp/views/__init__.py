@@ -213,6 +213,7 @@ from .loading_views import (
     loading_section,
     loading_report,
     loading_report_pdf,
+    loading_report_xlsx,
 )
 from .packing_views import (
     os,
@@ -325,6 +326,7 @@ from .reports_views import (
     REPORT_LIST,
     reports_hub,
     reports_section,
+    reports_preview,
     reports_loading_section,
 )
 from .returns_views import (
@@ -614,6 +616,7 @@ __all__ = [
     "loading_section",
     "loading_report",
     "loading_report_pdf",
+    "loading_report_xlsx",
     "os",
     "pdf",
     "exports",
@@ -716,6 +719,7 @@ __all__ = [
     "REPORT_LIST",
     "reports_hub",
     "reports_section",
+    "reports_preview",
     "reports_loading_section",
     "uuid4",
     "CUSTOMER_RETURN_DISPOSALS",

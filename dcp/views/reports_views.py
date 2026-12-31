@@ -8,6 +8,7 @@ from django.db.models import ProtectedError
 from django.db.models import Max
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _t
 from django.utils.translation import gettext_lazy as _l
@@ -293,7 +294,9 @@ def reports_hub(request):
 
 @login_required(login_url="dcp:login")
 def reports_section(request, section):
-    """تقرير: العنوان واليوم والوردية بس، لحد ما حقوله تتحدد."""
+    """صفحة استخراج التقارير: صف لكل وردية بأربعة أعمدة، والوردية لينك للمعاينة."""
+    from dcp import report_index
+
     name = dict(REPORT_LIST).get(section)
     if name is None:
         messages.error(request, _t("التقرير ده مش موجود."))
@@ -304,9 +307,44 @@ def reports_section(request, section):
             "sections": [(key, _t(label)) for key, label in LOADING_SECTION_LIST],
             "day": _day_shift(),
         })
-    return render(request, "dcp/reports_section.html", {
+    return render(request, "dcp/reports_index.html", {
         "section_name": name,
+        "section": section,
         "day": _day_shift(),
+        "columns": report_index.columns_for(section),
+        "rows": report_index.rows_for(section),
+        "row_url": reverse("dcp:reports_preview", kwargs={"section": section, "report_id": 0})
+        .replace("0/", ""),
+    })
+
+
+@login_required(login_url="dcp:login")
+def reports_preview(request, section, report_id):
+    """معاينة تقرير وردية: تصميم صاحب المصنع + تنزيل إكسل و PDF. عرض بس، مفيش إدخال."""
+    from dcp import report_index
+
+    name = dict(REPORT_LIST).get(section)
+    if name is None:
+        messages.error(request, _t("التقرير ده مش موجود."))
+        return redirect("dcp:reports")
+    if section == "loadings":
+        return redirect("dcp:loading_report", slip_id=report_id)
+
+    report = DcpReport.objects.filter(pk=report_id).first()
+    if report is None:
+        messages.error(request, _t("الوردية دي مش موجودة."))
+        return redirect("dcp:reports_section", section=section)
+    when = report.date.strftime("%d/%m/%Y") if report.date else ""
+    return render(request, "dcp/reports_preview.html", {
+        "section_name": name,
+        "section": section,
+        "report": report,
+        "day": _day_shift(),
+        "designed": report_index.DESIGNED.get(section, False),
+        "shift_label": f"{_t('مصنع DCP')} · {_t('وردية')} {report.code} · {when}",
+        # التنزيل بيتفعّل لما تصميم التقرير ييجي من صاحب المصنع
+        "export_xlsx": "",
+        "export_pdf": "",
     })
 
 
@@ -329,6 +367,17 @@ def reports_loading_section(request, section):
         "totals": None,
     }
     if section == "bags-export":
+        from dcp import report_index
+
+        return render(request, "dcp/reports_index.html", {
+            "section_name": name,
+            "section": section,
+            "day": day,
+            "columns": report_index.columns_for("loadings"),
+            "rows": report_index.rows_for("loadings"),
+            "row_url": reverse("dcp:loading_report", kwargs={"slip_id": 0}).replace("0/", ""),
+        })
+    if section == "bags-export-legacy":
         slips = ExportBagsLoading.objects.filter(section="bags_export").select_related(
             "notification", "instalment"
         ).prefetch_related("containers")

@@ -391,3 +391,67 @@ def render_pdf(data):
     page.showPage()
     page.save()
     return buffer.getvalue()
+
+
+def render_xlsx(data):
+    """نفس أرقام الورقة في إكسل: صف لكل سطر بجزات، والأعمدة زي الفورم."""
+    import io as _io
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+
+    from django.utils.translation import gettext as _t
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Loading Report"
+    sheet.sheet_view.rightToLeft = True
+
+    head_font = Font(bold=True, color="FFFFFF", size=11)
+    head_fill = PatternFill("solid", fgColor="1E448D")
+
+    sheet["A1"] = "Loading Report"
+    sheet["A1"].font = Font(bold=True, size=13, color="1E448D")
+    sheet["A2"] = f"Date :- {data['date']}"
+    sheet["C2"] = f"Shift :- {data['shift']}"
+
+    columns = ["Product", "Country", "Customer", "DOM / EXP", "Packing", "B.N",
+               "Net.WT", "Gross WT", "Premission No", "Container No."] + \
+              [f"Bags {index}" for index in range(1, NUMBERS_PER_LINE + 1)]
+    for position, label in enumerate(columns, start=1):
+        cell = sheet.cell(row=4, column=position, value=label)
+        cell.font = head_font
+        cell.fill = head_fill
+        cell.alignment = Alignment(horizontal="center")
+
+    row_number = 5
+    for block in data["blocks"]:
+        for line_index, line in enumerate(block["lines"]):
+            values = [
+                data["product"], data["country"], data["customer"], data["dom_exp"],
+                data["packing"], data["bn"], block["net_wt"],
+                data["gross_total"] if line_index == 0 else "",
+                data["premission_no"] if line_index == 0 else "",
+                block["container_no"] if line_index == 0 else "",
+            ] + list(line)
+            for position, value in enumerate(values, start=1):
+                sheet.cell(row=row_number, column=position, value=value)
+            row_number += 1
+
+    row_number += 1
+    sheet.cell(row=row_number, column=1, value="QC Specialist /")
+    sheet.cell(row=row_number, column=3, value=data["qc_specialist"])
+    sheet.cell(row=row_number, column=6, value="QC Chemist /")
+    sheet.cell(row=row_number, column=8, value=data["qc_chemist"])
+
+    row_number += 2
+    sheet.cell(row=row_number, column=1,
+               value=f"{data['form_code']} · {data['page']} · Amend. Date : {data['amend_date']} "
+                     f"· Issue date: {data['issue_date']} · Issue No./ Amend. No: {data['issue_no']}")
+
+    for position, width in enumerate([12, 12, 14, 10, 10, 12, 8, 10, 14, 16] + [8] * 5, start=1):
+        sheet.column_dimensions[chr(64 + position) if position <= 26 else "A"].width = width
+
+    buffer = _io.BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
