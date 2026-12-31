@@ -91,19 +91,33 @@ def form_data(slip, numbers=None):
     ثابت. لو الوردية أكبر من صفحة، الورقة بتقول كده صريح بدل ما تصغّر الخط.
     """
     containers = list(slip.containers.all())
+    sacks = slip.is_sacks
 
     blocks = []
-    for container in containers:
-        container_numbers = container.numbers
-        # الرقم = طن: سطور البلوك بتكبر مع أطنان الحاوية، خمسة أرقام في السطر
-        tons = Decimal(container.net_wt if container.net_wt is not None else slip.net_wt or 0)
-        lines_needed = max(1, int((tons / NUMBERS_PER_LINE).to_integral_value(rounding="ROUND_CEILING")))
-        lines_needed = max(lines_needed, (len(container_numbers) + NUMBERS_PER_LINE - 1) // NUMBERS_PER_LINE)
+    for index, container in enumerate(containers):
+        # الشكاير مش مرقّمة: مفيش أرقام تتطبع، والخانات تفضل فاضية
+        container_numbers = [] if sacks else container.numbers
+        if sacks:
+            lines_needed = ROWS_PER_BLOCK
+        else:
+            # الرقم = طن: سطور البلوك بتكبر مع أطنان الحاوية، خمسة أرقام في السطر
+            tons = Decimal(container.net_wt if container.net_wt is not None else slip.net_wt or 0)
+            lines_needed = max(
+                1, int((tons / NUMBERS_PER_LINE).to_integral_value(rounding="ROUND_CEILING")))
+            lines_needed = max(
+                lines_needed, (len(container_numbers) + NUMBERS_PER_LINE - 1) // NUMBERS_PER_LINE)
+        # Net.WT وزن البجزة الواحدة (خاصية الشحنة) بيتكرر؛ Gross WT إجمالي
+        # الحاوية لو مسجّل، وإلا إجمالي الشحنة مرة واحدة في أول بلوك
+        gross = getattr(container, "gross_wt", None)
+        if gross is None and index == 0:
+            gross = slip.gross_wt
         blocks.append({
             "container_no": container.container_no or "",
             "container_no_2": "",
-            "net_wt": _num(container.net_wt if container.net_wt is not None else slip.net_wt),
-            "lines": _chunks(container_numbers, lines_needed),
+            "net_wt": _num(slip.net_wt),
+            "gross_wt": _num(gross) if gross not in (None, "") else "",
+            "lines": _chunks(container_numbers, lines_needed) if container_numbers
+            else [[""] * BAGS_COLUMNS for _ in range(lines_needed)],
             "numbers": container_numbers,
         })
 
@@ -246,10 +260,9 @@ def render_document(forms):
     fixed_bands = {"logo": 34, "title": 22, "meta": 18, "header": 16,
                    "separator": 12, "sign": 16, "sep2": 8, "strip": 14, "bottom": 22}
     body_height = top - sum(fixed_bands.values())
-    min_row = 9.5
-    capacity_lines = max(1, int(body_height / min_row))
-
-    capacity_lines = capacity_lines
+    # هندسة ملفه: ٢٥ سطر (٥ بلوكات × ٥ سطور) في جسم الصفحة، بارتفاع سطر ثابت
+    capacity_lines = BLOCKS * ROWS_PER_BLOCK
+    row_height = body_height / capacity_lines
     # صفحات كل نموذج، وبعدها الترقيم مستمر على المستند كله
     form_pages = []
     for data in forms:
@@ -344,20 +357,19 @@ def render_document(forms):
 
         # الجسم: بلوكات بأطوال مختلفة
         body_top = y
-        total_lines = sum(len(block["lines"]) for block in page_blocks) or 1
-        row_height = min(18.0, body_height / total_lines)
 
         for block in page_blocks:
             block_height = row_height * len(block["lines"])
             bottom = y - block_height
-            page.setLineWidth(0.8)
+            page.setLineWidth(1.1)
             page.line(left, bottom, right, bottom)
             page.setLineWidth(0.4)
             for line_index in range(1, len(block["lines"])):
                 page.line(left, y - line_index * row_height, right, y - line_index * row_height)
 
             values = [data["product"], data["country"], data["customer"], data["dom_exp"],
-                      data["packing"], data["bn"], block["net_wt"], data["gross_total"],
+                      data["packing"], data["bn"], block["net_wt"],
+                      block.get("gross_wt", ""),
                       data["premission_no"], block["container_no"]]
             for index, value in enumerate(values):
                 text_fit(column_x[index] + column_w[index] / 2, bottom + block_height / 2 - 3,

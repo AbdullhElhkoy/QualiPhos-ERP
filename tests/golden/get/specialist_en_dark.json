@@ -650,15 +650,15 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 25037,
+  "length": 1301436,
   "location": "",
-  "sha256": "60ff1423b8685dba8a1fa0c26e96fd9dc12186c56748c3f42b03ea793ff0342d",
+  "sha256": "d4a0b10cc02251d80b66b045e3dfdd676dc146342fc83e0157acd58a9bb89b6a",
   "status": 200
  },
  "loading_report_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 36457,
+  "length": 675275,
   "location": "",
   "sha256": null,
   "status": 200
@@ -666,7 +666,7 @@
  "loading_report_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 6017,
+  "length": 678233,
   "location": "",
   "sha256": null,
   "status": 200
@@ -709,6 +709,32 @@
   "length": 23412,
   "location": "",
   "sha256": "c15547ea34890a2d16afe0bfb0605023be8f6c36a5c258f1f69982ef6f8bdd52",
+  "status": 200
+ },
+ "loading_shift_report": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 17135,
+  "location": "",
+  "sha256": "45882d10d59b5985d489e54a2f0f8b05d1ae2860eb820efe605d7b8466302118",
+  "status": 200
+ },
+ "loading_shift_report_pdf": {
+  "content_type": "application/pdf",
+  "cookies": [],
+  "length": 676823,
+  "location": "",
+  "sha256": null,
+  "status": 200
+ },
+ "loading_shift_report_xlsx": {
+  "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cookies": [],
+  "length": 679068,
+  "location": "",
+  "sha256": null,
   "status": 200
  },
  "login": {
@@ -1428,9 +1454,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 25561,
+  "length": 25597,
   "location": "",
-  "sha256": "f88b11ef97b2a4e5afeb0edd7a53d89e4e5ffab0bfb9661d51b6a14475763a1b",
+  "sha256": "ffbb7bc4af2eccd8f1629604952f750b51fcdc7999a70c43112de60e3a56c09b",
   "status": 200
  },
  "reports_day-analysis_preview": {
@@ -1448,9 +1474,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 24925,
+  "length": 24985,
   "location": "",
-  "sha256": "b3c23ea6e53c7c6e268f98a6701dadf847c36eb65aff2d128743b4d83862b5b6",
+  "sha256": "e1b3b1792634b0b60cf6c20c020ca4629f2731d217d15aca53a1468ad34adb60",
   "status": 200
  },
  "reports_loading_bags-industrial": {
@@ -1518,9 +1544,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 25580,
+  "length": 25616,
   "location": "",
-  "sha256": "05f90975bc39f7e5bc18118af21a9348f94eded34ec34cf72dbb2bec5b15db19",
+  "sha256": "52cc6eea52454e7985e36f7ba871da1c0ed70bef51c501286973250fea027940",
   "status": 200
  },
  "reports_production-bags_preview": {
@@ -1538,9 +1564,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 25547,
+  "length": 25583,
   "location": "",
-  "sha256": "e59262c7f365afc68047b7d035cc1912c1bee67f05c3b6855ce71fcf488f60dc",
+  "sha256": "8656d8211cae93e1acb2ac534f1396015a12579e7d64cfdca51d7ab8c4dcb26c",
   "status": 200
  },
  "reports_quantities_preview": {
@@ -1558,9 +1584,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 25650,
+  "length": 25686,
   "location": "",
-  "sha256": "aee3c25d5fbbe2e6d3ec726bf34634b05ac58e24e06e534e565bb2d5dbc4ec59",
+  "sha256": "aab47bc89126f1cda6a3781b399cfc97f7df4cf40ad001bfdda207a859213bfd",
   "status": 200
  },
  "reports_sacks-delivery-prep_preview": {

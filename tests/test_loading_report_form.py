@@ -271,10 +271,10 @@ class ShiftDocumentTests(TestCase):
             packing="BULK", bn="E381226", net_wt=Decimal("22"), gross_wt=Decimal("44340"),
             premission_no="505",
         )
-        numbers = [str(7000 + offset) for offset in range(30)]
-        for index, name in enumerate(("MSCU 1111111", "MSCU 2222222")):
+        numbers = [str(7000 + offset) for offset in range(50)]
+        for index, (name, tons) in enumerate((("MSCU 1111111", 25), ("MSCU 2222222", 25))):
             LoadingSlipLine.objects.create(
-                slip=first, container_no=name,
+                slip=first, container_no=name, net_wt=Decimal(tons),
                 bags_numbers=" ".join(numbers[index * 25:(index + 1) * 25]), position=index,
             )
         ExportBagsLoading.objects.create(
@@ -289,9 +289,9 @@ class ShiftDocumentTests(TestCase):
             packing="SACKS", bn="S-991", net_wt=Decimal("25"), gross_wt=Decimal("24000"),
             premission_no="606",
         )
+        # الشكاير مش مرقّمة في النظام — الورقة بتطلع والخانات فاضية
         LoadingSlipLine.objects.create(
-            slip=second, container_no="SCU 9090909",
-            bags_numbers=" ".join(str(8000 + offset) for offset in range(25)), position=0,
+            slip=second, container_no="SCU 9090909", bags_numbers="", position=0,
         )
         return report, first, second, numbers
 
@@ -301,6 +301,16 @@ class ShiftDocumentTests(TestCase):
         self.assertEqual([form["customer"] for form in forms], ["ALTILIS", "SACCHI SPA"])
         self.assertEqual(forms[0]["qc_specialist"], "MOHAMED ELMELEGY")
         self.assertEqual(forms[1]["premission_no"], "606")
+        # الشكاير: مفيش أرقام مخترعة على الورقة
+        self.assertEqual(forms[1]["total_bags"], 0)
+        for block in forms[1]["blocks"]:
+            self.assertEqual(block["numbers"], [])
+            self.assertTrue(all(cell == "" for line in block["lines"] for cell in line))
+        # كل حاوية بأرقامها هي
+        self.assertEqual([block["numbers"] for block in forms[0]["blocks"]],
+                         [numbers[:25], numbers[25:50]])
+        # إجمالي الوزن مرة واحدة، والباقي فاضي
+        self.assertEqual([block["gross_wt"] for block in forms[0]["blocks"]], ["44340", ""])
 
     def test_page_numbers_run_across_the_whole_document(self):
         report, first, second, numbers = self._shift()
