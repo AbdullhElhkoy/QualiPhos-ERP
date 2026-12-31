@@ -267,17 +267,15 @@ def render_pdf(data):
     gross_x = x_positions[7]
     gross_width = COLUMNS[7][1]
     filled_bottom = body_top - sum(block_heights[:len(data["blocks"])])
-    page.setLineWidth(0.5)
-    page.rect(gross_x, filled_bottom, gross_width, body_top - filled_bottom)
-    text(gross_x + gross_width / 2, (body_top + filled_bottom) / 2 - 3, data["gross_total"],
-         size=8.5, bold=True, align="center")
 
     y = body_top
     for block in blocks:
         block_height = len(block["lines"]) * line_height
         block_bottom = y - block_height
+        page.setLineWidth(0.9)
+        page.line(left, block_bottom, gross_x, block_bottom)
+        page.line(gross_x + gross_width, block_bottom, right, block_bottom)
         page.setLineWidth(0.4)
-        page.line(left, block_bottom, right, block_bottom)
         for line_index in range(1, len(block["lines"])):
             page.line(left, y - line_index * line_height, right, y - line_index * line_height)
 
@@ -322,9 +320,21 @@ def render_pdf(data):
 
         y = block_bottom
 
+    # Gross WT: خانة واحدة مدمجة على صفوف الحاويات، والقيمة في نصها بالظبط
+    page.setFillColorRGB(1, 1, 1)
+    page.setLineWidth(0.6)
+    page.rect(gross_x, filled_bottom, gross_width, body_top - filled_bottom, stroke=1, fill=1)
+    page.setFillColorRGB(*INK)
+    text(gross_x + gross_width / 2, (body_top + filled_bottom) / 2 - 3, data["gross_total"],
+         size=8.5, bold=True, align="center")
+
     # خطوط الأعمدة على الجسم كله
     page.setLineWidth(0.5)
     for column_index in range(1, len(COLUMNS)):
+        if column_index == 8:
+            page.line(x_positions[column_index], body_top, x_positions[column_index], body_top)
+            page.line(x_positions[column_index], filled_bottom, x_positions[column_index], body_bottom)
+            continue
         page.line(x_positions[column_index], body_top, x_positions[column_index], body_bottom)
     for index in range(1, NUMBERS_PER_LINE):
         line_x = bags_x + BAGS_COL_WIDTH * index
