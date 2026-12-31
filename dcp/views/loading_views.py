@@ -1246,9 +1246,10 @@ def loading_report_xlsx(request, slip_id):
 
 
 def _shift_forms(report):
+    """ورقة واحدة للوردية — كل حاوياتها في تقرير واحد."""
     from dcp import loading_form
 
-    return loading_form.shift_forms(report)
+    return [loading_form.shift_form(report)]
 
 
 @login_required(login_url="dcp:login")
@@ -1261,10 +1262,12 @@ def loading_shift_report(request, report_id):
     forms = _shift_forms(report)
     for index, form in enumerate(forms, start=1):
         form["page"] = f"page {index} of {len(forms)}"
+    form = forms[0] if forms else None
     return render(request, "dcp/loading_shift_report.html", {
         "report": report,
+        "form": form,
         "forms": forms,
-        "count": len(forms),
+        "count": len(form["blocks"]) if form else 0,
         "export_xlsx": reverse("dcp:loading_shift_report_xlsx", kwargs={"report_id": report.pk}),
         "export_pdf": reverse("dcp:loading_shift_report_pdf", kwargs={"report_id": report.pk}),
     })
@@ -1276,7 +1279,7 @@ def loading_shift_report_pdf(request, report_id):
     from dcp.models import DcpReport
 
     report = get_object_or_404(DcpReport.objects.select_related(), pk=report_id)
-    content = loading_form.render_document(_shift_forms(report))
+    content = loading_form.render_document(_shift_forms(report), single_page=True)
     response = HttpResponse(content, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="loading-report-shift-{report.pk}.pdf"'
     return response

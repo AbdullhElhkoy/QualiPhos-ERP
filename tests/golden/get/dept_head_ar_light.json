@@ -716,15 +716,15 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 24343,
+  "length": 22563,
   "location": "",
-  "sha256": "665485fdd46bea7261045f5d5e5d8d91164c122c3c2f2bc1f8439da2e31cd44f",
+  "sha256": "42f529ccc4c1fbbba6508d66887bf7d8acbbcae93e1393af19b1f8ab008eff59",
   "status": 200
  },
  "loading_shift_report_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
-  "length": 574031,
+  "length": 572487,
   "location": "",
   "sha256": null,
   "status": 200
@@ -732,7 +732,7 @@
  "loading_shift_report_xlsx": {
   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "cookies": [],
-  "length": 6775,
+  "length": 5804,
   "location": "",
   "sha256": null,
   "status": 200

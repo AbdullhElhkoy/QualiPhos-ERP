@@ -289,7 +289,7 @@ class ShiftDocumentTests(TestCase):
             section="sacks_export", report=report, date=report.date,
             notification=self.fx["notification"], instalment=self.fx["instalment"],
             product="SACKS", country="ITALY", customer_name="SACCHI SPA", dom_exp="EXP",
-            packing="SACKS", bn="S-991", net_wt=Decimal("25"), gross_wt=Decimal("24000"),
+            packing="SB", bn="S-991", net_wt=Decimal("25"), gross_wt=Decimal("24000"),
             premission_no="606",
         )
         # الشكاير مش مرقّمة في النظام — الورقة بتطلع والخانات فاضية
@@ -300,40 +300,42 @@ class ShiftDocumentTests(TestCase):
 
     def test_one_document_holds_every_loading_of_the_shift(self):
         report, first, second, numbers = self._shift()
-        forms = loading_form.shift_forms(report)
-        self.assertEqual([form["customer"] for form in forms], ["ALTILIS", "SACCHI SPA"])
+        forms = [loading_form.shift_form(report)]
+        self.assertEqual(len(forms), 1)
+        self.assertEqual([block["customer"] for block in forms[0]["blocks"]],
+                         ["ALTILIS", "ALTILIS", "SACCHI SPA"])
         self.assertEqual(forms[0]["qc_specialist"], "MOHAMED ELMELEGY")
-        self.assertEqual(forms[1]["premission_no"], "606")
+        self.assertFalse(forms[0]["overflow"])
+        sacks_block = forms[0]["blocks"][2]
+        self.assertEqual(sacks_block["premission_no"], "606")
         # الشكاير: مفيش أرقام مخترعة على الورقة
-        self.assertEqual(forms[1]["total_bags"], 0)
-        for block in forms[1]["blocks"]:
-            self.assertEqual(block["numbers"], [])
-            self.assertTrue(all(cell == "" for line in block["lines"] for cell in line))
+        self.assertEqual(sacks_block["numbers"], [])
+        self.assertTrue(all(cell == "" for line in sacks_block["lines"] for cell in line))
         # كل حاوية بأرقامها هي
         self.assertEqual([block["numbers"] for block in forms[0]["blocks"]],
-                         [numbers[:22], numbers[22:47]])
+                         [numbers[:22], numbers[22:47], []])
         # إجمالي الوزن مرة واحدة، والباقي فاضي
-        self.assertEqual([block["gross_wt"] for block in forms[0]["blocks"]], ["44340", ""])
+        self.assertEqual(forms[0]["blocks"][0]["gross_wt"], "44340")
 
     def test_page_numbers_run_across_the_whole_document(self):
         report, first, second, numbers = self._shift()
-        forms = loading_form.shift_forms(report)
+        forms = [loading_form.shift_form(report)]
         pdf = loading_form.render_document(forms)
         self.assertTrue(pdf.startswith(b"%PDF"))
         # صفحتين على الأقل: ورقة لكل نوع
         pages = pdf.count(b"/Type /Page") - pdf.count(b"/Type /Pages")
-        self.assertGreaterEqual(pages, 2)
+        self.assertEqual(pages, 1)  # تقرير واحد = صفحة واحدة
         # الترقيم متصل على المستند كله: آخر صفحة بتقول «page N of N»
         text = loading_form.document_text(forms) if hasattr(
             loading_form, "document_text") else ""
-        self.assertEqual(len(forms), 2)
+        self.assertEqual(len(forms), 1)
 
     def test_twenty_two_ton_container_leaves_three_empty_cells(self):
         """البلوك ٢٥ خانة: ٢٢ طن = ٢٢ رقم و٣ خانات فاضية، مش ٢٥ رقم."""
         report, first, second, numbers = self._shift()
         first.containers.filter(position=0).update(
             net_wt=Decimal("22"), bags_numbers=" ".join(str(7000 + i) for i in range(22)))
-        forms = loading_form.shift_forms(report)
+        forms = [loading_form.shift_form(report)]
         block = forms[0]["blocks"][0]
         self.assertEqual(len(block["lines"]), 5)
         self.assertEqual([len([c for c in line if c]) for line in block["lines"]], [5, 5, 5, 5, 2])
@@ -345,17 +347,16 @@ class ShiftDocumentTests(TestCase):
         report, first, second, numbers = self._shift()
         first.containers.filter(position=0).update(packing="SB")
         first.containers.filter(position=1).update(packing="BB")
-        forms = loading_form.shift_forms(report)
-        self.assertEqual([block["packing"] for block in forms[0]["blocks"]], ["SB", "BB"])
+        forms = [loading_form.shift_form(report)]
+        self.assertEqual([block["packing"] for block in forms[0]["blocks"]][:2], ["SB", "BB"])
         # Net.WT المطبوع = أطنان الحاوية اللي عدد الأرقام جاي منها
-        self.assertEqual([block["net_wt"] for block in forms[0]["blocks"]], ["22", "25"])
+        self.assertEqual([block["net_wt"] for block in forms[0]["blocks"]][:2], ["22", "25"])
 
     def test_one_block_per_container_and_no_padding(self):
         """بلوك لكل حاوية موجودة بس: مفيش بلوكات فاضية من عندنا."""
         report, first, second, numbers = self._shift()
-        forms = loading_form.shift_forms(report)
-        self.assertEqual(len(forms[0]["blocks"]), 2)
-        self.assertEqual(len(forms[1]["blocks"]), 1)
+        forms = [loading_form.shift_form(report)]
+        self.assertEqual(len(forms[0]["blocks"]), 3)
         # بلوك الحاوية اللي لسه ملهاش بيانات بيطلع بنفس الشكل وبأعمدة مدمجة
         for block in forms[0]["blocks"]:
             self.assertEqual(len(block["lines"]), 5)

@@ -8,7 +8,7 @@
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التقارير" %} · {% translate "تقرير التحميلات" %}</p>
     <h1 class="dcp-h1">{% translate "تحميلات الوردية" %} {{ report.code }}</h1>
-    <p class="dcp-sub">{{ report.date|date:"d/m/Y" }} · {{ count }} {% translate "نموذج في الملف" %}</p>
+    <p class="dcp-sub">{{ report.date|date:"d/m/Y" }} · {{ form.blocks|length }} {% translate "حاوية" %} · {{ form.total_bags }} {% translate "بجزة" %}</p>
   </div>
 </div>
 
@@ -18,11 +18,10 @@
   <a class="dcp-btn dcp-btn--ghost" href="{{ export_pdf }}">PDF</a>
 </div>
 
-{% for form in forms %}
-<p class="dcp-sub" style="margin: 14px 0 2px; font-weight: 800;">{{ form.product }} · {{ form.customer }} · {{ form.total_bags }} {% translate "بجزة" %}</p>
+{% if form.blocks %}
 {% include "dcp/_loading_sheet.html" %}
-{% empty %}
+{% else %}
 <div class="dcp-card" style="padding: 22px; text-align: center; color: var(--ink-2);">{% translate "مفيش تحميلات في الوردية دي." %}</div>
-{% endfor %}
+{% endif %}
 
 {% endblock %}

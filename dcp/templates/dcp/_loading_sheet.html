@@ -31,14 +31,14 @@
       {% for block in form.rows %}
       <tr>
         <td>{{ form.product }}</td>
-        <td>{{ form.country }}</td>
-        <td>{{ form.customer }}</td>
-        <td>{{ form.dom_exp }}</td>
+        <td>{{ block.country|default:form.country }}</td>
+        <td>{{ block.customer|default:form.customer }}</td>
+        <td>{{ block.dom_exp|default:form.dom_exp }}</td>
         <td>{{ block.packing|default:form.packing }}</td>
-        <td>{{ form.bn }}</td>
+        <td>{{ block.bn|default:form.bn }}</td>
         <td>{{ block.net_wt }}</td>
         <td>{{ block.gross_wt }}</td>
-        <td>{{ form.premission_no }}</td>
+        <td>{{ block.premission_no|default:form.premission_no }}</td>
         <td>{{ block.container_no }}</td>
         <td class="lf-bags">
           <table>

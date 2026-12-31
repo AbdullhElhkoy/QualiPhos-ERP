@@ -136,7 +136,14 @@ def form_data(slip, numbers=None):
     if report is not None:
         specialist = report.qc_specialist_name or specialist
         chemist = report.qc_chemist_name or chemist
-    total_numbers = sum(len(block["numbers"]) for block in blocks) + hidden
+    total_numbers = sum(len(block["numbers"]) for block in blocks)
+    per_page = BLOCKS * ROWS_PER_BLOCK
+    overflow_note = ""
+    if len(blocks) > BLOCKS:
+        overflow_note = (
+            f"الوردية فيها {len(blocks)} حاوية — أكبر من صفحة واحدة "
+            f"({BLOCKS} حاويات للصفحة). مطبوع {BLOCKS} ومحتاج قرار: تصغير أو صفحة تانية."
+        ) + hidden
     return {
         "date": slip.date.strftime("%d/%m/%Y") if slip.date else "",
         "shift": report.shift_group if report is not None else "",
@@ -190,27 +197,75 @@ LOADING_TYPE_ORDER = ["bags-export", "sacks-export", "bulk-export", "bags-local"
                       "bags-industrial", "sacks-local"]
 
 
-def shift_forms(report):
-    """كل نماذج التحميل بتاعة الوردية، واحد لكل نوع موجود، بترتيب الأنواع."""
-    from dcp.models import ExportBagsLoading, LoadingSlip
+def _blocks_for_slip(slip):
+    """بلوكات ورقة التحميل: حاوية واحدة = بلوك واحد، وأرقامها لو نوعها مرقّم."""
+    from dcp import loading_form as _self
 
-    forms = []
-    for section in LOADING_TYPE_ORDER:
-        if section == "bags-export":
-            records = ExportBagsLoading.objects.filter(
-                section="bags_export", report=report).order_by("pk")
-            for record in records:
-                sheet = LoadingSlip.objects.filter(
-                    section="bags_export", instalment_id=record.instalment_id, report=report
-                ).order_by("-pk").first()
-                if sheet is not None:
-                    forms.append(form_data(sheet))
-        else:
-            slips = LoadingSlip.objects.filter(
-                section=section.replace("-", "_"), report=report).order_by("pk")
-            for sheet in slips:
-                forms.append(form_data(sheet))
-    return forms
+    data = form_data(slip)
+    blocks = []
+    for block in data["blocks"]:
+        block.update({
+            "country": slip.country or "",
+            "customer": slip.customer_name or "",
+            "bn": slip.bn or slip.batch_no or "",
+            "premission_no": slip.premission_no or "",
+            "packing": block.get("packing") or slip.packing or "",
+            "dom_exp": slip.dom_exp or "",
+        })
+        blocks.append(block)
+    return blocks
+
+
+def shift_form(report):
+    """ورقة واحدة للوردية: كل حاوية حمّلتها الوردية، أي نوع، بلوك لكل حاوية بالترتيب.
+
+    النوع مش نموذج منفصل — النوع بيظهر في خانة Packing. الحاوية اللي نوعها مش
+    مرقّم (شكاير/بالك) خانات أرقامها فاضية، والشبكة زي ما هي.
+    """
+    from dcp.models import LoadingSlip
+
+    slips = list(
+        LoadingSlip.objects.filter(report=report).order_by("created_at", "pk")
+    )
+    blocks = []
+    for slip in slips:
+        blocks.extend(_blocks_for_slip(slip))
+
+    specialist = report.qc_specialist_name if report is not None else ""
+    chemist = report.qc_chemist_name if report is not None else ""
+    if not (specialist or chemist) and slips:
+        specialist, chemist = qc_names(slips[0])
+    total_numbers = sum(len(block["numbers"]) for block in blocks)
+    per_page = BLOCKS * ROWS_PER_BLOCK
+    overflow_note = ""
+    if len(blocks) > BLOCKS:
+        overflow_note = (
+            f"الوردية فيها {len(blocks)} حاوية — أكبر من صفحة واحدة "
+            f"({BLOCKS} حاويات للصفحة). مطبوع {BLOCKS} ومحتاج قرار: تصغير أو صفحة تانية."
+        )
+    return {
+        "date": report.date.strftime("%d/%m/%Y") if report and report.date else "",
+        "shift": report.shift_group if report is not None else "",
+        "product": "DCP",
+        "country": "", "customer": "", "dom_exp": "", "packing": "", "bn": "",
+        "net_wt": "", "gross_total": "",
+        "premission_no": "",
+        "blocks": blocks,
+        "rows": blocks,
+        "rowspan": max(len(blocks), 1),
+        "blank_rows": [],
+        "overflow": bool(overflow_note),
+        "hidden_numbers": 0,
+        "overflow_note": overflow_note,
+        "qc_specialist": specialist,
+        "qc_chemist": chemist,
+        "form_code": FORM_CODE,
+        "page": FORM_PAGE,
+        "amend_date": FORM_AMEND_DATE,
+        "issue_date": FORM_ISSUE_DATE,
+        "issue_no": FORM_ISSUE_NO,
+        "total_bags": total_numbers,
+    }
 
 
 def _paginate(blocks, capacity_lines):
@@ -236,7 +291,7 @@ def render_pdf(data):
     return render_document([data])
 
 
-def render_document(forms):
+def render_document(forms, single_page=False):
     """الورقة PDF بنفس هندسة ملف الإكسل: بلوك لكل حاوية، وسطور حسب الأطنان.
 
     الرقم = طن، فالحاوية ٢٠ طن تاخد ٤ سطور (٥ أرقام في السطر). البلوكات بتزيد
@@ -269,7 +324,19 @@ def render_document(forms):
     form_pages = []
     for data in forms:
         blocks = list(data["blocks"])
-        form_pages.append((data, _paginate(blocks, capacity_lines) if blocks else [[]]))
+        if single_page:
+            # صفحة واحدة: اللي يدخل في ٥ بلوكات × ٥ سطور بس، والباقي بيتقال
+            # عليه على الورقة نفسها بدل ما يتقص ساكت
+            fitted, used = [], 0
+            for block in blocks:
+                need = len(block["lines"])
+                if len(fitted) >= BLOCKS or used + need > capacity_lines:
+                    break
+                fitted.append(block)
+                used += need
+            form_pages.append((data, [fitted]))
+        else:
+            form_pages.append((data, _paginate(blocks, capacity_lines) if blocks else [[]]))
     total_pages = sum(len(pages) for _data, pages in form_pages) or 1
 
     total_weight = sum(COLUMN_WEIGHTS)
@@ -370,10 +437,15 @@ def render_document(forms):
                 page.line(bags_left, y - line_index * row_height, right,
                           y - line_index * row_height)
 
-            values = [data["product"], data["country"], data["customer"], data["dom_exp"],
-                      block.get("packing") or data["packing"], data["bn"], block["net_wt"],
-                      block.get("gross_wt", ""),
-                      data["premission_no"], block["container_no"]]
+            values = [data["product"],
+                      block.get("country") or data["country"],
+                      block.get("customer") or data["customer"],
+                      block.get("dom_exp") or data["dom_exp"],
+                      block.get("packing") or data["packing"],
+                      block.get("bn") or data["bn"],
+                      block["net_wt"], block.get("gross_wt", ""),
+                      block.get("premission_no") or data["premission_no"],
+                      block["container_no"]]
             for index, value in enumerate(values):
                 text_fit(column_x[index] + column_w[index] / 2, bottom + block_height / 2 - 3,
                          value, column_w[index], size=7.6)
@@ -396,6 +468,14 @@ def render_document(forms):
         for index in range(1, BAGS_COLUMNS):
             page.line(bags_left + slot_width * index, body_top, bags_left + slot_width * index,
                       body_bottom)
+
+        # ملاحظة صريحة لو الوردية أكبر من صفحة واحدة
+        note = data.get("overflow_note") or ""
+        if note:
+            page.setFillColorRGB(0.7, 0.1, 0.1)
+            page.setFont(base_pdf._FONT_BOLD, 7.5)
+            page.drawString(left + 4, y - 9, base_pdf.ar(note))
+            page.setFillColorRGB(*INK)
 
         # فاصل
         page.setLineWidth(0.8)
