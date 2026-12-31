@@ -114,7 +114,9 @@ def form_data(slip, numbers=None):
             "container_no": container.container_no or "",
             "container_no_2": "",
             "packing": container.packing or slip.packing or "",
-            "net_wt": _num(slip.net_wt),
+            # Net.WT للبلوك = أطنان الحاوية نفسها، وهي نفس القيمة اللي عدد
+            # الأرقام بيتحسب منها — فالسطر والعدد ما يتناقضوش
+            "net_wt": _num(container.net_wt if container.net_wt is not None else slip.net_wt),
             "gross_wt": _num(gross) if gross not in (None, "") else "",
             "lines": _chunks(container_numbers, lines_needed) if container_numbers
             else [[""] * BAGS_COLUMNS for _ in range(lines_needed)],

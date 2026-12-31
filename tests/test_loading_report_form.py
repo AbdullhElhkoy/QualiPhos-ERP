@@ -347,6 +347,8 @@ class ShiftDocumentTests(TestCase):
         first.containers.filter(position=1).update(packing="BB")
         forms = loading_form.shift_forms(report)
         self.assertEqual([block["packing"] for block in forms[0]["blocks"]], ["SB", "BB"])
+        # Net.WT المطبوع = أطنان الحاوية اللي عدد الأرقام جاي منها
+        self.assertEqual([block["net_wt"] for block in forms[0]["blocks"]], ["22", "25"])
 
     def test_one_block_per_container_and_no_padding(self):
         """بلوك لكل حاوية موجودة بس: مفيش بلوكات فاضية من عندنا."""
