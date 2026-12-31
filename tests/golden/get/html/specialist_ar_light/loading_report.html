@@ -33,7 +33,9 @@
   table.lf thead th { background: #cce3b7; font-size: 9.5px; font-weight: 900; }
   .lf-bags { padding: 0 !important; }
   .lf-bags table { inline-size: 100%; border-collapse: collapse; }
-  .lf-bags td { border: 0; border-block-end: 1px solid #cbd5e1; font-size: 10.5px; padding: 1px 0; block-size: 20px; }
+  table.lf td.lf-bags { padding: 0 !important; }
+  table.lf td.lf-bags table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.lf td.lf-bags table td { border: 0; border-block-end: 1px solid #cbd5e1; font-size: 10.5px; padding: 1px 0; block-size: 20px; text-align: center; }
   .lf-bags tr:last-child td { border-block-end: 0; }
   .lf-sep { border-block-start: 1px solid #111; }
   .lf-sign { display: grid; grid-template-columns: 1fr 1fr; border-block-start: 1px solid #111; }

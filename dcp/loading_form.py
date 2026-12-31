@@ -137,12 +137,11 @@ def form_data(slip, numbers=None):
         specialist = report.qc_specialist_name or specialist
         chemist = report.qc_chemist_name or chemist
     total_numbers = sum(len(block["numbers"]) for block in blocks)
-    per_page = BLOCKS * ROWS_PER_BLOCK
     overflow_note = ""
-    if len(blocks) > BLOCKS:
+    if len(blocks) > MAX_BLOCKS:
         overflow_note = (
-            f"الوردية فيها {len(blocks)} حاوية — أكبر من صفحة واحدة "
-            f"({BLOCKS} حاويات للصفحة). مطبوع {BLOCKS} ومحتاج قرار: تصغير أو صفحة تانية."
+            f"الوردية فيها {len(blocks)} حاوية — أكبر من {MAX_BLOCKS}، "
+            f"مطبوع {MAX_BLOCKS} والباقي مش مطبوع. محتاج قرار."
         ) + hidden
     return {
         "date": slip.date.strftime("%d/%m/%Y") if slip.date else "",
@@ -188,6 +187,8 @@ COLUMN_WEIGHTS = [21.71, 17.57, 24.71, 12.0, 12.0, 26.43, 22.14, 24.71, 31.43, 2
 BAGS_COLUMNS = 5
 BLOCKS = 5
 ROWS_PER_BLOCK = 5
+
+MAX_BLOCKS = 10
 
 GREEN = (0.80, 0.89, 0.72)
 INK = (0.06, 0.09, 0.16)
@@ -236,12 +237,11 @@ def shift_form(report):
     if not (specialist or chemist) and slips:
         specialist, chemist = qc_names(slips[0])
     total_numbers = sum(len(block["numbers"]) for block in blocks)
-    per_page = BLOCKS * ROWS_PER_BLOCK
     overflow_note = ""
-    if len(blocks) > BLOCKS:
+    if len(blocks) > MAX_BLOCKS:
         overflow_note = (
-            f"الوردية فيها {len(blocks)} حاوية — أكبر من صفحة واحدة "
-            f"({BLOCKS} حاويات للصفحة). مطبوع {BLOCKS} ومحتاج قرار: تصغير أو صفحة تانية."
+            f"الوردية فيها {len(blocks)} حاوية — أكبر من {MAX_BLOCKS}، "
+            f"مطبوع {MAX_BLOCKS} والباقي مش مطبوع. محتاج قرار."
         )
     return {
         "date": report.date.strftime("%d/%m/%Y") if report and report.date else "",
@@ -327,13 +327,7 @@ def render_document(forms, single_page=False):
         if single_page:
             # صفحة واحدة: اللي يدخل في ٥ بلوكات × ٥ سطور بس، والباقي بيتقال
             # عليه على الورقة نفسها بدل ما يتقص ساكت
-            fitted, used = [], 0
-            for block in blocks:
-                need = len(block["lines"])
-                if len(fitted) >= BLOCKS or used + need > capacity_lines:
-                    break
-                fitted.append(block)
-                used += need
+            fitted = blocks[:MAX_BLOCKS]
             form_pages.append((data, [fitted]))
         else:
             form_pages.append((data, _paginate(blocks, capacity_lines) if blocks else [[]]))
@@ -426,6 +420,15 @@ def render_document(forms, single_page=False):
 
         # الجسم: بلوكات بأطوال مختلفة
         body_top = y
+        if single_page:
+            # ارتفاع البلوك = جسم الصفحة ÷ عدد الحاويات (لحد ١٠): ٣ حاويات
+            # بلوكات طويلة، ١٠ بلوكات قصيرة، وكلهم في صفحة واحدة
+            page_lines = sum(len(block["lines"]) for block in page_blocks) or 1
+            row_height = body_height / page_lines
+        # حجم الخط يتبع ارتفاع السطر: بلوكات كتير = سطور أقصر = خط أصغر،
+        # وبسقف ٧.٤pt عشان ما نكبّرش عن مقاس الورقة الأصلي
+        number_size = min(7.4, round(row_height * 0.62, 1))
+        data_size = min(7.6, round(row_height * 0.62, 1))
 
         for block in page_blocks:
             block_height = row_height * len(block["lines"])
@@ -436,6 +439,11 @@ def render_document(forms, single_page=False):
             for line_index in range(1, len(block["lines"])):
                 page.line(bags_left, y - line_index * row_height, right,
                           y - line_index * row_height)
+            # نفس شبكة Bags No في كل بلوك: الخطوط الرأسية بتترسم للبلوك كله،
+            # فاضي أو مليان — الخانة الفاضية خانة بنفس العرض
+            for slot in range(1, BAGS_COLUMNS):
+                page.line(bags_left + slot_width * slot, y, bags_left + slot_width * slot,
+                          bottom)
 
             values = [data["product"],
                       block.get("country") or data["country"],
@@ -448,7 +456,7 @@ def render_document(forms, single_page=False):
                       block["container_no"]]
             for index, value in enumerate(values):
                 text_fit(column_x[index] + column_w[index] / 2, bottom + block_height / 2 - 3,
-                         value, column_w[index], size=7.6)
+                         value, column_w[index], size=data_size)
 
             for line_index, line in enumerate(block["lines"]):
                 line_y = y - (line_index + 1) * row_height + row_height / 2 - 3
@@ -456,7 +464,7 @@ def render_document(forms, single_page=False):
                     if not number:
                         continue
                     text(bags_left + slot_width * number_index + slot_width / 2, line_y, number,
-                         size=7.4, align="center")
+                         size=number_size, align="center")
             y = bottom
 
         # الجسم بيقفل على ٢٥ سطر دايمًا: السطور اللي مش مستعملة تفضل فاضية،
