@@ -87,7 +87,7 @@
   <div class="pg-hint" id="pg-paste-note" style="display:none;"></div>
 </form>
 
-<form method="post" id="pg-form" data-confirm="هتسجل إنتاج" data-draft="production" data-user="{{ request.user.pk }}">
+<form method="post" id="pg-form" data-confirm="{% translate "هتسجل إنتاج" %}" data-draft="production" data-user="{{ request.user.pk }}">
   {% csrf_token %}
   <div class="pg-wrap">
     <table class="pg" id="pg-table" data-cycle="{{ cycle_number }}C" data-cycle-number="{{ cycle_number }}" data-step="{{ tons_per_step }}" data-first="{{ next_number }}">

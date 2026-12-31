@@ -3234,7 +3234,7 @@ msgid "تشيل المجموعة ببجزاتها؟"
 msgstr "Delete the group with its B.B?"
 
 msgid "بتتمسح من شاشة «بيانات الاختبار»."
-msgstr "deleted from the "test data" screen."
+msgstr "deleted from the \"test data\" screen."
 
 msgid "الترقيم متسلسل على المصنع كله جوه الدورة. آخر رقم محفوظ في الدورة {{ code }} هو"
 msgstr "The numbering runs across the whole plant inside the cycle. The last number saved in cycle {{ code }} is"
@@ -4495,7 +4495,7 @@ msgid "تصرف {tons} طن"
 msgstr "Issue {tons} t"
 
 msgid "تعديل الإخطار محتاج صلاحية «إدخال وتعديل الإخطارات»."
-msgstr "Editing a notification needs the "enter and edit notifications" permission."
+msgstr "Editing a notification needs the \"enter and edit notifications\" permission."
 
 msgid "حاويات التحميل"
 msgstr "Loading containers"
@@ -4744,3 +4744,10 @@ msgstr "Not saved — {label}: the minimum is above the maximum."
 
 msgid "الحدود اتحفظت."
 msgstr "Limits saved."
+
+msgid "كل البيانات المسجلة"
+msgstr "All recorded data"
+
+msgid "هتسجل إنتاج"
+msgstr "You are recording production"
+
