@@ -30,6 +30,7 @@
   .lf-meta .lf-meta__value { text-align: center; }
   table.lf { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
   table.lf th, table.lf td { border: 1px solid #111; text-align: center; padding: 2px 3px; overflow: hidden; }
+  table.lf td.lf-qc { font-size: 9px; }
   table.lf thead th { background: #d9e8cf; font-size: 9.5px; font-weight: 900; }
   table.lf thead th.lf-bags-head { padding: 0; }
   .lf-bags-head__title { border-block-end: 1px solid #111; padding: 1px 0; }
@@ -43,6 +44,7 @@
   .lf-bags table { inline-size: 100%; border-collapse: collapse; }
   .lf-bags td { border: 0; border-block-end: 1px solid #cbd5e1; font-size: 10.5px; padding: 1px 0; }
   .lf-bags tr:last-child td { border-block-end: 0; }
+  .lf-overflow { padding: 6px 10px; border-block-start: 1px solid #111; font-size: 11px; font-weight: 800; color: #a30000; text-align: center; }
   .lf-sign { display: grid; grid-template-columns: 1fr 1fr; border-block-start: 1px solid #111; }
   .lf-sign > div { display: grid; grid-template-columns: 120px 1fr; padding: 6px 10px; font-size: 12px; font-weight: 800; }
   .lf-sign > div:first-child { border-inline-end: 1px solid #111; }
@@ -225,21 +227,16 @@
 
   <div class="lf-title">Loading Report</div>
 
-  <div class="lf-meta">
-    <span>Date :-</span>
-    <span class="lf-meta__value">25/12/2026</span>
-    <span>Shift :-</span>
-    <span>A</span>
-  </div>
-
   <table class="lf">
     <colgroup>
-      <col style="width: 7%"><col style="width: 7%"><col style="width: 8%"><col style="width: 6.5%">
-      <col style="width: 6.5%"><col style="width: 7%"><col style="width: 5%"><col style="width: 5.5%">
-      <col style="width: 7.5%"><col style="width: 8%"><col style="width: 22%">
+      <col style="width: 5.5%"><col style="width: 4%"><col style="width: 8%"><col style="width: 7.5%">
+      <col style="width: 5.5%"><col style="width: 5.5%"><col style="width: 6.5%"><col style="width: 5%">
+      <col style="width: 5%"><col style="width: 5.5%"><col style="width: 4%"><col style="width: 4.5%">
+      <col style="width: 8.5%"><col style="width: 6.5%"><col style="width: 18%">
     </colgroup>
     <thead>
       <tr>
+        <th>Day</th><th>Shift</th><th>QC Specialist</th><th>QC Chemist</th>
         <th>Product</th><th>Country</th><th>Customer</th><th>DOM / EXP</th>
         <th>Packing</th><th>B.N</th><th>Net.WT</th><th>Gross WT</th>
         <th>Premission No</th><th>Container No.</th>
@@ -254,6 +251,10 @@
       
       <tr>
         
+        <td rowspan="2">25/12/2026</td>
+        <td rowspan="2">A</td>
+        <td rowspan="2">أخصائي أ</td>
+        <td rowspan="2">كميائي أ</td>
         <td rowspan="2">DCP</td>
         <td rowspan="2">السعودية</td>
         <td rowspan="2">شركة أكمي</td>
@@ -273,7 +274,7 @@
         <td class="lf-bags">
           <table>
             
-            <tr><td>1</td><td>2</td><td>3</td><td>4</td><td></td></tr>
+            <tr><td>1</td><td>2</td><td></td><td></td><td></td></tr>
             
             <tr><td></td><td></td><td></td><td></td><td></td></tr>
             
@@ -301,7 +302,7 @@
         <td class="lf-bags">
           <table>
             
-            <tr><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>3</td><td>4</td><td></td><td></td><td></td></tr>
             
             <tr><td></td><td></td><td></td><td></td><td></td></tr>
             
@@ -319,7 +320,8 @@
       
       <tr class="lf-blank">
         <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
-        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td>
         <td class="lf-bags">
           <table>
             <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr>
@@ -331,7 +333,8 @@
       
       <tr class="lf-blank">
         <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
-        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td>
         <td class="lf-bags">
           <table>
             <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr>
@@ -342,6 +345,8 @@
       
     </tbody>
   </table>
+
+  
 
   <div class="lf-sign">
     <div><span>QC Specialist /</span><b>أخصائي أ</b></div>

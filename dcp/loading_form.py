@@ -84,35 +84,42 @@ def qc_names(slip):
 
 
 def form_data(slip, numbers=None):
-    """بيانات الورقة كاملة، جاهزة للعرض أو للطبع — من قائمة التحميل (LoadingSlip)."""
-    if numbers is None:
-        numbers = bag_numbers_for_slip(slip)
+    """بيانات الورقة كاملة، جاهزة للعرض أو للطبع — من قائمة التحميل (LoadingSlip).
+
+    كل حاوية بأرقامها هي (اللي اتوزّعت عليها بالوزن وقت الحفظ)، من غير تقسيم
+    ثابت. لو الوردية أكبر من صفحة، الورقة بتقول كده صريح بدل ما تصغّر الخط.
+    """
     containers = list(slip.containers.all())
 
     blocks = []
-    cursor = 0
     for container in containers:
-        take = numbers[cursor:cursor + BAGS_PER_CONTAINER]
-        cursor += len(take)
+        container_numbers = container.numbers
         blocks.append({
             "container_no": container.container_no or "",
             "container_no_2": "",
             "net_wt": _num(slip.net_wt),
-            "gross_wt": "",
-            "lines": _chunks(take),
-            "numbers": take,
+            "lines": _chunks(container_numbers),
+            "numbers": container_numbers,
         })
-    # أرقام زيادة على الحاويات المسجلة: بلوك إضافي، مش بتضيع
-    while cursor < len(numbers):
-        take = numbers[cursor:cursor + BAGS_PER_CONTAINER]
-        cursor += len(take)
-        blocks.append({"container_no": "", "container_no_2": "", "net_wt": _num(slip.net_wt),
-                       "gross_wt": "", "lines": _chunks(take), "numbers": take})
+
+    # سعة الصفحة: خمس بلوكات × خمسة سطور
+    capacity_lines = LINES_PER_CONTAINER * 5
+    fitted = []
+    lines_used = 0
+    hidden = 0
+    for block in blocks:
+        if lines_used + len(block["lines"]) <= capacity_lines:
+            fitted.append(block)
+            lines_used += len(block["lines"])
+        else:
+            hidden += len(block["numbers"])
+    overflow = hidden > 0
+    blocks = fitted
 
     blank_rows = [
-        {"container_no": "", "container_no_2": "", "net_wt": "", "gross_wt": "",
+        {"container_no": "", "container_no_2": "", "net_wt": "",
          "lines": _chunks([]), "numbers": [], "blank": True}
-        for _ in range(BLANK_BLOCKS)
+        for _ in range(BLANK_BLOCKS if not overflow else 0)
     ]
     rows = []
     for index, block in enumerate(blocks):
@@ -123,6 +130,7 @@ def form_data(slip, numbers=None):
 
     report = slip.report if slip.report_id else None
     specialist, chemist = qc_names(slip)
+    total_numbers = sum(len(block["numbers"]) for block in blocks) + hidden
     return {
         "date": slip.date.strftime("%d/%m/%Y") if slip.date else "",
         "shift": report.shift_group if report is not None else "",
@@ -139,6 +147,12 @@ def form_data(slip, numbers=None):
         "rows": rows,
         "rowspan": max(len(blocks), 1),
         "blank_rows": blank_rows,
+        "overflow": overflow,
+        "hidden_numbers": hidden,
+        "overflow_note": (
+            "الوردية دي محتاجة صفحة تانية — {n} رقم مش ظاهر على الورقة دي".format(n=hidden)
+            if overflow else ""
+        ),
         "qc_specialist": specialist,
         "qc_chemist": chemist,
         "form_code": FORM_CODE,
@@ -146,7 +160,7 @@ def form_data(slip, numbers=None):
         "amend_date": FORM_AMEND_DATE,
         "issue_date": FORM_ISSUE_DATE,
         "issue_no": FORM_ISSUE_NO,
-        "total_bags": len(numbers),
+        "total_bags": total_numbers,
     }
 
 
@@ -340,8 +354,13 @@ def render_pdf(data):
         line_x = bags_x + BAGS_COL_WIDTH * index
         page.line(line_x, body_top, line_x, body_bottom)
 
+    # ---- ملاحظة تجاوز الصفحة (من غير تصغير الخط)
+    if data.get("overflow"):
+        text((left + right) / 2, body_bottom - 12, data["overflow_note"], size=8, bold=True,
+             align="center")
+
     # ---- التوقيعات وشريط الكود
-    sign_bottom = body_bottom - 18
+    sign_bottom = body_bottom - (28 if data.get("overflow") else 18)
     page.setLineWidth(0.9)
     page.line(left, sign_bottom, right, sign_bottom)
     page.line((left + right) / 2, sign_bottom, (left + right) / 2, body_bottom)

@@ -158,6 +158,43 @@
      "slip": 1
     }
    ]
+  },
+  "dcp.Preparation": {
+   "added": [],
+   "changed": [
+    {
+     "after": {
+      "bag": 1,
+      "container": 3,
+      "created_by": 4,
+      "id": 1,
+      "instalment": 1,
+      "note": "تجهيز أول",
+      "notification": 1,
+      "packing_batch": "OV W 1126",
+      "prepared_at": "2026-12-25T08:00:00+00:00",
+      "report": 1,
+      "sacks_count": 40,
+      "section": "bags_export"
+     },
+     "before": {
+      "bag": 1,
+      "container": null,
+      "created_by": 4,
+      "id": 1,
+      "instalment": 1,
+      "note": "تجهيز أول",
+      "notification": 1,
+      "packing_batch": "OV W 1126",
+      "prepared_at": "2026-12-25T08:00:00+00:00",
+      "report": 1,
+      "sacks_count": 40,
+      "section": "bags_export"
+     },
+     "id": 1
+    }
+   ],
+   "removed": []
   }
  },
  "html_sha256": "253528041c8ac31b4d9891e7de1ea034b10eab0e9a5160a182f466a96cca57e3",

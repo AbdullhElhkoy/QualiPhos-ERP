@@ -65,14 +65,11 @@ def _write_loading_sheet(report, instalment, notification, containers, premissio
                          created_by):
     """بتكتب/بتحدّث ورقة التحميل (LoadingSlip) بحاوياتها وأرقام البجزات.
 
-    الأرقام نفسها اللي اتجهّزت على الدفعة، بتتقسم على الحاويات بالترتيب ٢٥ للحاوية.
+    التوزيع بالوزن: كل حاوية بتاخد من لستة التجهيز بالترتيب لحد وزنها الصافي،
+    والبجزة الواحدة على حاوية واحدة بس.
     """
-    numbers = list(
-        Preparation.objects.filter(section="bags_export", instalment=instalment)
-        .select_related("bag")
-        .order_by("bag__number", "pk")
-        .values_list("bag__number", flat=True)
-    )
+    from dcp import loading_alloc
+
     batch = ""
     prepared = Preparation.objects.filter(section="bags_export", instalment=instalment).first()
     if prepared is not None:
@@ -98,13 +95,11 @@ def _write_loading_sheet(report, instalment, notification, containers, premissio
     sheet.save()
 
     sheet.containers.all().delete()
-    cursor = 0
     for position, row in enumerate(containers):
-        chunk = numbers[cursor:cursor + BAGS_PER_CONTAINER_SHEET]
-        cursor += len(chunk)
         LoadingSlipLine.objects.create(
             slip=sheet, container_no=row.container_no or "",
-            bags_numbers=" ".join(str(number) for number in chunk), position=position,
+            bags_numbers=" ".join(str(number) for number in loading_alloc.container_numbers(row)),
+            position=position,
         )
     return sheet
 
@@ -239,6 +234,9 @@ def loading_bags_export(request):
                 ))
             # ورقة التحميل بتتكتب مع الحفظ: نفس الأرقام اللي اتجهّزت، موزّعة على
             # الحاويات بالترتيب — عشان تطلع مطبوعة من غير إدخال تاني.
+            from dcp import loading_alloc
+
+            loading_alloc.allocate(slip)
             _write_loading_sheet(
                 report=report, instalment=instalment, notification=notification,
                 containers=saved_containers, premission_no=premission_no,
@@ -455,6 +453,9 @@ def loading_sacks_export(request):
                 ))
             # ورقة التحميل بتتكتب مع الحفظ: نفس الأرقام اللي اتجهّزت، موزّعة على
             # الحاويات بالترتيب — عشان تطلع مطبوعة من غير إدخال تاني.
+            from dcp import loading_alloc
+
+            loading_alloc.allocate(slip)
             _write_loading_sheet(
                 report=report, instalment=instalment, notification=notification,
                 containers=saved_containers, premission_no=premission_no,

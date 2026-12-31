@@ -123,3 +123,120 @@ class LoadingReportFormTests(TestCase):
         self.assertEqual(data["premission_no"], "505")
         self.assertEqual(data["gross_total"], "29560")
         self.assertEqual(data["blocks"][0]["lines"][0][0], str(numbers[0]))
+
+    def _prepared(self, count, weight_kg=1000):
+        from dcp.models import Bag, Cycle, Preparation
+
+        report = DcpReport.objects.create(date=datetime.date(2026, 12, 16), shift_no=2, shift_group="B")
+        cycle = Cycle.get_or_create_number(4)
+        made = []
+        for offset in range(count):
+            bag = Bag.objects.create(
+                report=report, cycle=cycle, number=5000 + offset, silo="A",
+                weight_kg=Decimal(weight_kg), classification="G",
+            )
+            made.append(Preparation.objects.create(
+                bag=bag, section="bags_export", instalment=self.fx["instalment"], report=report,
+            ))
+        return report, made
+
+    def test_allocation_takes_tonnage_in_prepared_order(self):
+        """كل حاوية بتاخد وزنها بالترتيب من لستة التجهيز، والبجزة مرة واحدة."""
+        from dcp import loading_alloc
+        from dcp.models import ExportBagsContainer, ExportBagsLoading
+
+        report, prepared = self._prepared(60)  # 60 طن
+        loading = ExportBagsLoading.objects.create(
+            section="bags_export", notification=self.fx["notification"],
+            instalment=self.fx["instalment"], date=datetime.date(2026, 12, 16), report=report,
+        )
+        containers = [
+            ExportBagsContainer.objects.create(
+                loading=loading, container_no=f"CNT-{index}", net_wt=Decimal("20"),
+                gross_wt=Decimal("21000"), position=index)
+            for index in range(3)
+        ]
+        from dcp.models import Preparation
+
+        ordered = [
+            prep.bag.number
+            for prep in Preparation.objects.filter(
+                section="bags_export", instalment=self.fx["instalment"]
+            ).select_related("bag").order_by("prepared_at", "pk")
+        ]
+        result = loading_alloc.allocate(loading)
+        # السعة ٣ × ٢٠ طن = ٦٠ طن؛ اللي زيادة على السعة بيفضل في اللستة
+        self.assertEqual(result["assigned"], 60)
+        self.assertEqual(result["left"], len(ordered) - 60)
+        counts = [len(loading_alloc.container_numbers(container)) for container in containers]
+        self.assertEqual(counts, [20, 20, 20])
+        # الترتيب محفوظ: أول حاوية أول ٢٠ رقم من لستة التجهيز
+        first = loading_alloc.container_numbers(containers[0])
+        self.assertEqual(first, ordered[:len(first)])
+        second = loading_alloc.container_numbers(containers[1])
+        third = loading_alloc.container_numbers(containers[2])
+        self.assertEqual(second, ordered[20:40])
+        self.assertEqual(third, ordered[40:60])
+        # مفيش بجزة على حاويتين
+        all_bags = [bag for container in containers for bag in loading_alloc.container_numbers(container)]
+        self.assertEqual(len(all_bags), len(set(all_bags)))
+
+    def test_allocation_on_resave_does_not_move_or_duplicate(self):
+        from dcp import loading_alloc
+        from dcp.models import ExportBagsContainer, ExportBagsLoading
+
+        report, prepared = self._prepared(30)
+        loading = ExportBagsLoading.objects.create(
+            section="bags_export", notification=self.fx["notification"],
+            instalment=self.fx["instalment"], date=datetime.date(2026, 12, 16), report=report,
+        )
+        first = ExportBagsContainer.objects.create(
+            loading=loading, container_no="CNT-A", net_wt=Decimal("10"), position=0)
+        second = ExportBagsContainer.objects.create(
+            loading=loading, container_no="CNT-B", net_wt=Decimal("10"), position=1)
+        loading_alloc.allocate(loading)
+        before = {
+            container.pk: loading_alloc.container_numbers(container)
+            for container in (first, second)
+        }
+        # إعادة التوزيع على نفس الحاويات: نفس النتيجة بالظبط
+        loading_alloc.allocate(loading)
+        after = {
+            container.pk: loading_alloc.container_numbers(container)
+            for container in (first, second)
+        }
+        self.assertEqual(before, after)
+        self.assertEqual(len(after[first.pk]), 10)
+        self.assertEqual(len(after[second.pk]), 10)
+
+    def test_shift_bigger_than_a_page_says_so(self):
+        """الوردية اللي أكبر من صفحة: الورقة بتقول كده، مش بتصغّر الخط."""
+        from dcp import loading_alloc
+        from dcp.models import ExportBagsContainer, ExportBagsLoading, LoadingSlip, LoadingSlipLine
+
+        report, prepared = self._prepared(200)
+        loading = ExportBagsLoading.objects.create(
+            section="bags_export", notification=self.fx["notification"],
+            instalment=self.fx["instalment"], date=datetime.date(2026, 12, 16), report=report,
+        )
+        for index in range(3):
+            ExportBagsContainer.objects.create(
+                loading=loading, container_no=f"BIG-{index}", net_wt=Decimal("50"),
+                position=index)
+        loading_alloc.allocate(loading)
+        slip = LoadingSlip.objects.create(
+            section="bags_export", report=report, date=datetime.date(2026, 12, 16),
+            instalment=self.fx["instalment"], notification=self.fx["notification"],
+            product="DCP", gross_wt=Decimal("150000"), premission_no="9",
+        )
+        for index, container in enumerate(loading.containers.order_by("position")):
+            LoadingSlipLine.objects.create(
+                slip=slip, container_no=container.container_no,
+                bags_numbers=" ".join(str(n) for n in loading_alloc.container_numbers(container)),
+                position=index)
+        data = loading_form.form_data(slip)
+        self.assertTrue(data["overflow"])
+        self.assertGreater(data["hidden_numbers"], 0)
+        self.assertIn("صفحة تانية", data["overflow_note"])
+        response = self.client.get(f"/reports/loading-report/{slip.pk}/", secure=True)
+        self.assertContains(response, "صفحة تانية")

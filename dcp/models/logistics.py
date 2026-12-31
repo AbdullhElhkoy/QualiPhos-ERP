@@ -161,6 +161,11 @@ class Preparation(models.Model):
     section = models.CharField(
         _("القسم"), max_length=14, choices=PREPARATION_SECTIONS, blank=True,
     )
+    # الحاوية اللي الطن ده اتحمّل فيها — بتتحدد أوتوماتيك بالوزن وقت الحفظ.
+    container = models.ForeignKey(
+        "ExportBagsContainer", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="prepared_bags", verbose_name=_("الحاوية"),
+    )
     notification = models.ForeignKey(
         "SalesNotification", null=True, blank=True, on_delete=models.SET_NULL,
         related_name="preparations", verbose_name=_("الإخطار"),

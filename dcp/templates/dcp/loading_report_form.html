@@ -28,6 +28,7 @@
   .lf-bags table { inline-size: 100%; border-collapse: collapse; }
   .lf-bags td { border: 0; border-block-end: 1px solid #cbd5e1; font-size: 10.5px; padding: 1px 0; }
   .lf-bags tr:last-child td { border-block-end: 0; }
+  .lf-overflow { padding: 6px 10px; border-block-start: 1px solid #111; font-size: 11px; font-weight: 800; color: #a30000; text-align: center; }
   .lf-sign { display: grid; grid-template-columns: 1fr 1fr; border-block-start: 1px solid #111; }
   .lf-sign > div { display: grid; grid-template-columns: 120px 1fr; padding: 6px 10px; font-size: 12px; font-weight: 800; }
   .lf-sign > div:first-child { border-inline-end: 1px solid #111; }
@@ -148,6 +149,10 @@
       {% endfor %}
     </tbody>
   </table>
+
+  {% if form.overflow %}
+  <div class="lf-overflow">{{ form.overflow_note }}</div>
+  {% endif %}
 
   <div class="lf-sign">
     <div><span>QC Specialist /</span><b>{{ form.qc_specialist }}</b></div>
