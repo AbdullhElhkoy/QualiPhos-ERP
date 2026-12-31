@@ -10,7 +10,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, ExportTruck, Loading, LoadingLine, LoadingSlip, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
+from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, ExportTruck, Loading, LoadingLine, LoadingSlip, LoadingSlipLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
 from .common_views import json_for_script, stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 from .delivery_views import _lock_delivery_tons
 
@@ -56,6 +56,57 @@ def _export_trucks_from_post(request):
             return None, f"عربية {index + 1}: الأوزان أرقام بس."
         trucks.append({"car_number": car[:40], "gross": gross_value, "net": net_value})
     return trucks, None
+
+
+BAGS_PER_CONTAINER_SHEET = 25
+
+
+def _write_loading_sheet(report, instalment, notification, containers, premission_no, packing,
+                         created_by):
+    """بتكتب/بتحدّث ورقة التحميل (LoadingSlip) بحاوياتها وأرقام البجزات.
+
+    الأرقام نفسها اللي اتجهّزت على الدفعة، بتتقسم على الحاويات بالترتيب ٢٥ للحاوية.
+    """
+    numbers = list(
+        Preparation.objects.filter(section="bags_export", instalment=instalment)
+        .select_related("bag")
+        .order_by("bag__number", "pk")
+        .values_list("bag__number", flat=True)
+    )
+    batch = ""
+    prepared = Preparation.objects.filter(section="bags_export", instalment=instalment).first()
+    if prepared is not None:
+        batch = prepared.packing_batch or ""
+
+    sheet = LoadingSlip.objects.filter(
+        section="bags_export", instalment=instalment, report=report,
+    ).order_by("-pk").first()
+    if sheet is None:
+        sheet = LoadingSlip(section="bags_export", instalment=instalment, report=report)
+    sheet.date = report.date if report is not None else timezone.localdate()
+    sheet.notification = notification
+    sheet.product = "DCP"
+    sheet.country = (notification.country if notification is not None else "") or ""
+    sheet.customer_name = (notification.customer_name if notification is not None else "") or ""
+    sheet.dom_exp = "EXP"
+    sheet.packing = packing or ""
+    sheet.bn = batch or ""
+    sheet.premission_no = premission_no or ""
+    sheet.net_wt = sum((row.net_wt or Decimal("0") for row in containers), Decimal("0"))
+    sheet.gross_wt = sum((row.gross_wt or Decimal("0") for row in containers), Decimal("0"))
+    sheet.created_by = created_by
+    sheet.save()
+
+    sheet.containers.all().delete()
+    cursor = 0
+    for position, row in enumerate(containers):
+        chunk = numbers[cursor:cursor + BAGS_PER_CONTAINER_SHEET]
+        cursor += len(chunk)
+        LoadingSlipLine.objects.create(
+            slip=sheet, container_no=row.container_no or "",
+            bags_numbers=" ".join(str(number) for number in chunk), position=position,
+        )
+    return sheet
 
 
 @login_required(login_url="dcp:login")
@@ -135,6 +186,8 @@ def loading_bags_export(request):
             problems.append("اكتب حاوية واحدة على الأقل برقمها ووزنها.")
 
         chemist = None
+        premission_no = (request.POST.get("premission") or "").strip()
+        packing_text = (request.POST.get("packing") or "").strip()
         chemist_id = (request.POST.get("qc_chemist") or "").strip()
         if chemist_id:
             chemist = next(
@@ -172,9 +225,10 @@ def loading_bags_export(request):
                         position=position,
                     )
                 )
+            saved_containers = []
             for position, container in enumerate(containers):
                 index = container.get("truck_index")
-                ExportBagsContainer.objects.create(
+                saved_containers.append(ExportBagsContainer.objects.create(
                     loading=slip,
                     truck=saved_trucks[index] if index is not None else None,
                     container_no=container["container_no"],
@@ -182,7 +236,14 @@ def loading_bags_export(request):
                     gross_wt=container["gross"],
                     net_wt=container["net"],
                     position=position,
-                )
+                ))
+            # ورقة التحميل بتتكتب مع الحفظ: نفس الأرقام اللي اتجهّزت، موزّعة على
+            # الحاويات بالترتيب — عشان تطلع مطبوعة من غير إدخال تاني.
+            _write_loading_sheet(
+                report=report, instalment=instalment, notification=notification,
+                containers=saved_containers, premission_no=premission_no,
+                packing=packing_text, created_by=request.user,
+            )
         messages.success(
             request,
             _t("اتسجلت قائمة بجزات تصدير — إخطار {n} · PI {pi} · {c} حاوية.").format(
@@ -341,6 +402,8 @@ def loading_sacks_export(request):
             problems.append("اكتب حاوية واحدة على الأقل برقمها ووزنها.")
 
         chemist = None
+        premission_no = (request.POST.get("premission") or "").strip()
+        packing_text = (request.POST.get("packing") or "").strip()
         chemist_id = (request.POST.get("qc_chemist") or "").strip()
         if chemist_id:
             chemist = next(
@@ -378,9 +441,10 @@ def loading_sacks_export(request):
                         position=position,
                     )
                 )
+            saved_containers = []
             for position, container in enumerate(containers):
                 index = container.get("truck_index")
-                ExportBagsContainer.objects.create(
+                saved_containers.append(ExportBagsContainer.objects.create(
                     loading=slip,
                     truck=saved_trucks[index] if index is not None else None,
                     container_no=container["container_no"],
@@ -388,7 +452,14 @@ def loading_sacks_export(request):
                     gross_wt=container["gross"],
                     net_wt=container["net"],
                     position=position,
-                )
+                ))
+            # ورقة التحميل بتتكتب مع الحفظ: نفس الأرقام اللي اتجهّزت، موزّعة على
+            # الحاويات بالترتيب — عشان تطلع مطبوعة من غير إدخال تاني.
+            _write_loading_sheet(
+                report=report, instalment=instalment, notification=notification,
+                containers=saved_containers, premission_no=premission_no,
+                packing=packing_text, created_by=request.user,
+            )
         messages.success(
             request,
             _t("اتسجلت قائمة شكاير تصدير — إخطار {n} · PI {pi} · {c} حاوية.").format(
@@ -723,6 +794,8 @@ def loading_sacks_local(request):
             problems.append("اختار شكاير فرش أو اكتب كمية من البالتات المجهزة.")
 
         chemist = None
+        premission_no = (request.POST.get("premission") or "").strip()
+        packing_text = (request.POST.get("packing") or "").strip()
         chemist_id = (request.POST.get("qc_chemist") or "").strip()
         if chemist_id:
             chemist = next(

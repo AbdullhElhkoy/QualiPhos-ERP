@@ -155,9 +155,9 @@ def form_data(slip, numbers=None):
 COLUMNS = [
     ("Product", 62), ("Country", 60), ("Customer", 66), ("DOM / EXP", 52),
     ("Packing", 52), ("B.N", 58), ("Net.WT", 40), ("Gross WT", 48),
-    ("Premission No", 62), ("Container No.", 84),
+    ("Premission No", 96), ("Container No.", 80),
 ]
-BAGS_WIDTH = 190
+BAGS_WIDTH = 168
 BAGS_COL_WIDTH = BAGS_WIDTH / NUMBERS_PER_LINE
 
 GREEN = (0.85, 0.90, 0.80)
@@ -263,13 +263,14 @@ def render_pdf(data):
     shared = [data["product"], data["country"], data["customer"], data["dom_exp"],
               data["packing"], data["bn"]]
 
-    # Gross WT مدمج على الجسم كله
+    # Gross WT مدمج على صفوف الحاويات المسجلة بس (المسافات الفاضية برة الدمج)
     gross_x = x_positions[7]
     gross_width = COLUMNS[7][1]
+    filled_bottom = body_top - sum(block_heights[:len(data["blocks"])])
     page.setLineWidth(0.5)
-    page.rect(gross_x, body_bottom, gross_width, body_top - body_bottom)
-    text(gross_x + gross_width / 2, (body_top + body_bottom) / 2 - 3, data["gross_total"],
-         size=8, bold=True, align="center")
+    page.rect(gross_x, filled_bottom, gross_width, body_top - filled_bottom)
+    text(gross_x + gross_width / 2, (body_top + filled_bottom) / 2 - 3, data["gross_total"],
+         size=8.5, bold=True, align="center")
 
     y = body_top
     for block in blocks:
@@ -296,11 +297,8 @@ def render_pdf(data):
         if not block.get("blank"):
             text(prem_x + prem_width - 6, block_bottom + block_height / 2 - 3,
                  data["premission_no"], size=8, bold=True, align="right")
-            page.saveState()
-            page.translate(prem_x + 9, block_bottom + 3)
-            page.rotate(90)
-            text(0, 0, "44.49 طن شهادة صادرة من هيئة", size=4.2)
-            page.restoreState()
+            text(prem_x + prem_width / 2, block_bottom + block_height / 2 - 13,
+                 "44.49 طن شهادة صادرة من هيئة", size=6.4, align="center")
 
         # Container No: نص مايل جوه الخانة
         label = block["container_no"]

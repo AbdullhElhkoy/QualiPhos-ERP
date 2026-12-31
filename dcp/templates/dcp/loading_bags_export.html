@@ -55,6 +55,10 @@
           <input id="notice" name="notice" inputmode="numeric" autocomplete="off" value="{% pv posted 'notice' %}"></label>
         <label class="eb-cell"><span class="eb-cell__k">PI</span>
           <input id="pi" name="pi" autocomplete="off" maxlength="20" value="{% pv posted 'pi' %}"></label>
+        <label class="eb-cell"><span class="eb-cell__k">Premission No</span>
+          <input id="premission" name="premission" autocomplete="off" maxlength="40" value="{% pv posted 'premission' %}"></label>
+        <label class="eb-cell"><span class="eb-cell__k">{% translate "التعبئة" %}</span>
+          <input id="packing" name="packing" autocomplete="off" maxlength="40" value="{% pv posted 'packing' %}"></label>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "كمية الدفعة" %}</span><b id="pi-qty">—</b></div>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "الباقي من الدفعة" %}</span><b id="pi-left" class="is-rem">—</b></div>
         <div class="eb-cell"><span class="eb-cell__k">{% translate "الكمية الكلية للإخطار" %}</span><b id="notice-total">—</b></div>

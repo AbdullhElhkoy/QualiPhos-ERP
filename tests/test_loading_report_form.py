@@ -88,3 +88,38 @@ class LoadingReportFormTests(TestCase):
         self.assertGreater(len(response.content), 3000)
         with open("/downloads/loading-report-preview.pdf", "wb") as handle:
             handle.write(response.content)
+
+    def test_saving_a_loading_writes_the_sheet(self):
+        """الحفظ بيكتب ورقة التحميل: الحاويات وأرقامها من التجهيز، من غير إدخال تاني."""
+        from dcp.models import LoadingSlipLine, Preparation
+
+        numbers = list(
+            Preparation.objects.filter(
+                section="bags_export", instalment=self.fx["instalment"]
+            ).order_by("bag__number", "pk").values_list("bag__number", flat=True)
+        )
+        self.assertGreater(len(numbers), 0)
+        response = self.client.post("/entry/loading/bags-export/", {
+            "notice": str(self.fx["notification"].number), "pi": self.fx["instalment"].pi,
+            "premission": "505", "packing": "BULK",
+            "row_container": ["MSCU 3560606", "MSCU 2152645", ""],
+            "row_container2": ["", "", ""],
+            "row_gross_0": "14780", "row_net_0": "22",
+            "row_gross_1": "14780", "row_net_1": "22",
+            "row_gross_2": "", "row_net_2": "",
+        }, secure=True, follow=True)
+        self.assertEqual(response.status_code, 200)
+        sheet = LoadingSlip.objects.filter(section="bags_export").latest("pk")
+        self.assertEqual(sheet.premission_no, "505")
+        self.assertEqual(sheet.packing, "BULK")
+        self.assertEqual(sheet.gross_wt, Decimal("29560"))
+        self.assertEqual(sheet.net_wt, Decimal("44"))
+        lines = list(LoadingSlipLine.objects.filter(slip=sheet).order_by("position"))
+        self.assertEqual([line.container_no for line in lines], ["MSCU 3560606", "MSCU 2152645"])
+        self.assertEqual(lines[0].numbers, [str(number) for number in numbers[:25]])
+        self.assertEqual(lines[1].numbers, [str(number) for number in numbers[25:]])
+        # الورقة المطبوعة بتقرا نفس الأرقام
+        data = loading_form.form_data(sheet)
+        self.assertEqual(data["premission_no"], "505")
+        self.assertEqual(data["gross_total"], "29560")
+        self.assertEqual(data["blocks"][0]["lines"][0][0], str(numbers[0]))

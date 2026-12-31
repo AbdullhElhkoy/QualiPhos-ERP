@@ -61,7 +61,7 @@
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التقارير" %}</p>
     <h1 class="dcp-h1">Loading Report</h1>
-    <p class="dcp-sub">{{ form.date }} · {% translate "وردية" }} {{ form.shift }} · {{ form.total_bags }} {% translate "بجزة" }}</p>
+    <p class="dcp-sub">{{ form.date }} · {% translate "وردية" %} {{ form.shift }} · {{ form.total_bags }} {% translate "بجزة" %}</p>
   </div>
 </div>
 
@@ -107,7 +107,18 @@
     </thead>
     <tbody>
       {% for block in form.rows %}
-      <tr{% if block.blank %} class="lf-blank"{% endif %}>
+      {% if block.blank %}
+      <tr class="lf-blank">
+        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+        <td class="lf-bags">
+          <table>
+            {% for line in block.lines %}<tr>{% for number in line %}<td>{{ number }}</td>{% endfor %}</tr>{% endfor %}
+          </table>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
         {% if block.first %}
         <td rowspan="{{ form.rowspan }}">{{ form.product }}</td>
         <td rowspan="{{ form.rowspan }}">{{ form.country }}</td>
@@ -133,6 +144,7 @@
           </table>
         </td>
       </tr>
+      {% endif %}
       {% endfor %}
     </tbody>
   </table>
