@@ -69,7 +69,7 @@ TREE = [
         ("set.items", "عناصر التحليل", "vae", "analysis_items"),
     ]),
     ("التقارير والسجلات", [
-        ("rep.reports", "التقارير", "v", "reports reports_section reports_loading_section reports_xlsx reports_pdf"),
+        ("rep.reports", "التقارير", "v", "reports reports_section reports_loading_section loading_report loading_report_pdf reports_xlsx reports_pdf"),
         ("rep.records", "البيانات المسجلة", "v", "records records_loading records_loading_section records_loading_xlsx records_loading_pdf records_section records_section_xlsx records_section_pdf"),
         ("rep.search", "البحث والقوايم", "v", "search listing listing_xlsx listing_print"),
         ("rep.activity", "سجل النشاط", "v", "activity_feed"),

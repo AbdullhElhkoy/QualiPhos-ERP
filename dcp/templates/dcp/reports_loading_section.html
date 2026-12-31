@@ -45,6 +45,10 @@
       <span>{% translate "الدولة" %} <b>{{ slip.notification.country|default:"—" }}</b></span>
       <span>QC Specialist <b>{{ slip.qc_specialist_name|default:"—" }}</b></span>
       <span>QC Chemist <b>{{ slip.qc_chemist_name|default:"—" }}</b></span>
+      <span class="dcp-noprint">
+        <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading_report' slip.pk %}">{% translate "ورقة التحميل" %}</a>
+        <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading_report_pdf' slip.pk %}">PDF</a>
+      </span>
     </div>
 
     <div class="rl-sect">{% translate "البجزات المتجهّزة على الدفعة" %}</div>

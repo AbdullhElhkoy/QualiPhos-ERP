@@ -6,10 +6,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.utils.translation import gettext as _t
-from django.shortcuts import redirect, render
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, ExportTruck, Loading, LoadingLine, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
+from dcp.models import wasted_numbers, wasted_tons, BAG_CATEGORIES, LocalLoading, LocalLoadingRow, LOCAL_LOADING_KINDS, Customer, DeliveryLine, ExportBagsContainer, ExportBagsLoading, ExportTruck, Loading, LoadingLine, LoadingSlip, Preparation, Bag, SackGroup, SalesNotification, trim_decimal
 from .common_views import json_for_script, stash_post, pop_post, _shift_guard, _shift_report, _shift_people, _person_name
 from .delivery_views import _lock_delivery_tons
 
@@ -1113,4 +1114,35 @@ def loading_section(request, section):
     if section == "bulk-export":
         return redirect("dcp:loading_bulk")
     return render(request, "dcp/loading_section.html", {"section_name": name})
+
+@login_required(login_url="dcp:login")
+def loading_report(request, slip_id):
+    """ورقة تحميل البجزات (Loading Report) بنفس شكل الفورم."""
+    from dcp import loading_form
+
+    slip = get_object_or_404(
+        LoadingSlip.objects.select_related("notification", "instalment", "report")
+        .prefetch_related("containers"),
+        pk=slip_id,
+    )
+    return render(request, "dcp/loading_report_form.html", {
+        "slip": slip,
+        "form": loading_form.form_data(slip),
+    })
+
+
+@login_required(login_url="dcp:login")
+def loading_report_pdf(request, slip_id):
+    """نفس الورقة PDF — بنفس الأرقام والشكل."""
+    from dcp import loading_form
+
+    slip = get_object_or_404(
+        LoadingSlip.objects.select_related("report").prefetch_related("containers"),
+        pk=slip_id,
+    )
+    content = loading_form.render_pdf(loading_form.form_data(slip))
+    response = HttpResponse(content, content_type="application/pdf")
+    name = f"loading-report-{slip.pk}.pdf"
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
 

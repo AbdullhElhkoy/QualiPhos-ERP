@@ -71,6 +71,8 @@ GET_PATHS = [
     ("reports", "/reports/"),
     *[(f"reports_{name}", f"/reports/{name}/") for name in REPORT_SECTIONS],
     *[(f"reports_loading_{name}", f"/reports/loadings/{name}/") for name in LOADING_SECTIONS],
+    ("loading_report", "/reports/loading-report/1/"),
+    ("loading_report_pdf", "/reports/loading-report/1/export.pdf"),
     ("limits", "/limits/"),
     ("spec", "/spec/"),
     ("spec_bags", "/spec/bags/"),

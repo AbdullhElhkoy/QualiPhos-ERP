@@ -1,0 +1,154 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}Loading Report{% endblock %}
+{% block extrahead %}
+<style>
+  .lf-sheet { background: #fff; border: 1.4px solid #111; margin-block-start: 6px; }
+  .lf-head { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px; padding: 10px 14px; border-block-end: 1px solid #111; }
+  .lf-brand { font-size: 22px; font-weight: 900; color: #1c5c2a; letter-spacing: .5px; }
+  .lf-brand small { display: block; font-size: 9px; font-weight: 700; color: #334155; letter-spacing: 0; }
+  .lf-brand--right { text-align: left; }
+  .lf-title { text-align: center; font-size: 16px; font-weight: 900; padding: 6px 0; border-block-end: 1px solid #111; }
+  .lf-meta { display: grid; grid-template-columns: 90px 1fr 90px 130px; border-block-end: 1px solid #111; font-size: 12.5px; font-weight: 800; }
+  .lf-meta > span { padding: 5px 8px; border-inline-end: 1px solid #111; }
+  .lf-meta > span:last-child { border-inline-end: 0; text-align: center; }
+  .lf-meta .lf-meta__value { text-align: center; }
+  table.lf { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
+  table.lf th, table.lf td { border: 1px solid #111; text-align: center; padding: 2px 3px; overflow: hidden; }
+  table.lf thead th { background: #d9e8cf; font-size: 9.5px; font-weight: 900; }
+  table.lf thead th.lf-bags-head { padding: 0; }
+  .lf-bags-head__title { border-block-end: 1px solid #111; padding: 1px 0; }
+  .lf-bags-head__cols { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .lf-bags-head__cols span { border-inline-end: 1px solid #111; }
+  .lf-bags-head__cols span:last-child { border-inline-end: 0; }
+  .lf-cont { position: relative; height: 100%; min-block-size: 60px; }
+  .lf-cont__rot { display: inline-block; transform: rotate(-45deg); font-size: 10px; font-weight: 900; white-space: nowrap; }
+  .lf-block-note { display: inline-block; transform: rotate(-90deg); font-size: 7.5px; color: #334155; white-space: nowrap; }
+  .lf-bags { padding: 0 !important; }
+  .lf-bags table { inline-size: 100%; border-collapse: collapse; }
+  .lf-bags td { border: 0; border-block-end: 1px solid #cbd5e1; font-size: 10.5px; padding: 1px 0; }
+  .lf-bags tr:last-child td { border-block-end: 0; }
+  .lf-sign { display: grid; grid-template-columns: 1fr 1fr; border-block-start: 1px solid #111; }
+  .lf-sign > div { display: grid; grid-template-columns: 120px 1fr; padding: 6px 10px; font-size: 12px; font-weight: 800; }
+  .lf-sign > div:first-child { border-inline-end: 1px solid #111; }
+  .lf-sign b { text-align: center; }
+  .lf-strip { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1.4fr 1.4fr; border-block-start: 1px solid #111; font-size: 8.5px; }
+  .lf-strip span { padding: 4px 6px; border-inline-end: 1px solid #111; text-align: center; }
+  .lf-strip span:first-child { text-align: start; }
+  .lf-strip span:last-child { border-inline-end: 0; }
+  .lf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 720px) {
+    .lf-head { padding: 8px 10px; }
+    .lf-brand { font-size: 15px; }
+    .lf-brand small { font-size: 7px; }
+    .lf-meta { grid-template-columns: 62px 1fr 62px 62px; font-size: 10px; }
+    table.lf { font-size: 9px; }
+    table.lf thead th { font-size: 7px; }
+    .lf-cont__rot { font-size: 8px; }
+    .lf-bags td { font-size: 8.5px; }
+    .lf-sign > div { grid-template-columns: 84px 1fr; font-size: 10px; padding: 4px 6px; }
+    .lf-strip { font-size: 6.5px; }
+  }
+  @media print {
+    .dcp-noprint, .lf-actions { display: none !important; }
+    .lf-sheet { border: 0; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="dcp-head dcp-noprint">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التقارير" %}</p>
+    <h1 class="dcp-h1">Loading Report</h1>
+    <p class="dcp-sub">{{ form.date }} · {% translate "وردية" }} {{ form.shift }} · {{ form.total_bags }} {% translate "بجزة" }}</p>
+  </div>
+</div>
+
+<div class="shift-topbar dcp-noprint">
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports_loading_section' 'bags-export' %}">{% translate "تقرير بجزات تصدير" %}</a>
+  <div class="lf-actions">
+    <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:loading_report_pdf' slip.pk %}">PDF</a>
+    <button class="dcp-btn dcp-btn--ghost" type="button" onclick="window.print()">{% translate "طباعة" %}</button>
+  </div>
+</div>
+
+<div class="lf-sheet" dir="ltr">
+  <div class="lf-head">
+    <div class="lf-brand">EVERGROW<small>For Speciality Fertilizers</small></div>
+    <div class="lf-brand lf-brand--right" dir="rtl">إيفر جرو<small>للأسمدة المتخصصة</small></div>
+  </div>
+
+  <div class="lf-title">Loading Report</div>
+
+  <div class="lf-meta">
+    <span>Date :-</span>
+    <span class="lf-meta__value">{{ form.date }}</span>
+    <span>Shift :-</span>
+    <span>{{ form.shift }}</span>
+  </div>
+
+  <table class="lf">
+    <colgroup>
+      <col style="width: 7%"><col style="width: 7%"><col style="width: 8%"><col style="width: 6.5%">
+      <col style="width: 6.5%"><col style="width: 7%"><col style="width: 5%"><col style="width: 5.5%">
+      <col style="width: 7.5%"><col style="width: 8%"><col style="width: 22%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Product</th><th>Country</th><th>Customer</th><th>DOM / EXP</th>
+        <th>Packing</th><th>B.N</th><th>Net.WT</th><th>Gross WT</th>
+        <th>Premission No</th><th>Container No.</th>
+        <th class="lf-bags-head">
+          <div class="lf-bags-head__title">Bags No</div>
+          <div class="lf-bags-head__cols"><span></span><span></span><span></span><span></span><span></span></div>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for block in form.rows %}
+      <tr{% if block.blank %} class="lf-blank"{% endif %}>
+        {% if block.first %}
+        <td rowspan="{{ form.rowspan }}">{{ form.product }}</td>
+        <td rowspan="{{ form.rowspan }}">{{ form.country }}</td>
+        <td rowspan="{{ form.rowspan }}">{{ form.customer }}</td>
+        <td rowspan="{{ form.rowspan }}">{{ form.dom_exp }}</td>
+        <td rowspan="{{ form.rowspan }}">{{ form.packing }}</td>
+        <td rowspan="{{ form.rowspan }}">{{ form.bn }}</td>
+        {% endif %}
+        <td>{{ block.net_wt }}</td>
+        {% if block.first %}
+        <td rowspan="{{ form.rowspan }}">{{ form.gross_total }}</td>
+        {% endif %}
+        <td>
+          {{ form.premission_no }}
+          {% if block.first %}<span class="lf-block-note">44.49 طن شهادة صادرة من هيئة</span>{% endif %}
+        </td>
+        <td><div class="lf-cont">{% if block.container_no or block.container_no_2 %}<span class="lf-cont__rot">{{ block.container_no }}{% if block.container_no_2 %} / {{ block.container_no_2 }}{% endif %}</span>{% endif %}</div></td>
+        <td class="lf-bags">
+          <table>
+            {% for line in block.lines %}
+            <tr>{% for number in line %}<td>{{ number }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </table>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="lf-sign">
+    <div><span>QC Specialist /</span><b>{{ form.qc_specialist }}</b></div>
+    <div><span>QC Chemist /</span><b>{{ form.qc_chemist }}</b></div>
+  </div>
+
+  <div class="lf-strip">
+    <span>{{ form.form_code }}</span>
+    <span>{{ form.page }}</span>
+    <span>Amend. Date : {{ form.amend_date }}</span>
+    <span>Issue date: {{ form.issue_date }}</span>
+    <span>Issue No./ Amend. No: {{ form.issue_no }}</span>
+  </div>
+</div>
+
+{% endblock %}

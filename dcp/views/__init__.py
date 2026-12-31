@@ -211,6 +211,8 @@ from .loading_views import (
     loading_bags_local,
     loading_bulk,
     loading_section,
+    loading_report,
+    loading_report_pdf,
 )
 from .packing_views import (
     os,
@@ -610,6 +612,8 @@ __all__ = [
     "loading_bags_local",
     "loading_bulk",
     "loading_section",
+    "loading_report",
+    "loading_report_pdf",
     "os",
     "pdf",
     "exports",
