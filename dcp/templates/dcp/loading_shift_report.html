@@ -1,6 +1,7 @@
 {% extends "dcp/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "تحميلات الوردية" %}{% endblock %}
+{% block extrahead %}{% include "dcp/_loading_sheet_styles.html" %}{% endblock %}
 {% block content %}
 
 <div class="dcp-head">
@@ -18,10 +19,8 @@
 </div>
 
 {% for form in forms %}
-<div class="dcp-card" style="padding: 14px 16px; margin-block-end: 14px;">
-  <p style="font-weight: 800; font-size: 14px;">{{ form.product }} · {{ form.customer }} · {{ form.date }} · {% translate "وردية" %} {{ form.shift }}</p>
-  <p style="font-size: 13px; color: var(--ink-2);">{{ form.total_bags }} {% translate "بجزة" %} · {{ form.qc_specialist }} / {{ form.qc_chemist }}</p>
-</div>
+<p class="dcp-sub" style="margin: 14px 0 2px; font-weight: 800;">{{ form.product }} · {{ form.customer }} · {{ form.total_bags }} {% translate "بجزة" %}</p>
+{% include "dcp/_loading_sheet.html" %}
 {% empty %}
 <div class="dcp-card" style="padding: 22px; text-align: center; color: var(--ink-2);">{% translate "مفيش تحميلات في الوردية دي." %}</div>
 {% endfor %}

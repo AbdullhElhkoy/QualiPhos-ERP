@@ -325,6 +325,16 @@ class ShiftDocumentTests(TestCase):
             loading_form, "document_text") else ""
         self.assertEqual(len(forms), 2)
 
+    def test_one_block_per_container_and_no_padding(self):
+        """بلوك لكل حاوية موجودة بس: مفيش بلوكات فاضية من عندنا."""
+        report, first, second, numbers = self._shift()
+        forms = loading_form.shift_forms(report)
+        self.assertEqual(len(forms[0]["blocks"]), 2)
+        self.assertEqual(len(forms[1]["blocks"]), 1)
+        # بلوك الحاوية اللي لسه ملهاش بيانات بيطلع بنفس الشكل وبأعمدة مدمجة
+        for block in forms[0]["blocks"]:
+            self.assertEqual(len(block["lines"]), 5)
+
     def test_shift_document_downloads(self):
         report, first, second, numbers = self._shift()
         response = self.client.get(

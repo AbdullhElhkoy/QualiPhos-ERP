@@ -365,7 +365,8 @@ def render_document(forms):
             page.line(left, bottom, right, bottom)
             page.setLineWidth(0.4)
             for line_index in range(1, len(block["lines"])):
-                page.line(left, y - line_index * row_height, right, y - line_index * row_height)
+                page.line(bags_left, y - line_index * row_height, right,
+                          y - line_index * row_height)
 
             values = [data["product"], data["country"], data["customer"], data["dom_exp"],
                       data["packing"], data["bn"], block["net_wt"],
@@ -384,11 +385,15 @@ def render_document(forms):
                          size=7.4, align="center")
             y = bottom
 
+        # الجسم بيقفل على ٢٥ سطر دايمًا: السطور اللي مش مستعملة تفضل فاضية،
+        # فالتواقيع وشريط الكود على نفس الارتفاع في كل صفحة وكل نوع
         page.setLineWidth(0.4)
+        body_bottom = y
         for index in range(1, 10):
-            page.line(column_x[index], body_top, column_x[index], y)
+            page.line(column_x[index], body_top, column_x[index], body_bottom)
         for index in range(1, BAGS_COLUMNS):
-            page.line(bags_left + slot_width * index, body_top, bags_left + slot_width * index, y)
+            page.line(bags_left + slot_width * index, body_top, bags_left + slot_width * index,
+                      body_bottom)
 
         # فاصل
         page.setLineWidth(0.8)

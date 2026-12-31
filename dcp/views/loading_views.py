@@ -1254,6 +1254,8 @@ def loading_shift_report(request, report_id):
 
     report = get_object_or_404(DcpReport.objects.select_related(), pk=report_id)
     forms = _shift_forms(report)
+    for index, form in enumerate(forms, start=1):
+        form["page"] = f"page {index} of {len(forms)}"
     return render(request, "dcp/loading_shift_report.html", {
         "report": report,
         "forms": forms,

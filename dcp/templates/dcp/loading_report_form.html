@@ -2,46 +2,7 @@
 {% load i18n static %}
 {% block title %}Loading Report{% endblock %}
 {% block extrahead %}
-<style>
-  .lf-sheet { background: #fff; border: 1.2px solid #111; margin-block-start: 6px; }
-  .lf-logo { padding: 6px 8px; border-block-end: 1px solid #111; text-align: center; }
-  .lf-logo img { inline-size: 100%; max-block-size: 46px; object-fit: contain; }
-  .lf-title { text-align: center; font-size: 20px; font-weight: 900; padding: 4px 0; border-block-end: 1px solid #111; }
-  .lf-meta { display: grid; grid-template-columns: 21% 1fr 12% 14%; border-block-end: 1px solid #111; font-size: 12.5px; font-weight: 800; }
-  .lf-meta > span { padding: 4px 8px; border-inline-end: 1px solid #111; }
-  .lf-meta > span:last-child { border-inline-end: 0; text-align: center; }
-  .lf-meta .lf-meta__value { text-align: center; }
-  table.lf { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
-  table.lf th, table.lf td { border: 1px solid #111; text-align: center; padding: 2px 3px; overflow: hidden; }
-  table.lf thead th { background: #cce3b7; font-size: 9.5px; font-weight: 900; }
-  .lf-bags { padding: 0 !important; }
-  .lf-bags table { inline-size: 100%; border-collapse: collapse; }
-  .lf-bags td { border: 0; border-block-end: 1px solid #cbd5e1; font-size: 10.5px; padding: 1px 0; }
-  .lf-bags tr:last-child td { border-block-end: 0; }
-  .lf-sep { border-block-start: 1px solid #111; }
-  .lf-sign { display: grid; grid-template-columns: 1fr 1fr; border-block-start: 1px solid #111; }
-  .lf-sign > div { display: grid; grid-template-columns: 120px 1fr; padding: 5px 10px; font-size: 12px; font-weight: 800; }
-  .lf-sign > div:first-child { border-inline-end: 1px solid #111; }
-  .lf-sign b { text-align: start; }
-  .lf-strip { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1.4fr 1.4fr; border-block-start: 1px solid #111; font-size: 8.5px; }
-  .lf-strip span { padding: 4px 6px; border-inline-end: 1px solid #111; text-align: center; }
-  .lf-strip span:first-child { text-align: start; }
-  .lf-strip span:last-child { border-inline-end: 0; }
-  .lf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  @media (max-width: 720px) {
-    .lf-title { font-size: 15px; }
-    .lf-meta { font-size: 10px; grid-template-columns: 22% 1fr 13% 13%; }
-    table.lf { font-size: 9px; }
-    table.lf thead th { font-size: 7px; }
-    .lf-bags td { font-size: 8.5px; }
-    .lf-sign > div { grid-template-columns: 84px 1fr; font-size: 10px; padding: 4px 6px; }
-    .lf-strip { font-size: 6.5px; }
-  }
-  @media print {
-    .dcp-noprint, .lf-actions { display: none !important; }
-    .lf-sheet { border: 0; }
-  }
-</style>
+{% include "dcp/_loading_sheet_styles.html" %}
 {% endblock %}
 {% block content %}
 
@@ -62,75 +23,6 @@
   </div>
 </div>
 
-<div class="lf-sheet" dir="ltr">
-  <div class="lf-logo">
-    <img src="{% static 'branding/evergrow/loading-report-logo.png' %}" alt="EVERGROW">
-  </div>
-
-  <div class="lf-title">Loading Report</div>
-
-  <div class="lf-meta">
-    <span>Date :-</span>
-    <span class="lf-meta__value">{{ form.date }}</span>
-    <span>Shift :-</span>
-    <span>{{ form.shift }}</span>
-  </div>
-
-  <table class="lf">
-    <colgroup>
-      <col style="width: 11.5%"><col style="width: 9.5%"><col style="width: 13%"><col style="width: 6.5%">
-      <col style="width: 6.5%"><col style="width: 14%"><col style="width: 12%"><col style="width: 13%">
-      <col style="width: 16.5%"><col style="width: 13%"><col style="width: 22%">
-    </colgroup>
-    <thead>
-      <tr>
-        <th>Producet</th><th>Country</th><th>Customer</th><th>DOM / EXP</th>
-        <th>Packing</th><th>B.N</th><th>Net.WT</th><th>Gross WT</th>
-        <th>Premission No</th><th>Container No.</th>
-        <th>Bags No</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for block in form.rows %}
-      <tr>
-        <td>{{ form.product }}</td>
-        <td>{{ form.country }}</td>
-        <td>{{ form.customer }}</td>
-        <td>{{ form.dom_exp }}</td>
-        <td>{{ form.packing }}</td>
-        <td>{{ form.bn }}</td>
-        <td>{{ block.net_wt }}</td>
-        <td>{{ form.gross_total }}</td>
-        <td>{{ form.premission_no }}</td>
-        <td>{{ block.container_no }}</td>
-        <td class="lf-bags">
-          <table>
-            {% for line in block.lines %}
-            <tr>{% for number in line %}<td>{{ number }}</td>{% endfor %}</tr>
-            {% endfor %}
-          </table>
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="11" style="padding: 18px;">—</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-
-  <div class="lf-sep"></div>
-
-  <div class="lf-sign">
-    <div><span>QC Specialist /</span><b>{{ form.qc_specialist|default:"................................" }}</b></div>
-    <div><span>QC Chemist /</span><b>{{ form.qc_chemist|default:".........................." }}</b></div>
-  </div>
-
-  <div class="lf-strip">
-    <span>{{ form.form_code }}</span>
-    <span>{{ form.page }}</span>
-    <span>Amend. Date : {{ form.amend_date }}</span>
-    <span>Issue date: {{ form.issue_date }}</span>
-    <span>Issue No./ Amend. No: {{ form.issue_no }}</span>
-  </div>
-</div>
+{% include "dcp/_loading_sheet.html" %}
 
 {% endblock %}
