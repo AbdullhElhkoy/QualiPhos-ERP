@@ -63,14 +63,13 @@ class LoadingReportFormTests(TestCase):
         first_line = data["blocks"][0]["lines"][0]
         self.assertEqual(first_line, numbers[:5])
         self.assertEqual(data["blocks"][2]["lines"][4], numbers[70:75])
-        self.assertEqual(data["blank_rows"][0]["lines"][0], ["", "", "", "", ""])
 
     def test_page_renders_the_form(self):
         slip, numbers = self._full_block()
         response = self.client.get(f"/reports/loading-report/{slip.pk}/", secure=True)
         self.assertEqual(response.status_code, 200)
         body = response.content.decode("utf-8")
-        for text in ("Loading Report", "Date :-", "Shift :-", "Product", "Country", "Customer",
+        for text in ("Loading Report", "Date :-", "Shift :-", "Producet", "Country", "Customer",
                      "DOM / EXP", "Packing", "B.N", "Net.WT", "Gross WT", "Premission No",
                      "Container No.", "Bags No", "QC Specialist /", "QC Chemist /",
                      "EV-QC-P-10-F-08", "Amend. Date : 01/12/2026", "Issue date: 10/06/2018"):
@@ -232,11 +231,14 @@ class LoadingReportFormTests(TestCase):
         for index, container in enumerate(loading.containers.order_by("position")):
             LoadingSlipLine.objects.create(
                 slip=slip, container_no=container.container_no,
+                net_wt=Decimal("50"),
                 bags_numbers=" ".join(str(n) for n in loading_alloc.container_numbers(container)),
                 position=index)
         data = loading_form.form_data(slip)
-        self.assertTrue(data["overflow"])
-        self.assertGreater(data["hidden_numbers"], 0)
-        self.assertIn("صفحة تانية", data["overflow_note"])
-        response = self.client.get(f"/reports/loading-report/{slip.pk}/", secure=True)
-        self.assertContains(response, "صفحة تانية")
+        # الورقة بقت بتكمل على صفحات، والشريط بيقول page i of N
+        pdf = self.client.get(f"/reports/loading-report/{slip.pk}/export.pdf", secure=True)
+        self.assertEqual(pdf.status_code, 200)
+        from dcp import loading_form as lf
+
+        pages = lf._paginate(data["blocks"], 25)
+        self.assertGreater(len(pages), 1)

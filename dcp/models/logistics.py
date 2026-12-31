@@ -358,6 +358,10 @@ class LoadingSlipLine(models.Model):
 
     slip = models.ForeignKey(LoadingSlip, on_delete=models.CASCADE, related_name="containers")
     container_no = models.CharField(_("رقم الحاوية"), max_length=40, blank=True)
+    net_wt = models.DecimalField(
+        _("Net.WT"), max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text=_("وزن الحاوية بالطن — الرقم في الورقة بيساوي طن"),
+    )
     bags_numbers = models.TextField(_("أرقام البجزات"), blank=True)
     position = models.PositiveIntegerField(default=0)
 

@@ -36,14 +36,15 @@ def _num(value, digits=2):
     return text.rstrip("0").rstrip(".") or "0"
 
 
-def _chunks(numbers):
-    """أرقام البجزة: خمسة في السطر، خمسة سطور للحاوية، والناقص خانات فاضية."""
+def _chunks(numbers, lines=LINES_PER_CONTAINER):
+    """أرقام البجزة: خمسة في السطر، وبعدد السطور المطلوب للحاوية."""
     numbers = [str(number) for number in numbers]
+    lines_needed = lines
     lines = []
     for start in range(0, len(numbers), NUMBERS_PER_LINE):
         line = numbers[start:start + NUMBERS_PER_LINE]
         lines.append(line + [""] * (NUMBERS_PER_LINE - len(line)))
-    while len(lines) < LINES_PER_CONTAINER:
+    while len(lines) < lines_needed:
         lines.append([""] * NUMBERS_PER_LINE)
     return lines
 
@@ -94,39 +95,25 @@ def form_data(slip, numbers=None):
     blocks = []
     for container in containers:
         container_numbers = container.numbers
+        # الرقم = طن: سطور البلوك بتكبر مع أطنان الحاوية، خمسة أرقام في السطر
+        tons = Decimal(container.net_wt if container.net_wt is not None else slip.net_wt or 0)
+        lines_needed = max(1, int((tons / NUMBERS_PER_LINE).to_integral_value(rounding="ROUND_CEILING")))
+        lines_needed = max(lines_needed, (len(container_numbers) + NUMBERS_PER_LINE - 1) // NUMBERS_PER_LINE)
         blocks.append({
             "container_no": container.container_no or "",
             "container_no_2": "",
-            "net_wt": _num(slip.net_wt),
-            "lines": _chunks(container_numbers),
+            "net_wt": _num(container.net_wt if container.net_wt is not None else slip.net_wt),
+            "lines": _chunks(container_numbers, lines_needed),
             "numbers": container_numbers,
         })
 
-    # سعة الصفحة: خمس بلوكات × خمسة سطور
-    capacity_lines = LINES_PER_CONTAINER * 5
-    fitted = []
-    lines_used = 0
-    hidden = 0
-    for block in blocks:
-        if lines_used + len(block["lines"]) <= capacity_lines:
-            fitted.append(block)
-            lines_used += len(block["lines"])
-        else:
-            hidden += len(block["numbers"])
-    overflow = hidden > 0
-    blocks = fitted
-
-    blank_rows = [
-        {"container_no": "", "container_no_2": "", "net_wt": "",
-         "lines": _chunks([]), "numbers": [], "blank": True}
-        for _ in range(BLANK_BLOCKS if not overflow else 0)
-    ]
+    # البلوكات كلها بترجع؛ التقسيم على صفحات بيحصل وقت الرسم (render_pdf)
     rows = []
-    for index, block in enumerate(blocks):
-        block["first"] = index == 0
+    for block in blocks:
+        block["first"] = False
         block["blank"] = False
         rows.append(block)
-    rows.extend(blank_rows)
+    hidden = 0
 
     report = slip.report if slip.report_id else None
     specialist, chemist = qc_names(slip)
@@ -146,13 +133,10 @@ def form_data(slip, numbers=None):
         "blocks": blocks,
         "rows": rows,
         "rowspan": max(len(blocks), 1),
-        "blank_rows": blank_rows,
-        "overflow": overflow,
-        "hidden_numbers": hidden,
-        "overflow_note": (
-            "الوردية دي محتاجة صفحة تانية — {n} رقم مش ظاهر على الورقة دي".format(n=hidden)
-            if overflow else ""
-        ),
+        "blank_rows": [],
+        "overflow": False,
+        "hidden_numbers": 0,
+        "overflow_note": "",
         "qc_specialist": specialist,
         "qc_chemist": chemist,
         "form_code": FORM_CODE,
@@ -166,32 +150,52 @@ def form_data(slip, numbers=None):
 
 # --------------------------------------------------------------- PDF
 
-COLUMNS = [
-    ("Product", 62), ("Country", 60), ("Customer", 66), ("DOM / EXP", 52),
-    ("Packing", 52), ("B.N", 58), ("Net.WT", 40), ("Gross WT", 48),
-    ("Premission No", 96), ("Container No.", 80),
-]
-BAGS_WIDTH = 168
-BAGS_COL_WIDTH = BAGS_WIDTH / NUMBERS_PER_LINE
+# هندسة الورقة من ملف الإكسل بتاعه: A1:O4 لوجو، A5:O6 العنوان، صف ٧ التاريخ
+# والوردية، صف ٨ العناوين، ٥ بلوكات × ٥ سطور، صف ٣٤ فاصل، ٣٥ التواقيع، ٣٦ فاصل،
+# ٣٧ شريط الكود. المقاسات بالنسبة لصفحة A4 عرضية.
+SHEET_MARGIN_X = 24
+SHEET_MARGIN_TOP = 26
 
-GREEN = (0.85, 0.90, 0.80)
+# نسب أعمدة الإكسل (A..O) من عرض الصفحة
+COLUMN_WEIGHTS = [21.71, 17.57, 24.71, 12.0, 12.0, 26.43, 22.14, 24.71, 31.43, 24.71,
+                  20.29, 4.06, 4.06, 4.06, 4.06]
+BAGS_COLUMNS = 5
+BLOCKS = 5
+ROWS_PER_BLOCK = 5
+
+GREEN = (0.80, 0.89, 0.72)
 INK = (0.06, 0.09, 0.16)
 
 
-class _Rotated:
-    """نص مايل في خانة: بيتكتب على canvas بالزاوية اللي عايزها."""
-
-    def __init__(self, text, angle=90, size=7, bold=False):
-        self.text = text
-        self.angle = angle
-        self.size = size
-        self.bold = bold
+def _paginate(blocks, capacity_lines):
+    """تقسيم البلوكات على صفحات: كل بلوك بعدد سطوره، والصفحة بتاخد اللي يدخل."""
+    pages = []
+    current = []
+    used = 0
+    for block in blocks:
+        need = len(block["lines"])
+        if current and used + need > capacity_lines:
+            pages.append(current)
+            current = []
+            used = 0
+        current.append(block)
+        used += need
+    if current:
+        pages.append(current)
+    return pages or [[]]
 
 
 def render_pdf(data):
-    """الورقة PDF — رسم مباشر على canvas عشان الخلايا المدمجة والنص المايل."""
+    """الورقة PDF بنفس هندسة ملف الإكسل: بلوك لكل حاوية، وسطور حسب الأطنان.
+
+    الرقم = طن، فالحاوية ٢٠ طن تاخد ٤ سطور (٥ أرقام في السطر). البلوكات بتزيد
+    بعدد حاويات الشحنة، ولو عدّت الصفحة بتكمل على صفحة تانية والشريط بيقول
+    «page i of N».
+    """
     from reportlab.pdfgen import canvas as pdf_canvas
     from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.utils import ImageReader
+    from django.conf import settings
 
     base_pdf._register()
     buffer = io.BytesIO()
@@ -199,8 +203,30 @@ def render_pdf(data):
     page = pdf_canvas.Canvas(buffer, pagesize=(width, height))
     page.setTitle("Loading Report")
 
-    left, right = 24, width - 24
-    top = height - 30
+    left = SHEET_MARGIN_X
+    right = width - SHEET_MARGIN_X
+    usable = right - left
+    top = height - SHEET_MARGIN_TOP
+
+    fixed_bands = {"logo": 34, "title": 22, "meta": 18, "header": 16,
+                   "separator": 12, "sign": 16, "sep2": 8, "strip": 14, "bottom": 22}
+    body_height = top - sum(fixed_bands.values())
+    min_row = 9.5
+    capacity_lines = max(1, int(body_height / min_row))
+
+    blocks = list(data["blocks"])
+    pages = _paginate(blocks, capacity_lines) if blocks else [[]]
+
+    total_weight = sum(COLUMN_WEIGHTS)
+    column_x, column_w = [], []
+    cursor = left
+    for weight in COLUMN_WEIGHTS:
+        column_w.append(usable * weight / total_weight)
+        column_x.append(cursor)
+        cursor += column_w[-1]
+    bags_left = column_x[10]
+    bags_width = right - bags_left
+    slot_width = bags_width / BAGS_COLUMNS
 
     def text(x, y, value, size=8, bold=False, align="left"):
         page.setFont(base_pdf._FONT_BOLD if bold else base_pdf._FONT, size)
@@ -213,182 +239,143 @@ def render_pdf(data):
         else:
             page.drawString(x, y, shaped)
 
-    # ---- الرأس
-    header_bottom = top - 52
-    page.setLineWidth(0.9)
-    page.line(left, header_bottom, right, header_bottom)
-    text(left + 14, header_bottom + 18, "EVERGROW", size=18, bold=True)
-    text(left + 14, header_bottom + 7, "For Speciality Fertilizers", size=7)
-    text(right - 14, header_bottom + 18, "EVERGROW", size=18, bold=True, align="right")
-    text(right - 14, header_bottom + 7, "إيفر جرو", size=8, align="right")
+    def text_fit(x, y, value, box_width, size=8, bold=False):
+        page.setFont(base_pdf._FONT_BOLD if bold else base_pdf._FONT, size)
+        shaped = base_pdf.ar(value) if value else ""
+        while shaped and page.stringWidth(
+                shaped, base_pdf._FONT_BOLD if bold else base_pdf._FONT, size) > box_width - 4 \
+                and size > 4.5:
+            size -= 0.3
+            page.setFont(base_pdf._FONT_BOLD if bold else base_pdf._FONT, size)
+        page.setFillColorRGB(*INK)
+        page.drawCentredString(x, y, shaped)
 
-    title_bottom = header_bottom - 20
-    page.line(left, title_bottom, right, title_bottom)
-    text((left + right) / 2, title_bottom + 6, "Loading Report", size=11, bold=True, align="center")
+    for page_index, page_blocks in enumerate(pages, start=1):
+        y = top
 
-    meta_bottom = title_bottom - 20
-    page.line(left, meta_bottom, right, meta_bottom)
-    split = right - 210
-    page.line(split, meta_bottom, split, title_bottom)
-    page.line(right - 120, meta_bottom, right - 120, title_bottom)
-    text(left + 6, meta_bottom + 6, "Date :-", size=8, bold=True)
-    text((left + split) / 2, meta_bottom + 6, data["date"], size=9.5, bold=True, align="center")
-    text(split + 6, meta_bottom + 6, "Shift :-", size=8, bold=True)
-    text(right - 60, meta_bottom + 6, data["shift"], size=10, bold=True, align="center")
+        # اللوجو الحقيقي من ملفه
+        logo_height = fixed_bands["logo"]
+        logo_path = settings.BASE_DIR / "static" / "branding" / "evergrow" / "loading-report-logo.png"
+        if logo_path.exists():
+            page.drawImage(ImageReader(str(logo_path)), left, y - logo_height, width=usable,
+                           height=logo_height, preserveAspectRatio=True, anchor="c", mask="auto")
+        else:
+            text((left + right) / 2, y - 20, "EVERGROW", size=18, bold=True, align="center")
+        y -= logo_height
+        page.setLineWidth(1.0)
+        page.line(left, y, right, y)
 
-    # ---- أعمدة الجدول
-    header_height = 15
-    header_top = meta_bottom
-    header_row_bottom = header_top - header_height
-    x_positions = []
-    x = left
-    for _label, column_width in COLUMNS:
-        x_positions.append(x)
-        x += column_width
-    bags_x = x
-
-    page.setFillColorRGB(*GREEN)
-    page.rect(left, header_row_bottom, right - left, header_height, stroke=1, fill=1)
-    page.setFillColorRGB(*INK)
-    for index, (label, column_width) in enumerate(COLUMNS):
-        text(x_positions[index] + column_width / 2, header_row_bottom + 4.5, label, size=6.5,
+        # العنوان
+        text((left + right) / 2, y - fixed_bands["title"] / 2 - 5, "Loading Report", size=15,
              bold=True, align="center")
-    text((bags_x + right) / 2, header_row_bottom + 8.5, "Bags No", size=6.5, bold=True,
-         align="center")
-    page.setLineWidth(0.4)
-    page.line(bags_x, header_row_bottom, bags_x, header_top)
-    for index in range(1, NUMBERS_PER_LINE):
-        line_x = bags_x + BAGS_COL_WIDTH * index
-        page.line(line_x, header_row_bottom, line_x, header_top)
-    page.line(bags_x, header_row_bottom + 7, right, header_row_bottom + 7)
+        y -= fixed_bands["title"]
+        page.line(left, y, right, y)
 
-    # ---- الجسم
-    line_height = 11.5
-    blocks = data["blocks"] + [
-        {"container_no": "", "container_no_2": "", "net_wt": "", "gross_wt": "",
-         "lines": _chunks([]), "numbers": [], "blank": True}
-        for _ in range(len(data["blank_rows"]))
-    ]
-    body_top = header_row_bottom
-    block_heights = [len(block["lines"]) * line_height for block in blocks]
-    body_bottom = body_top - sum(block_heights)
+        # التاريخ والوردية
+        meta_height = fixed_bands["meta"]
+        page.line(left, y - meta_height, right, y - meta_height)
+        page.line(column_x[1], y - meta_height, column_x[1], y)
+        page.line(column_x[10], y - meta_height, column_x[10], y)
+        text(left + 4, y - meta_height + 5, "Date :-", size=9, bold=True)
+        text_fit((column_x[1] + column_x[10]) / 2, y - meta_height + 5, data["date"],
+                 column_x[10] - column_x[1], size=9, bold=True)
+        text(column_x[10] + 4, y - meta_height + 5, "Shift :-", size=9, bold=True)
+        text_fit((column_x[10] + right) / 2, y - meta_height + 5, data["shift"],
+                 right - column_x[10], size=9.5, bold=True)
+        y -= meta_height
 
-    # الخانات المشتركة بتتكرر على كل صف حاوية (زي الفورم الأصلي)
-    shared = [data["product"], data["country"], data["customer"], data["dom_exp"],
-              data["packing"], data["bn"]]
-
-    # Gross WT مدمج على صفوف الحاويات المسجلة بس (المسافات الفاضية برة الدمج)
-    gross_x = x_positions[7]
-    gross_width = COLUMNS[7][1]
-    filled_bottom = body_top - sum(block_heights[:len(data["blocks"])])
-
-    y = body_top
-    for block in blocks:
-        block_height = len(block["lines"]) * line_height
-        block_bottom = y - block_height
-        page.setLineWidth(0.9)
-        page.line(left, block_bottom, gross_x, block_bottom)
-        page.line(gross_x + gross_width, block_bottom, right, block_bottom)
-        page.setLineWidth(0.4)
-        for line_index in range(1, len(block["lines"])):
-            page.line(left, y - line_index * line_height, right, y - line_index * line_height)
-
-        # الخانات المشتركة لكل صف
-        if not block.get("blank"):
-            for column_index, value in enumerate(shared):
-                text(x_positions[column_index] + COLUMNS[column_index][1] / 2,
-                     block_bottom + block_height / 2 - 3, value, size=7.5, align="center")
-
-        # Net.WT لكل حاوية
-        text(x_positions[6] + COLUMNS[6][1] / 2, block_bottom + block_height / 2 - 3,
-             block["net_wt"], size=7.5, align="center")
-
-        # Premission No لكل بلوك + الملاحظة المايلة
-        prem_x = x_positions[8]
-        prem_width = COLUMNS[8][1]
-        if not block.get("blank"):
-            text(prem_x + prem_width - 6, block_bottom + block_height / 2 - 3,
-                 data["premission_no"], size=8, bold=True, align="right")
-            text(prem_x + prem_width / 2, block_bottom + block_height / 2 - 13,
-                 "44.49 طن شهادة صادرة من هيئة", size=6.4, align="center")
-
-        # Container No: نص مايل جوه الخانة
-        label = block["container_no"]
-        if block["container_no_2"]:
-            label = f"{label} / {block['container_no_2']}"
-        if label:
-            page.saveState()
-            page.translate(x_positions[9] + 7, block_bottom + 7)
-            page.rotate(45)
-            text(0, 0, label, size=6.5, bold=True)
-            page.restoreState()
-
-        # أرقام البجزات
-        for line_index, line in enumerate(block["lines"]):
-            line_y = y - (line_index + 1) * line_height + 3.5
-            for number_index, number in enumerate(line):
-                if not number:
-                    continue
-                cell_x = bags_x + BAGS_COL_WIDTH * number_index + BAGS_COL_WIDTH / 2
-                text(cell_x, line_y, number, size=7, align="center")
-
-        y = block_bottom
-
-    # Gross WT: خانة واحدة مدمجة على صفوف الحاويات، والقيمة في نصها بالظبط
-    page.setFillColorRGB(1, 1, 1)
-    page.setLineWidth(0.6)
-    page.rect(gross_x, filled_bottom, gross_width, body_top - filled_bottom, stroke=1, fill=1)
-    page.setFillColorRGB(*INK)
-    text(gross_x + gross_width / 2, (body_top + filled_bottom) / 2 - 3, data["gross_total"],
-         size=8.5, bold=True, align="center")
-
-    # خطوط الأعمدة على الجسم كله
-    page.setLineWidth(0.5)
-    for column_index in range(1, len(COLUMNS)):
-        if column_index == 8:
-            page.line(x_positions[column_index], body_top, x_positions[column_index], body_top)
-            page.line(x_positions[column_index], filled_bottom, x_positions[column_index], body_bottom)
-            continue
-        page.line(x_positions[column_index], body_top, x_positions[column_index], body_bottom)
-    for index in range(1, NUMBERS_PER_LINE):
-        line_x = bags_x + BAGS_COL_WIDTH * index
-        page.line(line_x, body_top, line_x, body_bottom)
-
-    # ---- ملاحظة تجاوز الصفحة (من غير تصغير الخط)
-    if data.get("overflow"):
-        text((left + right) / 2, body_bottom - 12, data["overflow_note"], size=8, bold=True,
+        # العناوين بحروفه
+        header_height = fixed_bands["header"]
+        headers = ["Producet", "Country", "Customer", "DOM / EXP", "Packing", "B.N",
+                   "Net.WT", "Gross WT", "Premission No", "Container No."]
+        page.setFillColorRGB(*GREEN)
+        page.rect(left, y - header_height, right - left, header_height, stroke=1, fill=1)
+        page.setFillColorRGB(*INK)
+        for index, label in enumerate(headers):
+            text_fit(column_x[index] + column_w[index] / 2, y - header_height + 5, label,
+                     column_w[index], size=7.2, bold=True)
+        text((bags_left + right) / 2, y - header_height + 5, "Bags No", size=7.2, bold=True,
              align="center")
+        y -= header_height
 
-    # ---- التوقيعات وشريط الكود
-    sign_bottom = body_bottom - (28 if data.get("overflow") else 18)
-    page.setLineWidth(0.9)
-    page.line(left, sign_bottom, right, sign_bottom)
-    page.line((left + right) / 2, sign_bottom, (left + right) / 2, body_bottom)
-    text(left + 8, sign_bottom + 5, "QC Specialist /", size=8, bold=True)
-    text((left + right) / 2 - 8, sign_bottom + 5, data["qc_specialist"], size=9.5, bold=True,
-         align="right")
-    text((left + right) / 2 + 8, sign_bottom + 5, "QC Chemist /", size=8, bold=True)
-    text(right - 8, sign_bottom + 5, data["qc_chemist"], size=9.5, bold=True, align="right")
+        # الجسم: بلوكات بأطوال مختلفة
+        body_top = y
+        total_lines = sum(len(block["lines"]) for block in page_blocks) or 1
+        row_height = min(18.0, body_height / total_lines)
 
-    strip_bottom = sign_bottom - 15
-    page.line(left, strip_bottom, right, strip_bottom)
-    for ratio in (0.17, 0.34, 0.62, 0.80):
-        page.line(left + (right - left) * ratio, strip_bottom,
-                  left + (right - left) * ratio, sign_bottom)
-    text(left + 6, strip_bottom + 4.5, data["form_code"], size=6.5)
-    text(left + (right - left) * 0.255, strip_bottom + 4.5, data["page"], size=6.5, align="center")
-    text(left + (right - left) * 0.48, strip_bottom + 4.5,
-         f"Amend. Date : {data['amend_date']}", size=6.5, align="center")
-    text(left + (right - left) * 0.71, strip_bottom + 4.5,
-         f"Issue date: {data['issue_date']}", size=6.5, align="center")
-    text(right - 6, strip_bottom + 4.5, f"Issue No./ Amend. No: {data['issue_no']}", size=6.5,
-         align="right")
+        for block in page_blocks:
+            block_height = row_height * len(block["lines"])
+            bottom = y - block_height
+            page.setLineWidth(0.8)
+            page.line(left, bottom, right, bottom)
+            page.setLineWidth(0.4)
+            for line_index in range(1, len(block["lines"])):
+                page.line(left, y - line_index * row_height, right, y - line_index * row_height)
 
-    # إطار الورقة
-    page.setLineWidth(1.1)
-    page.rect(left, strip_bottom, right - left, top - strip_bottom)
+            values = [data["product"], data["country"], data["customer"], data["dom_exp"],
+                      data["packing"], data["bn"], block["net_wt"], data["gross_total"],
+                      data["premission_no"], block["container_no"]]
+            for index, value in enumerate(values):
+                text_fit(column_x[index] + column_w[index] / 2, bottom + block_height / 2 - 3,
+                         value, column_w[index], size=7.6)
 
-    page.showPage()
+            for line_index, line in enumerate(block["lines"]):
+                line_y = y - (line_index + 1) * row_height + row_height / 2 - 3
+                for number_index, number in enumerate(line[:BAGS_COLUMNS]):
+                    if not number:
+                        continue
+                    text(bags_left + slot_width * number_index + slot_width / 2, line_y, number,
+                         size=7.4, align="center")
+            y = bottom
+
+        page.setLineWidth(0.4)
+        for index in range(1, 10):
+            page.line(column_x[index], body_top, column_x[index], y)
+        for index in range(1, BAGS_COLUMNS):
+            page.line(bags_left + slot_width * index, body_top, bags_left + slot_width * index, y)
+
+        # فاصل
+        page.setLineWidth(0.8)
+        page.line(left, y - fixed_bands["separator"], right, y - fixed_bands["separator"])
+        y -= fixed_bands["separator"]
+
+        # التواقيع
+        sign_height = fixed_bands["sign"]
+        page.line(left, y - sign_height, right, y - sign_height)
+        page.line(column_x[8], y - sign_height, column_x[8], y)
+        text(left + 6, y - sign_height + 5, "QC Specialist /", size=8.5, bold=True)
+        text(left + 78, y - sign_height + 5, data["qc_specialist"] or "." * 26, size=8.5,
+             bold=True)
+        text(column_x[8] + 6, y - sign_height + 5, "QC Chemist /", size=8.5, bold=True)
+        text(column_x[8] + 70, y - sign_height + 5, data["qc_chemist"] or "." * 22, size=8.5,
+             bold=True)
+        y -= sign_height
+
+        page.line(left, y - fixed_bands["sep2"], right, y - fixed_bands["sep2"])
+        y -= fixed_bands["sep2"]
+
+        # شريط الكود
+        strip_height = fixed_bands["strip"]
+        page.line(left, y - strip_height, right, y - strip_height)
+        bounds = [left, column_x[2], column_x[5], column_x[8], column_x[9], right]
+        for edge in bounds[1:-1]:
+            page.line(edge, y - strip_height, edge, y)
+        text(left + 4, y - strip_height + 4, data["form_code"], size=6.5, bold=True)
+        page_label = f"page {page_index} of {len(pages)}"
+        text((bounds[1] + bounds[2]) / 2, y - strip_height + 4, page_label, size=6.5, bold=True,
+             align="center")
+        text((bounds[2] + bounds[3]) / 2, y - strip_height + 4,
+             f"Amend. Date : {data['amend_date']}", size=6.5, bold=True, align="center")
+        text((bounds[3] + bounds[4]) / 2, y - strip_height + 4,
+             f"Issue date: {data['issue_date']}", size=6.5, bold=True, align="center")
+        text(right - 4, y - strip_height + 4, f"Issue No./ Amend. No: {data['issue_no']}",
+             size=6.5, bold=True, align="right")
+        y -= strip_height
+
+        page.setLineWidth(1.0)
+        page.rect(left, y, right - left, top - y)
+        page.showPage()
+
     page.save()
     return buffer.getvalue()
 

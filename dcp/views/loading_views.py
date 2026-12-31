@@ -98,6 +98,7 @@ def _write_loading_sheet(report, instalment, notification, containers, premissio
     for position, row in enumerate(containers):
         LoadingSlipLine.objects.create(
             slip=sheet, container_no=row.container_no or "",
+            net_wt=row.net_wt or Decimal("0"),
             bags_numbers=" ".join(str(number) for number in loading_alloc.container_numbers(row)),
             position=position,
         )
