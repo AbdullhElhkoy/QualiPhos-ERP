@@ -214,6 +214,9 @@ from .loading_views import (
     loading_report,
     loading_report_pdf,
     loading_report_xlsx,
+    loading_shift_report,
+    loading_shift_report_pdf,
+    loading_shift_report_xlsx,
 )
 from .packing_views import (
     os,
@@ -617,6 +620,9 @@ __all__ = [
     "loading_report",
     "loading_report_pdf",
     "loading_report_xlsx",
+    "loading_shift_report",
+    "loading_shift_report_pdf",
+    "loading_shift_report_xlsx",
     "os",
     "pdf",
     "exports",

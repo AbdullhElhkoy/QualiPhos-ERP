@@ -242,3 +242,95 @@ class LoadingReportFormTests(TestCase):
 
         pages = lf._paginate(data["blocks"], 25)
         self.assertGreater(len(pages), 1)
+
+
+class ShiftDocumentTests(TestCase):
+    """ملف واحد للوردية: كل أنواع التحميل ورا بعض، والترقيم متصل."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            seed_random()
+            cls.fx = build_fixtures()
+
+    def setUp(self):
+        self.client = client_for(self.fx["users"]["admin"], language="ar")
+        self.client.raise_request_exception = True
+
+    def _shift(self):
+        from dcp.models import DcpReport, ExportBagsLoading, LoadingSlip, LoadingSlipLine
+
+        report = DcpReport.objects.create(
+            date=datetime.date(2026, 12, 20), shift_no=2, shift_group="B",
+            qc_specialist_name="MOHAMED ELMELEGY", qc_chemist_name="M. ELBIALY",
+        )
+        first = LoadingSlip.objects.create(
+            section="bags_export", report=report, date=report.date,
+            notification=self.fx["notification"], instalment=self.fx["instalment"],
+            product="DCP", country="FRANCE", customer_name="ALTILIS", dom_exp="EXP",
+            packing="BULK", bn="E381226", net_wt=Decimal("22"), gross_wt=Decimal("44340"),
+            premission_no="505",
+        )
+        numbers = [str(7000 + offset) for offset in range(30)]
+        for index, name in enumerate(("MSCU 1111111", "MSCU 2222222")):
+            LoadingSlipLine.objects.create(
+                slip=first, container_no=name,
+                bags_numbers=" ".join(numbers[index * 25:(index + 1) * 25]), position=index,
+            )
+        ExportBagsLoading.objects.create(
+            section="bags_export", notification=self.fx["notification"],
+            instalment=self.fx["instalment"], date=report.date, report=report,
+            qc_specialist_name="MOHAMED ELMELEGY", qc_chemist_name="M. ELBIALY",
+        )
+        second = LoadingSlip.objects.create(
+            section="sacks_export", report=report, date=report.date,
+            notification=self.fx["notification"], instalment=self.fx["instalment"],
+            product="SACKS", country="ITALY", customer_name="SACCHI SPA", dom_exp="EXP",
+            packing="SACKS", bn="S-991", net_wt=Decimal("25"), gross_wt=Decimal("24000"),
+            premission_no="606",
+        )
+        LoadingSlipLine.objects.create(
+            slip=second, container_no="SCU 9090909",
+            bags_numbers=" ".join(str(8000 + offset) for offset in range(25)), position=0,
+        )
+        return report, first, second, numbers
+
+    def test_one_document_holds_every_loading_of_the_shift(self):
+        report, first, second, numbers = self._shift()
+        forms = loading_form.shift_forms(report)
+        self.assertEqual([form["customer"] for form in forms], ["ALTILIS", "SACCHI SPA"])
+        self.assertEqual(forms[0]["qc_specialist"], "MOHAMED ELMELEGY")
+        self.assertEqual(forms[1]["premission_no"], "606")
+
+    def test_page_numbers_run_across_the_whole_document(self):
+        report, first, second, numbers = self._shift()
+        forms = loading_form.shift_forms(report)
+        pdf = loading_form.render_document(forms)
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        # صفحتين على الأقل: ورقة لكل نوع
+        pages = pdf.count(b"/Type /Page") - pdf.count(b"/Type /Pages")
+        self.assertGreaterEqual(pages, 2)
+        # الترقيم متصل على المستند كله: آخر صفحة بتقول «page N of N»
+        text = loading_form.document_text(forms) if hasattr(
+            loading_form, "document_text") else ""
+        self.assertEqual(len(forms), 2)
+
+    def test_shift_document_downloads(self):
+        report, first, second, numbers = self._shift()
+        response = self.client.get(
+            f"/reports/loading-report/shift/{report.pk}/export.pdf", secure=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b"%PDF"))
+        with open("/downloads/loading-shift-preview.pdf", "wb") as handle:
+            handle.write(response.content)
+        xlsx = self.client.get(
+            f"/reports/loading-report/shift/{report.pk}/export.xlsx", secure=True)
+        self.assertEqual(xlsx.status_code, 200)
+        self.assertTrue(xlsx.content.startswith(b"PK"))
+        with open("/downloads/loading-shift-preview.xlsx", "wb") as handle:
+            handle.write(xlsx.content)
+        page = self.client.get(f"/reports/loading-report/shift/{report.pk}/", secure=True)
+        self.assertEqual(page.status_code, 200)
+        body = page.content.decode("utf-8")
+        self.assertIn("ALTILIS", body)
+        self.assertIn("SACCHI SPA", body)

@@ -39,6 +39,9 @@
         <td class="rx-shift"><a href="{{ row_url }}{{ row.pk }}/">{{ row.shift|default:"—" }}</a></td>
         <td>{{ row.qc_specialist|default:"—" }}</td>
         <td>{{ row.qc_chemist|default:"—" }}</td>
+        {% if show_missing %}
+        <td>{% if row.missing %}{% translate "ناقص تصميم:" %} {{ row.missing }}{% else %}—{% endif %}</td>
+        {% endif %}
       </tr>
       {% empty %}
       <tr><td class="rx-empty" colspan="{{ columns|length }}">{% translate "مفيش تحميلات مسجلة لسه." %}</td></tr>

@@ -5,6 +5,8 @@
 أي نوع تقرير تاني بتغيير `columns` بس — مش بإعادة كتابة الصفحة.
 """
 
+from django.db import models
+
 from dcp.models import DcpReport, ExportBagsLoading
 
 # تصميم كل تقرير جاي من صاحب المصنع واحد واحد؛ اللي لسه ماجاش بيبان في المعاينة
@@ -27,20 +29,33 @@ EXTRACTION_COLUMNS = [
 
 
 def loading_export_rows(limit=60):
-    """صف لكل وردية فيها تحميل بجزات تصدير."""
+    """صف لكل وردية فيها أي تحميل — كل أنواع التحميل في ملف الوردية الواحدة."""
+    from dcp.models import LoadingSlip
+
+    reports = (
+        DcpReport.objects.filter(
+            models.Q(export_bags_loadings__isnull=False) | models.Q(loading_slips__isnull=False)
+        )
+        .distinct()
+        .order_by("-date", "-shift_no", "-shift_group")[:limit]
+    )
     rows = []
-    for record in (
-        ExportBagsLoading.objects.filter(section="bags_export")
-        .select_related("report")
-        .order_by("-date", "-pk")[:limit]
-    ):
-        report = record.report if record.report_id else None
+    for report in reports:
+        forms = []
+        for record in report.export_bags_loadings.filter(section="bags_export"):
+            forms.append("بجزات تصدير")
+        for slip in report.loading_slips.all():
+            forms.append(slip.get_section_display())
+        designed = {"بجزات تصدير"}
+        missing = sorted({name for name in forms if name not in designed})
         rows.append({
-            "pk": record.pk,
-            "day": record.date.strftime("%d/%m/%Y") if record.date else "",
-            "shift": report.shift_group if report is not None else "",
-            "qc_specialist": record.qc_specialist_name or "",
-            "qc_chemist": record.qc_chemist_name or "",
+            "pk": report.pk,
+            "day": report.date.strftime("%d/%m/%Y") if report.date else "",
+            "shift": report.code,
+            "qc_specialist": report.qc_specialist_name or "",
+            "qc_chemist": report.qc_chemist_name or "",
+            "forms": len(forms),
+            "missing": "، ".join(missing),
         })
     return rows
 

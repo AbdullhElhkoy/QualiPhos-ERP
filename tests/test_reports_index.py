@@ -53,7 +53,7 @@ class ReportsIndexTests(TestCase):
             self.assertIn(label, body)
         rows = response.context["rows"]
         self.assertTrue(rows)
-        self.assertContains(response, f"/reports/loading-report/{rows[0]['pk']}/")
+        self.assertContains(response, f"/reports/loading-report/shift/{rows[0]['pk']}/")
 
     def test_loading_preview_has_preview_and_both_downloads(self):
         slip_id = self.fx["delivery"].pk  # موجود بس مش مضمون — بنجيب ورقة تحميل حقيقية

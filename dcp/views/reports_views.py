@@ -375,7 +375,9 @@ def reports_loading_section(request, section):
             "day": day,
             "columns": report_index.columns_for("loadings"),
             "rows": report_index.rows_for("loadings"),
-            "row_url": reverse("dcp:loading_report", kwargs={"slip_id": 0}).replace("0/", ""),
+            "show_missing": True,
+            "row_url": reverse("dcp:loading_shift_report", kwargs={"report_id": 0})
+            .replace("0/", ""),
         })
     if section == "bags-export-legacy":
         slips = ExportBagsLoading.objects.filter(section="bags_export").select_related(

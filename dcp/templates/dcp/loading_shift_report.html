@@ -1,0 +1,29 @@
+{% extends "dcp/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "تحميلات الوردية" %}{% endblock %}
+{% block content %}
+
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "التقارير" %} · {% translate "تقرير التحميلات" %}</p>
+    <h1 class="dcp-h1">{% translate "تحميلات الوردية" %} {{ report.code }}</h1>
+    <p class="dcp-sub">{{ report.date|date:"d/m/Y" }} · {{ count }} {% translate "نموذج في الملف" %}</p>
+  </div>
+</div>
+
+<div class="shift-topbar dcp-noprint">
+  <a class="dcp-btn dcp-btn--ghost" href="{% url 'dcp:reports_loading_section' 'bags-export' %}">{% translate "كل الورديات" %}</a>
+  <a class="dcp-btn dcp-btn--ghost" href="{{ export_xlsx }}">XLS</a>
+  <a class="dcp-btn dcp-btn--ghost" href="{{ export_pdf }}">PDF</a>
+</div>
+
+{% for form in forms %}
+<div class="dcp-card" style="padding: 14px 16px; margin-block-end: 14px;">
+  <p style="font-weight: 800; font-size: 14px;">{{ form.product }} · {{ form.customer }} · {{ form.date }} · {% translate "وردية" %} {{ form.shift }}</p>
+  <p style="font-size: 13px; color: var(--ink-2);">{{ form.total_bags }} {% translate "بجزة" %} · {{ form.qc_specialist }} / {{ form.qc_chemist }}</p>
+</div>
+{% empty %}
+<div class="dcp-card" style="padding: 22px; text-align: center; color: var(--ink-2);">{% translate "مفيش تحميلات في الوردية دي." %}</div>
+{% endfor %}
+
+{% endblock %}

@@ -117,6 +117,9 @@ def form_data(slip, numbers=None):
 
     report = slip.report if slip.report_id else None
     specialist, chemist = qc_names(slip)
+    if report is not None:
+        specialist = report.qc_specialist_name or specialist
+        chemist = report.qc_chemist_name or chemist
     total_numbers = sum(len(block["numbers"]) for block in blocks) + hidden
     return {
         "date": slip.date.strftime("%d/%m/%Y") if slip.date else "",
@@ -167,6 +170,33 @@ GREEN = (0.80, 0.89, 0.72)
 INK = (0.06, 0.09, 0.16)
 
 
+LOADING_TYPE_ORDER = ["bags-export", "sacks-export", "bulk-export", "bags-local",
+                      "bags-industrial", "sacks-local"]
+
+
+def shift_forms(report):
+    """كل نماذج التحميل بتاعة الوردية، واحد لكل نوع موجود، بترتيب الأنواع."""
+    from dcp.models import ExportBagsLoading, LoadingSlip
+
+    forms = []
+    for section in LOADING_TYPE_ORDER:
+        if section == "bags-export":
+            records = ExportBagsLoading.objects.filter(
+                section="bags_export", report=report).order_by("pk")
+            for record in records:
+                sheet = LoadingSlip.objects.filter(
+                    section="bags_export", instalment_id=record.instalment_id, report=report
+                ).order_by("-pk").first()
+                if sheet is not None:
+                    forms.append(form_data(sheet))
+        else:
+            slips = LoadingSlip.objects.filter(
+                section=section.replace("-", "_"), report=report).order_by("pk")
+            for sheet in slips:
+                forms.append(form_data(sheet))
+    return forms
+
+
 def _paginate(blocks, capacity_lines):
     """تقسيم البلوكات على صفحات: كل بلوك بعدد سطوره، والصفحة بتاخد اللي يدخل."""
     pages = []
@@ -186,6 +216,11 @@ def _paginate(blocks, capacity_lines):
 
 
 def render_pdf(data):
+    """ورقة واحدة (توافق للخلف)."""
+    return render_document([data])
+
+
+def render_document(forms):
     """الورقة PDF بنفس هندسة ملف الإكسل: بلوك لكل حاوية، وسطور حسب الأطنان.
 
     الرقم = طن، فالحاوية ٢٠ طن تاخد ٤ سطور (٥ أرقام في السطر). البلوكات بتزيد
@@ -214,8 +249,13 @@ def render_pdf(data):
     min_row = 9.5
     capacity_lines = max(1, int(body_height / min_row))
 
-    blocks = list(data["blocks"])
-    pages = _paginate(blocks, capacity_lines) if blocks else [[]]
+    capacity_lines = capacity_lines
+    # صفحات كل نموذج، وبعدها الترقيم مستمر على المستند كله
+    form_pages = []
+    for data in forms:
+        blocks = list(data["blocks"])
+        form_pages.append((data, _paginate(blocks, capacity_lines) if blocks else [[]]))
+    total_pages = sum(len(pages) for _data, pages in form_pages) or 1
 
     total_weight = sum(COLUMN_WEIGHTS)
     column_x, column_w = [], []
@@ -250,7 +290,11 @@ def render_pdf(data):
         page.setFillColorRGB(*INK)
         page.drawCentredString(x, y, shaped)
 
-    for page_index, page_blocks in enumerate(pages, start=1):
+    page_number = 0
+    for data, pages in form_pages:
+      for page_blocks in pages:
+        page_number += 1
+        page_index = page_number
         y = top
 
         # اللوجو الحقيقي من ملفه
@@ -361,7 +405,7 @@ def render_pdf(data):
         for edge in bounds[1:-1]:
             page.line(edge, y - strip_height, edge, y)
         text(left + 4, y - strip_height + 4, data["form_code"], size=6.5, bold=True)
-        page_label = f"page {page_index} of {len(pages)}"
+        page_label = f"page {page_index} of {total_pages}"
         text((bounds[1] + bounds[2]) / 2, y - strip_height + 4, page_label, size=6.5, bold=True,
              align="center")
         text((bounds[2] + bounds[3]) / 2, y - strip_height + 4,
@@ -380,20 +424,11 @@ def render_pdf(data):
     return buffer.getvalue()
 
 
-def render_xlsx(data):
-    """نفس أرقام الورقة في إكسل: صف لكل سطر بجزات، والأعمدة زي الفورم."""
-    import io as _io
-
-    from openpyxl import Workbook
+def _fill_sheet(sheet, data):
+    """ورقة إكسل واحدة بنفس أعمدة النموذج وصفوفه."""
     from openpyxl.styles import Alignment, Font, PatternFill
 
-    from django.utils.translation import gettext as _t
-
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = "Loading Report"
     sheet.sheet_view.rightToLeft = True
-
     head_font = Font(bold=True, color="FFFFFF", size=11)
     head_fill = PatternFill("solid", fgColor="1E448D")
 
@@ -402,7 +437,7 @@ def render_xlsx(data):
     sheet["A2"] = f"Date :- {data['date']}"
     sheet["C2"] = f"Shift :- {data['shift']}"
 
-    columns = ["Product", "Country", "Customer", "DOM / EXP", "Packing", "B.N",
+    columns = ["Producet", "Country", "Customer", "DOM / EXP", "Packing", "B.N",
                "Net.WT", "Gross WT", "Premission No", "Container No."] + \
               [f"Bags {index}" for index in range(1, NUMBERS_PER_LINE + 1)]
     for position, label in enumerate(columns, start=1):
@@ -431,14 +466,39 @@ def render_xlsx(data):
     sheet.cell(row=row_number, column=6, value="QC Chemist /")
     sheet.cell(row=row_number, column=8, value=data["qc_chemist"])
 
-    row_number += 2
-    sheet.cell(row=row_number, column=1,
-               value=f"{data['form_code']} · {data['page']} · Amend. Date : {data['amend_date']} "
-                     f"· Issue date: {data['issue_date']} · Issue No./ Amend. No: {data['issue_no']}")
-
     for position, width in enumerate([12, 12, 14, 10, 10, 12, 8, 10, 14, 16] + [8] * 5, start=1):
-        sheet.column_dimensions[chr(64 + position) if position <= 26 else "A"].width = width
+        sheet.column_dimensions[chr(64 + position)].width = width
 
+
+def render_xlsx(data):
+    """نفس أرقام الورقة في إكسل."""
+    import io as _io
+
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Loading Report"
+    _fill_sheet(sheet, data)
+    buffer = _io.BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
+
+
+def render_document_xlsx(forms):
+    """مستند الوردية إكسل: ورقة لكل نموذج، باسم نوعه."""
+    import io as _io
+
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    for index, data in enumerate(forms, start=1):
+        title = (data.get("form_title") or "Loading Report")[:28]
+        sheet = workbook.create_sheet(f"{index} {title}"[:31])
+        _fill_sheet(sheet, data)
+    if not forms:
+        workbook.create_sheet("Loading Report")
     buffer = _io.BytesIO()
     workbook.save(buffer)
     return buffer.getvalue()

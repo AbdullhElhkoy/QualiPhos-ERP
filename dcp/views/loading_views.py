@@ -1239,3 +1239,52 @@ def loading_report_xlsx(request, slip_id):
     response["Content-Disposition"] = f'attachment; filename="loading-report-{slip.pk}.xlsx"'
     return response
 
+
+def _shift_forms(report):
+    from dcp import loading_form
+
+    return loading_form.shift_forms(report)
+
+
+@login_required(login_url="dcp:login")
+def loading_shift_report(request, report_id):
+    """مستند تحميلات الوردية: كل الأنواع في ملف واحد، معاينة على الشاشة."""
+    from dcp import loading_form
+    from dcp.models import DcpReport
+
+    report = get_object_or_404(DcpReport.objects.select_related(), pk=report_id)
+    forms = _shift_forms(report)
+    return render(request, "dcp/loading_shift_report.html", {
+        "report": report,
+        "forms": forms,
+        "count": len(forms),
+        "export_xlsx": reverse("dcp:loading_shift_report_xlsx", kwargs={"report_id": report.pk}),
+        "export_pdf": reverse("dcp:loading_shift_report_pdf", kwargs={"report_id": report.pk}),
+    })
+
+
+@login_required(login_url="dcp:login")
+def loading_shift_report_pdf(request, report_id):
+    from dcp import loading_form
+    from dcp.models import DcpReport
+
+    report = get_object_or_404(DcpReport.objects.select_related(), pk=report_id)
+    content = loading_form.render_document(_shift_forms(report))
+    response = HttpResponse(content, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="loading-report-shift-{report.pk}.pdf"'
+    return response
+
+
+@login_required(login_url="dcp:login")
+def loading_shift_report_xlsx(request, report_id):
+    from dcp import loading_form
+    from dcp.models import DcpReport
+
+    report = get_object_or_404(DcpReport.objects.select_related(), pk=report_id)
+    content = loading_form.render_document_xlsx(_shift_forms(report))
+    response = HttpResponse(
+        content,
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="loading-report-shift-{report.pk}.xlsx"'
+    return response

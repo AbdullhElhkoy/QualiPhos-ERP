@@ -19,6 +19,9 @@ class DcpReport(models.Model):
         null=True, blank=True, help_text="اليوم داخل دورة الثمانية أيام"
     )
     note = models.CharField(max_length=200, blank=True)
+    # أسماء الـQC على الوردية — بتتطبع في ورق التحميل، وبتتكتب مرة واحدة للوردية.
+    qc_specialist_name = models.CharField(_("QC Specialist"), max_length=120, blank=True)
+    qc_chemist_name = models.CharField(_("QC Chemist"), max_length=120, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True,
         on_delete=models.SET_NULL, related_name="dcp_reports",
