@@ -96,8 +96,8 @@
             {{ row.status }}
             {% if row.can_edit %}
               <button class="dcp-btn dcp-btn--ghost sd-switch" type="submit" name="switch" value="{{ row.group.pk }}"
-                      title="{% translate 'بيغيّر جهة البالة بين محلي وتصدير — التجهيز على الجهة التانية مرفوض لحد ما تغيّرها.' %}">
-                {% translate "غيّر الجهة" %} · {{ row.side_label }}
+                      title="{% translate 'بيغيّر نوع البالة بين محلي وتصدير — التجهيز على النوع التاني مرفوض لحد ما تغيّره.' %}">
+                {% translate "تغيير النوع" %} · {{ row.side_label }}
               </button>
             {% else %}
               <span class="sd-win">{{ row.side_label }}</span>
