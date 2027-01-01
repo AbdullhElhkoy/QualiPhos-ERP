@@ -476,9 +476,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 49341,
+  "length": 49672,
   "location": "",
-  "sha256": "5a120a08aebd2a58c31d0109776febd436baefac590b41fad1e3a69edbd1ec72",
+  "sha256": "b5c1e6e568f2cbfb2406b3cea1936f498f5e23d6f609b47b84cbb94ae49016de",
   "status": 200
  },
  "export_order_detail": {
@@ -868,9 +868,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 38720,
+  "length": 38935,
   "location": "",
-  "sha256": "d5d5738b44f158f9af11d50a58335ba0a85db38612c5a23d7bab8f387b2f3e41",
+  "sha256": "801eb212135394f56f21e7240cc8ecf2f1e338bc9f0eefae06ef8d46873d79ac",
   "status": 200
  },
  "packing_sacks_data": {
@@ -883,12 +883,42 @@
   "sha256": "b00504b1f941cd4eaa8113ef3c701e8fcbbb26da6b733ff1166b5246aafbf4cd",
   "status": 200
  },
+ "packing_sacks_data_export": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 49045,
+  "location": "",
+  "sha256": "c1e37e5a655a50f61c015cfcef5c7e166d40022f87222813c56363a48a92c667",
+  "status": 200
+ },
+ "packing_sacks_data_local": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 49420,
+  "location": "",
+  "sha256": "af84d36d68531ca9f1d04ec3aabfaed00e7dd97e5afa0c435d9f7d30a9dff81f",
+  "status": 200
+ },
  "packing_sacks_pdf": {
   "content_type": "application/pdf",
   "cookies": [],
   "length": 37450,
   "location": "",
   "sha256": null,
+  "status": 200
+ },
+ "packing_sacks_side": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 19197,
+  "location": "",
+  "sha256": "efd94f15117b68cc0c282e0e7caf8b524c337dd528673a68ce23691bf7e25952",
   "status": 200
  },
  "packing_sacks_xlsx": {
@@ -904,9 +934,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 31055,
+  "length": 31270,
   "location": "",
-  "sha256": "c89e4f6d9b18b96e0f82d8384b4b1464706f79ae7c09e25d02d0bb9e6f76063f",
+  "sha256": "17cf3d6509746ecfc8ddd0078a3fcb30466c4460acd9719b224c01896ab3dd15",
   "status": 200
  },
  "packing_shift_pdf": {
@@ -950,9 +980,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 51966,
+  "length": 52825,
   "location": "",
-  "sha256": "7c4e0365aefbe283f7bd54d3a5a65357da6c83e25d25c37ed680c6408422b6d1",
+  "sha256": "23855c354c2704c84d95ea758e47dc8209d96e2de1d6e4a7f4c882933b2e1bb2",
   "status": 200
  },
  "preparation_sacks_export": {
@@ -960,9 +990,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 52860,
+  "length": 53889,
   "location": "",
-  "sha256": "6c9142737fc4a0d8f25a41cd9daa47abd7c2bf1366ba9a651c37025f727613af",
+  "sha256": "093cf3ca8150b707384d932382ce213fe87fd0f15c7efd1eea4557265a6c78b8",
   "status": 200
  },
  "preparation_sacks_local": {
@@ -970,9 +1000,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 51958,
+  "length": 52955,
   "location": "",
-  "sha256": "9479b069ecf73fc7459ee7bd73cf2f0d5bb9973f06678540cdfdf7f9d802a768",
+  "sha256": "0b3aae186c686bbc6a2eb8e0f82ecbd1e03f207074b7f7dacf59b2bc961a89b8",
   "status": 200
  },
  "preparation_waste": {
@@ -1618,9 +1648,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 49341,
+  "length": 49672,
   "location": "",
-  "sha256": "5a120a08aebd2a58c31d0109776febd436baefac590b41fad1e3a69edbd1ec72",
+  "sha256": "b5c1e6e568f2cbfb2406b3cea1936f498f5e23d6f609b47b84cbb94ae49016de",
   "status": 200
  },
  "sales_edit": {
