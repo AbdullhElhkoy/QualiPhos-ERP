@@ -866,18 +866,16 @@
   ],
   "length": 36377,
   "location": "",
-  "sha256": "a0c81daef716db2282e44ffb50a881c556da88e771d9dce1e0b894df942e58b6",
+  "sha256": "e9ec1dc25428d22b4184b5c94d24162b56383de5471ba87108e5a06730f529a5",
   "status": 200
  },
  "packing_sacks_data": {
   "content_type": "text/html",
-  "cookies": [
-   "csrftoken"
-  ],
-  "length": 52325,
-  "location": "",
-  "sha256": "ee7ed78dec9ecdbda881b367e8ea8f7082e0558084872a2c25d1424a9e797f10",
-  "status": 200
+  "cookies": [],
+  "length": 0,
+  "location": "/packing/sacks-data/local/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
  },
  "packing_sacks_data_export": {
   "content_type": "text/html",
@@ -886,7 +884,7 @@
   ],
   "length": 46487,
   "location": "",
-  "sha256": "4c29024ab968b35d190b28ad5f415fac5f7b638d00724d07c1d0f0c45f6673d5",
+  "sha256": "e6b00724ddce323285c036c80faf66cb5b734e25459c047ff407301be868d84e",
   "status": 200
  },
  "packing_sacks_data_local": {
@@ -896,7 +894,7 @@
   ],
   "length": 46862,
   "location": "",
-  "sha256": "4f76d8ccfd34f50a46721c7938021c7e30da686f34bc82d6e0c1396c1f33e4b1",
+  "sha256": "e76cf64e7e76b44f9c6151b7e918415c0c2cab03a9abe18e5e87e1fb8c12b7be",
   "status": 200
  },
  "packing_sacks_pdf": {
@@ -912,9 +910,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 16639,
+  "length": 23514,
   "location": "",
-  "sha256": "ba78a1de6a9809713f296c87c85377de5d4967abaf8e7a83e483e68418afa9be",
+  "sha256": "3495da7e02a53e9bece58604f0d6fc4cffed40461ce555b0d1ef15d6058164ab",
   "status": 200
  },
  "packing_sacks_xlsx": {
@@ -932,7 +930,7 @@
   ],
   "length": 28712,
   "location": "",
-  "sha256": "db5fba05fbb62b8d565d7d818fcc72455e1782b9146d05dc83e22ca36c324a2d",
+  "sha256": "c54f9515dbec0523151ecb980b62c53ae972988b29c4bd5f572c5854aba232e1",
   "status": 200
  },
  "packing_shift_pdf": {
@@ -1646,7 +1644,7 @@
   ],
   "length": 47114,
   "location": "",
-  "sha256": "a885e06aac96ac3ea676b96b28fe41f51775b1f60e169894206bf915477c2842",
+  "sha256": "50a50cf01a76db998bf03a867612585c794c2416b440c8be0a0ff222b8c5b757",
   "status": 200
  },
  "sales_edit": {
