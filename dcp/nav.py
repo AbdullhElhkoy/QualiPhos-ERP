@@ -111,6 +111,13 @@ PAGES = {
 }
 
 
+PREP_SECTION_NAMES = {
+    "bags_export": _l("بجزات تصدير"),
+    "sacks_export": _l("شكاير تصدير"),
+    "sacks_local": _l("شكاير محلي"),
+}
+
+
 SECTION_NAMES = {
     "loading": _l("التحميل"),
     "preparation": _l("التجهيز"),
@@ -164,6 +171,11 @@ def crumbs(request):
     if name in ("stock_section", "stock_detail"):
         section = (match.kwargs or {}).get("section", "")
         info = (info[0], info[1], STOCK_SECTION_NAMES.get(section, _l("قسم")))
+    # أقسام التجهيز (/entry/preparation/<section>/) — الاسم من اللينك مش من الـslug
+    if name == "preparation_section":
+        slug = (match.kwargs or {}).get("section", "")
+        info = (_l("إدخال البيانات"), "/entry/", PREP_SECTION_NAMES.get(slug, _l("قسم")))
+
     # الأقسام اللي بتتفتح من نفس الصفحة (/records/<section>/): اسم القسم من اللينك
     if info and info[2] == "قسم":
         slug = (match.kwargs or {}).get("section", "")
