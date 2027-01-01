@@ -38,10 +38,6 @@
 
 {% include "dcp/_packing_nav.html" %}
 
-<p class="dcp-hint" style="margin-block:8px 0;">
-  {% translate "مفتاح «غيّر الجهة» بيغيّر البالة بين محلي وتصدير. قبل ما تغيّرها، تجهيز البالة على الجهة التانية مرفوض. بعد التغيير التجهيز بيمشي على الجهة الجديدة بس، وتغيير الباتش لوحده ما بيغيّر الجهة." %}
-</p>
-
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="page" value="{{ page.number }}">
