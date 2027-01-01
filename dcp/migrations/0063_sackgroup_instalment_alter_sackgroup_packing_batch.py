@@ -28,7 +28,7 @@ def link_existing_pallets(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('dcp', '0062_exportbagscontainer_packing'),
+        ('dcp', '0057_localloading_numbers_exporttruck_and_more'),
     ]
 
     operations = [
