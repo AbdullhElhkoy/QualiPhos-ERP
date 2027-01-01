@@ -13,6 +13,7 @@ from django.utils import timezone
 from dcp import rotation
 from dcp.models import wasted_numbers, DeliveryLine, LoadingLine, Preparation, SackGroup, PREPARATION_SECTIONS, Bag, SalesNotification, WarehouseWaste, WarehouseWasteReturn, trim_decimal
 from .common_views import json_for_script, _shift_guard, _shift_report, sacks_tons, _ton_rows
+from dcp.services import packing_side
 from dcp.services import preparation as prep_service
 
 
@@ -23,11 +24,11 @@ PREP_SECTIONS = {
     },
     "sacks_export": {
         "name": "تجهيز شكاير التصدير", "kind": "export", "sacks": True, "notice": True,
-        "hint": "الطن لازم يكون متسلّم شكاير، ومش متجهّز قبل كده، ومش متحمّل، وباتشه باتش الدفعة.",
+        "hint": "الطن لازم يكون متعبّى شكاير تصدير، ومتسلّم شكاير، ومش متجهّز قبل كده، ومش متحمّل، وباتشه باتش الدفعة. طن متعبّى محلي مينفعش يتجهّز تصدير لحد ما تتغيّر جهته من بيانات الشكاير.",
     },
     "sacks_local": {
         "name": "تجهيز شكاير المحلي", "kind": "local", "sacks": True, "notice": False,
-        "hint": "مفيش إخطار ومفيش PI — بتكتب رقم الطن بس، ونوع القفير والباتش وعدد الشكاير بيتقرأوا من سجل تعبئته. الطن لازم يكون متعبّى شكاير ومتسلّم شكاير، ومش متجهّز قبل كده، ومش متحمّل.",
+        "hint": "مفيش إخطار ومفيش PI — بتكتب رقم الطن بس، ونوع القفير والباتش وعدد الشكاير بيتقرأوا من سجل تعبئته. الطن لازم يكون متعبّى شكاير محلي ومتسلّم شكاير، ومش متجهّز قبل كده، ومش متحمّل. طن متعبّى تصدير مينفعش يتجهّز محلي لحد ما تتغيّر جهته من بيانات الشكاير.",
     },
 }
 
@@ -114,6 +115,7 @@ def _prep_ton_rows(bags):
         row["pack_sacks"] = str(pack.sacks_count or "") if pack is not None else ""
         row["pack_cls"] = (pack.classification or "") if pack is not None else ""
         row["pack_kg"] = trim_decimal(pack.weight_per_sack_kg) if pack is not None else ""
+        row["side"] = packing_side.sacks_side(pack) if pack is not None else ""
         row["prepared"] = prep is not None
         row["prepared_where"] = _prep_where(prep)
         row["prepared_sacks"] = (

@@ -35,6 +35,9 @@
   }
 </style>
 {% endblock %}
+{% block extrahead %}{{ block.super }}<style>
+  table.pk td.pk-result { white-space: normal; line-height: 1.3; font-size: 12px; padding: 2px 4px; }
+</style>{% endblock %}
 {% block content %}
 
 <div class="dcp-head">
@@ -282,6 +285,16 @@
     var delivered = info.delivered;
     var where = info.status_detail || '';
     if (sacksMode && where && where.indexOf('شكاير') === -1) delivered = false;
+    var side = info.side || '';
+    if (side && side !== '{{ info.kind }}') {
+      status.textContent = side === 'export'
+        ? '{% translate "متعبّى تصدير" %}' : '{% translate "متعبّى محلي" %}';
+      status.className = 'pk-cell pk-status is-taken';
+      result.textContent = side === 'export'
+        ? '{% translate "الطن متعبّى تصدير — مينفعش يتجهّز محلي" %}'
+        : '{% translate "الطن متعبّى محلي — مينفعش يتجهّز تصدير" %}';
+      return;
+    }
     if (info.loaded) {
       status.textContent = '{% translate "متحمّل" %}'; status.className = 'pk-cell pk-status is-taken';
       result.textContent = '{% translate "متحمّل قبل كده" %}';

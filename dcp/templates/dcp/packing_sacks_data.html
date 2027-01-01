@@ -38,6 +38,10 @@
 
 {% include "dcp/_packing_nav.html" %}
 
+<p class="dcp-hint" style="margin-block:8px 0;">
+  {% translate "مفتاح «غيّر الجهة» بيغيّر البالة بين محلي وتصدير. قبل ما تغيّرها، تجهيز البالة على الجهة التانية مرفوض. بعد التغيير التجهيز بيمشي على الجهة الجديدة بس، وتغيير الباتش لوحده ما بيغيّر الجهة." %}
+</p>
+
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="page" value="{{ page.number }}">
@@ -92,7 +96,17 @@
           <td class="num">{{ row.date|date:"d/m/y"|default:"—" }}</td>
           <td class="pc-class">{{ row.classification|class_label }}</td>
           <td class="pc-codes">{{ row.reason|default:"—" }}</td>
-          <td class="pc-status">{{ row.status }}</td>
+          <td class="pc-status">
+            {{ row.status }}
+            {% if row.can_edit %}
+              <button class="dcp-btn dcp-btn--ghost sd-switch" type="submit" name="switch" value="{{ row.group.pk }}"
+                      title="{% translate 'بيغيّر جهة البالة بين محلي وتصدير — التجهيز على الجهة التانية مرفوض لحد ما تغيّرها.' %}">
+                {% translate "غيّر الجهة" %} · {{ row.side_label }}
+              </button>
+            {% else %}
+              <span class="sd-win">{{ row.side_label }}</span>
+            {% endif %}
+          </td>
           <td>{{ row.shift_label|default:"—" }}</td>
           <td class="num">{{ row.day|date:"d/m/y"|default:"—" }}</td>
           <td class="num">{{ row.at|date:"H:i" }}</td>
