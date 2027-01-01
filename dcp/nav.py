@@ -83,6 +83,8 @@ PAGES = {
     "packing_classify": (_l("تعبئة الشكاير"), "", _l("بيانات الوردية")),
     "packing_shift": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات الوردية")),
     "packing_sacks_data": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات الشكاير")),
+    "packing_sacks_data_local": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات شكاير محلي")),
+    "packing_sacks_data_export": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات شكاير تصدير")),
     "packing_spec": (_l("تعبئة الشكاير"), "/packing/classify/", _l("مواصفة التعبئة")),
     "packing_batches": (_l("تعبئة الشكاير"), "/packing/classify/", _l("باتشات الشكائر")),
     "packing_batches_local": (_l("تعبئة الشكاير"), "/packing/classify/", _l("Sack batches · DOM")),

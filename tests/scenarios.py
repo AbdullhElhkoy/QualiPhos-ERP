@@ -150,6 +150,8 @@ GET_PATHS = [
     ("packing_shift_xlsx", "/packing/shift/export.xlsx"),
     ("packing_shift_pdf", "/packing/shift/export.pdf"),
     ("packing_sacks_data", "/packing/sacks-data/"),
+    ("packing_sacks_data_local", "/packing/sacks-data/local/"),
+    ("packing_sacks_data_export", "/packing/sacks-data/export/"),
     ("packing_sacks_xlsx", "/packing/sacks-data/export.xlsx"),
     ("packing_sacks_pdf", "/packing/sacks-data/export.pdf"),
     ("return_store", "/entry/return-store/"),

@@ -476,9 +476,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 49451,
+  "length": 49569,
   "location": "",
-  "sha256": "a2fd2a344a0dabf7316aab98c4c25098820c4af60dd88d0d8423b60d7b6f6cd1",
+  "sha256": "04858c044be543bdc4734be2cafee401bdd4752f4cc02043eae402dff6ff9942",
   "status": 200
  },
  "export_order_detail": {
@@ -920,19 +920,37 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 38714,
+  "length": 38832,
   "location": "",
-  "sha256": "ade53215f2dbcfe890439173f6306453649e7bd5aeb9027cfa107cc3eea791f4",
+  "sha256": "cb00601b19dbc809f122ba272467432a49f75057982362d9db74b36304282998",
   "status": 200
  },
  "packing_sacks_data": {
   "content_type": "text/html",
+  "cookies": [],
+  "length": 0,
+  "location": "/packing/sacks-data/local/",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": 302
+ },
+ "packing_sacks_data_export": {
+  "content_type": "text/html",
   "cookies": [
    "csrftoken"
   ],
-  "length": 55174,
+  "length": 48383,
   "location": "",
-  "sha256": "28c07120b31b590ed5ef998c05564edfd18ec4c2ee41ea028231d937727ed60c",
+  "sha256": "a734f6f078dd8da5369cee91b40a8b3392714b4c9d9fbcdc5fc9972444f661c9",
+  "status": 200
+ },
+ "packing_sacks_data_local": {
+  "content_type": "text/html",
+  "cookies": [
+   "csrftoken"
+  ],
+  "length": 48478,
+  "location": "",
+  "sha256": "ac61672831945adf2c5d791a1f7e22236994184196710d3eb1291c1f85b7aea4",
   "status": 200
  },
  "packing_sacks_pdf": {
@@ -956,9 +974,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 31049,
+  "length": 31167,
   "location": "",
-  "sha256": "4ec2bced33f2ccf78a59a53d086a74920e37f2e507443b086f901813afeff624",
+  "sha256": "6157cf60b20d16b2467b2291af40e11e60eb82077838a42104d28d9fb566e4ec",
   "status": 200
  },
  "packing_shift_pdf": {
@@ -1710,9 +1728,9 @@
   "cookies": [
    "csrftoken"
   ],
-  "length": 49451,
+  "length": 49569,
   "location": "",
-  "sha256": "a2fd2a344a0dabf7316aab98c4c25098820c4af60dd88d0d8423b60d7b6f6cd1",
+  "sha256": "04858c044be543bdc4734be2cafee401bdd4752f4cc02043eae402dff6ff9942",
   "status": 200
  },
  "sales_edit": {
