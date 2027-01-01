@@ -235,7 +235,7 @@
             <tr>
               <td class="idx" data-n="{{ forloop.counter }}"><span class="idx-h">{% translate "الدفعة" %} <span class="n">{{ forloop.counter }}</span></span><span class="idx-n">{{ forloop.counter }}</span></td>
               <td data-l="PI"><input class="sales-item-input" name="inst_pi" value="{{ line.pi }}" maxlength="20" aria-label="PI {{ forloop.counter }}"></td>
-              <td data-l="{% translate "الباتش" %}"><input class="sales-item-input" name="inst_batch" value="{{ line.batch_no }}" aria-label="{% translate "الباتش" %} {{ forloop.counter }}"></td>
+              <td data-l="{% translate "الباتش" %}"><input class="sales-item-input" name="inst_batch" value="{{ line.batch_no }}" maxlength="40" aria-label="{% translate "الباتش" %} {{ forloop.counter }}"></td>
               <td data-l="{% translate "الكمية (طن)" %}"><input class="sales-item-input" name="inst_qty" value="{{ line.quantity }}" inputmode="decimal" aria-label="{% translate "الكمية (طن)" %} {{ forloop.counter }}"></td>
               <td data-l="{% translate "الباجزات" %}"><input class="sales-item-input" name="inst_bags" value="{{ line.bags }}" aria-label="{% translate "الباجزات" %} {{ forloop.counter }}"></td>
               <td data-l="{% translate "الشكاير" %}"><input class="sales-item-input" name="inst_sacks" value="{{ line.sacks }}" aria-label="{% translate "الشكاير" %} {{ forloop.counter }}"></td>
@@ -298,7 +298,7 @@
   <tr>
     <td class="idx" data-n=""><span class="idx-h">{% translate "الدفعة" %} <span class="n"></span></span><span class="idx-n"></span></td>
     <td data-l="PI"><input class="sales-item-input" name="inst_pi" value="" maxlength="20" aria-label="PI"></td>
-    <td data-l="{% translate "الباتش" %}"><input class="sales-item-input" name="inst_batch" value="" aria-label="{% translate "الباتش" %}"></td>
+    <td data-l="{% translate "الباتش" %}"><input class="sales-item-input" name="inst_batch" value="" maxlength="40" aria-label="{% translate "الباتش" %}"></td>
     <td data-l="{% translate "الكمية (طن)" %}"><input class="sales-item-input" name="inst_qty" inputmode="decimal" aria-label="{% translate "الكمية (طن)" %}"></td>
     <td data-l="{% translate "الباجزات" %}"><input class="sales-item-input" name="inst_bags" value="" aria-label="{% translate "الباجزات" %}"></td>
     <td data-l="{% translate "الشكاير" %}"><input class="sales-item-input" name="inst_sacks" value="" aria-label="{% translate "الشكاير" %}"></td>
