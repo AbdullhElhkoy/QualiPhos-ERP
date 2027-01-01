@@ -168,7 +168,7 @@ def validate_rows(section, rows, instalment, notification=None):
         pack_batch = ""
         if not info.get("notice", True):
             packed_group = SackGroup.objects.filter(source_bag=bag).first()
-            pack_batch = (packed_group.packing_batch or "").strip() if packed_group else ""
+            pack_batch = (packed_group.batch_code or "").strip() if packed_group else ""
         batch_no = (instalment.batch_no or "").strip() if instalment is not None else pack_batch
         bag_batch = (bag.batch.code if bag.batch_id else "").strip()
         if batch_no and bag_batch and bag_batch.lower() != batch_no.lower():

@@ -514,9 +514,9 @@ def _sack_availability():
         delivery_of[line.sack_group_id] = line.delivery
     floor, store = [], []
     for group in SackGroup.objects.select_related("report", "created_by").order_by(
-        "packing_batch", "opened_at", "pk"
+        "packing_batch", "instalment_id", "opened_at", "pk"
     ):
-        batch = (group.packing_batch or "—").strip() or "—"
+        batch = (group.batch_code or "—").strip() or "—"
         row = {
             "batch": batch,
             "pallet_no": group.pallet_no,

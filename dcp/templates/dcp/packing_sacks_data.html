@@ -80,11 +80,12 @@
           <td class="pc-batch pc-edit">
             <div class="bk-pick" data-bk-pick data-bk-keep="1">
               <input type="hidden" name="row{{ row.group.pk }}_batch" value="{% pv posted "row"|cat:row.group.pk|cat:"_batch" row.batch %}" class="bk-pick-val">
+              <input type="hidden" name="row{{ row.group.pk }}_instalment" value="{% pv posted "row"|cat:row.group.pk|cat:"_instalment" row.instalment_id %}" data-bk-instalment>
               <button type="button" class="bk-pick-btn" aria-haspopup="listbox" aria-expanded="false" {% if not row.can_edit %}disabled{% endif %}><span class="bk-pick-txt">{{ row.batch|default:"—" }}</span></button>
               <div class="bk-pick-menu" role="listbox" hidden>
                 <button type="button" class="bk-pick-opt{% if not row.batch %} is-current{% endif %}" data-value="" data-label="—">—</button>
                 {% for b in batches_local %}<button type="button" class="bk-pick-opt{% if b == row.batch %} is-current{% endif %}" data-kind="local" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
-                {% for b in batches_export %}<button type="button" class="bk-pick-opt{% if b == row.batch %} is-current{% endif %}" data-kind="export" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
+                {% for b in batches_export %}<button type="button" class="bk-pick-opt{% if b.code == row.batch %} is-current{% endif %}" data-kind="export" data-value="{{ b.code }}" data-instalment="{{ b.instalment_id }}" data-label="{{ b.code }}">{{ b.code }}</button>{% endfor %}
                 {% if row.batch and row.batch not in batches %}<button type="button" class="bk-pick-opt is-current" data-value="{{ row.batch }}" data-label="{{ row.batch }}">{{ row.batch }} ({% translate "مش في اللستة" %})</button>{% endif %}
               </div>
             </div>

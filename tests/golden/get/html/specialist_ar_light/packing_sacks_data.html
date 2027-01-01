@@ -347,6 +347,8 @@ document.addEventListener('DOMContentLoaded', function () {
       p.val.dispatchEvent(new Event('input', { bubbles: true }));
       p.val.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    var inst = pick.querySelector('[data-bk-instalment]');
+    if (inst) inst.value = opt.dataset.instalment || '';
     if (p.txt) p.txt.textContent = opt.dataset.label || opt.textContent.trim();
     pick.querySelectorAll('.bk-pick-opt').forEach(function (o) {
       o.classList.toggle('is-current', o === opt);
@@ -713,11 +715,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <td class="pc-batch pc-edit">
             <div class="bk-pick" data-bk-pick data-bk-keep="1">
               <input type="hidden" name="row2_batch" value="OV W 0127" class="bk-pick-val">
+              <input type="hidden" name="row2_instalment" value="" data-bk-instalment>
               <button type="button" class="bk-pick-btn" aria-haspopup="listbox" aria-expanded="false" disabled><span class="bk-pick-txt">OV W 0127</span></button>
               <div class="bk-pick-menu" role="listbox" hidden>
                 <button type="button" class="bk-pick-opt" data-value="" data-label="—">—</button>
                 <button type="button" class="bk-pick-opt" data-kind="local" data-value="OV W0127" data-label="OV W0127">OV W0127</button>
-                <button type="button" class="bk-pick-opt" data-kind="export" data-value="OV W 1126" data-label="OV W 1126">OV W 1126</button>
+                <button type="button" class="bk-pick-opt" data-kind="export" data-value="OV W 1126" data-instalment="" data-label="OV W 1126">OV W 1126</button>
                 <button type="button" class="bk-pick-opt is-current" data-value="OV W 0127" data-label="OV W 0127">OV W 0127 (مش في اللستة)</button>
               </div>
             </div>
@@ -737,11 +740,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <td class="pc-batch pc-edit">
             <div class="bk-pick" data-bk-pick data-bk-keep="1">
               <input type="hidden" name="row1_batch" value="OV W 1126" class="bk-pick-val">
+              <input type="hidden" name="row1_instalment" value="" data-bk-instalment>
               <button type="button" class="bk-pick-btn" aria-haspopup="listbox" aria-expanded="false" disabled><span class="bk-pick-txt">OV W 1126</span></button>
               <div class="bk-pick-menu" role="listbox" hidden>
                 <button type="button" class="bk-pick-opt" data-value="" data-label="—">—</button>
                 <button type="button" class="bk-pick-opt" data-kind="local" data-value="OV W0127" data-label="OV W0127">OV W0127</button>
-                <button type="button" class="bk-pick-opt is-current" data-kind="export" data-value="OV W 1126" data-label="OV W 1126">OV W 1126</button>
+                <button type="button" class="bk-pick-opt is-current" data-kind="export" data-value="OV W 1126" data-instalment="" data-label="OV W 1126">OV W 1126</button>
                 <button type="button" class="bk-pick-opt is-current" data-value="OV W 1126" data-label="OV W 1126">OV W 1126 (مش في اللستة)</button>
               </div>
             </div>
