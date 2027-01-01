@@ -676,113 +676,70 @@ def _switch_sacks_side(request, kind):
     return redirect(back)
 
 
-def _sacks_side_state(bag, group):
-    """حالة الطن اللي بتظهر قبل التغيير: البالة وجهتها وباتشها وحالته."""
-    prep = (
-        Preparation.objects.filter(bag=bag)
-        .select_related("notification", "instalment")
-        .first()
-    )
-    side = packing_side.sacks_side(group) if group is not None else ""
-    return {
-        "pallet": group.pallet_no if group is not None else "",
-        "side": side,
-        "side_label": packing_side.SIDE_LABELS.get(side, "—"),
-        "batch": group.batch_code if group is not None else "",
-        "sacks": group.sacks_count if group is not None else 0,
-        "classification": group.classification if group is not None else "",
-        "prepared": prep is not None,
-        "prepared_where": prep_service.prep_where(prep) if prep is not None else "",
-        "delivered": bool(group is not None and DeliveryLine.objects.filter(sack_group=group).exists()),
-        "loaded": LoadingLine.objects.filter(bag=bag).exists(),
-    }
+CLASSIFY_ROWS = 8
 
 
 @login_required(login_url="dcp:login")
 def packing_sacks_side(request):
-    """تغيير جهة الطن وباتشه: بتكتب رقم الطن، تشوف حالته، وتغيّر الجهة والباتش في حفظ واحد."""
+    """تغيير نوع الطن: جدول أطنان — الرقم وC والنوع والباتش، وحفظ واحد للكل.
+
+    كل صف بيتحقق لوحده وبيتحفظ لوحده، فالصف الغلط ما بيضيّعش اللي جنبه.
+    """
     from dcp.views.delivery_views import _bag_from_ton
 
-    ton = ((request.POST.get("ton") if request.method == "POST" else request.GET.get("ton")) or "").strip()
-    code = ((request.POST.get("code") if request.method == "POST" else request.GET.get("code")) or "").strip()
-    problems = []
-    bag = group = None
-    state = None
-    if ton:
-        bag, problem = _bag_from_ton(ton, code)
-        if bag is None:
-            problems.append(problem)
-        else:
+    rows = []
+    saved = 0
+    if request.method == "POST":
+        tons = request.POST.getlist("row_ton")
+        codes = request.POST.getlist("row_code")
+        sides = request.POST.getlist("row_side")
+        batches = request.POST.getlist("row_batch")
+        for index, ton in enumerate(tons):
+            ton = (ton or "").strip()
+            if not ton:
+                continue
+            row = {
+                "ton": ton,
+                "code": (codes[index] if index < len(codes) else "").strip(),
+                "side": (sides[index] if index < len(sides) else "").strip(),
+                "batch": (batches[index] if index < len(batches) else "").strip(),
+                "result": "",
+                "ok": False,
+            }
+            bag, problem = _bag_from_ton(row["ton"], row["code"])
+            if bag is None:
+                row["result"] = problem
+                rows.append(row)
+                continue
+            allowed, why = _sacks_data_permission(request.user, bag.report)
+            if not allowed:
+                row["result"] = why
+                rows.append(row)
+                continue
             group = (
-                SackGroup.objects.select_related("instalment")
-                .filter(source_bag=bag)
-                .first()
+                SackGroup.objects.select_related("instalment").filter(source_bag=bag).first()
             )
-            if group is None:
-                problems.append(f"الطن {ton}: مش متعبّى شكاير — مفيش بالة تتغيّر.")
-            else:
-                state = _sacks_side_state(bag, group)
-
-    if request.method == "POST" and state is not None:
-        allowed, why = _sacks_data_permission(request.user, bag.report)
-        if not allowed:
-            problems.append(why)
-        if state["delivered"]:
-            problems.append(f"الطن {ton}: البالة اتسلّمت — الجهة والباتش ما بيتغيّروش بعد التسليم.")
-        if state["loaded"]:
-            problems.append(f"الطن {ton}: متحمّل قبل كده — ما ينفعش يتغيّر.")
-        target = (request.POST.get("side") or "").strip()
-        batch = (request.POST.get("batch") or "").strip()
-        instalment = None
-        if target not in (packing_side.LOCAL, packing_side.EXPORT):
-            problems.append("اختار الجهة الجديدة: محلي ولا تصدير.")
-        elif target == packing_side.EXPORT:
-            pairs = {pair["code"]: pair["instalment_id"] for pair in _export_batch_pairs()}
-            if batch not in pairs:
-                problems.append(f"الباتش {batch or '—'} مش من باتشات التصدير.")
-            elif pairs[batch]:
-                instalment = SalesInstalment.objects.filter(pk=pairs[batch]).first()
-        else:
-            if batch not in _batch_codes("local"):
-                problems.append(f"الباتش {batch or '—'} مش من باتشات المحلي.")
-        if not problems:
-            before = packing_side.sacks_side(group)
-            before_batch = group.batch_code
             with transaction.atomic():
-                group.side = target
-                group.packing_batch = batch[:40]
-                group.instalment = instalment
-                group.save(update_fields=["side", "packing_batch", "instalment"])
-            messages.success(
-                request,
-                _t("اتغيّر الطن {a1}: {a2} · {a3} ← {a4} · {a5}.").format(
-                    a1=ton,
-                    a2=packing_side.SIDE_LABELS.get(before, "—"),
-                    a3=before_batch or "—",
-                    a4=packing_side.SIDE_LABELS[target],
-                    a5=batch or "—",
-                ),
-            )
-            back = reverse("dcp:packing_sacks_side") + f"?ton={ton}"
-            if code:
-                back += f"&code={code}"
-            return redirect(back)
-        group.refresh_from_db()
-        state = _sacks_side_state(bag, group)
-
+                ok, message = packing_side.change_ton(bag, group, row["side"], row["batch"])
+            row["ok"] = ok
+            row["result"] = message
+            if ok:
+                saved += 1
+            rows.append(row)
+        if not rows:
+            messages.error(request, _t("مفيش أرقام في الجدول."))
+        elif saved:
+            messages.success(request, _t("اتحفظ {a1} طن.").format(a1=saved))
+    if not rows:
+        rows = [{"ton": "", "code": "", "side": "", "batch": "", "result": "", "ok": False}
+                for _ in range(CLASSIFY_ROWS)]
+    while len(rows) < CLASSIFY_ROWS:
+        rows.append({"ton": "", "code": "", "side": "", "batch": "", "result": "", "ok": False})
     return render(request, "dcp/packing_sacks_side.html", {
-        "ton": ton,
-        "code": code,
-        "bag": bag,
-        "group": group,
-        "state": state,
-        "problems": problems,
-        "local_batches": [code_ for code_ in _batch_codes("local")],
-        "local_codes": _batch_codes("local"),
-        "export_codes": [pair["code"] for pair in _export_batch_pairs()],
-        "export_batches": _export_batch_pairs(),
-        "chosen_side": (request.POST.get("side") or (state or {}).get("side") or "").strip(),
-        "chosen_batch": (request.POST.get("batch") or (state or {}).get("batch") or "").strip(),
+        "rows": rows,
+        "local_batches": packing_side.local_batches(),
+        "export_batches": packing_side.export_batches(),
+        "saved": saved,
     })
 
 
