@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import models, transaction
 from django.core.paginator import Paginator
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -478,22 +478,25 @@ def _classify_rows_for_export():
 
 
 
-def _sacks_rows_for_export():
-    """كل الشكاير بنفس أعمدة الشاشة — للإكسل والـ PDF."""
+def _sacks_rows_for_export(kind=None):
+    """كل الشكاير بنفس أعمدة الشاشة — للإكسل والـ PDF.
+
+    لو الشاشة محلي أو تصدير، التصدير بيطلع صفوفها هي بس.
+    """
     rows = []
     groups = (
-        SackGroup.objects.select_related(
+        _sacks_data_queryset(kind) if kind in SACKS_DATA_SIDES
+        else SackGroup.objects.select_related(
             "source_bag__group", "source_bag__report", "source_bag__cycle",
             "source_bag__rc_reason", "source_bag__wc_reason", "source_bag__physical_cause",
-        )
-        .order_by("-opened_at", "-pk")
+        ).order_by("-opened_at", "-pk")
     )
     for group in groups:
         bag = group.source_bag
         report = bag.report
         rows.append([
             bag.number,
-            group.packing_batch,
+            group.batch_code,
             f"{bag.c_number or (bag.cycle.number if bag.cycle_id else '')}C",
             report.date.strftime("%d/%m/%y") if report else "—",
             CLASS_LABELS.get(group.classification, group.classification or "—"),
@@ -510,9 +513,11 @@ def _sacks_rows_for_export():
 @login_required(login_url="dcp:login")
 def packing_sacks_xlsx(request):
     """تصدير «بيانات الشكاير» إكسل — نفس أعمدة الشاشة."""
-    rows = _sacks_rows_for_export()
+    kind = request.GET.get("kind")
+    rows = _sacks_rows_for_export(kind)
+    title = SACKS_DATA_SIDES[kind]["title"] if kind in SACKS_DATA_SIDES else "بيانات الشكاير"
     content = exports.records_workbook(
-        "بيانات الشكاير", SACKS_COLUMNS, rows,
+        title, SACKS_COLUMNS, rows,
         subtitle=f"{len(rows)} صف · تصدير {timezone.localtime().strftime('%d/%m/%Y %H:%M')}",
     )
     response = HttpResponse(
@@ -527,9 +532,11 @@ def packing_sacks_xlsx(request):
 @login_required(login_url="dcp:login")
 def packing_sacks_pdf(request):
     """تصدير «بيانات الشكاير» PDF — نفس أعمدة الشاشة."""
-    rows = _sacks_rows_for_export()
+    kind = request.GET.get("kind")
+    rows = _sacks_rows_for_export(kind)
+    title = SACKS_DATA_SIDES[kind]["title"] if kind in SACKS_DATA_SIDES else "بيانات الشكاير"
     content = pdf.table_pdf(
-        "بيانات الشكاير", SACKS_COLUMNS, rows,
+        title, SACKS_COLUMNS, rows,
         subtitle=f"{len(rows)} صف · {timezone.localtime().strftime('%d/%m/%Y %H:%M')}",
     )
     response = HttpResponse(content, content_type="application/pdf")
@@ -569,26 +576,88 @@ def packing_shift_pdf(request):
 
 
 
+SACKS_DATA_SIDES = {
+    "local": {
+        "title": "بيانات شكاير محلي",
+        "sub": "الشكاير المحلية — باتشاتها من لستة باتشات الشكاير المحلية بس.",
+    },
+    "export": {
+        "title": "بيانات شكاير تصدير",
+        "sub": "شكاير التصدير — باتشاتها من إخطارات التصدير ودفعاتها بس.",
+    },
+}
+
+
 @login_required(login_url="dcp:login")
 def packing_sacks_data(request):
+    """الرابط القديم لبيانات الشكاير — بيفتح شاشة المحلي."""
+    return redirect(reverse("dcp:packing_sacks_data_local"))
+
+
+@login_required(login_url="dcp:login")
+def packing_sacks_data_local(request):
+    return _packing_sacks_data(request, "local")
+
+
+@login_required(login_url="dcp:login")
+def packing_sacks_data_export(request):
+    return _packing_sacks_data(request, "export")
+
+
+def _export_batch_codes_all():
+    """كل أكواد باتشات التصدير — حتى اللي خلص تحميلها.
+
+    البالّة المحفوظة على باتش تصدير لازم تفضل معروفة على شاشة التصدير، حتى لو
+    الدفعة اتسلّمت وخلصت.
+    """
+    codes = set()
+    for value in SalesNotification.objects.filter(kind="export").values_list("batch_no", flat=True):
+        value = (value or "").strip()
+        if value:
+            codes.add(value)
+    for value in SalesInstalment.objects.values_list("batch_no", flat=True):
+        value = (value or "").strip()
+        if value:
+            codes.add(value)
+    return sorted(codes)
+
+
+def _sacks_data_queryset(kind):
+    """صفوف شاشة بيانات الشكاير: التصدير هو اللي عليه دفعة أو باتش تصدير، والباقي محلي."""
+    export_codes = _export_batch_codes_all()
+    is_export = Q(instalment__isnull=False) | Q(packing_batch__in=export_codes)
+    groups = SackGroup.objects.select_related(
+        "source_bag__group", "source_bag__report", "report", "created_by",
+        "source_bag__rc_reason", "source_bag__wc_reason", "source_bag__physical_cause",
+        "source_bag__group__rc_reason", "source_bag__group__wc_reason",
+    ).order_by("-opened_at", "-pk")
+    return groups.filter(is_export) if kind == "export" else groups.exclude(is_export)
+
+
+def _sacks_data_batches(kind):
+    """اختيارات الباتش على الشاشة: المحلي من اللستة، والتصدير من الإخطارات ودفعاتها."""
+    if kind == "export":
+        return [
+            {"code": pair["code"], "instalment_id": pair["instalment_id"]}
+            for pair in _export_batch_pairs()
+        ]
+    return [{"code": code, "instalment_id": ""} for code in _batch_codes("local")]
+
+
+def _packing_sacks_data(request, kind):
     """بيانات الشكاير: كل الشكاير اللي اتعملت، صف لكل طن اتفتح شكاير.
 
     نفس شكل «كل البجزات»: صف العناوين والعمود الأول مثبتين، والوردية واليوم
     والوقت آخر الأعمدة. التعديل جوه الصف بيمس الطن ده لوحده، وبنفس قواعد
     شاشة تعديل تعبئة الشكاير (نافذة الوردية + الباتش من اللستة + عدد الشكاير
-    في حدود وزن الطن).
+    في حدود وزن الطن). الشاشة اتقسمت محلي وتصدير، وكل واحدة بباتشاتها.
     """
     if request.method == "POST":
-        return _save_sacks_rows(request, rule="sacks_data")
-
-    groups = (
-        SackGroup.objects.select_related(
-            "source_bag__group", "source_bag__report", "report", "created_by",
-            "source_bag__rc_reason", "source_bag__wc_reason", "source_bag__physical_cause",
-            "source_bag__group__rc_reason", "source_bag__group__wc_reason",
+        return _save_sacks_rows(
+            request, back=f"dcp:packing_sacks_data_{kind}", rule="sacks_data", kind=kind
         )
-        .order_by("-opened_at", "-pk")
-    )
+
+    groups = _sacks_data_queryset(kind)
     page = Paginator(groups, ALL_BAGS_PER_PAGE).get_page(request.GET.get("page"))
     rows = []
     for group in page.object_list:
@@ -616,8 +685,11 @@ def packing_sacks_data(request):
             "status": _sacks_status(group),
             "can_edit": allowed,
         })
+    batches_side = _sacks_data_batches(kind)
     total_sacks = sum(r["sacks"] for r in rows)
     return render(request, "dcp/packing_sacks_data.html", {
+        "kind": kind,
+        "side": SACKS_DATA_SIDES[kind],
         "posted": pop_post(request, "sacks_data"),
         "rows": rows,
         "page": page,
@@ -628,8 +700,8 @@ def packing_sacks_data(request):
         "window": rotation.window_text(request.user, page.object_list[0].report)
         if page.object_list and page.object_list[0].source_bag.report_id else "",
         "batches": _batch_codes(),
-        "batches_local": _batch_codes("local"),
-        "batches_export": _export_batch_pairs(),
+        "batches_side": batches_side,
+        "batch_codes": [item["code"] for item in batches_side],
         "edit_note": _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس، ولمدة 3 أيام من تاريخ الإنتاج.")
         if request.user.can("set.lists", "edit")
         else _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس."),
@@ -721,7 +793,16 @@ def _sacks_data_permission(user, report):
 
 
 
-def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
+def _batch_names_for(kind):
+    """أكواد الباتش المقبولة على الشاشة: كل واحدة وباتشاتها."""
+    if kind == "local":
+        return _batch_codes("local")
+    if kind == "export":
+        return _export_batch_codes_all()
+    return _batch_codes_with_export()
+
+
+def _save_sacks_rows(request, back="dcp:packing_sacks_data_local", rule="shift", kind=None):
     """حفظ تعديل الصفوف: رقم الطن والباتش، والطن ده لوحده.
 
     رقم الطن هو مفتاح الصف، فتغييره معناه إن التعبئة تتنقل للطن الجديد؛
@@ -732,7 +813,7 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
         for key in request.POST
         if key.startswith("row") and key.split("_")[0][3:].isdigit()
     })
-    batch_names = _batch_codes_with_export()
+    batch_names = _batch_names_for(kind)
     export_instalments = {
         str(line.pk): line
         for line in SalesInstalment.objects.filter(

@@ -45,7 +45,7 @@ class PackingBatchLinkTests(TestCase):
         if extra:
             payload.update(extra)
         with frozen_time():
-            return self.client.post(url or "/packing/sacks-data/", payload, secure=True)
+            return self.client.post(url or "/packing/sacks-data/local/", payload, secure=True)
 
     def test_a_pallet_cannot_be_saved_without_a_batch(self):
         bag = self._bag(9101)
@@ -78,7 +78,8 @@ class PackingBatchLinkTests(TestCase):
         )
         bag = self._bag(9103)
         group = self._group(bag)
-        self._post(bag, batch="EXP-778", instalment=instalment, group=group)
+        self._post(bag, batch="EXP-778", instalment=instalment, group=group,
+                   url="/packing/sacks-data/export/")
         group.refresh_from_db()
         self.assertEqual(group.instalment_id, instalment.pk)
         self.assertEqual(group.batch_code, "EXP-778")
@@ -131,11 +132,12 @@ class PackingBatchLinkTests(TestCase):
         instalment = self._export_instalment(780, "EXP-780", "PI-780-SECRET")
         bag = self._bag(9108)
         group = self._group(bag)
-        self._post(bag, batch="EXP-780", instalment=instalment, group=group)
+        self._post(bag, batch="EXP-780", instalment=instalment, group=group,
+                   url="/packing/sacks-data/export/")
         group.refresh_from_db()
         self.assertEqual(group.instalment_id, instalment.pk)
         with frozen_time():
-            page = self.client.get("/packing/sacks-data/", secure=True)
+            page = self.client.get("/packing/sacks-data/export/", secure=True)
         self.assertEqual(page.status_code, 200)
         body = page.content.decode()
         self.assertNotIn("PI-780-SECRET", body)
@@ -148,7 +150,7 @@ class PackingBatchLinkTests(TestCase):
         self._export_instalment(782, "EXP-781", "PI-781-B")
         bag = self._bag(9109)
         group = self._group(bag)
-        self._post(bag, batch="EXP-781", group=group)
+        self._post(bag, batch="EXP-781", group=group, url="/packing/sacks-data/export/")
         group.refresh_from_db()
         self.assertIsNone(group.instalment_id)
         self.assertEqual(group.batch_code, "EXP-781")
