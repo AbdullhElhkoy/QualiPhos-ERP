@@ -238,6 +238,25 @@ def _sales_snapshot(notification):
 
 
 
+# أطوال الحقول النصية من الموديل نفسه. PostgreSQL بيرفض الأطول بـ500 (sqlite بيعديها)،
+# فبنتحقق قبل الحفظ وبنقول للمستخدم الحقل وطوله.
+def _field_limit(model, field):
+    return model._meta.get_field(field).max_length
+
+
+def _length_errors(values, model=SalesNotification):
+    errors = []
+    for field in SALES_FORM_FIELDS:
+        limit = _field_limit(model, field)
+        if not limit:
+            continue
+        value = (values.get(field) or "").strip()
+        if len(value) > limit:
+            label = model._meta.get_field(field).verbose_name
+            errors.append(f"{label} أطول من {limit} حرف — قصّره.")
+    return errors
+
+
 def _sales_next_local_number():
     """رقم الإخطار المحلي بيتحدد لوحده: أكبر رقم مسجّل + 1."""
     last = (
@@ -282,6 +301,9 @@ def _sales_apply(request, kind, notification=None):
     if not values["customer_name"]:
         errors.append("اسم العميل مطلوب.")
 
+    errors.extend(_length_errors(values))
+
+
     # الإخطار المحلي صنفه ثابت: منتج مصنع DCP، سطر واحد من غير كمية.
     items = (
         [{"code": SALES_ITEM_CODE, "quantity": "0", "unit": "TO", "note": "", "position": 0}]
@@ -304,6 +326,11 @@ def _sales_apply(request, kind, notification=None):
                 errors.append(f"الدفعة {number_row}: PI مطلوب.")
             if not row["batch_no"]:
                 errors.append(f"الدفعة {number_row}: الباتش مطلوب.")
+            elif len(row["batch_no"].strip()) > _field_limit(SalesInstalment, "batch_no"):
+                errors.append(
+                    f"الدفعة {number_row}: الباتش أطول من "
+                    f"{_field_limit(SalesInstalment, 'batch_no')} حرف — قصّره."
+                )
             if row["quantity"] <= 0:
                 errors.append(f"الدفعة {number_row}: الكمية مطلوبة.")
         seen_pi = set()

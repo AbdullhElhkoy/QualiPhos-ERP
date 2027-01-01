@@ -1,7 +1,7 @@
 {% extends "dcp/base.html" %}
 {% load i18n dcp_numbers %}
 {% load dcp_forms %}
-{% block title %}{% translate "بيانات الشكاير" %}{% endblock %}
+{% block title %}{{ side.title }}{% endblock %}
 {% block extrahead %}
 <style>
 {% include "dcp/_classify_style.html" %}
@@ -31,8 +31,8 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "تعبئة الشكاير" %}</p>
-    <h1 class="dcp-h1">{% translate "بيانات الشكاير" %}</h1>
-    <p class="dcp-sub">{% translate "كل الشكاير اللي اتعملت في المصنع من الأحدث للأقدم — صف لكل طن اتفتح شكاير، بعدد شكايره وباتشه وتصنيفه. التعديل جوه الصف بيمس الطن ده لوحده." %}</p>
+    <h1 class="dcp-h1">{{ side.title }}</h1>
+    <p class="dcp-sub">{% translate "كل الشكاير اللي اتعملت في المصنع من الأحدث للأقدم — صف لكل طن اتفتح شكاير، بعدد شكايره وباتشه وتصنيفه. التعديل جوه الصف بيمس الطن ده لوحده." %} {{ side.sub }}</p>
   </div>
 </div>
 
@@ -44,10 +44,9 @@
 
   <div class="ab-top">
     <p class="ab-sum">{% translate "الصفوف" %} <b>{{ total_rows }}</b> · {% translate "إجمالي" %} <b>{{ total_tons }}</b> {% translate "طن" %}</p>
-    {% include "dcp/_batch_kind_toggle.html" with batch_pick=".bk-pick" %}
     <div class="ab-top__acts pc-acts">
-      <a class="pc-x" href="{% url 'dcp:packing_sacks_xlsx' %}" title="{% translate 'تصدير إكسل' %}" aria-label="{% translate 'تصدير إكسل' %}">XLS</a>
-      <a class="pc-x" href="{% url 'dcp:packing_sacks_pdf' %}" title="{% translate 'تصدير PDF' %}" aria-label="{% translate 'تصدير PDF' %}">PDF</a>
+      <a class="pc-x" href="{% url 'dcp:packing_sacks_xlsx' %}?kind={{ kind }}" title="{% translate 'تصدير إكسل' %}" aria-label="{% translate 'تصدير إكسل' %}">XLS</a>
+      <a class="pc-x" href="{% url 'dcp:packing_sacks_pdf' %}?kind={{ kind }}" title="{% translate 'تصدير PDF' %}" aria-label="{% translate 'تصدير PDF' %}">PDF</a>
       <button class="dcp-btn dcp-btn--primary pc-save" type="submit" {% if not can_edit_any %}disabled{% endif %}>{% translate "حفظ" %}</button>
     </div>
   </div>
@@ -80,12 +79,12 @@
           <td class="pc-batch pc-edit">
             <div class="bk-pick" data-bk-pick data-bk-keep="1">
               <input type="hidden" name="row{{ row.group.pk }}_batch" value="{% pv posted "row"|cat:row.group.pk|cat:"_batch" row.batch %}" class="bk-pick-val">
+              <input type="hidden" name="row{{ row.group.pk }}_instalment" value="{% pv posted "row"|cat:row.group.pk|cat:"_instalment" row.instalment_id %}" data-bk-instalment>
               <button type="button" class="bk-pick-btn" aria-haspopup="listbox" aria-expanded="false" {% if not row.can_edit %}disabled{% endif %}><span class="bk-pick-txt">{{ row.batch|default:"—" }}</span></button>
               <div class="bk-pick-menu" role="listbox" hidden>
                 <button type="button" class="bk-pick-opt{% if not row.batch %} is-current{% endif %}" data-value="" data-label="—">—</button>
-                {% for b in batches_local %}<button type="button" class="bk-pick-opt{% if b == row.batch %} is-current{% endif %}" data-kind="local" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
-                {% for b in batches_export %}<button type="button" class="bk-pick-opt{% if b == row.batch %} is-current{% endif %}" data-kind="export" data-value="{{ b }}" data-label="{{ b }}">{{ b }}</button>{% endfor %}
-                {% if row.batch and row.batch not in batches %}<button type="button" class="bk-pick-opt is-current" data-value="{{ row.batch }}" data-label="{{ row.batch }}">{{ row.batch }} ({% translate "مش في اللستة" %})</button>{% endif %}
+                {% for b in batches_side %}<button type="button" class="bk-pick-opt{% if b.code == row.batch %} is-current{% endif %}" data-kind="{{ kind }}" data-value="{{ b.code }}" data-instalment="{{ b.instalment_id }}" data-label="{{ b.code }}">{{ b.code }}</button>{% endfor %}
+                {% if row.batch and row.batch not in batch_codes %}<button type="button" class="bk-pick-opt is-current" data-value="{{ row.batch }}" data-label="{{ row.batch }}">{{ row.batch }} ({% translate "مش في اللستة" %})</button>{% endif %}
               </div>
             </div>
           </td>

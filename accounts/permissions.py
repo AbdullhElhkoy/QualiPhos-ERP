@@ -18,7 +18,9 @@ TREE = [
         ("pack.sacks", "شيت التعبئة", "vae", "sacks"),
         ("pack.classify", "تصنيف الشكاير", "vae", "packing_classify"),
         ("pack.shift", "بجزات الوردية", "v", "packing_shift packing_shift_xlsx packing_shift_pdf"),
-        ("pack.data", "بيانات الشكاير", "vae", "packing_sacks_data packing_sacks_xlsx packing_sacks_pdf"),
+        ("pack.data", "بيانات الشكاير", "vae",
+         "packing_sacks_data packing_sacks_data_local packing_sacks_data_export "
+         "packing_sacks_xlsx packing_sacks_pdf"),
         ("pack.batches", "باتشات الشكاير", "vae", "packing_batches packing_batches_local packing_batches_export"),
         ("pack.spec", "مواصفة التعبئة", "vae", "packing_spec"),
     ]),
@@ -108,7 +110,8 @@ DYNAMIC = {"preparation_section"}
 # «apply» مش تعديل: return_apply_* بتسجّل المرتجع (إضافة)
 EDIT = ("edit", "delete", "dispose", "toggle", "password")
 MIXED = {"reasons", "sacks", "production", "production_classify", "all_bags", "lists",
-         "packing_batches_local", "packing_sacks_data"}  # تحتاج إضافة وتعديل معاً
+         "packing_batches_local", "packing_sacks_data", "packing_sacks_data_local",
+         "packing_sacks_data_export"}  # تحتاج إضافة وتعديل معاً
 
 
 def section_for(request, match):
