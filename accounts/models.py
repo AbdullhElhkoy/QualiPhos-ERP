@@ -60,7 +60,9 @@ class User(AbstractUser):
         """هل الحساب ده يقدر يعمل العملية دي على الشاشة دي؟"""
         if not self.is_active:
             return False
-        if self.is_superuser:
+        # الأدمن بيمسك كل الصلاحيات بقاعدة، مش بصف في الداتابيز: أي مفتاح جديد
+        # بيدخل الكود بيدخل معاه من غير ما حد يفتحله صف.
+        if self.is_superuser or self.role == self.ROLE_ADMIN:
             return True
         return self.perms.filter(section=section, **{f"can_{action}": True}).exists()
 
