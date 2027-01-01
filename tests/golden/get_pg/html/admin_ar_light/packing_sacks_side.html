@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تغيير جهة الطن · QualiPhos ERP</title>
+<title>تغيير نوع الطن · QualiPhos ERP</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/static/branding/evergrow/favicon-32.png">
 <link rel="stylesheet" href="/static/design/chemflow.css?v=20261223d">
 <link rel="stylesheet" href="/static/dcp/dcp.css?v=20261228d">
@@ -18,16 +18,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
-  .sd-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-block: 12px; }
-  .sd-row { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
-  .sd-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
-  .sd-field input, .sd-field select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line-strong, #cbd5e1); border-radius: 8px; background: var(--surface); color: var(--ink); min-inline-size: 150px; }
-  .sd-state { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .sd-item { background: var(--surface-2, #f6f7fb); border-radius: 10px; padding: 8px 10px; }
-  .sd-item b { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-block-end: 3px; }
-  .sd-item span { font-size: 15px; font-weight: 700; color: var(--ink); }
-  .sd-problems { border: 1px solid #f0c2c2; background: #fdf1f1; color: #a30000; border-radius: 10px; padding: 10px 12px; margin-block: 10px; font-size: 13px; font-weight: 700; }
-  .sd-problems ul { margin: 0; padding-inline-start: 18px; }
+  table.cls { inline-size: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.cls th, table.cls td { padding: 7px 8px; border-block-end: 1px solid var(--line); font-size: 14px; text-align: center; }
+  table.cls th { background: var(--surface-2, #f6f7fb); font-size: 12px; color: var(--ink-2); font-weight: 700; white-space: nowrap; }
+  table.cls input, table.cls select { font: inherit; font-size: 14px; inline-size: 100%; padding: 5px 6px; border: 1px solid var(--line, #e2e6ef); border-radius: 7px; background: var(--surface); text-align: center; color: var(--ink); }
+  table.cls col.c-ton { inline-size: 130px; } table.cls col.c-code { inline-size: 110px; } table.cls col.c-kind { inline-size: 150px; } table.cls col.c-batch { inline-size: 190px; }
+  table.cls input:hover, table.cls select:hover, table.cls input:focus, table.cls select:focus { border-color: var(--line-strong, #cbd5e1); background: var(--surface); outline: none; }
+  table.cls td.res { font-size: 12px; font-weight: 700; text-align: start; }
+  table.cls td.res.ok { color: #1f6b1f; }
+  table.cls td.res.bad { color: #a30000; }
+  .cls-actions { margin-block: 12px; display: flex; gap: 10px; align-items: center; }
 </style>
 
 </head>
@@ -136,7 +136,7 @@
         <a class="dcp-crumb" href="/packing/classify/">تعبئة الشكاير</a>
       
         <span class="dcp-crumb__sep">›</span>
-        <span class="dcp-crumb is-here">تغيير جهة الطن</span>
+        <span class="dcp-crumb is-here">تغيير نوع الطن</span>
       
     </div>
   </div>
@@ -166,8 +166,8 @@
 <div class="dcp-head">
   <div>
     <p class="dcp-eyebrow">مصنع DCP · تعبئة الشكاير</p>
-    <h1 class="dcp-h1">تغيير جهة الطن</h1>
-    <p class="dcp-sub">بتكتب رقم الطن، تشوف بالته وجهتها وباتشها وحالتها، وتغيّر الجهة بين محلي وتصدير والباتش في حفظ واحد. الباتش لازم يكون من باتشات الجهة الجديدة، والطن المتسلّم أو المحمّل ما بيتغيّرش.</p>
+    <h1 class="dcp-h1">تغيير نوع الطن</h1>
+    <p class="dcp-sub">اكتب أرقام الأطنان — كل ما تكتب في صف بيظهر اللي بعده. حدّد النوع (محلي أو تصدير) والباتش لكل طن، واحفظ الجدول كله مرة واحدة. الباتش لازم يكون من باتشات النوع اللي اخترته، والطن المتسلّم أو المحمّل بيترفض لوحده من غير ما يوقف باقي الصفوف.</p>
   </div>
 </div>
 
@@ -183,26 +183,190 @@
   <a class="shift-nav__btn"
      href="/packing/sacks-data/export/">بيانات شكاير تصدير</a>
   <a class="shift-nav__btn is-active"
-     href="/packing/sacks-data/side/" aria-current="page">تغيير جهة الطن</a>
+     href="/packing/sacks-data/side/" aria-current="page">تغيير نوع الطن</a>
 </nav>
 
 
+<datalist id="cls-batches">
+  <option value="OV W0127" data-side="local">
+  <option value="OV W 1126" data-side="export">
+</datalist>
 
-<form method="get" class="sd-card">
-  <div class="sd-row">
-    <label class="sd-field">رقم الطن
-      <input name="ton" value="" inputmode="numeric" autocomplete="off" autofocus>
-    </label>
-    <label class="sd-field">رقم C (لو الطن متكرر)
-      <input name="code" value="" inputmode="numeric" autocomplete="off">
-    </label>
-    <button class="dcp-btn dcp-btn--primary" type="submit">اعرض الطن</button>
+<form method="post" id="cls-form">
+  <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
+  <table class="cls" id="cls-table">
+    <colgroup><col class="c-num"><col class="c-ton"><col class="c-code"><col class="c-kind"><col class="c-batch"><col></colgroup>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>رقم الطن</th>
+        <th>رقم C</th>
+        <th>النوع</th>
+        <th>الباتش</th>
+        <th>النتيجة</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+        <tr class="cls-row">
+          <td class="cls-num">1</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" autofocus></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">2</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">3</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">4</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">5</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">6</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">7</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+        <tr class="cls-row">
+          <td class="cls-num">8</td>
+          <td><input name="row_ton" value="" inputmode="numeric" autocomplete="off" ></td>
+          <td><input name="row_code" value="" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local">محلي</option>
+              <option value="export">تصدير</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="" list="cls-batches" autocomplete="off"></td>
+          <td class="res"></td>
+        </tr>
+      
+    </tbody>
+  </table>
+  <div class="cls-actions">
+    <button class="dcp-btn dcp-btn--primary" type="submit">حفظ الجدول</button>
   </div>
 </form>
 
-
-
-
+<script>
+  (function () {
+    var body = document.querySelector('#cls-table tbody');
+    function addRow() {
+      var last = body.querySelector('.cls-row:last-child');
+      var row = last.cloneNode(true);
+      row.querySelectorAll('input').forEach(function (input) { input.value = ''; });
+      row.querySelectorAll('select').forEach(function (select) { select.value = ''; });
+      row.querySelector('.res').textContent = '';
+      row.querySelector('.res').className = 'res';
+      body.appendChild(row);
+      renumber();
+      return row;
+    }
+    function renumber() {
+      body.querySelectorAll('.cls-num').forEach(function (cell, index) {
+        cell.textContent = index + 1;
+      });
+    }
+    function onInput(event) {
+      var row = event.target.closest('.cls-row');
+      if (!row) return;
+      if (row !== body.querySelector('.cls-row:last-child')) return;
+      var filled = Array.prototype.some.call(row.querySelectorAll('input, select'), function (field) {
+        return (field.value || '').trim() !== '';
+      });
+      if (filled) addRow();
+    }
+    body.addEventListener('input', onInput);
+    body.addEventListener('change', onInput);
+  })();
+</script>
 
 </main>
 
