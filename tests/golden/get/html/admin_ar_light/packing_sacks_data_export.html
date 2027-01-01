@@ -416,7 +416,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </form>
     <a class="dcp-bell dcp-chat-link" href="/chat/" aria-label="الشات">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      
+      <span class="dcp-bell__badge">1</span>
     </a>
     <a class="dcp-bell" href="/activity/" aria-label="سجل النشاط">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2L5 15h14l-1.5-3.3V8.5A5.5 5.5 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -545,14 +545,8 @@ document.addEventListener('DOMContentLoaded', function () {
      href="/packing/sacks-data/local/">بيانات شكاير محلي</a>
   <a class="shift-nav__btn is-active"
      href="/packing/sacks-data/export/" aria-current="page">بيانات شكاير تصدير</a>
-  <a class="shift-nav__btn"
-     href="/packing/sacks-data/side/">تغيير جهة الطن</a>
 </nav>
 
-
-<p class="dcp-hint" style="margin-block:8px 0;">
-  مفتاح «غيّر الجهة» بيغيّر البالة بين محلي وتصدير. قبل ما تغيّرها، تجهيز البالة على الجهة التانية مرفوض. بعد التغيير التجهيز بيمشي على الجهة الجديدة بس، وتغيير الباتش لوحده ما بيغيّر الجهة.
-</p>
 
 <form method="post">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
@@ -608,12 +602,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <td class="num">25/12/26</td>
           <td class="pc-class">G</td>
           <td class="pc-codes">—</td>
-          <td class="pc-status">
-            تم التسليم 25/12/2026 · وردية A-1
-            
-              <span class="sd-win">تصدير</span>
-            
-          </td>
+          <td class="pc-status">تم التسليم 25/12/2026 · وردية A-1</td>
           <td>أولى</td>
           <td class="num">25/12/26</td>
           <td class="num">10:00</td>
