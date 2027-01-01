@@ -220,6 +220,19 @@ class SacksClassifyTableTests(TestCase):
         self.assertEqual(SackGroup.objects.get(source_bag=self.bag_a).side, "")
         self.assertEqual(SackGroup.objects.get(source_bag=self.bag_b).side, packing_side.EXPORT)
 
+    def test_a_prepared_ton_is_refused(self):
+        with frozen_time():
+            Preparation.objects.create(
+                bag=self.bag_a, section="sacks_local", packing_batch=self.local_code,
+                sacks_count=10, report=self.fx["reports"]["now"],
+                created_by=self.fx["users"]["shift_head"],
+            )
+        response = self._post([(str(self.bag_a.number), "", "export", self.export_code)])
+        body = response.content.decode()
+        self.assertIn("متجهّز", body)
+        self.assertIn("يتشال من التجهيز الأول", body)
+        self.assertEqual(SackGroup.objects.get(source_bag=self.bag_a).side, "")
+
     def test_a_posted_bypass_with_a_bad_side_is_refused(self):
         response = self._post([(str(self.bag_a.number), "", "whatever", self.export_code)])
         self.assertIn("اختار النوع", response.content.decode())

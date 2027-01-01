@@ -720,7 +720,7 @@ def packing_sacks_side(request):
                 SackGroup.objects.select_related("instalment").filter(source_bag=bag).first()
             )
             with transaction.atomic():
-                ok, message = packing_side.change_ton(bag, group, row["side"], row["batch"])
+                ok, message = packing_side.change_ton(bag, group, row["side"], row["batch"], row["ton"])
             row["ok"] = ok
             row["result"] = message
             if ok:

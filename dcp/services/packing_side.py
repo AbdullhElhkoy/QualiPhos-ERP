@@ -102,15 +102,31 @@ def local_batches():
     ]
 
 
-def change_ton(bag, group, side, batch):
+def change_ton(bag, group, side, batch, label=""):
     """يغيّر نوع الطن (محلي/تصدير) وباتشه. (تم؟، رسالة).
 
     نفس الدالة بتخدم الشاشة الجدول وأي مسار تاني، فمستحيل يختلفوا.
     """
     from dcp.models import DeliveryLine, LoadingLine
 
+    from dcp.models import Preparation
+
+    label = label or getattr(bag, "number", "")
     if group is None:
         return False, "مش متعبّى شكاير — مفيش بالة تتغيّر."
+    prepared = (
+        Preparation.objects.filter(bag=bag)
+        .select_related("notification", "instalment")
+        .first()
+    )
+    if prepared is not None:
+        from dcp.services.preparation import prep_where
+
+        where = prep_where(prepared)
+        return False, (
+            f"الطن {label}: متجهّز" + (f" في {where}" if where else "")
+            + " — ما ينفعش يتغيّر نوعه أو باتشه. لازم يتشال من التجهيز الأول."
+        )
     if DeliveryLine.objects.filter(sack_group=group).exists():
         return False, "البالة اتسلّمت — النوع والباتش ما بيتغيّروش بعد التسليم."
     if LoadingLine.objects.filter(bag=bag).exists():
