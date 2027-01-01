@@ -62,7 +62,7 @@ BAGS_PER_CONTAINER_SHEET = 25
 
 
 def _write_loading_sheet(report, instalment, notification, containers, premission_no, packing,
-                         created_by):
+                         created_by, section="bags_export"):
     """بتكتب/بتحدّث ورقة التحميل (LoadingSlip) بحاوياتها وأرقام البجزات.
 
     التوزيع بالوزن: كل حاوية بتاخد من لستة التجهيز بالترتيب لحد وزنها الصافي،
@@ -70,16 +70,18 @@ def _write_loading_sheet(report, instalment, notification, containers, premissio
     """
     from dcp import loading_alloc
 
+    # الورقة بتتكتب بقسم الشاشة اللي حفظت: تجهيز نفس القسم، وورقة نفس القسم —
+    # فحفظ شكاير ما بيمسّش ورقة البجزات ولا بياخد باتشها
     batch = ""
-    prepared = Preparation.objects.filter(section="bags_export", instalment=instalment).first()
+    prepared = Preparation.objects.filter(section=section, instalment=instalment).first()
     if prepared is not None:
         batch = prepared.packing_batch or ""
 
     sheet = LoadingSlip.objects.filter(
-        section="bags_export", instalment=instalment, report=report,
+        section=section, instalment=instalment, report=report,
     ).order_by("-pk").first()
     if sheet is None:
-        sheet = LoadingSlip(section="bags_export", instalment=instalment, report=report)
+        sheet = LoadingSlip(section=section, instalment=instalment, report=report)
     sheet.date = report.date if report is not None else timezone.localdate()
     sheet.notification = notification
     sheet.product = "DCP"
@@ -100,7 +102,10 @@ def _write_loading_sheet(report, instalment, notification, containers, premissio
             slip=sheet, container_no=row.container_no or "",
             net_wt=row.net_wt or Decimal("0"),
             packing=getattr(row, "packing", "") or packing or "",
-            bags_numbers=" ".join(str(number) for number in loading_alloc.container_numbers(row)),
+            bags_numbers=(
+                " ".join(str(number) for number in loading_alloc.container_numbers(row))
+                if section == "bags_export" else ""
+            ),
             position=position,
         )
     return sheet
@@ -465,7 +470,7 @@ def loading_sacks_export(request):
             _write_loading_sheet(
                 report=report, instalment=instalment, notification=notification,
                 containers=saved_containers, premission_no=premission_no,
-                packing=packing_text, created_by=request.user,
+                packing=packing_text, created_by=request.user, section="sacks_export",
             )
         messages.success(
             request,

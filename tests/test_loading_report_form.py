@@ -6,7 +6,7 @@ from decimal import Decimal
 from django.test import TestCase
 
 from dcp import loading_form
-from dcp.models import DcpReport, ExportBagsLoading, LoadingSlip, LoadingSlipLine
+from dcp.models import DcpReport, ExportBagsLoading, LoadingSlip, LoadingSlipLine, Preparation
 from tests.fixtures_data import build_fixtures
 from tests.support import client_for, frozen_time, seed_random
 
@@ -258,7 +258,7 @@ class ShiftDocumentTests(TestCase):
         self.client.raise_request_exception = True
 
     def _shift(self):
-        from dcp.models import DcpReport, ExportBagsLoading, LoadingSlip, LoadingSlipLine
+        from dcp.models import DcpReport, ExportBagsLoading, LoadingSlip, LoadingSlipLine, Preparation
 
         report = DcpReport.objects.create(
             date=datetime.date(2026, 12, 20), shift_no=2, shift_group="B",
@@ -380,3 +380,78 @@ class ShiftDocumentTests(TestCase):
         body = page.content.decode("utf-8")
         self.assertIn("ALTILIS", body)
         self.assertIn("SACCHI SPA", body)
+
+
+class SectionIsolationTests(TestCase):
+    """حفظ الشكاير ما بيمسّش ورقة البجزات، والورقة بتتكتب بقسم شاشتها."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            seed_random()
+            cls.fx = build_fixtures()
+
+    def setUp(self):
+        self.client = client_for(self.fx["users"]["admin"], language="ar")
+        self.client.raise_request_exception = True
+
+    def _bags_loading(self):
+        from dcp.models import ExportBagsLoading
+
+        numbers = list(
+            Preparation.objects.filter(
+                section="bags_export", instalment=self.fx["instalment"]
+            ).order_by("bag__number", "pk").values_list("bag__number", flat=True)
+        )
+        with frozen_time():
+            self.client.post("/entry/loading/bags-export/", {
+                "notice": str(self.fx["notification"].number), "pi": self.fx["instalment"].pi,
+                "premission": "505", "packing": "BULK",
+                "row_container": ["MSCU 1111111", ""],
+                "row_container2": ["", ""],
+                "row_gross_0": "14780", "row_net_0": "22",
+                "row_gross_1": "", "row_net_1": "",
+            }, secure=True)
+        return LoadingSlip.objects.filter(section="bags_export").latest("pk"), numbers
+
+    def test_sacks_save_leaves_the_bags_sheet_untouched(self):
+        bags_slip, numbers = self._bags_loading()
+        before = {
+            "containers": [
+                (line.container_no, line.bags_numbers, str(line.net_wt))
+                for line in bags_slip.containers.order_by("position")
+            ],
+            "bn": bags_slip.bn,
+            "premission": bags_slip.premission_no,
+        }
+        self.assertTrue(before["containers"])
+        self.assertTrue(numbers)
+
+        with frozen_time():
+            response = self.client.post("/entry/loading/sacks-export/", {
+                "notice": str(self.fx["notification"].number), "pi": self.fx["instalment"].pi,
+                "premission": "606", "packing": "SB",
+                "truck_car": ["TRK-1"], "truck_gross": ["24000"], "truck_net": ["24000"],
+                "row_container": ["SCU 9090909", ""],
+                "row_container2": ["", ""],
+                "row_gross_0": "24000", "row_net_0": "24",
+                "row_gross_1": "", "row_net_1": "",
+            }, secure=True, follow=True)
+        self.assertEqual(response.status_code, 200)
+
+        bags_slip.refresh_from_db()
+        after = {
+            "containers": [
+                (line.container_no, line.bags_numbers, str(line.net_wt))
+                for line in bags_slip.containers.order_by("position")
+            ],
+            "bn": bags_slip.bn,
+            "premission": bags_slip.premission_no,
+        }
+        self.assertEqual(after, before)
+
+        sacks_slip = LoadingSlip.objects.filter(section="sacks_export").latest("pk")
+        self.assertNotEqual(sacks_slip.pk, bags_slip.pk)
+        sacks_lines = list(sacks_slip.containers.order_by("position"))
+        self.assertEqual([line.container_no for line in sacks_lines], ["SCU 9090909"])
+        self.assertEqual([line.bags_numbers for line in sacks_lines], [""])

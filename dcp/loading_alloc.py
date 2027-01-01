@@ -35,6 +35,10 @@ def allocate(loading):
     )
     if not containers or loading.instalment_id is None:
         return {"assigned": 0, "containers": len(containers), "left": 0}
+    # التوزيع للبجزات بس: الشكاير مش مرقّمة، فما ينفعش تاخد أرقام بجزات
+    # ولا تلمس تجهيز قسم تاني
+    if loading.section != "bags_export":
+        return {"assigned": 0, "containers": len(containers), "left": 0}
 
     # اللي اتحمّل قبل كده بيفضل زي ما هو
     taken = {prep.bag_id for prep in Preparation.objects.filter(container__in=containers)}
@@ -44,7 +48,7 @@ def allocate(loading):
 
     free = list(
         Preparation.objects.filter(
-            section="bags_export", instalment_id=loading.instalment_id, container__isnull=True
+            section=loading.section, instalment_id=loading.instalment_id, container__isnull=True
         )
         .select_related("bag")
         .order_by("prepared_at", "pk")

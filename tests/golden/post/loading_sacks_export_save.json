@@ -82,125 +82,45 @@
    "removed": []
   },
   "dcp.LoadingSlip": {
-   "added": [],
-   "changed": [
+   "added": [
     {
-     "after": {
-      "batch_no": "OV W 1126",
-      "bn": "OV W 1126",
-      "country": "السعودية",
-      "created_at": "2026-12-25T08:00:00+00:00",
-      "created_by": 4,
-      "customer_name": "شركة أكمي",
-      "date": "2026-12-25",
-      "dom_exp": "EXP",
-      "gross_wt": "21000.00",
-      "id": 1,
-      "instalment": 1,
-      "net_wt": "20000.00",
-      "note": "قائمة أولى",
-      "notification": 1,
-      "packing": "",
-      "premission_no": "",
-      "product": "DCP",
-      "report": 1,
-      "section": "bags_export"
-     },
-     "before": {
-      "batch_no": "OV W 1126",
-      "bn": "OV W 1126",
-      "country": "السعودية",
-      "created_at": "2026-12-25T08:00:00+00:00",
-      "created_by": 4,
-      "customer_name": "شركة أكمي",
-      "date": "2026-12-25",
-      "dom_exp": "EXP",
-      "gross_wt": "42000.00",
-      "id": 1,
-      "instalment": 1,
-      "net_wt": "40000.00",
-      "note": "قائمة أولى",
-      "notification": 1,
-      "packing": "بالتات",
-      "premission_no": "PR-1",
-      "product": "DCP",
-      "report": 1,
-      "section": "bags_export"
-     },
-     "id": 1
+     "batch_no": "",
+     "bn": "OV W 1126",
+     "country": "السعودية",
+     "created_at": "2026-12-25T08:00:00+00:00",
+     "created_by": 4,
+     "customer_name": "شركة أكمي",
+     "date": "2026-12-25",
+     "dom_exp": "EXP",
+     "gross_wt": "21000.00",
+     "id": 3,
+     "instalment": 1,
+     "net_wt": "20000.00",
+     "note": "",
+     "notification": 1,
+     "packing": "",
+     "premission_no": "",
+     "product": "DCP",
+     "report": 1,
+     "section": "sacks_export"
     }
    ],
+   "changed": [],
    "removed": []
   },
   "dcp.LoadingSlipLine": {
    "added": [
     {
-     "bags_numbers": "1",
+     "bags_numbers": "",
      "container_no": "CONT-8",
      "id": 3,
      "net_wt": "20000.00",
      "packing": "",
      "position": 0,
-     "slip": 1
+     "slip": 3
     }
    ],
    "changed": [],
-   "removed": [
-    {
-     "bags_numbers": "1 2",
-     "container_no": "CONT-1",
-     "id": 1,
-     "net_wt": null,
-     "packing": "",
-     "position": 0,
-     "slip": 1
-    },
-    {
-     "bags_numbers": "3 4",
-     "container_no": "CONT-2",
-     "id": 2,
-     "net_wt": null,
-     "packing": "",
-     "position": 1,
-     "slip": 1
-    }
-   ]
-  },
-  "dcp.Preparation": {
-   "added": [],
-   "changed": [
-    {
-     "after": {
-      "bag": 1,
-      "container": 3,
-      "created_by": 4,
-      "id": 1,
-      "instalment": 1,
-      "note": "تجهيز أول",
-      "notification": 1,
-      "packing_batch": "OV W 1126",
-      "prepared_at": "2026-12-25T08:00:00+00:00",
-      "report": 1,
-      "sacks_count": 40,
-      "section": "bags_export"
-     },
-     "before": {
-      "bag": 1,
-      "container": null,
-      "created_by": 4,
-      "id": 1,
-      "instalment": 1,
-      "note": "تجهيز أول",
-      "notification": 1,
-      "packing_batch": "OV W 1126",
-      "prepared_at": "2026-12-25T08:00:00+00:00",
-      "report": 1,
-      "sacks_count": 40,
-      "section": "bags_export"
-     },
-     "id": 1
-    }
-   ],
    "removed": []
   }
  },
