@@ -91,6 +91,8 @@
       p.val.dispatchEvent(new Event('input', { bubbles: true }));
       p.val.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    var inst = pick.querySelector('[data-bk-instalment]');
+    if (inst) inst.value = opt.dataset.instalment || '';
     if (p.txt) p.txt.textContent = opt.dataset.label || opt.textContent.trim();
     pick.querySelectorAll('.bk-pick-opt').forEach(function (o) {
       o.classList.toggle('is-current', o === opt);

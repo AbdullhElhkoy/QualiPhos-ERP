@@ -81,7 +81,7 @@ def delivery_sacks_done(request):
         {
             "number": line.sack_group.source_bag.number,
             "code": line.sack_group.source_bag.cycle.number if line.sack_group.source_bag.cycle_id else "",
-            "batch": line.sack_group.packing_batch,
+            "batch": line.sack_group.batch_code,
             "sacks": line.sack_group.sacks_count,
             "tons": sacks_tons(line.sack_group.sacks_count, line.sack_group.weight_per_sack_kg),
             "when": _delivery_time(line.delivery),
@@ -223,7 +223,10 @@ def _delivery_ton_rows(bags):
     """بيانات الشيت: نفس بيانات شيت التعبئة، وبزيادة باتش التعبئة لكل طن متعبّى."""
     rows = _ton_rows(bags)
     batches = dict(
-        SackGroup.objects.filter(source_bag__in=bags).values_list("source_bag_id", "packing_batch")
+        [
+            (group.source_bag_id, group.batch_code)
+            for group in SackGroup.objects.filter(source_bag__in=bags).select_related("instalment")
+        ]
     )
     for bag in bags:
         key = f"{bag.cycle.number}-{bag.number}" if bag.cycle_id else str(bag.number)

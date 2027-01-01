@@ -222,7 +222,12 @@ class SackGroup(models.Model):
     weight_per_sack_kg = models.DecimalField(
         _("وزن الشكارة كجم"), max_digits=8, decimal_places=2, default=Decimal("25")
     )
-    packing_batch = models.CharField(_("باتش التعبئة"), max_length=40)
+    packing_batch = models.CharField(_("باتش التعبئة"), max_length=40, blank=True)
+    # باتش التصدير مربوط بدفعته: الكود والـPI بيتقروا منها، مش متخزنين نص تاني
+    instalment = models.ForeignKey(
+        "SalesInstalment", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="sack_groups", verbose_name=_("الدفعة"),
+    )
     pallet_no = models.PositiveIntegerField(_("رقم البالته"), null=True, blank=True)
     classification = models.CharField(_("التصنيف"), max_length=3, choices=CLASS_CHOICES, blank=True)
     opened_at = models.DateTimeField(_("وقت الفتح"), auto_now_add=True)
@@ -239,6 +244,20 @@ class SackGroup(models.Model):
         ordering = ["-opened_at"]
         verbose_name = _("مجموعة شكاير")
         verbose_name_plural = _("الشكاير")
+
+    @property
+    def batch_code(self):
+        """كود الباتش: من الدفعة لو البالة تصدير، وإلا النص المحلي."""
+        if self.instalment_id and self.instalment is not None:
+            return (self.instalment.batch_no or "").strip()
+        return (self.packing_batch or "").strip()
+
+    @property
+    def pi(self):
+        """PI الدفعة — للعرض والتقارير، مش على شاشة التعبئة."""
+        if self.instalment_id and self.instalment is not None:
+            return (self.instalment.pi or "").strip()
+        return ""
 
     def __str__(self):
         return f"{self.source_bag.label} — {self.sacks_count}"

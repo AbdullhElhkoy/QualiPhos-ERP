@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp import exports
-from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesNotification, trim_decimal
+from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesInstalment, SalesNotification, trim_decimal
 from .common_views import json_for_script, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
 from .production_views import ALL_BAGS_PER_PAGE
 from .spec_views import spec
@@ -135,7 +135,14 @@ def sacks_entry(request):
             if key.startswith("row") and key.split("_")[0][3:].isdigit()
         })
         default_code = (request.POST.get("default_code") or "").strip()
-        batch_names = _batch_codes()
+        batch_names = _batch_codes_with_export()
+        export_instalments = {
+            str(line.pk): line
+            for line in SalesInstalment.objects.filter(
+                notification__kind="export", batch_no__gt=""
+            ).select_related("notification")
+        }
+        instalment_by_code = _instalment_by_batch_code()
         problems, unavailable, to_create, to_update = [], [], [], []
         for index in indexes:
             number_text = (request.POST.get(f"row{index}_bag") or "").strip()
@@ -175,17 +182,27 @@ def sacks_entry(request):
             if DeliveryLine.objects.filter(bag=bag).exists():
                 unavailable.append(f"{number_text} (متسلّم بجزات — يتفتح بعد الارتجاع أو تعديل التسليم)")
                 continue
-            if batch:
-                if batch not in batch_names:
-                    problems.append(f"الصف {index + 1}: الباتش {batch} مش في لستة باتشات الشكائر")
-                    continue
-            elif batch_names:
+            # الباتش إجباري دايمًا — بالة من غير باتش ما تتحفظش، ولستة فاضية مش عذر
+            if not batch:
                 problems.append(f"الصف {index + 1}: الباتش ناقص")
                 continue
+            if batch not in batch_names:
+                problems.append(f"الصف {index + 1}: الباتش {batch} مش في لستة باتشات الشكائر")
+                continue
+            instalment = instalment_by_code.get(batch)
+            raw_instalment = (request.POST.get(f"row{index}_instalment") or "").strip()
+            if raw_instalment:
+                instalment = export_instalments.get(raw_instalment)
+                if instalment is None:
+                    problems.append(f"الصف {index + 1}: الدفعة مش موجودة.")
+                    continue
+                if (instalment.batch_no or "").strip() != batch:
+                    problems.append(f"الصف {index + 1}: الدفعة مش بتاعة الباتش {batch}.")
+                    continue
             if existing is not None:
-                to_update.append((existing, batch))
+                to_update.append((existing, batch, instalment))
             else:
-                to_create.append((bag, batch))
+                to_create.append((bag, batch, instalment))
 
         if unavailable or problems:
             text = "مفيش حاجة اتحفظت"
@@ -201,22 +218,26 @@ def sacks_entry(request):
 
         blocked = _shift_guard(
             request,
-            [bag for bag, _batch in to_create] + [g.source_bag for g, _batch in to_update],
+            [bag for bag, _batch, _inst in to_create]
+            + [g.source_bag for g, _batch, _inst in to_update],
         )
         if blocked:
             messages.error(request, blocked)
             return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
 
         if to_update:
-            _lock_delivery_tons([group.source_bag_id for group, _batch in to_update])
+            _lock_delivery_tons([group.source_bag_id for group, _batch, _inst in to_update])
             changed = 0
             with transaction.atomic():
-                for group, batch in to_update:
+                for group, batch, instalment in to_update:
                     if DeliveryLine.objects.filter(sack_group=group).exists():
                         continue
-                    if group.packing_batch != batch:
-                        group.packing_batch = batch
-                        group.save(update_fields=["packing_batch"])
+                    new_text = "" if instalment is not None else batch
+                    if (group.batch_code != batch or group.packing_batch != new_text
+                            or group.instalment_id != (instalment.pk if instalment else None)):
+                        group.packing_batch = new_text
+                        group.instalment = instalment
+                        group.save(update_fields=["packing_batch", "instalment"])
                         changed += 1
             if changed:
                 messages.success(request, _t("اتعدّل: {a1} طن متعبّى على الوردية {a2}.").format(a1=changed, a2=report.code))
@@ -227,23 +248,25 @@ def sacks_entry(request):
             return redirect(f"{reverse('dcp:sacks')}?report={report.pk}")
 
         with transaction.atomic():
-            ids = [bag.pk for bag, _batch in to_create]
+            ids = [bag.pk for bag, _batch, _inst in to_create]
             _lock_delivery_tons(ids)
             if (DeliveryLine.objects.filter(bag_id__in=ids).exists()
                     or SackGroup.objects.filter(source_bag_id__in=ids).exists()):
                 messages.error(request, _t("مفيش حاجة اتحفظت. حالة طن اتغيّرت، راجع الشيت وحاول تاني."))
                 return _page(_posted_sack_rows(request, indexes, problems))
-            for bag, batch in to_create:
-                # رقم البالته: بياخد اللي بعده جوه باتش التعبئة نفسه.
-                last = (
-                    SackGroup.objects.filter(packing_batch=batch)
-                    .aggregate(top=models.Max("pallet_no"))["top"]
-                    or 0
+            for bag, batch, instalment in to_create:
+                # رقم البالته: بياخد اللي بعده جوه نفس الباتش (دفعة للتصدير، نص للمحلي).
+                siblings = (
+                    SackGroup.objects.filter(instalment=instalment)
+                    if instalment is not None
+                    else SackGroup.objects.filter(instalment__isnull=True, packing_batch=batch)
                 )
+                last = siblings.aggregate(top=models.Max("pallet_no"))["top"] or 0
                 SackGroup.objects.create(
                     source_bag=bag,
                     sacks_count=sacks_per_bag(bag),
-                    packing_batch=batch,
+                    packing_batch="" if instalment is not None else batch,
+                    instalment=instalment,
                     pallet_no=last + 1,
                     classification=bag.classification,
                     created_by=request.user,
@@ -298,7 +321,8 @@ def _packing_rows(report):
             "bag": bag,
             "code": bag.group.code if bag.group_id else "",
             "date": bag.report.date if bag.report_id else None,
-            "batch": group.packing_batch,
+            "batch": group.batch_code,
+            "instalment_id": group.instalment_id or "",
             "classification": group.classification,
             "reason": _colour_reason(bag),
             "sacks": group.sacks_count,
@@ -578,7 +602,8 @@ def packing_sacks_data(request):
             "bag": bag,
             "code": bag.group.code if bag.group_id else "",
             "c_number": bag.c_number or (bag.cycle.number if bag.cycle_id else ""),
-            "batch": group.packing_batch,
+            "batch": group.batch_code,
+            "instalment_id": group.instalment_id or "",
             "date": report.date if report else None,
             "classification": group.classification,
             "reason": _colour_reason(bag),
@@ -604,13 +629,66 @@ def packing_sacks_data(request):
         if page.object_list and page.object_list[0].source_bag.report_id else "",
         "batches": _batch_codes(),
         "batches_local": _batch_codes("local"),
-        "batches_export": _batch_codes("export"),
+        "batches_export": _export_batch_pairs(),
         "edit_note": _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس، ولمدة 3 أيام من تاريخ الإنتاج.")
         if request.user.can("set.lists", "edit")
         else _t("التعديل في بيانات الشكاير لرئيس القسم أو المدير بس."),
         "edit_days": SACKS_DATA_EDIT_DAYS,
     })
 
+
+
+def _instalment_by_batch_code():
+    """كود الباتش → الدفعة، للكود اللي بيخص دفعة واحدة بس.
+
+    الكود اللي متكرر على أكتر من دفعة مش بيحدد PI، فالبالّة بتفضل على نص الباتش
+    ومبتتعلّقش بدفعة غلط.
+    """
+    lines = {}
+    for line in (
+        SalesInstalment.objects.filter(notification__kind="export", batch_no__gt="")
+        .select_related("notification")
+        .order_by("pk")
+    ):
+        code = (line.batch_no or "").strip()
+        if not code:
+            continue
+        if code in lines:
+            lines[code] = None  # متكرر — مفيش دفعة واحدة تحدد الكود
+        else:
+            lines[code] = line
+    return {code: line for code, line in lines.items() if line is not None}
+
+
+def _export_batch_pairs():
+    """باتشات التصدير مع دفعاتها: الكود للعرض، ومعرّف الدفعة للحفظ لو الكود لواحد."""
+    unique = _instalment_by_batch_code()
+    codes = set(unique)
+    for code in SalesInstalment.objects.filter(batch_no__gt="").values_list("batch_no", flat=True):
+        code = (code or "").strip()
+        if code:
+            codes.add(code)
+    return [
+        {"code": code, "instalment_id": unique[code].pk if code in unique else ""}
+        for code in sorted(codes)
+    ]
+
+
+def _batch_codes_with_export():
+    """الباتشات المقبولة على البالة: لستة الشكاير + باتشات التصدير اللي جاية من الإخطارات.
+
+    باتش التصدير مش في لستة باتشات الشكاير — مصدره الدفعة نفسها.
+    """
+    codes = list(_batch_codes())
+    for code in SalesNotification.objects.filter(kind="export").values_list("batch_no", flat=True):
+        code = (code or "").strip()
+        if code and code not in codes:
+            codes.append(code)
+    for code in SalesInstalment.objects.filter(batch_no__gt="").values_list("batch_no", flat=True):
+        code = (code or "").strip()
+        if code and code not in codes:
+            codes.append(code)
+    return codes
 
 
 def _batch_codes(kind=None):
@@ -654,7 +732,15 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
         for key in request.POST
         if key.startswith("row") and key.split("_")[0][3:].isdigit()
     })
-    batch_names = _batch_codes()
+    batch_names = _batch_codes_with_export()
+    export_instalments = {
+        str(line.pk): line
+        for line in SalesInstalment.objects.filter(
+            notification__kind="export", batch_no__gt=""
+        ).select_related("notification")
+    }
+    # على شاشة تعديل التعبئة مفيش اختيار دفعة: لو الباتش باتش تصدير، الدفعة بتتحدد منه.
+    instalment_by_code = _instalment_by_batch_code()
     problems, changes = [], []
 
     for group_id in indexes:
@@ -682,15 +768,28 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
             if DeliveryLine.objects.filter(bag=target).exists():
                 problems.append(f"الطن {target.number}: اتسلّم بجزات قبل كده")
                 continue
-        if batch != (group.packing_batch or ""):
-            if not batch:
-                if batch_names:
-                    problems.append(f"الطن {target.number}: الباتش ناقص")
-                    continue
-            elif batch not in batch_names:
-                problems.append(f"الطن {target.number}: الباتش {batch} مش في لستة باتشات الشكائر")
+        instalment = group.instalment
+        raw_instalment = (request.POST.get(f"row{group_id}_instalment") or "").strip()
+        if raw_instalment:
+            instalment = export_instalments.get(raw_instalment)
+            if instalment is None:
+                problems.append(f"الطن {target.number}: الدفعة مش موجودة.")
                 continue
-        if target.pk == current.pk and batch == (group.packing_batch or ""):
+            if (instalment.batch_no or "").strip() != batch:
+                problems.append(f"الطن {target.number}: الدفعة مش بتاعة الباتش {batch}.")
+                continue
+        elif batch != (group.batch_code or ""):
+            instalment = instalment_by_code.get(batch)
+        # الصف اللي مفيش فيه تغيير بيتخطى زي الأول — حتى لو باتشه القديم مش في اللستة دلوقتي
+        if (target.pk == current.pk and batch == (group.batch_code or "")
+                and (instalment.pk if instalment else None) == group.instalment_id):
+            continue
+        # الباتش إجباري دايمًا — لستة فاضية مش عذر
+        if not batch:
+            problems.append(f"الطن {target.number}: الباتش ناقص")
+            continue
+        if batch not in batch_names:
+            problems.append(f"الطن {target.number}: الباتش {batch} مش في لستة باتشات الشكائر")
             continue
         if (
             DeliveryLine.objects.filter(sack_group=group).exists()
@@ -700,10 +799,10 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
                 f"الطن {current.number}: متسلّم — يتفتح بعد الارتجاع أو تعديل التسليم"
             )
             continue
-        changes.append((group, target, batch))
+        changes.append((group, target, batch, instalment))
 
     if rule == "sacks_data":
-        for group, target, _batch in changes:
+        for group, target, _batch, _inst in changes:
             for report in {group.source_bag.report_id: group.source_bag.report,
                            target.report_id: target.report}.values():
                 ok, why = _sacks_data_permission(request.user, report)
@@ -715,19 +814,22 @@ def _save_sacks_rows(request, back="dcp:packing_sacks_data", rule="shift"):
         stash_post(request, "sacks_data")
         return redirect(f"{reverse(back)}?page={request.POST.get('page', 1)}")
 
-    blocked = _shift_guard(request, [target for _group, target, _batch in changes])
+    blocked = _shift_guard(request, [target for _group, target, _batch, _inst in changes])
     if blocked:
         messages.error(request, blocked)
         return redirect(f"{reverse(back)}?page={request.POST.get('page', 1)}")
 
     if changes:
         with transaction.atomic():
-            _lock_delivery_tons([target.pk for _group, target, _batch in changes])
-            for group, target, batch in changes:
+            _lock_delivery_tons([target.pk for _group, target, _batch, _inst in changes])
+            for group, target, batch, instalment in changes:
                 fields = []
-                if (group.packing_batch or "") != batch:
-                    group.packing_batch = batch
+                if (group.batch_code or "") != batch:
+                    group.packing_batch = "" if instalment is not None else batch
                     fields.append("packing_batch")
+                if group.instalment_id != (instalment.pk if instalment is not None else None):
+                    group.instalment = instalment
+                    fields.append("instalment")
                 if target.pk != group.source_bag_id:
                     group.source_bag = target
                     group.classification = target.classification
