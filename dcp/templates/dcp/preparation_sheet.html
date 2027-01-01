@@ -3,6 +3,9 @@
 {% block title %}{{ info.label }}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
+<style>
+  table.pk td.pk-result { white-space: normal; line-height: 1.3; font-size: 12px; padding: 2px 4px; }
+</style>
 {% include "dcp/_dv_style.html" %}
 <style>
   .prep-inputs { display: flex; gap: 12px; align-items: flex-end; margin: 0 0 12px; }
@@ -35,9 +38,6 @@
   }
 </style>
 {% endblock %}
-{% block extrahead %}{{ block.super }}<style>
-  table.pk td.pk-result { white-space: normal; line-height: 1.3; font-size: 12px; padding: 2px 4px; }
-</style>{% endblock %}
 {% block content %}
 
 <div class="dcp-head">

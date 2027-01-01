@@ -88,6 +88,7 @@ urlpatterns = [
     path("packing/sacks-data/", views.packing_sacks_data, name="packing_sacks_data"),
     path("packing/sacks-data/local/", views.packing_sacks_data_local, name="packing_sacks_data_local"),
     path("packing/sacks-data/export/", views.packing_sacks_data_export, name="packing_sacks_data_export"),
+    path("packing/sacks-data/side/", views.packing_sacks_side, name="packing_sacks_side"),
     path("packing/sacks-data/export.xlsx", views.packing_sacks_xlsx, name="packing_sacks_xlsx"),
     path("packing/sacks-data/export.pdf", views.packing_sacks_pdf, name="packing_sacks_pdf"),
     path("entry/return-store/", views.return_hub, name="return_store"),

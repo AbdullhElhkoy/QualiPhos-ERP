@@ -1,0 +1,115 @@
+{% extends "dcp/base.html" %}
+{% load i18n dcp_numbers %}
+{% block title %}{% translate "تغيير جهة الطن" %}{% endblock %}
+{% block extrahead %}
+<style>
+  .sd-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-block: 12px; }
+  .sd-row { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
+  .sd-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .sd-field input, .sd-field select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line-strong, #cbd5e1); border-radius: 8px; background: var(--surface); color: var(--ink); min-inline-size: 150px; }
+  .sd-state { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .sd-item { background: var(--surface-2, #f6f7fb); border-radius: 10px; padding: 8px 10px; }
+  .sd-item b { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-block-end: 3px; }
+  .sd-item span { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .sd-problems { border: 1px solid #f0c2c2; background: #fdf1f1; color: #a30000; border-radius: 10px; padding: 10px 12px; margin-block: 10px; font-size: 13px; font-weight: 700; }
+  .sd-problems ul { margin: 0; padding-inline-start: 18px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "تعبئة الشكاير" %}</p>
+    <h1 class="dcp-h1">{% translate "تغيير جهة الطن" %}</h1>
+    <p class="dcp-sub">{% translate "بتكتب رقم الطن، تشوف بالته وجهتها وباتشها وحالتها، وتغيّر الجهة بين محلي وتصدير والباتش في حفظ واحد. الباتش لازم يكون من باتشات الجهة الجديدة، والطن المتسلّم أو المحمّل ما بيتغيّرش." %}</p>
+  </div>
+</div>
+
+{% include "dcp/_packing_nav.html" %}
+
+
+<form method="get" class="sd-card">
+  <div class="sd-row">
+    <label class="sd-field">{% translate "رقم الطن" %}
+      <input name="ton" value="{{ ton }}" inputmode="numeric" autocomplete="off" autofocus>
+    </label>
+    <label class="sd-field">{% translate "رقم C (لو الطن متكرر)" %}
+      <input name="code" value="{{ code }}" inputmode="numeric" autocomplete="off">
+    </label>
+    <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "اعرض الطن" %}</button>
+  </div>
+</form>
+
+{% if problems %}
+  <div class="sd-problems">
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+{% if state %}
+  <div class="sd-card">
+    <div class="sd-state">
+      <div class="sd-item"><b>{% translate "الطن" %}</b><span>{{ bag.number }}{% if bag.cycle_id %} · C {{ bag.cycle.number }}{% endif %}</span></div>
+      <div class="sd-item"><b>{% translate "البالة" %}</b><span>{{ state.pallet|default:"—" }}</span></div>
+      <div class="sd-item"><b>{% translate "الجهة الحالية" %}</b><span>{{ state.side_label }}</span></div>
+      <div class="sd-item"><b>{% translate "الباتش الحالي" %}</b><span>{{ state.batch|default:"—" }}</span></div>
+      <div class="sd-item"><b>{% translate "عدد الشكاير" %}</b><span>{{ state.sacks }}</span></div>
+      <div class="sd-item"><b>{% translate "التصنيف" %}</b><span>{{ state.classification|default:"—" }}</span></div>
+      <div class="sd-item"><b>{% translate "التجهيز" %}</b><span>{% if state.prepared %}{{ state.prepared_where|default:_("متجهّز") }}{% else %}{% translate "لسه متجهّزش" %}{% endif %}</span></div>
+      <div class="sd-item"><b>{% translate "التسليم" %}</b><span>{% if state.delivered %}{% translate "اتسلّم" %}{% else %}{% translate "لسه" %}{% endif %}</span></div>
+      <div class="sd-item"><b>{% translate "التحميل" %}</b><span>{% if state.loaded %}{% translate "متحمّل" %}{% else %}{% translate "لسه" %}{% endif %}</span></div>
+    </div>
+  </div>
+
+  <form method="post" class="sd-card">
+    {% csrf_token %}
+    <input type="hidden" name="ton" value="{{ ton }}">
+    <input type="hidden" name="code" value="{{ code }}">
+    <div class="sd-row">
+      <label class="sd-field">{% translate "الجهة الجديدة" %}
+        <select name="side" id="sd-side">
+          <option value="local"{% if chosen_side == "local" %} selected{% endif %}>{% translate "محلي" %}</option>
+          <option value="export"{% if chosen_side == "export" %} selected{% endif %}>{% translate "تصدير" %}</option>
+        </select>
+      </label>
+      <label class="sd-field">{% translate "الباتش الجديد" %}
+        <select name="batch" id="sd-batch">
+          <option value="">—</option>
+          {% if state.batch and state.batch not in local_codes and state.batch not in export_codes %}
+            <option value="{{ state.batch }}" data-side="{{ state.side }}" selected>{{ state.batch }}</option>
+          {% endif %}
+          {% for c in local_batches %}
+            <option value="{{ c }}" data-side="local"{% if chosen_batch == c %} selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+          {% for pair in export_batches %}
+            <option value="{{ pair.code }}" data-side="export"{% if chosen_batch == pair.code %} selected{% endif %}>{{ pair.code }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="dcp-btn dcp-btn--primary" type="submit" {% if state.delivered or state.loaded %}disabled{% endif %}>{% translate "حفظ الجهة والباتش" %}</button>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      var side = document.getElementById('sd-side');
+      var batch = document.getElementById('sd-batch');
+      if (!side || !batch) return;
+      function filter() {
+        var want = side.value;
+        var first = null;
+        Array.prototype.forEach.call(batch.options, function (option) {
+          var own = option.getAttribute('data-side');
+          var show = !own || own === want;
+          option.hidden = !show;
+          option.disabled = !show;
+          if (show && !first) first = option;
+        });
+        var current = batch.options[batch.selectedIndex];
+        if (current && current.disabled && first) first.selected = true;
+      }
+      side.addEventListener('change', filter);
+      filter();
+    })();
+  </script>
+{% endif %}
+{% endblock %}

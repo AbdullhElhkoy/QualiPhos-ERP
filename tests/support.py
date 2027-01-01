@@ -68,6 +68,9 @@ _BATCH_KEY = re.compile(r"(batch=|data-batch=\"|focus-batch-)([0-9a-f]{12})")
 _CSRF_ATTR = re.compile(r'(data-csrf=")[^"]*(")')
 _CSRF_JS = re.compile(r"(X-CSRFToken'?\s*:\s*')[^']*(')")
 _CSRF_JS_DQ = re.compile(r'("X-CSRFToken"\s*:\s*")[^"]*(")')
+# عدّاد الشات غير المقروء بيتغيّر حسب ترتيب الطلبات في التشغيل مش حسب الصفحة،
+# فبيتشال من الـsnapshot زي ما الـCSRF بيتشال — عدّاد الشات ليه اختباراته.
+_CHAT_BADGE = re.compile(r'<span class="dcp-bell__badge">\s*\d+\s*</span>')
 _PASSWORD_HASH = re.compile(r"(?:md5|pbkdf2_[a-z0-9_]+|argon2[a-z0-9]*|bcrypt[a-z0-9_]*)\$[^\s\"']+")
 _UUID_DASHED = re.compile(
     r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"
@@ -96,6 +99,7 @@ def reset_sequences():
 def normalize_text(text):
     """Strip the only two things that legitimately change between runs."""
     text = _CSRF_INPUT.sub(r"\1<CSRF>\2", text)
+    text = _CHAT_BADGE.sub("", text)
     text = _BATCH_KEY.sub(r"\1<batch>", text)
     text = _CSRF_ATTR.sub(r"\1<CSRF>\2", text)
     text = _CSRF_JS.sub(r"\1<CSRF>\2", text)
