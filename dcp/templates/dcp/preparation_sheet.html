@@ -3,6 +3,9 @@
 {% block title %}{{ info.label }}{% endblock %}
 {% block extrahead %}
 {% include "dcp/_pk_style.html" %}
+<style>
+  table.pk td.pk-result { white-space: normal; line-height: 1.3; font-size: 12px; padding: 2px 4px; }
+</style>
 {% include "dcp/_dv_style.html" %}
 <style>
   .prep-inputs { display: flex; gap: 12px; align-items: flex-end; margin: 0 0 12px; }
@@ -135,7 +138,7 @@
   <div class="dcp-table-wrap">
     <table class="dcp-table">
       <thead><tr><th>{% translate "الوقت" %}</th><th>{% translate "رقم الطن" %}</th><th>{% translate "رقم C" %}</th>
-        <th>{% if info.notice %}{% translate "الدفعة" %}{% else %}{% translate "الباتش" %}{% endif %}</th>{% if info.sacks %}<th class="num">{% translate "طن شكاير" %}</th>{% endif %}<th>{% translate "اللي سجّله" %}</th></tr></thead>
+        <th>{% if info.notice %}{% translate "الدفعة" %}{% else %}{% translate "الباتش" %}{% endif %}</th>{% if info.sacks %}<th class="num">{% translate "طن شكاير" %}</th>{% endif %}<th>{% translate "اللي سجّله" %}</th>{% if can_delete %}<th>{% translate "حذف" %}</th>{% endif %}</tr></thead>
       <tbody>
       {% for row in rows %}
         <tr>
@@ -145,6 +148,15 @@
           <td>{{ row.where|default:"—" }}</td>
           {% if info.sacks %}<td class="num">{{ row.tons }}</td>{% endif %}
           <td>{% firstof row.created_by.get_full_name row.created_by.username "—" %}</td>
+          {% if can_delete %}
+            <td>
+              <form method="post" action="{% url 'dcp:preparation_delete' row.pk %}" class="prep-del"
+                    onsubmit="return confirm('{% translate "تشيل الطن" %} {{ row.bag.number }} {% translate "من التجهيز؟" %} {{ row.where|default:"" }}');">
+                {% csrf_token %}
+                <button class="dcp-btn dcp-btn--ghost" type="submit">{% translate "حذف" %}</button>
+              </form>
+            </td>
+          {% endif %}
         </tr>
       {% endfor %}
       </tbody>
@@ -282,6 +294,16 @@
     var delivered = info.delivered;
     var where = info.status_detail || '';
     if (sacksMode && where && where.indexOf('شكاير') === -1) delivered = false;
+    var side = info.side || '';
+    if (side && side !== '{{ info.kind }}') {
+      status.textContent = side === 'export'
+        ? '{% translate "متعبّى تصدير" %}' : '{% translate "متعبّى محلي" %}';
+      status.className = 'pk-cell pk-status is-taken';
+      result.textContent = side === 'export'
+        ? '{% translate "الطن متعبّى تصدير — مينفعش يتجهّز محلي" %}'
+        : '{% translate "الطن متعبّى محلي — مينفعش يتجهّز تصدير" %}';
+      return;
+    }
     if (info.loaded) {
       status.textContent = '{% translate "متحمّل" %}'; status.className = 'pk-cell pk-status is-taken';
       result.textContent = '{% translate "متحمّل قبل كده" %}';

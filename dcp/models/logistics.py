@@ -230,6 +230,14 @@ class SackGroup(models.Model):
     )
     pallet_no = models.PositiveIntegerField(_("رقم البالته"), null=True, blank=True)
     classification = models.CharField(_("التصنيف"), max_length=3, choices=CLASS_CHOICES, blank=True)
+    side = models.CharField(
+        _("الجهة"), max_length=8, blank=True, default="",
+        choices=[("local", _("محلي")), ("export", _("تصدير"))],
+        help_text=_(
+            "محلي ولا تصدير — بيتغيّر بالمفتاح على شاشة بيانات الشكاير بس، "
+            "وبعد ما يتحدد التجهيز بيمشي عليه ومهما اتغيّر الباتش."
+        ),
+    )
     opened_at = models.DateTimeField(_("وقت الفتح"), auto_now_add=True)
     report = models.ForeignKey(
         DcpReport, null=True, blank=True, on_delete=models.SET_NULL, related_name="sack_groups"

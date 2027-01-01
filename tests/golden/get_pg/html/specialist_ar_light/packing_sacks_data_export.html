@@ -545,8 +545,14 @@ document.addEventListener('DOMContentLoaded', function () {
      href="/packing/sacks-data/local/">بيانات شكاير محلي</a>
   <a class="shift-nav__btn is-active"
      href="/packing/sacks-data/export/" aria-current="page">بيانات شكاير تصدير</a>
+  <a class="shift-nav__btn"
+     href="/packing/sacks-data/side/">تغيير نوع الطن</a>
 </nav>
 
+
+<p class="dcp-hint" style="margin-block:8px 0;">
+  مفتاح «غيّر الجهة» بيغيّر البالة بين محلي وتصدير. قبل ما تغيّرها، تجهيز البالة على الجهة التانية مرفوض. بعد التغيير التجهيز بيمشي على الجهة الجديدة بس، وتغيير الباتش لوحده ما بيغيّر الجهة.
+</p>
 
 <form method="post">
   <input type="hidden" name="csrfmiddlewaretoken" value="<CSRF>">
@@ -602,7 +608,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <td class="num">25/12/26</td>
           <td class="pc-class">G</td>
           <td class="pc-codes">—</td>
-          <td class="pc-status">تم التسليم 25/12/2026 · وردية A-1</td>
+          <td class="pc-status">
+            تم التسليم 25/12/2026 · وردية A-1
+            
+              <span class="sd-win">تصدير</span>
+            
+          </td>
           <td>أولى</td>
           <td class="num">25/12/26</td>
           <td class="num">10:00</td>

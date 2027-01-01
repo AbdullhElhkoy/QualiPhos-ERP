@@ -243,6 +243,7 @@ from .packing_views import (
     packing_shift_pdf,
     packing_sacks_data,
     packing_sacks_data_export,
+    packing_sacks_side,
     packing_sacks_data_local,
     _batch_codes,
     _sacks_data_permission,
@@ -267,6 +268,7 @@ from .preparation_views import (
     preparation_entry,
     preparation_section,
     preparation_waste,
+    preparation_delete,
 )
 from .production_views import (
     Count,
@@ -642,6 +644,7 @@ __all__ = [
     "packing_shift_pdf",
     "packing_sacks_data",
     "packing_sacks_data_export",
+    "packing_sacks_side",
     "packing_sacks_data_local",
     "_batch_codes",
     "_sacks_data_permission",
@@ -664,6 +667,7 @@ __all__ = [
     "preparation_entry",
     "preparation_section",
     "preparation_waste",
+    "preparation_delete",
     "Count",
     "compose_codes",
     "final_classification",

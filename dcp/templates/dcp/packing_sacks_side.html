@@ -1,0 +1,104 @@
+{% extends "dcp/base.html" %}
+{% load i18n dcp_numbers %}
+{% block title %}{% translate "تغيير نوع الطن" %}{% endblock %}
+{% block extrahead %}
+<style>
+  table.cls { inline-size: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.cls th, table.cls td { padding: 7px 8px; border-block-end: 1px solid var(--line); font-size: 14px; text-align: center; }
+  table.cls th { background: var(--surface-2, #f6f7fb); font-size: 12px; color: var(--ink-2); font-weight: 700; white-space: nowrap; }
+  table.cls input, table.cls select { font: inherit; font-size: 14px; inline-size: 100%; padding: 5px 6px; border: 1px solid var(--line, #e2e6ef); border-radius: 7px; background: var(--surface); text-align: center; color: var(--ink); }
+  table.cls col.c-ton { inline-size: 130px; } table.cls col.c-code { inline-size: 110px; } table.cls col.c-kind { inline-size: 150px; } table.cls col.c-batch { inline-size: 190px; }
+  table.cls input:hover, table.cls select:hover, table.cls input:focus, table.cls select:focus { border-color: var(--line-strong, #cbd5e1); background: var(--surface); outline: none; }
+  table.cls td.res { font-size: 12px; font-weight: 700; text-align: start; }
+  table.cls td.res.ok { color: #1f6b1f; }
+  table.cls td.res.bad { color: #a30000; }
+  .cls-actions { margin-block: 12px; display: flex; gap: 10px; align-items: center; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dcp-head">
+  <div>
+    <p class="dcp-eyebrow">{% translate "مصنع DCP" %} · {% translate "تعبئة الشكاير" %}</p>
+    <h1 class="dcp-h1">{% translate "تغيير نوع الطن" %}</h1>
+    <p class="dcp-sub">{% translate "اكتب أرقام الأطنان — كل ما تكتب في صف بيظهر اللي بعده. حدّد النوع (محلي أو تصدير) والباتش لكل طن، واحفظ الجدول كله مرة واحدة. الباتش لازم يكون من باتشات النوع اللي اخترته، والطن المتسلّم أو المحمّل بيترفض لوحده من غير ما يوقف باقي الصفوف." %}</p>
+  </div>
+</div>
+
+{% include "dcp/_packing_nav.html" %}
+
+<datalist id="cls-batches">
+  {% for code in local_batches %}<option value="{{ code }}" data-side="local">{% endfor %}
+  {% for pair in export_batches %}<option value="{{ pair.code }}" data-side="export">{% endfor %}
+</datalist>
+
+<form method="post" id="cls-form">
+  {% csrf_token %}
+  <table class="cls" id="cls-table">
+    <colgroup><col class="c-num"><col class="c-ton"><col class="c-code"><col class="c-kind"><col class="c-batch"><col></colgroup>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>{% translate "رقم الطن" %}</th>
+        <th>{% translate "رقم C" %}</th>
+        <th>{% translate "النوع" %}</th>
+        <th>{% translate "الباتش" %}</th>
+        <th>{% translate "النتيجة" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr class="cls-row">
+          <td class="cls-num">{{ forloop.counter }}</td>
+          <td><input name="row_ton" value="{{ row.ton }}" inputmode="numeric" autocomplete="off" {% if forloop.first %}autofocus{% endif %}></td>
+          <td><input name="row_code" value="{{ row.code }}" inputmode="numeric" autocomplete="off"></td>
+          <td>
+            <select name="row_side">
+              <option value="">—</option>
+              <option value="local"{% if row.side == "local" %} selected{% endif %}>{% translate "محلي" %}</option>
+              <option value="export"{% if row.side == "export" %} selected{% endif %}>{% translate "تصدير" %}</option>
+            </select>
+          </td>
+          <td><input name="row_batch" value="{{ row.batch }}" list="cls-batches" autocomplete="off"></td>
+          <td class="res{% if row.result %}{% if row.ok %} ok{% else %} bad{% endif %}{% endif %}">{{ row.result }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="cls-actions">
+    <button class="dcp-btn dcp-btn--primary" type="submit">{% translate "حفظ الجدول" %}</button>
+  </div>
+</form>
+
+<script>
+  (function () {
+    var body = document.querySelector('#cls-table tbody');
+    function addRow() {
+      var last = body.querySelector('.cls-row:last-child');
+      var row = last.cloneNode(true);
+      row.querySelectorAll('input').forEach(function (input) { input.value = ''; });
+      row.querySelectorAll('select').forEach(function (select) { select.value = ''; });
+      row.querySelector('.res').textContent = '';
+      row.querySelector('.res').className = 'res';
+      body.appendChild(row);
+      renumber();
+      return row;
+    }
+    function renumber() {
+      body.querySelectorAll('.cls-num').forEach(function (cell, index) {
+        cell.textContent = index + 1;
+      });
+    }
+    function onInput(event) {
+      var row = event.target.closest('.cls-row');
+      if (!row) return;
+      if (row !== body.querySelector('.cls-row:last-child')) return;
+      var filled = Array.prototype.some.call(row.querySelectorAll('input, select'), function (field) {
+        return (field.value || '').trim() !== '';
+      });
+      if (filled) addRow();
+    }
+    body.addEventListener('input', onInput);
+    body.addEventListener('change', onInput);
+  })();
+</script>
+{% endblock %}

@@ -84,6 +84,7 @@ PAGES = {
     "packing_shift": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات الوردية")),
     "packing_sacks_data": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات الشكاير")),
     "packing_sacks_data_local": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات شكاير محلي")),
+    "packing_sacks_side": (_l("تعبئة الشكاير"), "/packing/classify/", _l("تغيير نوع الطن")),
     "packing_sacks_data_export": (_l("تعبئة الشكاير"), "/packing/classify/", _l("بيانات شكاير تصدير")),
     "packing_spec": (_l("تعبئة الشكاير"), "/packing/classify/", _l("مواصفة التعبئة")),
     "packing_batches": (_l("تعبئة الشكاير"), "/packing/classify/", _l("باتشات الشكائر")),
@@ -108,6 +109,13 @@ PAGES = {
     "activity_feed": ("", "", _l("سجل النشاط")),
     "listing": (_l("البيانات المسجلة"), "", _l("البيانات التفصيلية")),
     "own_password": ("", "", _l("كلمة السر")),
+}
+
+
+PREP_SECTION_NAMES = {
+    "bags_export": _l("بجزات تصدير"),
+    "sacks_export": _l("شكاير تصدير"),
+    "sacks_local": _l("شكاير محلي"),
 }
 
 
@@ -164,6 +172,11 @@ def crumbs(request):
     if name in ("stock_section", "stock_detail"):
         section = (match.kwargs or {}).get("section", "")
         info = (info[0], info[1], STOCK_SECTION_NAMES.get(section, _l("قسم")))
+    # أقسام التجهيز (/entry/preparation/<section>/) — الاسم من اللينك مش من الـslug
+    if name == "preparation_section":
+        slug = (match.kwargs or {}).get("section", "")
+        info = (_l("إدخال البيانات"), "/entry/", PREP_SECTION_NAMES.get(slug, _l("قسم")))
+
     # الأقسام اللي بتتفتح من نفس الصفحة (/records/<section>/): اسم القسم من اللينك
     if info and info[2] == "قسم":
         slug = (match.kwargs or {}).get("section", "")

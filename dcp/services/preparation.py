@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _t
 from dcp.models import (
     DeliveryLine, LoadingLine, Preparation, SackGroup, SalesNotification, wasted_numbers,
 )
+from dcp.services import packing_side
 
 
 def _info(section):
@@ -95,6 +96,12 @@ def validate_rows(section, rows, instalment, notification=None):
         )
         if wasted_pallet in wasted_numbers():
             problems.append(f"الطن {label}: اتحوّل هادر — مش بيتجهّز تاني.")
+            continue
+
+        # نوع التعبئة مقفول: طن متعبّى محلي ما يتجهّزش تصدير، والعكس.
+        side = packing_side.ton_side(bag)
+        if side and side != info["kind"]:
+            problems.append(packing_side.refusal(label, side, info["kind"]))
             continue
         if bag.pk in seen:
             problems.append(f"الطن {label}: مكرر في الشيت.")

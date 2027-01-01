@@ -43,6 +43,7 @@ class UrlListTests(SimpleTestCase):
                 covered.add(match.url_name)
         # POST-only routes; covered by test_post_flows.py instead.
         post_only = {
+            "dcp:preparation_delete",
             "set_language",
             "dcp:sales_notices_seen",
             "dcp:sales_notice_open",

@@ -16,7 +16,9 @@ from django.utils import timezone
 from django.utils.translation import gettext as _t
 from dcp import pdf, rotation
 from dcp import exports
-from dcp.models import Country, Customer, DeliveryLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesInstalment, SalesNotification, trim_decimal
+from dcp.services import packing_side
+from dcp.services import preparation as prep_service
+from dcp.models import Country, Customer, DeliveryLine, LoadingLine, PackingBatch, PackingBoxNumbers, PackingSpec, Preparation, SackGroup, CLASS_LABELS, Bag, DcpReport, SalesInstalment, SalesNotification, trim_decimal
 from .common_views import json_for_script, _shift_guard, sacks_per_bag, sacks_tons_value, sacks_tons, _ton_rows, _colour_reason, _delivery_when, stash_post, pop_post
 from .production_views import ALL_BAGS_PER_PAGE
 from .spec_views import spec
@@ -605,27 +607,13 @@ def packing_sacks_data_export(request):
 
 
 def _export_batch_codes_all():
-    """كل أكواد باتشات التصدير — حتى اللي خلص تحميلها.
-
-    البالّة المحفوظة على باتش تصدير لازم تفضل معروفة على شاشة التصدير، حتى لو
-    الدفعة اتسلّمت وخلصت.
-    """
-    codes = set()
-    for value in SalesNotification.objects.filter(kind="export").values_list("batch_no", flat=True):
-        value = (value or "").strip()
-        if value:
-            codes.add(value)
-    for value in SalesInstalment.objects.values_list("batch_no", flat=True):
-        value = (value or "").strip()
-        if value:
-            codes.add(value)
-    return sorted(codes)
+    """كل أكواد باتشات التصدير — التعريف في dcp.services.packing_side."""
+    return packing_side.export_batch_codes()
 
 
 def _sacks_data_queryset(kind):
     """صفوف شاشة بيانات الشكاير: التصدير هو اللي عليه دفعة أو باتش تصدير، والباقي محلي."""
-    export_codes = _export_batch_codes_all()
-    is_export = Q(instalment__isnull=False) | Q(packing_batch__in=export_codes)
+    is_export = packing_side.export_filter()
     groups = SackGroup.objects.select_related(
         "source_bag__group", "source_bag__report", "report", "created_by",
         "source_bag__rc_reason", "source_bag__wc_reason", "source_bag__physical_cause",
@@ -644,6 +632,117 @@ def _sacks_data_batches(kind):
     return [{"code": code, "instalment_id": ""} for code in _batch_codes("local")]
 
 
+def _switch_sacks_side(request, kind):
+    """المفتاح الصريح: تغيير جهة البالة محلي/تصدير.
+
+    الجهة اللي بتتكتب هنا هي اللي بتحكم بعد كده، فتغيير الباتش ما بيقلبهاش.
+    """
+    back = f"dcp:packing_sacks_data_{kind}"
+    raw_pk = (request.POST.get("switch") or "").strip()
+    group = (
+        SackGroup.objects.select_related("source_bag__report").filter(pk=raw_pk).first()
+        if raw_pk.isdigit()
+        else None
+    )
+    if group is None:
+        messages.error(request, _t("البالة مش موجودة."))
+        return redirect(back)
+    allowed, why = _sacks_data_permission(request.user, group.source_bag.report)
+    if not allowed:
+        messages.error(request, why)
+        return redirect(back)
+    if DeliveryLine.objects.filter(sack_group=group).exists():
+        messages.error(request, _t("البالة اتسلّمت — الجهة ما بتتغيرش بعد التسليم."))
+        return redirect(back)
+    before = packing_side.sacks_side(group)
+    target = packing_side.LOCAL if before == packing_side.EXPORT else packing_side.EXPORT
+    if before == target:
+        messages.info(
+            request,
+            _t("البالة على {a1} أصلاً.").format(a1=packing_side.SIDE_LABELS[target]),
+        )
+        return redirect(back)
+    with transaction.atomic():
+        group.side = target
+        group.save(update_fields=["side"])
+    messages.success(
+        request,
+        _t("اتغيّرت جهة البالة {a1}: {a2} ← {a3}. التجهيز بقى على {a3} بس.").format(
+            a1=group.pallet_no or group.pk,
+            a2=packing_side.SIDE_LABELS.get(before, "—"),
+            a3=packing_side.SIDE_LABELS[target],
+        ),
+    )
+    return redirect(back)
+
+
+CLASSIFY_ROWS = 8
+
+
+@login_required(login_url="dcp:login")
+def packing_sacks_side(request):
+    """تغيير نوع الطن: جدول أطنان — الرقم وC والنوع والباتش، وحفظ واحد للكل.
+
+    كل صف بيتحقق لوحده وبيتحفظ لوحده، فالصف الغلط ما بيضيّعش اللي جنبه.
+    """
+    from dcp.views.delivery_views import _bag_from_ton
+
+    rows = []
+    saved = 0
+    if request.method == "POST":
+        tons = request.POST.getlist("row_ton")
+        codes = request.POST.getlist("row_code")
+        sides = request.POST.getlist("row_side")
+        batches = request.POST.getlist("row_batch")
+        for index, ton in enumerate(tons):
+            ton = (ton or "").strip()
+            if not ton:
+                continue
+            row = {
+                "ton": ton,
+                "code": (codes[index] if index < len(codes) else "").strip(),
+                "side": (sides[index] if index < len(sides) else "").strip(),
+                "batch": (batches[index] if index < len(batches) else "").strip(),
+                "result": "",
+                "ok": False,
+            }
+            bag, problem = _bag_from_ton(row["ton"], row["code"])
+            if bag is None:
+                row["result"] = problem
+                rows.append(row)
+                continue
+            allowed, why = _sacks_data_permission(request.user, bag.report)
+            if not allowed:
+                row["result"] = why
+                rows.append(row)
+                continue
+            group = (
+                SackGroup.objects.select_related("instalment").filter(source_bag=bag).first()
+            )
+            with transaction.atomic():
+                ok, message = packing_side.change_ton(bag, group, row["side"], row["batch"], row["ton"])
+            row["ok"] = ok
+            row["result"] = message
+            if ok:
+                saved += 1
+            rows.append(row)
+        if not rows:
+            messages.error(request, _t("مفيش أرقام في الجدول."))
+        elif saved:
+            messages.success(request, _t("اتحفظ {a1} طن.").format(a1=saved))
+    if not rows:
+        rows = [{"ton": "", "code": "", "side": "", "batch": "", "result": "", "ok": False}
+                for _ in range(CLASSIFY_ROWS)]
+    while len(rows) < CLASSIFY_ROWS:
+        rows.append({"ton": "", "code": "", "side": "", "batch": "", "result": "", "ok": False})
+    return render(request, "dcp/packing_sacks_side.html", {
+        "rows": rows,
+        "local_batches": packing_side.local_batches(),
+        "export_batches": packing_side.export_batches(),
+        "saved": saved,
+    })
+
+
 def _packing_sacks_data(request, kind):
     """بيانات الشكاير: كل الشكاير اللي اتعملت، صف لكل طن اتفتح شكاير.
 
@@ -653,6 +752,8 @@ def _packing_sacks_data(request, kind):
     في حدود وزن الطن). الشاشة اتقسمت محلي وتصدير، وكل واحدة بباتشاتها.
     """
     if request.method == "POST":
+        if (request.POST.get("switch") or "").strip():
+            return _switch_sacks_side(request, kind)
         return _save_sacks_rows(
             request, back=f"dcp:packing_sacks_data_{kind}", rule="sacks_data", kind=kind
         )
@@ -683,6 +784,8 @@ def _packing_sacks_data(request, kind):
             "day": report.date if report else None,
             "at": group.opened_at,
             "status": _sacks_status(group),
+            "side": packing_side.sacks_side(group),
+            "side_label": packing_side.SIDE_LABELS.get(packing_side.sacks_side(group), "—"),
             "can_edit": allowed,
         })
     batches_side = _sacks_data_batches(kind)
