@@ -268,6 +268,7 @@ from .preparation_views import (
     preparation_entry,
     preparation_section,
     preparation_waste,
+    preparation_delete,
 )
 from .production_views import (
     Count,
@@ -666,6 +667,7 @@ __all__ = [
     "preparation_entry",
     "preparation_section",
     "preparation_waste",
+    "preparation_delete",
     "Count",
     "compose_codes",
     "final_classification",

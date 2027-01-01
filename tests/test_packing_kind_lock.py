@@ -237,3 +237,87 @@ class SacksClassifyTableTests(TestCase):
         response = self._post([(str(self.bag_a.number), "", "whatever", self.export_code)])
         self.assertIn("اختار النوع", response.content.decode())
         self.assertEqual(SackGroup.objects.get(source_bag=self.bag_a).side, "")
+
+
+class PreparationDeleteTests(TestCase):
+    """حذف طن من التجهيز: رئيس القسم بس، ولسه ما اتحمّلش واتسلّمش."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def _prep(self, bag):
+        return Preparation.objects.create(
+            bag=bag, section="sacks_local", packing_batch="OV W 0127", sacks_count=10,
+            report=self.fx["reports"]["now"], created_by=self.fx["users"]["shift_head"],
+        )
+
+    def _post(self, prep, user):
+        client = client_for(self.fx["users"][user], language="ar", theme="light")
+        with frozen_time():
+            return client.post(f"/entry/preparation/{prep.pk}/delete/")
+
+    def test_the_head_deletes_an_unloaded_ton_and_it_returns_to_normal(self):
+        bag = self.fx["bags"][8]
+        with frozen_time():
+            SackGroup.objects.create(
+                source_bag=bag, sacks_count=40, weight_per_sack_kg=Decimal("25.00"),
+                packing_batch=PackingBatch.objects.get(kind="local").code,
+                pallet_no=5, classification="G", created_by=self.fx["users"]["shift_head"],
+            )
+            prep = self._prep(bag)
+        response = self._post(prep, "dept_head")
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Preparation.objects.filter(pk=prep.pk).exists())
+        # الطن وبالته وباتشه زي ما هما
+        bag.refresh_from_db()
+        group = SackGroup.objects.get(source_bag=bag)
+        self.assertEqual(group.sacks_count, 40)
+        self.assertTrue(group.packing_batch)
+        # ورجع قابل للتغيير من شاشة النوع
+        ok, message = packing_side.change_ton(
+            bag, group, packing_side.EXPORT,
+            __import__("dcp.models", fromlist=["SalesInstalment"]).SalesInstalment.objects
+            .filter(batch_no__gt="").values_list("batch_no", flat=True).first(),
+        )
+        self.assertTrue(ok, message)
+
+    def test_a_non_head_is_refused_and_sees_no_button(self):
+        prep = self._prep(self.fx["bags"][8])
+        response = self._post(prep, "shift_head")
+        # الميدلوير بيرفض قبل الـview أصلاً — 403، أو 302 لو وصل للـview
+        self.assertIn(response.status_code, (302, 403))
+        self.assertTrue(Preparation.objects.filter(pk=prep.pk).exists())
+        client = client_for(self.fx["users"]["shift_head"], language="ar", theme="light")
+        with frozen_time():
+            page = client.get("/entry/preparation/sacks_local/")
+        self.assertNotIn(f"/entry/preparation/{prep.pk}/delete/", page.content.decode())
+
+    def test_a_loaded_ton_is_refused(self):
+        bag = self.fx["bags"][8]
+        with frozen_time():
+            prep = self._prep(bag)
+            loading = __import__("dcp.models", fromlist=["Loading"]).Loading.objects.create(
+                report=self.fx["reports"]["now"], loading_type="DOMESTIC",
+                created_by=self.fx["users"]["shift_head"],
+            )
+            __import__("dcp.models", fromlist=["LoadingLine"]).LoadingLine.objects.create(
+                loading=loading, bag=bag
+            )
+        response = self._post(prep, "dept_head")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Preparation.objects.filter(pk=prep.pk).exists())
+
+    def test_a_delivered_ton_is_refused(self):
+        bag = self.fx["bags"][8]
+        with frozen_time():
+            prep = self._prep(bag)
+            delivery = Delivery.objects.create(
+                report=self.fx["reports"]["now"], destination="STORE",
+                customer=self.fx["customer"], created_by=self.fx["users"]["shift_head"],
+            )
+            DeliveryLine.objects.create(delivery=delivery, bag=bag)
+        response = self._post(prep, "dept_head")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Preparation.objects.filter(pk=prep.pk).exists())

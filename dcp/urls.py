@@ -53,6 +53,7 @@ urlpatterns = [
     path("entry/preparation/", views.preparation_entry, name="preparation"),
     path("entry/preparation/waste/", views.preparation_waste, name="preparation_waste"),
     path("entry/preparation/<slug:section>/", views.preparation_section, name="preparation_section"),
+    path("entry/preparation/<int:pk>/delete/", views.preparation_delete, name="preparation_delete"),
     path("entry/bags/", views.all_bags, name="all_bags"),
     path("entry/bags/export/", views.all_bags_export, name="all_bags_export"),
     path("entry/bags/export.pdf", views.all_bags_export_pdf, name="all_bags_export_pdf"),

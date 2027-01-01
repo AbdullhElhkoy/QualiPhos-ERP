@@ -32,6 +32,7 @@ TREE = [
         ("prep.bags_export", "بجزات تصدير", "va", ""),
         ("prep.sacks_export", "شكاير تصدير", "va", ""),
         ("prep.sacks_local", "شكاير محلي", "va", ""),
+        ("prep.delete", "حذف طن من التجهيز", "e", "preparation_delete"),
     ]),
     ("التحميل", [
         ("load.bags_export", "بجزات تصدير", "va", "loading_bags_export"),
@@ -194,6 +195,9 @@ def default_grants(user, plant_codes=()):
             view = write = user.role == "admin"
         elif key.startswith("set.") or key in ("pack.spec", "pack.batches"):
             write = boss
+        elif key == "prep.delete":
+            # حذف طن من التجهيز: رئيس القسم بس
+            view = write = user.role == "department_head"
         elif key == "ret.customers":
             # زي CUSTOMER_RETURN_EDIT_ROLES النهاردة — مش كل الحسابات
             write = user.role in ("shift_head", "chemist", "supervisor",

@@ -244,6 +244,7 @@ def preparation_section(request, section):
         "sheet_rows": sheet,
         "form": form or {"notice": "", "pi": ""},
         "blank_rows": [row["index"] for row in sheet],
+        "can_delete": request.user.can("prep.delete", "edit"),
         })
 
     if request.method == "POST":
@@ -301,6 +302,47 @@ def preparation_section(request, section):
 
 
 @login_required(login_url="dcp:login")
+@login_required(login_url="dcp:login")
+def preparation_delete(request, pk):
+    """حذف طن من التجهيز — رئيس القسم بس، ولسه ما اتحمّلش واتسلّمش.
+
+    الحذف بيمس صف التجهيز بس: الطن وبالته وباتشه بيفضلوا زي ما هما، والطن
+    بيرجع قابل للتجهيز وللتغيير من شاشة النوع.
+    """
+    if request.method != "POST":
+        return redirect("dcp:preparation")
+    prep = (
+        Preparation.objects.select_related("bag", "notification", "instalment")
+        .filter(pk=pk)
+        .first()
+    )
+    if prep is None:
+        messages.error(request, _t("صف التجهيز مش موجود."))
+        return redirect("dcp:preparation")
+    back = reverse("dcp:preparation_section", args=[prep.section.replace("_", "-")])
+    if not request.user.can("prep.delete", "edit"):
+        messages.error(request, _t("حذف طن من التجهيز لرئيس القسم بس."))
+        return redirect(back)
+    bag = prep.bag
+    if LoadingLine.objects.filter(bag=bag).exists():
+        messages.error(request, _t("الطن {a1}: متحمّل قبل كده — ما ينفعش يتشال من التجهيز.").format(a1=bag.number))
+        return redirect(back)
+    delivered = DeliveryLine.objects.filter(bag=bag).exists() or DeliveryLine.objects.filter(
+        sack_group__source_bag=bag
+    ).exists()
+    if delivered:
+        messages.error(request, _t("الطن {a1}: اتسلّم — ما ينفعش يتشال من التجهيز.").format(a1=bag.number))
+        return redirect(back)
+    where = _prep_where(prep)
+    with transaction.atomic():
+        prep.delete()
+    messages.success(
+        request,
+        _t("الطن {a1} اتشال من التجهيز" + (f" ({where})" if where else "") + " — رجع قابل للتجهيز تاني.").format(a1=bag.number),
+    )
+    return redirect(back)
+
+
 def preparation_waste(request):
     """هادر المخزن: كمية من المخزن بقت هادر، ومرتجعها للكنسة أو للإنتاج.
 
