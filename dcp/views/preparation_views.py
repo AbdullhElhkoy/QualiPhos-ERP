@@ -343,6 +343,7 @@ def preparation_delete(request, pk):
     return redirect(back)
 
 
+@login_required(login_url="dcp:login")
 def preparation_waste(request):
     """هادر المخزن: كمية من المخزن بقت هادر، ومرتجعها للكنسة أو للإنتاج.
 
