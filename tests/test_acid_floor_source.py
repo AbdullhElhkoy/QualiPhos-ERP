@@ -148,3 +148,64 @@ class FloorTickTests(TestCase):
             )
         self.assertIn("مش على أرضية الإنتاج", response.content.decode("utf-8"))
         self.assertEqual(ChurchAcidIssue.objects.filter(source="floor").count(), before)
+
+
+class FloorAvailableOnlyTests(TestCase):
+    """شاشة صرف البجزات: المتاح بس، والأحدث فوق."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with frozen_time():
+            cls.fx = build_fixtures()
+
+    def _client(self):
+        return client_for(self.fx["users"]["admin"], language="ar")
+
+    def _page(self):
+        return self._client().get("/entry/church-production/acid/").content.decode("utf-8")
+
+    def _floor_block(self):
+        """الـHTML بتاع جدول أرضية الإنتاج بس — الصفحة فيها جداول تانية."""
+        html = self._page()
+        start = html.index('class="dcp-table floor-bags"')
+        return html[start:html.index("</table>", start)]
+
+    def _rows(self):
+        from dcp.views.church_views import _floor_bag_rows
+        return _floor_bag_rows()
+
+    def test_only_available_bags_are_listed(self):
+        rows = self._rows()
+        available = [row for row in rows if row["state"] == "available"]
+        hidden = [row for row in rows if row["state"] != "available"]
+        self.assertTrue(available, "لازم يبقى فيه بجزات متاحة في الـfixtures")
+        self.assertTrue(hidden, "لازم يبقى فيه حالات تانية عشان الاختبار يعنى حاجة")
+        block = self._floor_block()
+        for row in hidden:
+            self.assertNotIn(f'value="{row["key"]}"', block)
+        self.assertNotIn("اتسلّمت للمخزن", block)
+        self.assertNotIn("اتعبّت شكاير", block)
+        self.assertNotIn("اتصرفت لمصنع حمض الفسفوريك", block)
+        self.assertEqual(block.count('name="bag"'), len(available))
+
+    def test_newest_bag_first(self):
+        import re
+        block = self._floor_block()
+        numbers = [int(value) for value in re.findall(r'<td class="cb-cell num">(\d+)</td>', block)]
+        self.assertTrue(numbers)
+        self.assertEqual(numbers, sorted(numbers, reverse=True))
+
+    def test_a_bag_that_changes_state_drops_off(self):
+        from dcp.views.church_views import _floor_bags
+        floor = _floor_bags()
+        code = sorted(floor)[0]
+        number = sorted(floor[code])[0]
+        key = f"{code}:{number}"
+        self.assertIn(f'value="{key}"', self._page())
+        with frozen_time():
+            self._client().post(
+                "/entry/church-production/acid/",
+                {"source": "floor", "bag": [key], "note": ""},
+                follow=True,
+            )
+        self.assertNotIn(f'value="{key}"', self._page())

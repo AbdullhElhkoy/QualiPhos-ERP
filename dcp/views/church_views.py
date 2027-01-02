@@ -122,11 +122,16 @@ def _floor_bags():
     return floor
 
 
-def _floor_bag_rows():
+def _floor_bag_rows(only_available=False):
     """كل بجزة اتعملت: رقمها، رقم الـC، تصنيفها، وحالتها على أرضية الإنتاج.
 
     الحالات: متاحة (لسه على الأرضية)، اتعبّت شكاير، اتسلّمت للمخزن، اتصرفت
     لمصنع حمض الفسفوريك.
+
+    only_available=True: شاشة الصرف بتعرض المتاح بس (اللي ليه مربع اختيار)،
+    ومرتّب من الأحدث للأقدم — أعلى رقم بجزة فوق. الباقي بيتشاف في شاشته:
+    المتصرف في استلام بجزات PA، والمتعبّى في بيانات الشكاير، والمتسلّم في
+    سجلات التسليم.
     """
     delivered = set(DeliveryLine.objects.exclude(bag=None).values_list("bag_id", flat=True))
     packed_kg = {}
@@ -160,6 +165,10 @@ def _floor_bag_rows():
             "state": state,
             "key": f"{code}:{bag.number}",
         })
+    if only_available:
+        rows = [row for row in rows if row["state"] == "available"]
+        rows.sort(key=lambda row: row["number"], reverse=True)
+        return rows
     rows.sort(key=lambda row: (int(row["c_number"]) if row["c_number"].isdigit() else 0, row["number"]))
     return rows
 
@@ -464,7 +473,7 @@ def church_acid_issue(request):
         "sources": CHURCH_ACID_SOURCES,
         "source_options": source_options,
         "floor_c_numbers": floor_c_numbers,
-        "floor_rows": _floor_bag_rows(),
+        "floor_rows": _floor_bag_rows(only_available=True),
         "shift_total": sum(row.quantity for row in shift_rows),
         "all_total": sum(row.quantity for row in all_rows),
         **totals,
