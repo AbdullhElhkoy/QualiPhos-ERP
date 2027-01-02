@@ -66,6 +66,9 @@ _UUID_HEX = re.compile(r"\b[0-9a-f]{32}\b")
 # The warehouse-return batch key is uuid4().hex[:12]; it is random per run.
 _BATCH_KEY = re.compile(r"(batch=|data-batch=\"|focus-batch-)([0-9a-f]{12})")
 _CSRF_ATTR = re.compile(r'(data-csrf=")[^"]*(")')
+# عدّاد الشات في الهيدر بيتغيّر مع كل صفحة بتتفتح في نفس الجلسة، فالصفحة اللي
+# فيها العدّاد بتختلف من ترتيب الطلبات مش من الكود. بنثبّت الرقم نفسه.
+_CHAT_BADGE = re.compile(r'(<span class="dcp-bell__badge">)[^<]*(</span>)')
 _CSRF_JS = re.compile(r"(X-CSRFToken'?\s*:\s*')[^']*(')")
 _CSRF_JS_DQ = re.compile(r'("X-CSRFToken"\s*:\s*")[^"]*(")')
 _PASSWORD_HASH = re.compile(r"(?:md5|pbkdf2_[a-z0-9_]+|argon2[a-z0-9]*|bcrypt[a-z0-9_]*)\$[^\s\"']+")
@@ -98,6 +101,7 @@ def normalize_text(text):
     text = _CSRF_INPUT.sub(r"\1<CSRF>\2", text)
     text = _BATCH_KEY.sub(r"\1<batch>", text)
     text = _CSRF_ATTR.sub(r"\1<CSRF>\2", text)
+    text = _CHAT_BADGE.sub(r"\1<chat>\2", text)
     text = _CSRF_JS.sub(r"\1<CSRF>\2", text)
     text = _CSRF_JS_DQ.sub(r"\1<CSRF>\2", text)
     text = _PASSWORD_HASH.sub("<password-hash>", text)
