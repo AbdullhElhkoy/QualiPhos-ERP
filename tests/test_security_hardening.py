@@ -23,6 +23,8 @@ from tests.fixtures_data import PASSWORDS, build_fixtures
 from tests.support import FROZEN_NOW, client_for, frozen_time, seed_random
 
 PAYLOAD = '</script><img src=x onerror="alert(1)">'
+# نفس المعنى بس جوه حد varchar(30) — PG بيرفض الأطول
+PAYLOAD_SHORT = '</script><img>'
 NEW_PASSWORD = "Str0ng-Passw0rd-77"
 
 
@@ -38,7 +40,7 @@ class ScriptJsonTests(TestCase):
     def setUp(self):
         self.notification = SalesNotification.objects.create(
             kind="export", number=9001, customer_name=PAYLOAD, country=PAYLOAD,
-            notes=PAYLOAD, customer_code=PAYLOAD, purchase_request=PAYLOAD,
+            notes=PAYLOAD, customer_code=PAYLOAD_SHORT, purchase_request=PAYLOAD,
             sales_order=PAYLOAD, batch_no=PAYLOAD,
         )
 
